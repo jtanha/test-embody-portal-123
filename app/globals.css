@@ -1,0 +1,219 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    --chart-1: 12 76% 61%;
+    --chart-2: 173 58% 39%;
+    --chart-3: 197 37% 24%;
+    --chart-4: 43 74% 66%;
+    --chart-5: 27 87% 67%;
+  }
+
+  .dark {
+    --chart-1: 220 70% 50%;
+    --chart-2: 160 60% 45%;
+    --chart-3: 30 80% 55%;
+    --chart-4: 280 65% 60%;
+    --chart-5: 340 75% 55%;
+  }
+}
+@layer utilities {
+  .stack {
+    @apply grid;
+
+    & > * {
+      @apply col-start-1 row-start-1;
+    }
+  }
+
+  .border-gradient-to-t {
+    @apply relative;
+
+    & > * {
+      @apply z-[1];
+    }
+
+    &::before {
+      @apply absolute inset-0 rounded-[inherit] border border-transparent content-[""];
+      background: linear-gradient(to top, var(--tw-gradient-stops)) border-box;
+      mask:
+        linear-gradient(#fff 0 0) padding-box,
+        linear-gradient(#fff 0 0);
+      -webkit-mask:
+        linear-gradient(#fff 0 0) padding-box,
+        linear-gradient(#fff 0 0);
+      -webkit-mask-composite: destination-out;
+      mask-composite: exclude;
+    }
+  }
+
+  .border-gradient-to-tr {
+    @apply relative;
+
+    & > * {
+      @apply z-[1];
+    }
+
+    &::before {
+      @apply absolute inset-0 rounded-[inherit] border border-transparent content-[""];
+      background: linear-gradient(to top left, var(--tw-gradient-stops))
+        border-box;
+      mask:
+        linear-gradient(#fff 0 0) padding-box,
+        linear-gradient(#fff 0 0);
+      -webkit-mask:
+        linear-gradient(#fff 0 0) padding-box,
+        linear-gradient(#fff 0 0);
+      -webkit-mask-composite: destination-out;
+      mask-composite: exclude;
+    }
+  }
+
+  .border-gradient-to-r {
+    @apply relative;
+
+    & > * {
+      @apply z-[1];
+    }
+
+    &::before {
+      @apply absolute inset-0 rounded-[inherit] border border-transparent content-[""];
+      background: linear-gradient(to right, var(--tw-gradient-stops)) border-box;
+      mask:
+        linear-gradient(#fff 0 0) padding-box,
+        linear-gradient(#fff 0 0);
+      -webkit-mask:
+        linear-gradient(#fff 0 0) padding-box,
+        linear-gradient(#fff 0 0);
+      -webkit-mask-composite: destination-out;
+      mask-composite: exclude;
+    }
+  }
+
+  .border-gradient-to-br {
+    @apply relative;
+
+    & > * {
+      @apply z-[1];
+    }
+
+    &::before {
+      @apply absolute inset-0 rounded-[inherit] border border-transparent content-[""];
+      background: linear-gradient(to bottom right, var(--tw-gradient-stops))
+        border-box;
+      mask:
+        linear-gradient(#fff 0 0) padding-box,
+        linear-gradient(#fff 0 0);
+      -webkit-mask:
+        linear-gradient(#fff 0 0) padding-box,
+        linear-gradient(#fff 0 0);
+      -webkit-mask-composite: destination-out;
+      mask-composite: exclude;
+    }
+  }
+
+  .border-gradient-to-b {
+    @apply relative;
+
+    & > * {
+      @apply z-[1];
+    }
+
+    &::before {
+      @apply absolute inset-0 rounded-[inherit] border border-transparent content-[""];
+      background: linear-gradient(to bottom, var(--tw-gradient-stops))
+        border-box;
+      mask:
+        linear-gradient(#fff 0 0) padding-box,
+        linear-gradient(#fff 0 0);
+      -webkit-mask:
+        linear-gradient(#fff 0 0) padding-box,
+        linear-gradient(#fff 0 0);
+      -webkit-mask-composite: destination-out;
+      mask-composite: exclude;
+    }
+  }
+
+  .border-gradient-to-bl {
+    @apply relative;
+
+    & > * {
+      @apply z-[1];
+    }
+
+    &::before {
+      @apply absolute inset-0 rounded-[inherit] border border-transparent content-[""];
+      background: linear-gradient(to bottom left, var(--tw-gradient-stops))
+        border-box;
+      mask:
+        linear-gradient(#fff 0 0) padding-box,
+        linear-gradient(#fff 0 0);
+      -webkit-mask:
+        linear-gradient(#fff 0 0) padding-box,
+        linear-gradient(#fff 0 0);
+      -webkit-mask-composite: destination-out;
+      mask-composite: exclude;
+    }
+  }
+
+  .border-gradient-to-l {
+    @apply relative;
+
+    & > * {
+      @apply z-[1];
+    }
+
+    &::before {
+      @apply absolute inset-0 rounded-[inherit] border border-transparent content-[""];
+      background: linear-gradient(to left, var(--tw-gradient-stops)) border-box;
+      mask:
+        linear-gradient(#fff 0 0) padding-box,
+        linear-gradient(#fff 0 0);
+      -webkit-mask:
+        linear-gradient(#fff 0 0) padding-box,
+        linear-gradient(#fff 0 0);
+      -webkit-mask-composite: destination-out;
+      mask-composite: exclude;
+    }
+  }
+
+  .border-gradient-to-tl {
+    @apply relative;
+
+    & > * {
+      @apply z-[1];
+    }
+
+    &::before {
+      @apply absolute inset-0 rounded-[inherit] border border-transparent content-[""];
+      background: linear-gradient(to top left, var(--tw-gradient-stops))
+        border-box;
+      mask:
+        linear-gradient(#fff 0 0) padding-box,
+        linear-gradient(#fff 0 0);
+      -webkit-mask:
+        linear-gradient(#fff 0 0) padding-box,
+        linear-gradient(#fff 0 0);
+      -webkit-mask-composite: destination-out;
+      mask-composite: exclude;
+    }
+  }
+
+  .gradient-midnight-abyss {
+    @apply from-midnight to-abyss;
+  }
+
+  .gradient-abyss-sea {
+    @apply from-abyss to-sea;
+  }
+
+  .gradient-sea-sky {
+    @apply from-sea to-sky;
+  }
+
+  .gradient-sky-coral {
+    @apply from-sky to-coral;
+  }
+}

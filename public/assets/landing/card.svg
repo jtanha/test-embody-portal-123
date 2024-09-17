@@ -1,0 +1,17 @@
+<svg width="290" height="245" viewBox="0 0 290 245" fill="none" xmlns="http://www.w3.org/2000/svg">
+<defs>
+<linearGradient id="abyss-sea" gradientTransform="rotate(90)" gradientUnits="userSpaceOnUse">
+<stop offset="0%" stop-color="#3B86A4" />
+<stop offset="100%" stop-color="#21527C" />
+</linearGradient>
+<mask id="mask">
+<rect width="290" height="290" fill="white" />
+<circle cx="145" cy="1" r="56" fill="black" />
+<rect width="89" height="12" x="0" fill="black" />
+<rect width="89" height="20" x="0" rx="10" ry="10" fill="white" />
+<rect width="89" height="12" x="201" fill="black" />
+<rect width="89" height="20" x="201" rx="10" ry="10" fill="white" />
+</mask>
+</defs>
+<rect width="290" height="245" rx="10" ry="10" mask="url(#mask)" fill="url(#abyss-sea)" />
+</svg>

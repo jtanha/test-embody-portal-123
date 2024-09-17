@@ -1,0 +1,30 @@
+Activity Diagram
+├─Public:  // Landing & read-only
+│ ├─Introduction
+│ ├─Activities:  // each has a demo
+│ │ ├─Recent
+│ │ ├─Upcoming
+│ │ └─Expiring
+│ ├─News
+│ ├─Live Activities:  // Stream
+│ ├─Forum
+│ └─Support:
+│   ├─FAQ
+│   └─Token Support  // requires login
+├─Admin:
+│ ├─Manage Users:
+│ │ ├─List
+│ │ ├─Invite
+│ │ └─Remove
+│ └─Support:
+│   ├─Manage FAQ
+│   └─Token Support
+└─User:
+  ├─Download:
+  │ ├─Mobile app
+  │ └─Video player
+  ├─Clinical Theater
+  └─Activity archives: // status tag [finished on-going canceled...]
+    ├─Result
+    ├─Classroom statistics
+    └─Quiz statistics

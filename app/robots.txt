@@ -1,0 +1,10 @@
+User-Agent: *
+Disallow: /signin/
+Disallow: /signup/
+Disallow: /admin/
+Disallow: /dashboard/
+Disallow: /live/
+Allow: /
+
+
+Sitemap: https://embodyxr.ai/sitemap.xml

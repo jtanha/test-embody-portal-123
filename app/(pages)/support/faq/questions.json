@@ -1,0 +1,198 @@
+[
+  {
+    "category": "Virtual Reality",
+    "icon": "VRHeadset",
+    "questions": [
+      {
+        "id": 1,
+        "question": "How do I set up my VR headset?",
+        "link": "unknown"
+      },
+      {
+        "id": 2,
+        "question": "What VR platforms are supported?",
+        "link": "unknown"
+      },
+      {
+        "id": 3,
+        "question": "Can I use any VR headset with your courses?",
+        "link": "unknown"
+      },
+      {
+        "id": 4,
+        "question": "Are there specific system requirements for VR?",
+        "link": "unknown"
+      },
+      {
+        "id": 5,
+        "question": "How do I troubleshoot VR connectivity issues?",
+        "link": "unknown"
+      }
+    ]
+  },
+  {
+    "category": "Courses",
+    "icon": "Course",
+    "questions": [
+      {
+        "id": 6,
+        "question": "How do I enroll in a course?",
+        "link": "unknown"
+      },
+      {
+        "id": 7,
+        "question": "Are the courses self-paced or live?",
+        "link": "unknown"
+      },
+      {
+        "id": 8,
+        "question": "Can I preview a course before enrolling?",
+        "link": "unknown"
+      },
+      {
+        "id": 9,
+        "question": "What is the duration of each course?",
+        "link": "unknown"
+      },
+      {
+        "id": 10,
+        "question": "Are there any prerequisites for the courses?",
+        "link": "unknown"
+      }
+    ]
+  },
+  {
+    "category": "Dashboard",
+    "icon": "Dashboard",
+    "questions": [
+      {
+        "id": 11,
+        "question": "How do I navigate the dashboard?",
+        "link": "unknown"
+      },
+      {
+        "id": 12,
+        "question": "Where can I find my enrolled courses?",
+        "link": "unknown"
+      },
+      {
+        "id": 13,
+        "question": "How do I track my progress?",
+        "link": "unknown"
+      },
+      {
+        "id": 14,
+        "question": "Can I customize my dashboard layout?",
+        "link": "unknown"
+      },
+      {
+        "id": 15,
+        "question": "How do I access support from the dashboard?",
+        "link": "unknown"
+      }
+    ]
+  },
+  {
+    "category": "Live Sessions",
+    "icon": "Live",
+    "questions": [
+      {
+        "id": 16,
+        "question": "How do I join a live session?",
+        "link": "unknown"
+      },
+      {
+        "id": 17,
+        "question": "What if I miss a live session?",
+        "link": "unknown"
+      },
+      {
+        "id": 18,
+        "question": "Can I interact with instructors during live sessions?",
+        "link": "unknown"
+      },
+      {
+        "id": 19,
+        "question": "How are live sessions scheduled?",
+        "link": "unknown"
+      },
+      {
+        "id": 20,
+        "question": "Are live sessions recorded for later viewing?",
+        "link": "unknown"
+      }
+    ]
+  },
+  {
+    "category": "PC",
+    "icon": "PC",
+    "questions": [
+      {
+        "id": 21,
+        "question": "What are the system requirements for PC?",
+        "link": "unknown"
+      },
+      {
+        "id": 22,
+        "question": "Do I need special software to access courses on my PC?",
+        "link": "unknown"
+      },
+      {
+        "id": 23,
+        "question": "Can I use a Mac instead of a PC?",
+        "link": "unknown"
+      },
+      {
+        "id": 24,
+        "question": "How do I optimize my PC for VR courses?",
+        "link": "unknown"
+      },
+      {
+        "id": 25,
+        "question": "What should I do if I experience technical issues on my PC?",
+        "link": "unknown"
+      }
+    ]
+  },
+  {
+    "category": "Certificate",
+    "icon": "Certificate",
+    "questions": [
+      {
+        "id": 26,
+        "question": "How do I obtain my course certificate?",
+        "link": "obtain_course_certificate"
+      },
+      {
+        "id": 27,
+        "question": "Is the certificate recognized by employers?",
+        "link": "unknown"
+      },
+      {
+        "id": 28,
+        "question": "Can I download and print my certificate?",
+        "link": "unknown"
+      },
+      {
+        "id": 29,
+        "question": "What if my certificate details are incorrect?",
+        "link": "unknown"
+      },
+      {
+        "id": 30,
+        "question": "How long after completing a course will I receive my certificate?",
+        "link": "unknown"
+      },
+      {
+        "id": 32,
+        "question": "How long after completing a course will I receive my certificate?",
+        "link": "unknown"
+      },
+      {
+        "id": 33,
+        "question": "How long after completing a course will I receive my certificate?",
+        "link": "unknown"
+      }
+    ]
+  }
+]

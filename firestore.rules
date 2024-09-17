@@ -1,0 +1,35 @@
+service cloud.firestore {
+  match /databases/{database}/documents {
+    
+    // Ensure the user is authenticated
+    function isAuthenticated() {
+      return request.auth != null;
+    }
+
+    // Fetch the user's role from the Users collection
+    function getUserRole() {
+      return get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role;
+    }
+    
+    // Check if the user is an admin
+    function isAdmin() {
+      return isAuthenticated() && getUserRole() == 'admin';
+    }
+
+    // Allow admins to read and write all documents
+    match /{document=**} {
+      allow read, write: if isAdmin();
+    }
+    
+    // Only allow admins to add users
+    match /users/{userId} {
+    
+    	// Allow users with the role admin to do anything with the users collection
+      allow read, write, create, delete: if isAdmin();
+      
+      // Allow users to read their own data
+      allow read, create, write: if request.auth.uid == userId;
+    
+    }
+  }
+}

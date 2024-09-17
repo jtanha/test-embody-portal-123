@@ -1,0 +1,287 @@
+import CourseCard from "@/components/CourseCard";
+import ProgressBar from "@/components/ProgressBar";
+import Link from "next/link";
+
+import {
+  ChartConfig,
+  ChartContainer,
+  ChartLegend,
+  ChartLegendContent,
+  ChartTooltip,
+  ChartTooltipContent,
+} from "@/components/Chart";
+import DownloadIcon from "@/components/icons/DownloadIcon";
+import {
+  BonesIcon,
+  BrainIcon,
+  HeartIcon,
+  HexagonCellIcon,
+} from "@/components/icons/HealthIconSet";
+import { MacIcon, VRIcon, WindowsIcon } from "@/components/icons/PlatformIcon";
+import neon_xray from "@/public/assets/auth/neon-xray.jpg";
+import { ArrowLeft2, ArrowRight2 } from "iconsax-react";
+import { Bar, BarChart, CartesianGrid, XAxis, YAxis } from "recharts";
+
+const user = { first_name: "Amin" };
+
+const chartData = [
+  { month: "January", average: 37, progress: 27 },
+  { month: "February", average: 20, progress: 20 },
+  { month: "March", average: 61, progress: 11 },
+  { month: "April", average: 38, progress: 14 },
+  { month: "May", average: 17, progress: 8 },
+  { month: "June", average: 37, progress: 12 },
+  { month: "July", average: 15, progress: 8 },
+  { month: "August", average: 37, progress: 27 },
+  { month: "September", average: 20, progress: 16 },
+  { month: "October", average: 17, progress: 27 },
+  { month: "November", average: 11, progress: 9 },
+  { month: "December", average: 37, progress: 10 },
+];
+
+const chartConfig = {
+  average: {
+    label: "Industry Average",
+    color: "#21527C",
+  },
+  progress: {
+    label: "Your Progress",
+    color: "#9ACBEC",
+  },
+} satisfies ChartConfig;
+
+export default function DashboardPage() {
+  let data = {
+    message: "Applications returned successfully",
+    applications: {
+      windows: [
+        {
+          type: "windows",
+          version: "str",
+          timestamp: "",
+          link: "https://testfile.org/1.3GBiconpng",
+          fileName: "",
+        },
+      ],
+      mac: [
+        {
+          type: "mac",
+          version: "str",
+          timestamp: "",
+          link: "https://testfile.org/1.3GBiconpng",
+          fileName: "",
+        },
+      ],
+      simulation: [
+        {
+          type: "embody-simulation",
+          version: "str",
+          timestamp: "",
+          link: "https://testfile.org/1.3GBiconpng",
+          fileName: "",
+        },
+      ],
+      vr: [
+        {
+          type: "embody-vr",
+          version: "str",
+          timestamp: "",
+          link: "https://testfile.org/1.3GBiconpng",
+          fileName: "",
+        },
+      ],
+    },
+    api: "123541237812936",
+  };
+
+  const applications = data.applications;
+
+  return (
+    <main className="flex max-h-dvh w-full flex-col gap-6 overflow-y-scroll p-10">
+      <div className="flex gap-4.5">
+        <div className="flex grow flex-col items-start justify-between gap-4">
+          {/* Header */}
+          <section className="flex flex-col gap-0.5">
+            <h1 className="font-alexandria text-4xl font-bold">
+              Hello {user.first_name} 👋🏻
+            </h1>
+            <h2 className="text-xl text-[#85878d]">
+              Let&#39;s Learn something new today!
+            </h2>
+          </section>
+          {/* Continue courses */}
+          <section className="flex w-full flex-col gap-5">
+            {/* Header */}
+            <div className="flex justify-between">
+              <h3 className="font-bold">Continue Your Progress</h3>
+              {/* Move Left/Right */}
+              <div className="flex gap-4">
+                <button className="flex h-6 w-6 items-center justify-center rounded-full border border-[#9E9E9E]">
+                  <ArrowLeft2 size={12} />
+                </button>
+                <button className="flex h-6 w-6 items-center justify-center rounded-full border border-[#9E9E9E]">
+                  <ArrowRight2 size={12} />
+                </button>
+              </div>
+            </div>
+            <ul className="flex gap-6">
+              {[1, 2].map((k, index) => (
+                <CourseCard key={index} as="li">
+                  <CourseCard.Cover cover={neon_xray} alt="xray" />
+                  <div className="inline-flex gap-2.5">
+                    <CourseCard.Tag>Activity</CourseCard.Tag>
+                    <CourseCard.Tag>Program</CourseCard.Tag>
+                  </div>
+                  <CourseCard.Title>
+                    Postoperative Care and Complication Management
+                  </CourseCard.Title>
+                  <ProgressBar progress={30} />
+                  <CourseCard.Footer
+                    avatar={neon_xray}
+                    title="Dr.Emily Rodriguez"
+                    description="Clinical Professor"
+                  />
+                </CourseCard>
+              ))}
+            </ul>
+          </section>
+        </div>
+        {/* Downloads */}
+        <section className="flex flex-col gap-5 self-end rounded-lg bg-white p-4 pt-6 shadow-sm">
+          {/* Header */}
+          <h2 className="text-lg font-bold">Download Section</h2>
+          {/* Platforms */}
+          <ul className="flex flex-col gap-5">
+            {[
+              {
+                Icon: WindowsIcon,
+                platform: "Windows",
+                link: applications.windows[0].link,
+              },
+              {
+                Icon: VRIcon,
+                platform: "VR",
+                link: applications.vr[0].link,
+              },
+              {
+                Icon: VRIcon,
+                platform: "Simulation",
+                link: applications.simulation[0].link,
+              },
+              {
+                Icon: MacIcon,
+                platform: "Mac",
+                link: applications.mac[0].link,
+              },
+            ].map(({ Icon, platform, link }, index) => (
+              <li
+                key={index}
+                className="flex max-h-[66px] min-w-96 items-center justify-between gap-8 rounded-lg bg-sea p-7 drop-shadow-md"
+              >
+                <div className="inline-flex items-center gap-8">
+                  <Icon className="fill-white" />
+                  <span className="whitespace-nowrap font-medium text-fog">
+                    Download for {platform}
+                  </span>
+                </div>
+                <Link href={link}>
+                  <button className="flex h-10 w-10 items-center justify-center rounded-lg bg-coral drop-shadow-mild">
+                    <DownloadIcon className="h-6 w-6 fill-white" />
+                  </button>
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </section>
+      </div>
+      {/* Charts */}
+      <div className="flex h-full grow gap-2">
+        <section className="flex h-full grow flex-col gap-6 rounded-lg bg-white p-6 shadow-sm">
+          {/* Header */}
+          <div className="flex flex-col gap-1">
+            <h2 className="font-bold">Learning Activity</h2>
+            <h3 className="text-sm text-gray-500">
+              Track how your rating compares to your industry average.
+            </h3>
+          </div>
+          {/* Chart */}
+          <ChartContainer config={chartConfig} className="max-h-80">
+            <BarChart accessibilityLayer data={chartData}>
+              <ChartTooltip content={<ChartTooltipContent hideLabel />} />
+              <CartesianGrid
+                vertical={false}
+                strokeDashoffset={3.27}
+                strokeDasharray={7}
+                strokeLinecap="round"
+              />
+              <YAxis
+                tickLine={false}
+                axisLine={false}
+                tickMargin={16}
+                tickCount={5}
+              />
+              <XAxis
+                dataKey="month"
+                tickLine={false}
+                tickMargin={5}
+                axisLine={false}
+                tickFormatter={(value) => value.slice(0, 3)}
+              />
+              <ChartLegend
+                content={<ChartLegendContent />}
+                layout="horizontal"
+                verticalAlign="top"
+                align="right"
+                className="ps-5 [&>div>div]:size-3"
+              />
+              <Bar
+                dataKey="average"
+                stackId="hour"
+                fill="var(--color-average)"
+                radius={[0, 0, 8, 8]}
+              />
+              <Bar
+                dataKey="progress"
+                stackId="hour"
+                fill="var(--color-progress)"
+                radius={[8, 8, 0, 0]}
+              />
+            </BarChart>
+          </ChartContainer>
+        </section>
+        <section className="flex h-full min-w-80 flex-col gap-8 rounded-lg bg-white px-6 py-4 shadow-sm">
+          {/* Header */}
+          <h2 className="text-lg font-bold">My Courses</h2>
+          {/* Content */}
+          <div className="flex flex-col gap-4">
+            {[
+              { Icon: HeartIcon, object: "Cardiology", progress: 55 },
+              { Icon: BrainIcon, object: "Neurology", progress: 75 },
+              { Icon: HexagonCellIcon, object: "Oenology", progress: 70 },
+              { Icon: BonesIcon, object: "Orthopedics", progress: 90 },
+            ].map(({ Icon, object, progress }, index) => (
+              <div
+                key={index}
+                className="group flex h-fit w-full gap-4.5 rounded-lg p-4 odd:bg-[#FCF4F5] even:bg-[#F1F9FA]"
+              >
+                <div className="flex h-10 w-10 items-center justify-center rounded-full group-odd:bg-[#FAE6E7] group-even:bg-[#DBECF2]">
+                  <Icon className="h-5 w-5 group-odd:stroke-[#E58C93] group-even:stroke-[#3B86A4]" />
+                </div>
+                <div className="flex h-fit w-full flex-col justify-between gap-2">
+                  <div className="flex justify-between text-sm group-odd:text-coral group-even:text-abyss">
+                    <span className="font-medium">{object}</span>
+                    <span>{progress}%</span>
+                  </div>
+                  <ProgressBar
+                    progress={progress}
+                    className="group-odd:bg-[] group-odd:after:bg-coral group-even:after:bg-sea"
+                  />
+                </div>
+              </div>
+            ))}
+          </div>
+        </section>
+      </div>
+    </main>
+  );
+}
