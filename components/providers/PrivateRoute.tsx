@@ -4,12 +4,12 @@ import React from "react";
 import { AuthContext } from "./AuthProvider";
 import LoadingIcon from "../icons/LoadingIcon";
 import router from "next/router";
+import { usePathname } from "next/navigation";
 
 const PrivateRoute = ({ children }: Readonly<{
     children: React.ReactNode;
 }>) => {
     const { loading, user } = useContext(AuthContext)!;
-    const location = window.location.pathname
 
     if (loading) {
         return (

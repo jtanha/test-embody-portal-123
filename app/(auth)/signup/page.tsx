@@ -10,9 +10,9 @@ import HDivider from "@/components/HDivider";
 import ArrowIcon from "@/components/icons/ArrowIcon";
 import vr_man from "@/public/assets/auth/vr-man.jpg";
 
-import { signupX } from '@/app/actions/auth'
 import { useContext } from "react";
 import { AuthContext } from "@/components/providers/AuthProvider";
+import { signup } from "@/app/actions/auth";
 
 export default function SignUn() {
   const authContext = useContext(AuthContext);
@@ -36,7 +36,7 @@ export default function SignUn() {
             Create your account
           </h2>
           {authContext&&(
-          <form action={signupX(authContext)} className="flex flex-col gap-6">
+          <form action={signup} className="flex flex-col gap-6">
             <div className="flex flex-col gap-4">
               {/* Full Name & */}
               <div id="fullName" className="flex grow items-end gap-4">

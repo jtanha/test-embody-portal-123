@@ -156,7 +156,7 @@ export default function CourseResultsPage() {
                 height="216.234"
                 rx="8.17989"
                 stroke="#E5E7E9"
-                stroke-width="0.711295"
+                strokeWidth="0.711295"
               />
               <path
                 d="M145.705 135.193C147.584 136.374 150.078 135.829 151.141 133.881C155.202 126.434 157.47 118.142 157.743 109.653C158.058 99.8304 155.691 90.1052 150.888 81.497C146.086 72.8888 139.026 65.7146 130.449 60.7268C121.872 55.739 112.093 53.1213 102.138 53.1482C92.1831 53.175 82.419 55.8455 73.8694 60.8795C65.3198 65.9135 58.2997 73.1256 53.5452 81.7596C48.7908 90.3936 46.4771 100.131 46.8469 109.952C47.1665 118.44 49.4805 126.72 53.5833 134.145C54.6565 136.087 57.1532 136.618 59.0258 135.427C60.9298 134.216 61.4609 131.69 60.3987 129.7C57.1006 123.519 55.2397 116.67 54.9756 109.654C54.66 101.273 56.6345 92.9629 60.6919 85.5948C64.7492 78.2266 70.7401 72.0719 78.0362 67.7759C85.3323 63.48 93.6649 61.2011 102.16 61.1781C110.656 61.1552 119.001 63.3891 126.32 67.6457C133.64 71.9022 139.665 78.0245 143.763 85.3706C147.861 92.7168 149.882 101.016 149.613 109.398C149.387 116.415 147.564 123.274 144.301 129.473C143.249 131.47 143.794 133.993 145.705 135.193Z"
@@ -185,92 +185,92 @@ export default function CourseResultsPage() {
               <path
                 d="M89.9082 67.9087L91.2704 71.8261"
                 stroke="#D9D9D9"
-                stroke-width="0.711295"
-                stroke-linecap="square"
+                strokeWidth="0.711295"
+                strokeLinecap="square"
               />
               <path
                 d="M103.355 66.3071V69.8636"
                 stroke="#D9D9D9"
-                stroke-width="0.711295"
-                stroke-linecap="square"
+                strokeWidth="0.711295"
+                strokeLinecap="square"
               />
               <path
                 d="M117.227 68.0854L115.449 71.2863"
                 stroke="#D9D9D9"
-                stroke-width="0.711295"
-                stroke-linecap="square"
+                strokeWidth="0.711295"
+                strokeLinecap="square"
               />
               <path
                 d="M128.962 74.1313L126.828 76.9765"
                 stroke="#D9D9D9"
-                stroke-width="0.711295"
-                stroke-linecap="square"
+                strokeWidth="0.711295"
+                strokeLinecap="square"
               />
               <path
                 d="M138.566 83.7339L135.365 86.2234"
                 stroke="#D9D9D9"
-                stroke-width="0.711295"
-                stroke-linecap="square"
+                strokeWidth="0.711295"
+                strokeLinecap="square"
               />
               <path
                 d="M144.967 95.4702L141.41 97.2485"
                 stroke="#D9D9D9"
-                stroke-width="0.711295"
-                stroke-linecap="square"
+                strokeWidth="0.711295"
+                strokeLinecap="square"
               />
               <path
                 d="M146.746 108.985H143.189"
                 stroke="#D9D9D9"
-                stroke-width="0.711295"
-                stroke-linecap="square"
+                strokeWidth="0.711295"
+                strokeLinecap="square"
               />
               <path
                 d="M144.256 122.144L141.055 121.077"
                 stroke="#D9D9D9"
-                stroke-width="0.711295"
-                stroke-linecap="square"
+                strokeWidth="0.711295"
+                strokeLinecap="square"
               />
               <path
                 d="M139.277 133.88C138.992 133.88 137.025 132.22 136.076 131.391"
                 stroke="#D9D9D9"
-                stroke-width="0.711295"
-                stroke-linecap="square"
+                strokeWidth="0.711295"
+                strokeLinecap="square"
               />
               <path
                 d="M67.4355 133.524L70.6364 131.746"
                 stroke="#D9D9D9"
-                stroke-width="0.711295"
-                stroke-linecap="square"
+                strokeWidth="0.711295"
+                strokeLinecap="square"
               />
               <path
                 d="M61.3906 122.144L65.3027 120.721"
                 stroke="#D9D9D9"
-                stroke-width="0.711295"
-                stroke-linecap="square"
+                strokeWidth="0.711295"
+                strokeLinecap="square"
               />
               <path
                 d="M59.9668 108.985H63.8789"
                 stroke="#D9D9D9"
-                stroke-width="0.711295"
-                stroke-linecap="square"
+                strokeWidth="0.711295"
+                strokeLinecap="square"
               />
               <path
                 d="M61.7461 95.8257L66.0139 96.537"
                 stroke="#D9D9D9"
-                stroke-width="0.711295"
-                stroke-linecap="square"
+                strokeWidth="0.711295"
+                strokeLinecap="square"
               />
               <path
                 d="M68.1465 83.7339L71.3473 86.2234"
                 stroke="#D9D9D9"
-                stroke-width="0.711295"
-                stroke-linecap="square"
+                strokeWidth="0.711295"
+                strokeLinecap="square"
               />
               <path
                 d="M77.75 74.1313L80.2395 77.3322"
                 stroke="#D9D9D9"
-                stroke-width="0.711295"
-                stroke-linecap="square"
+                strokeWidth="0.711295"
+                strokeLinecap="square"
               />
               <path
                 d="M145.275 105.656L115.223 124.895L111.001 115.583L145.275 105.656Z"
@@ -293,8 +293,8 @@ export default function CourseResultsPage() {
                   y2="120.239"
                   gradientUnits="userSpaceOnUse"
                 >
-                  <stop stop-color="#21527C" />
-                  <stop offset="1" stop-color="#21527C" stop-opacity="0.09" />
+                  <stop stopColor="#21527C" />
+                  <stop offset="1" stopColor="#21527C" stop-opacity="0.09" />
                 </linearGradient>
               </defs>
             </svg>

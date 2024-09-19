@@ -1,6 +1,6 @@
-"user server";
+// "user server";
 
-export default async function getCourses() {
-  const accessToken = await ;
-  return result;
-}
+// export default async function getCourses() {
+//   const accessToken = await ;
+//   return result;
+// }

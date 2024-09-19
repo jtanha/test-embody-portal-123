@@ -19,8 +19,6 @@ export async function signup(formData: FormData) {
             password: formData.get('password'),
             confirmPassword: formData.get('confirmPassword'),
         })
-        console.log(validatedFields.success);
-        console.log(validatedFields.data);
 
         if (validatedFields.success) {
 
@@ -64,7 +62,6 @@ export function signinX(authContext: AuthSessionType) {
             })
 
             if (validatedFields.success) {
-                console.log('Signing in with email and password...');
                 const userCred = await authContext.loginUser(validatedFields.data.email, validatedFields.data.password)
 
                 const user = await (new User({ uid: userCred.user.uid, email: userCred.user.email })).getInstance();

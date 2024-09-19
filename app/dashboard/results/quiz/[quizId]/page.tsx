@@ -1,4 +1,3 @@
-"use client";
 
 import { cn } from "@/lib/utils";
 
@@ -65,7 +64,6 @@ export default function QuizResultsPage() {
               <td>{row.time}</td>
               <td>{row.answer}</td>
               <td>{row.correct}</td>
-              {/* {console.log(row[-1], row[-2])} */}
               <td className="flex justify-center">
                 <div
                   data-correct={row.answer === row.correct}

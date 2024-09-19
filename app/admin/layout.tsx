@@ -28,7 +28,6 @@ export default function ADminDashboardLayout({
 
   const handleLogout = async () => {
     await logOut()
-    console.log(user);
 
     window.location.pathname = "/signin"
   }

@@ -1,3 +1,5 @@
+"use client"
+
 import CourseCard from "@/components/CourseCard";
 import ProgressBar from "@/components/ProgressBar";
 import Link from "next/link";

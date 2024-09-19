@@ -1,4 +1,4 @@
-"use client";
+"use client"
 
 import { CertificateIcon } from "@/components/icons/CertificateIcon";
 import DownloadIcon from "@/components/icons/DownloadIcon";
@@ -10,7 +10,7 @@ import wave_1 from "@/public/assets/dashboard/wave-1.svg";
 import { Book1, LogoutCurve, Menu, Note, ProfileCircle } from "iconsax-react";
 import Image from "next/image";
 import Link from "next/link";
-import { usePathname } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import { useContext } from "react";
 
 export default function DashboardLayout({
@@ -19,14 +19,14 @@ export default function DashboardLayout({
   children: React.ReactNode;
 }>) {
   const pathname = usePathname();
+  const route = useRouter()
 
   const {logOut, user} = useContext(AuthContext)!;
 
   const handleLogout = async () => {
     await logOut()
-    console.log(user);
     
-    window.location.pathname = "/signin"
+    route.push("/signin");
   }
 
   return (

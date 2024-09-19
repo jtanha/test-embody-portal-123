@@ -53,8 +53,8 @@ export default function QuizResultsPage() {
                   y2="84"
                   gradientUnits="userSpaceOnUse"
                 >
-                  <stop stop-color="#9ACBEC" stop-opacity="0.4" />
-                  <stop offset="1" stop-color="#9ACBEC" stop-opacity="0.1" />
+                  <stop stopColor="#9ACBEC" stop-opacity="0.4" />
+                  <stop offset="1" stopColor="#9ACBEC" stop-opacity="0.1" />
                 </linearGradient>
               </defs>
             </svg>
