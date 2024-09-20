@@ -5,14 +5,13 @@ import { connectFirestoreEmulator, getFirestore } from "firebase/firestore";
 import { connectStorageEmulator, getStorage } from "firebase/storage";
 
 const firebaseConfig = {
-  apiKey: "AIzaSyCLf_EJd0U3lu9Lw2Hb_CmWdgOrPrLPJbk",
-  authDomain: "embodyxr-7d310.firebaseapp.com",
-  databaseURL: "https://embodyxr-7d310-default-rtdb.firebaseio.com",
-  projectId: "embodyxr-7d310",
-  storageBucket: "embodyxr-7d310.appspot.com",
-  messagingSenderId: "249068384926",
-  appId: "1:249068384926:web:80f464f61143d28645018f",
-  measurementId: "G-9S5CT6J6ZN"
+  apiKey: "AIzaSyBcMvxPVDypiJicfcrokYuwPsuiZlRkkGo",
+  authDomain: "embodyxruniversity.firebaseapp.com",
+  projectId: "embodyxruniversity",
+  storageBucket: "embodyxruniversity.appspot.com",
+  messagingSenderId: "214153620784",
+  appId: "1:214153620784:web:6d2c4cc8eb8c0b44faacf5",
+  measurementId: "G-LRXF2XYG4P"
 };
 
 const app = firebase.initializeApp(firebaseConfig);

@@ -3,13 +3,16 @@ import { useContext } from "react";
 import React from "react";
 import { AuthContext } from "./AuthProvider";
 import LoadingIcon from "../icons/LoadingIcon";
-import router from "next/router";
-import { usePathname } from "next/navigation";
+import { useRouter } from "next/navigation";
 
 const PrivateRoute = ({ children }: Readonly<{
     children: React.ReactNode;
 }>) => {
     const { loading, user } = useContext(AuthContext)!;
+    const router = useRouter()
+
+    console.log(user);
+    
 
     if (loading) {
         return (
