@@ -47,11 +47,11 @@ export default function Page() {
   });
 
   return (
-    <main className="flex flex-col gap-10 px-4 py-12 md:px-8 md:py-11 lg:px-48 lg:py-14 xl:px-56 xl:py-16">
+    <main className="flex flex-col gap-10 px-4 py-12 md:px-8 md:py-11 lg:px-24 lg:py-14 xl:px-56 xl:py-16">
       {/* Filter */}
-      <div className="grid flex-wrap gap-y-6 md:flex md:gap-x-19 md:gap-y-6 xl:gap-x-16 xl:gap-y-8">
+      <div className="flex flex-wrap justify-between gap-y-6 md:gap-x-19 md:gap-y-6 xl:gap-x-16 xl:gap-y-8">
         {/* Search */}
-        <div className="border-gradient-to-t gradient-abyss-sea flex h-12 grow items-center gap-3 rounded-2xl bg-white px-4 py-3">
+        <div className="border-gradient-to-t gradient-abyss-sea flex h-12 w-full grow items-center gap-3 rounded-2xl bg-white px-4 py-3 md:w-auto">
           <SearchIcon className="h-6 w-6" />
           <input
             type="text"
@@ -151,7 +151,7 @@ export default function Page() {
               )
             )}
           </div>
-          <p className="text whitespace-nowrap text-left text-sm text-gray-700">
+          <p className="text hidden whitespace-nowrap text-left text-sm text-gray-700 md:block">
             <span className="font-medium text-midnight">3,145,684</span> results
             find for “ui/ux design”
           </p>
@@ -159,22 +159,36 @@ export default function Page() {
       </div>
 
       {/* Courses */}
-      <div className="flex gap-6">
-        <div className="h-fit grow grid-cols-[repeat(auto-fill,minmax(312px,1fr))] content-start justify-start gap-6 md:grid">
+      <div className="flex gap-4 px-9 md:px-0 xl:gap-6">
+        <div className="h-fit grow grid-cols-[repeat(auto-fill,minmax(312px,1fr))] content-start justify-start md:grid md:gap-14 xl:gap-6">
           {[1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12].map((i) => (
             <Link
               href={`/courses/${i}`}
               key={i}
-              className="flex h-[388px] grow flex-col divide-y divide-gray-200 overflow-hidden rounded-2xl border border-gray-200 bg-white"
+              className="flex h-[370px] grow flex-col divide-y divide-gray-200 overflow-hidden rounded-2xl border border-gray-200 bg-white md:h-[388px]"
             >
               <div className="relative grow">
                 <Image
                   src="/assets/auth/vr-man.jpg"
                   alt="alt"
                   fill
-                  className="top-0 object-cover"
+                  objectFit="contain"
+                  className="top-0 w-full"
                 />
               </div>
+              {/* <div
+                className="relative w-full"
+                style={{ paddingBottom: "56.25%" }}
+              >
+                <Image
+                  src="/assets/auth/vr-man.jpg"
+                  alt="alt"
+                  layout="fill" // Fills the parent container while maintaining the aspect ratio
+                  objectFit="contain" // Makes sure the image covers the container
+                  className="object-cover"
+                />
+              </div> */}
+
               <div className="flex flex-col gap-2 px-4.5 py-3.5">
                 <div className="flex h-6 w-full items-center justify-between text-center">
                   {/* Tags */}
