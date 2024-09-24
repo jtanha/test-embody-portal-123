@@ -61,13 +61,13 @@ export default function Page() {
         </div>
 
         {/* Sort by */}
-        <div className="flex h-12 items-center gap-6 text-gray-700">
+        <div className="flex h-12 items-center gap-4 text-gray-700 xl:gap-6">
           <span className="text-sm">Sort by:</span>
           <div className="relative text-left">
             <button
               type="button"
               onClick={toggleDropDown}
-              className="border-gradient-to-t gradient-abyss-sea relative inline-flex w-50 items-center justify-between rounded-2xl px-4 py-3 text-gray-700 shadow-sm focus:outline-none"
+              className="border-gradient-to-t gradient-abyss-sea relative inline-flex w-28 items-center justify-between rounded-2xl px-4 py-3 text-gray-700 shadow-sm focus:outline-none md:w-50"
               aria-haspopup="listbox"
               aria-expanded="true"
               aria-labelledby="listbox-label"
