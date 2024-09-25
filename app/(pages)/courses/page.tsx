@@ -1,7 +1,7 @@
 "use client";
 
 import { cn } from "@/lib/utils";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 
 import Image from "next/image";
 
@@ -45,6 +45,13 @@ export default function Page() {
     paid: true,
     free: true,
   });
+
+  useEffect(() => {
+    const setCourses = () => {
+      
+    }
+    setCourses();
+  }, [])
 
   return (
     <main className="flex flex-col gap-10 px-56 py-16">
