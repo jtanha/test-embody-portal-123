@@ -23,7 +23,6 @@ const nav_links: Record<string, { name: string; link: string }> = {
 type HeaderProps = React.HTMLAttributes<HTMLHeadingElement>;
 
 export default function Header({ className }: HeaderProps) {
-
   const { user, logOut } = useContext(AuthContext)!;
 
   const [isLoggedIn, setLoggedIn] = useState(false);
@@ -35,15 +34,15 @@ export default function Header({ className }: HeaderProps) {
 
       logOut();
     }
-  }
+  };
 
   useEffect(() => {
     if (user !== null) {
-      setLoggedIn(true)
+      setLoggedIn(true);
     } else {
-      setLoggedIn(false)
+      setLoggedIn(false);
     }
-  }, [user])
+  }, [user]);
 
   return (
     <header
@@ -91,11 +90,8 @@ export default function Header({ className }: HeaderProps) {
         )}
         {isLoggedIn ? (
           <div onClick={lo}>
-            <Button className="gradient-sky-coral py-4">
-              Log Out
-            </Button>
+            <Button className="gradient-sky-coral py-4">Log Out</Button>
           </div>
-
         ) : (
           <Link href="/signup">
             <Button className="gradient-sky-coral w-[107px] py-4">
@@ -103,7 +99,6 @@ export default function Header({ className }: HeaderProps) {
             </Button>
           </Link>
         )}
-
       </div>
     </header>
   );

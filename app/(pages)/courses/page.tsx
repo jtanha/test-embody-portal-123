@@ -54,9 +54,9 @@ export default function Page() {
   }, [])
 
   return (
-    <main className="flex flex-col gap-10 px-56 py-16">
+    <main className="flex flex-col gap-10 px-4 py-12 md:px-8 md:py-11 lg:px-48 lg:py-14 xl:px-56 xl:py-16">
       {/* Filter */}
-      <div className="flex flex-wrap gap-x-16 gap-y-8">
+      <div className="grid flex-wrap gap-y-6 md:flex md:gap-x-19 md:gap-y-6 xl:gap-x-16 xl:gap-y-8">
         {/* Search */}
         <div className="border-gradient-to-t gradient-abyss-sea flex h-12 grow items-center gap-3 rounded-2xl bg-white px-4 py-3">
           <SearchIcon className="h-6 w-6" />
@@ -68,13 +68,13 @@ export default function Page() {
         </div>
 
         {/* Sort by */}
-        <div className="flex h-12 items-center gap-6 text-gray-700">
+        <div className="flex h-12 items-center gap-4 text-gray-700 xl:gap-6">
           <span className="text-sm">Sort by:</span>
           <div className="relative text-left">
             <button
               type="button"
               onClick={toggleDropDown}
-              className="border-gradient-to-t gradient-abyss-sea relative inline-flex w-50 items-center justify-between rounded-2xl px-4 py-3 text-gray-700 shadow-sm focus:outline-none"
+              className="border-gradient-to-t gradient-abyss-sea relative inline-flex w-28 items-center justify-between rounded-2xl px-4 py-3 text-gray-700 shadow-sm focus:outline-none md:w-50"
               aria-haspopup="listbox"
               aria-expanded="true"
               aria-labelledby="listbox-label"
