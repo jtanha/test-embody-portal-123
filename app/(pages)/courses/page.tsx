@@ -172,22 +172,9 @@ export default function Page() {
                   src="/assets/auth/vr-man.jpg"
                   alt="alt"
                   fill
-                  objectFit="contain"
-                  className="top-0 w-full"
+                  className="top-0 object-cover"
                 />
               </div>
-              {/* <div
-                className="relative w-full"
-                style={{ paddingBottom: "56.25%" }}
-              >
-                <Image
-                  src="/assets/auth/vr-man.jpg"
-                  alt="alt"
-                  layout="fill" // Fills the parent container while maintaining the aspect ratio
-                  objectFit="contain" // Makes sure the image covers the container
-                  className="object-cover"
-                />
-              </div> */}
 
               <div className="flex flex-col gap-2 px-4.5 py-3.5">
                 <div className="flex h-6 w-full items-center justify-between text-center">
