@@ -1,8 +1,19 @@
-import {Request, Response} from "express";
-import {getFirestore} from "firebase-admin/firestore";
 
-export const apikeyRotationCheck =
-async (request: Request, response: Response) => {
+import { Request, Response } from "express";
+import { getFirestore } from "firebase-admin/firestore";
+import { onRequest } from "firebase-functions/v2/https";
+import { initializeApp } from "firebase-admin/app";
+
+initializeApp();
+
+export const apikeyRotationCheck = onRequest({ cors: true }, async (request: Request, response: Response) => {
+
+  if (request.method != "POST") {
+    throw new Error("Only POST requests are allowed");
+  }
+
+  console.log(request.body);
+  
   const apikey = request.body.apikey;
 
   if (apikey === undefined) {
@@ -21,7 +32,7 @@ async (request: Request, response: Response) => {
     await getFirestore()
       .collection("apikeys")
       .doc("current")
-      .set({apikey: apikey});
+      .set({ apikey: apikey });
 
     // return the new API key in the response
     response.json({
@@ -35,4 +46,4 @@ async (request: Request, response: Response) => {
       code: 2,
     });
   }
-};
+});
