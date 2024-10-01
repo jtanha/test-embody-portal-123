@@ -9,7 +9,7 @@ import Button from "@/components/Button";
 import Logo from "@/components/Logo";
 
 import avatar from "@/public/assets/avatars/jamal.png";
-import { AuthContext } from "./providers/AuthProvider";
+import { signOut, useSession } from "next-auth/react";
 
 const nav_links: Record<string, { name: string; link: string }> = {
   home: { name: "Home", link: "/" },
@@ -23,7 +23,7 @@ const nav_links: Record<string, { name: string; link: string }> = {
 type HeaderProps = React.HTMLAttributes<HTMLHeadingElement>;
 
 export default function Header({ className }: HeaderProps) {
-  const { user, logOut } = useContext(AuthContext)!;
+  const session = useSession()
 
   const [isLoggedIn, setLoggedIn] = useState(false);
 
@@ -31,18 +31,17 @@ export default function Header({ className }: HeaderProps) {
     console.log("trying");
     if (isLoggedIn) {
       console.log("trying to logout");
-
-      logOut();
+      signOut();
     }
   };
 
   useEffect(() => {
-    if (user !== null) {
+    if (session.status == "authenticated") {
       setLoggedIn(true);
     } else {
       setLoggedIn(false);
     }
-  }, [user]);
+  }, [session]);
 
   return (
     <header

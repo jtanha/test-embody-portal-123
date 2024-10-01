@@ -1,7 +1,7 @@
 export interface ProgramModel {
     activities: string[],
     program_info: {
-        audiance: string,
+        audience: string,
         courseDifficulty: string,
         description: string,
         instructor: string,

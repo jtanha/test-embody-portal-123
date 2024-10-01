@@ -2,8 +2,10 @@
 
 import User, { Roles } from "@/components/models/UserModel";
 import { AuthSessionType } from "@/components/providers/AuthProvider";
+import { customFetch } from "@/components/providers/customFetch";
 import { auth } from "@/firebase";
 import { SigninFormSchema, SignupFormSchema } from "@/lib/definitions";
+import { AxiosResponse } from "axios";
 import { createUserWithEmailAndPassword, signInWithEmailAndPassword } from "firebase/auth";
 
 export async function anonymousSignup(formData: FormData) {
@@ -31,6 +33,18 @@ export async function anonymousSignup(formData: FormData) {
             user.name.first = validatedFields.data.firstName;
             user.name.last = validatedFields.data.lastName;
             user.role = Roles.user;
+            
+
+            // Create the data in The embody Portal
+            const portalResponse = await customFetch("/user", {
+                firstName: user.name.first,
+                lastName: user.name.last,
+                email: user.email,
+                role: user.role,
+                password: validatedFields.data.password,
+            })
+            
+            user.cmeId = portalResponse.uid
 
             await user.create();
 

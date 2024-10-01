@@ -10,8 +10,6 @@ import HDivider from "@/components/HDivider";
 import ArrowIcon from "@/components/icons/ArrowIcon";
 import vr_man from "@/public/assets/auth/vr-man.jpg";
 
-import { useContext } from "react";
-import { AuthContext } from "@/components/providers/AuthProvider";
 import { anonymousSignup } from "@/app/actions/auth";
 import { useRouter } from "next/navigation";
 
@@ -43,7 +41,7 @@ export default function SignUp() {
               async (formData: FormData) => {
                 const isSignedUp = await anonymousSignup(formData);
                 if (isSignedUp) {
-                  router.push("/dashboard");
+                  router.push("/signin");
                 }
               }
             } className="flex flex-col gap-6">

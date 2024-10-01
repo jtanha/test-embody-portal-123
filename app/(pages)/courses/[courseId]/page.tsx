@@ -21,21 +21,75 @@ import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuSepara
 import Button from "@/components/Button";
 import { EnvelopeIcon, LinkedInIcon, WhatsappIcon } from "@/components/icons/SocialIcons";
 import { headers } from "next/headers";
-import { useFetch } from "@/components/providers/useFetch";
 import { ProgramModel } from "@/components/models/ProgramModel";
-import { redirect } from 'next/navigation'
+import { auth, signIn } from "@/auth";
+import { redirect } from "next/navigation";
+import { customFetch } from "@/components/providers/customFetch";
+
+export interface UserParticipate {
+  userId?: string;
+  programName: string | null;
+  activityName?: string;
+}
+
+export default async function ProgramDetailPage({ params }: { params: { courseId: string } }) {
+
+  const headersList = headers()
+
+  let programName = ""
+  let activityName = ""
+
+  const programAndActivityName = params.courseId;
+
+  if (programAndActivityName && programAndActivityName.match("~")) {
+    programName = programAndActivityName.split("~")[0].toLowerCase();
+    activityName = programAndActivityName.split("~")[1].toLowerCase();
+  } else if (programAndActivityName) {
+    programName = programAndActivityName.toLowerCase();
+  }
+
+  let body: UserParticipate = {
+    programName: programName,
+  }
+
+  const session = await auth()
+
+  if (session != null) {
+    body.userId = session.user.id
+    console.log(session.user.id);
+  }
+
+  if (activityName != "") {
+    body.activityName = activityName
+  }
+  else {
+    body.activityName = "All"; // Set default if activityName is empty
+  }
+
+  const handleT = async () => {
+    "use server"
+    if (body.userId != undefined && body.programName != undefined && body.activityName != undefined) {
+      await customFetch("/participate", body)
+      redirect("/courses/" + programAndActivityName)
+    } else {
+      console.log("Something was undefined!");
+    }
+  }
 
 
-export default async function ProgramDetailPage() {
+  // Check if is enrolled
+  let enrollmentStatus = false
+  if (body.userId != undefined && body.programName != undefined && body.activityName != undefined) {
+    const response = await customFetch("/user/enrollment-status", body) as any
+    if (response.exist) {
+      enrollmentStatus = true
+    }
+  } else {
+    console.log("Something was undefined when trying to get enrollment status!");
+  }
 
-  const headersList = headers();
-  const referer = headersList.get('referer'); 
-  const url = new URL(referer || '');
-  const programName = url.pathname.split("/")[2].toLowerCase();  
-  
-  const response = await useFetch(`/programs?programId=${programName}`)
+  const response = await customFetch(`/programs?programId=${programName}`)
   const program = response.program as ProgramModel
-  console.log(program);
 
   return (
     <main className="flex gap-6 px-40 py-16">
@@ -843,7 +897,7 @@ export default async function ProgramDetailPage() {
           <div className="flex items-center justify-between text-2xl">
             <div>${program.program_info.price}
               {/* <del className="text-[#6E7485]">$26.00</del> */}
-              </div>
+            </div>
             <div className="text-[#21527C] text-sm bg-[#9ACBEC4D] bg-opacity-30 px-3 py-2">56% OFF</div>
           </div>
           <div className="text-[#3B86A4] flex space-x-2 items-center">
@@ -906,43 +960,55 @@ export default async function ProgramDetailPage() {
         </div>
 
         {/* Enroll Section */}
-        <div className="p-6 space-y-4 flex flex-col items-center">
-          <DropdownMenu>
-            <DropdownMenuTrigger className="flex gap-4 rounded-lg bg-sea px-4 py-2.5 cursor-pointer text-white drop-shadow-md">
-              <svg width="20" height="21" viewBox="0 0 20 21" fill="white" xmlns="http://www.w3.org/2000/svg">
-                <path d="M9.99 0.5C4.47 0.5 0 4.98 0 10.5C0 16.02 4.47 20.5 9.99 20.5C15.52 20.5 20 16.02 20 10.5C20 4.98 15.52 0.5 9.99 0.5ZM16.92 6.5H13.97C13.657 5.26146 13.1936 4.0659 12.59 2.94C14.4141 3.568 15.9512 4.83172 16.92 6.5ZM10 2.54C10.83 3.74 11.48 5.07 11.91 6.5H8.09C8.52 5.07 9.17 3.74 10 2.54ZM2.26 12.5C2.1 11.86 2 11.19 2 10.5C2 9.81 2.1 9.14 2.26 8.5H5.64C5.56 9.16 5.5 9.82 5.5 10.5C5.5 11.18 5.56 11.84 5.64 12.5H2.26ZM3.08 14.5H6.03C6.35 15.75 6.81 16.95 7.41 18.06C5.58397 17.4354 4.04583 16.1708 3.08 14.5ZM6.03 6.5H3.08C4.04583 4.82918 5.58397 3.56457 7.41 2.94C6.80643 4.0659 6.34298 5.26146 6.03 6.5ZM10 18.46C9.17 17.26 8.52 15.93 8.09 14.5H11.91C11.48 15.93 10.83 17.26 10 18.46ZM12.34 12.5H7.66C7.57 11.84 7.5 11.18 7.5 10.5C7.5 9.82 7.57 9.15 7.66 8.5H12.34C12.43 9.15 12.5 9.82 12.5 10.5C12.5 11.18 12.43 11.84 12.34 12.5ZM12.59 18.06C13.19 16.95 13.65 15.75 13.97 14.5H16.92C15.9512 16.1683 14.4141 17.432 12.59 18.06ZM14.36 12.5C14.44 11.84 14.5 11.18 14.5 10.5C14.5 9.82 14.44 9.16 14.36 8.5H17.74C17.9 9.14 18 9.81 18 10.5C18 11.19 17.9 11.86 17.74 12.5H14.36Z" fill="white" />
-              </svg>
-              <span>Select Language</span>
-              <ChevronIcon className="h-6 w-6 transition-transform group-data-[state=open]:rotate-180 stroke-white" />
-            </DropdownMenuTrigger>
 
-            <DropdownMenuContent className="font-midnight mt-2 w-36 rounded-lg border bg-white shadow-md">
-              <DropdownMenuItem className="px-3 py-2">
-                Newest
-              </DropdownMenuItem>
-              <DropdownMenuItem className="px-3 py-2">
-                Oldest
-              </DropdownMenuItem>
-              <DropdownMenuSeparator className="h-px bg-[#E9ECEF]" />
-              <DropdownMenuItem className="px-3 py-2">
-                Program
-              </DropdownMenuItem>
-              <DropdownMenuItem className="px-3 py-2">
-                Activity
-              </DropdownMenuItem>
-            </DropdownMenuContent>
-          </DropdownMenu>
-          <Button className="drop-shadow-mild bg-abyss py-3 w-full h-14 text-lg font-semibold rounded-2xl">
-            Sign up Now!
-          </Button>
-          <Button className="rounded-full border border-stone-300 text-stone-800 font-semibold px-11 py-4">
-            Gift Course
-          </Button>
-          <p className="text-stone-700">
-            <span className="font-semibold">Note: </span>
-            Sign In and You will be directed to payment section!
-          </p>
-        </div>
+
+        {/* Check if the user is enrolled in the course */}
+        {!enrollmentStatus ? (
+          <div className="p-6 space-y-4 flex flex-col items-center">
+            <DropdownMenu>
+              <DropdownMenuTrigger className="flex gap-4 rounded-lg bg-sea px-4 py-2.5 cursor-pointer text-white drop-shadow-md">
+                <svg width="20" height="21" viewBox="0 0 20 21" fill="white" xmlns="http://www.w3.org/2000/svg">
+                  <path d="M9.99 0.5C4.47 0.5 0 4.98 0 10.5C0 16.02 4.47 20.5 9.99 20.5C15.52 20.5 20 16.02 20 10.5C20 4.98 15.52 0.5 9.99 0.5ZM16.92 6.5H13.97C13.657 5.26146 13.1936 4.0659 12.59 2.94C14.4141 3.568 15.9512 4.83172 16.92 6.5ZM10 2.54C10.83 3.74 11.48 5.07 11.91 6.5H8.09C8.52 5.07 9.17 3.74 10 2.54ZM2.26 12.5C2.1 11.86 2 11.19 2 10.5C2 9.81 2.1 9.14 2.26 8.5H5.64C5.56 9.16 5.5 9.82 5.5 10.5C5.5 11.18 5.56 11.84 5.64 12.5H2.26ZM3.08 14.5H6.03C6.35 15.75 6.81 16.95 7.41 18.06C5.58397 17.4354 4.04583 16.1708 3.08 14.5ZM6.03 6.5H3.08C4.04583 4.82918 5.58397 3.56457 7.41 2.94C6.80643 4.0659 6.34298 5.26146 6.03 6.5ZM10 18.46C9.17 17.26 8.52 15.93 8.09 14.5H11.91C11.48 15.93 10.83 17.26 10 18.46ZM12.34 12.5H7.66C7.57 11.84 7.5 11.18 7.5 10.5C7.5 9.82 7.57 9.15 7.66 8.5H12.34C12.43 9.15 12.5 9.82 12.5 10.5C12.5 11.18 12.43 11.84 12.34 12.5ZM12.59 18.06C13.19 16.95 13.65 15.75 13.97 14.5H16.92C15.9512 16.1683 14.4141 17.432 12.59 18.06ZM14.36 12.5C14.44 11.84 14.5 11.18 14.5 10.5C14.5 9.82 14.44 9.16 14.36 8.5H17.74C17.9 9.14 18 9.81 18 10.5C18 11.19 17.9 11.86 17.74 12.5H14.36Z" fill="white" />
+                </svg>
+                <span>Select Language</span>
+                <ChevronIcon className="h-6 w-6 transition-transform group-data-[state=open]:rotate-180 stroke-white" />
+              </DropdownMenuTrigger>
+
+              <DropdownMenuContent className="font-midnight mt-2 w-36 rounded-lg border bg-white shadow-md">
+                <DropdownMenuItem className="px-3 py-2">
+                  Newest
+                </DropdownMenuItem>
+                <DropdownMenuItem className="px-3 py-2">
+                  Oldest
+                </DropdownMenuItem>
+                <DropdownMenuSeparator className="h-px bg-[#E9ECEF]" />
+                <DropdownMenuItem className="px-3 py-2">
+                  Program
+                </DropdownMenuItem>
+                <DropdownMenuItem className="px-3 py-2">
+                  Activity
+                </DropdownMenuItem>
+              </DropdownMenuContent>
+            </DropdownMenu>
+            
+            <form action={handleT} className="w-full">
+              <Button className="drop-shadow-mild bg-abyss py-3 w-full h-14 text-lg font-semibold rounded-2xl">
+                Sign up Now!
+              </Button>
+            </form>
+            <p className="rounded-full border border-stone-300 text-stone-800 font-semibold px-11 py-4">
+              Gift Course
+            </p>
+            <p className="text-stone-700">
+              <span className="font-semibold">Note: </span>
+              Sign In and You will be directed to payment section!
+            </p>
+          </div>
+        ) :
+          <div className="p-6 space-y-4 flex flex-col items-center">
+            <p>You are already enrolled!</p>
+          </div>
+        }
 
         {/* Course Includes */}
         <div className="space-y-3 p-6">
@@ -971,21 +1037,21 @@ export default async function ProgramDetailPage() {
           {/* Course Share Buttons and ways */}
           <div className="flex space-x-2">
             <Button className="bg-[#f5f7fa] rounded-2xl font-medium px-5 py-3.5 text-stone-700">
-              <CopyIcon/>
+              <CopyIcon />
               <span>Copy link</span>
             </Button>
             <Button className="bg-[#f5f7fa] rounded-2xl font-medium px-5 py-3.5 text-stone-700">
-              <LinkedInIcon/>
+              <LinkedInIcon />
             </Button>
             <Button className="bg-[#f5f7fa] rounded-2xl font-medium px-5 py-3.5 text-stone-700">
-              <EnvelopeIcon/>
+              <EnvelopeIcon />
             </Button>
             <Button className="bg-[#f5f7fa] rounded-2xl font-medium px-5 py-3.5 text-stone-700">
-              <WhatsappIcon/>
+              <WhatsappIcon />
             </Button>
           </div>
         </div>
       </aside>
-    </main>
+    </main >
   );
 }

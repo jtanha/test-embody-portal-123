@@ -13,14 +13,16 @@ export default async function SignIn() {
 
   // const authContext = useContext(AuthContext);
   // const route = useRouter()
-  
+
   const session = await auth()
   console.log(session?.user.id);
-  
-  
+
+
   if (session != null) {
     if (session.user?.role == 'admin') {
       redirect("/admin")
+    } else if (session.user?.role == 'user') {
+      redirect("/dashboard")
     }
   }
 
@@ -49,9 +51,9 @@ export default async function SignIn() {
             "use server"
             await signIn("credentials", formData)
           }}
-          
+
             className="flex flex-col gap-6">
-              {session?.user?.role}
+            {session?.user?.role}
             <div className="flex flex-col gap-4">
               {/* Email */}
               <Field

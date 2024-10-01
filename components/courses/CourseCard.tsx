@@ -1,5 +1,4 @@
 import * as React from "react";
-import { cn } from "@/lib/utils";
 import Link from "next/link";
 import Image from "next/image";
 import StarIcon from "../icons/StartIcon";
@@ -13,11 +12,15 @@ type CourseCardProps = {
     avrageScore: string;
     type: string;
     price: number;
+    program: string;
+    activity?: string;
 };
 
 
 export default function CourseCard({
     title,
+    program,
+    activity,
     key,
     imageUrl,
     studentCount,
@@ -26,9 +29,8 @@ export default function CourseCard({
     price,
 }: CourseCardProps) {
     return (
-        <Link
-            href={`/courses/${title}`}
-            key={key}
+        <a
+            href={`/courses/${program}` + (activity ? `~${activity}` : "")}
             className="flex h-[370px] grow flex-col divide-y divide-gray-200 overflow-hidden rounded-2xl border border-gray-200 bg-white md:h-[388px]"
         >
             <div className="relative grow">
@@ -71,7 +73,7 @@ export default function CourseCard({
                     </p>
                 </div>
             </div>
-        </Link>
+        </a>
     );
 }
 

@@ -31,6 +31,9 @@ declare module "next-auth/jwt" {
 
 export const { handlers, signIn, signOut, auth } = NextAuth({
     debug: true,
+    pages: {
+        signIn: "/signin",
+    },
     providers: [
 
         Credentials({
@@ -56,7 +59,7 @@ export const { handlers, signIn, signOut, auth } = NextAuth({
                     user = {
                         email: userData.email,
                         name: userData.name.first + " " + userData.name.last,
-                        id: userData.uid,
+                        id: userData.cmeId!,
                         role: userData.role
                     }
 
