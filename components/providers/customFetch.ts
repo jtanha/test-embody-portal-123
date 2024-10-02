@@ -33,14 +33,17 @@ export const customFetch = async (pathName: string, body?: Partial<{}>): Promise
       })
 
       json = r.data
-      
+
     } catch (error) {
       console.log(error);
     }
   }
 
-  await apiCheck(json)
+  console.log("----------1-------------------------------------------------------");
+  console.log(json);
+  console.log("-----------------------------------------------------------------");
 
+  await apiCheck(json)
 
   if (!response.ok) {
 
@@ -51,9 +54,13 @@ export const customFetch = async (pathName: string, body?: Partial<{}>): Promise
 }
 
 const apiCheck = async (response: any) => {
-  const url = "http://127.0.0.1:5001/embodyxruniversity/us-central1/apikeyRotationCheck"
+
+  const url = "https://apikeyrotationcheck-sibk5zhata-uc.a.run.app"
   const r = await axios.post(url, {
     apikey: response.apikey,
   })
+  console.log("-------------------------------2--");
+  console.log(r);
+  console.log("---------------------------------");
 
 }

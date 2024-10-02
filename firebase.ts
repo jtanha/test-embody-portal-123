@@ -19,15 +19,13 @@ let storageLet = getStorage(app, `gs://${firebaseConfig.storageBucket}`);
 let authLet = getAuth(app);
 let dbLet = getFirestore(app);
 
-console.log(process.env);
+// if (true) {
+//   console.log("running locally");
 
-if (true) {
-  console.log("running locally");
-
-  connectStorageEmulator(storageLet, "127.0.0.1", 9199);
-  connectAuthEmulator(authLet, "http://127.0.0.1:9099");
-  connectFirestoreEmulator(dbLet, "127.0.0.1", 8081);
-}
+//   connectStorageEmulator(storageLet, "127.0.0.1", 9199);
+//   connectAuthEmulator(authLet, "http://127.0.0.1:9099");
+//   connectFirestoreEmulator(dbLet, "127.0.0.1", 8081);
+// }
 
 export const db = dbLet;
 export const auth = authLet;

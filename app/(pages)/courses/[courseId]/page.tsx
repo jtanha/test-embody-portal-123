@@ -32,9 +32,17 @@ export interface UserParticipate {
   activityName?: string;
 }
 
-export default async function ProgramDetailPage({ params }: { params: { courseId: string } }) {
+const HandleEnroll = async (body: UserParticipate, programAndActivityName: string) => {
+  "use server"
+  if (body.userId != undefined && body.programName != undefined && body.activityName != undefined) {
+    return await customFetch("/participate", body)
 
-  const headersList = headers()
+  } else {
+    console.log("Something was undefined!");
+  }
+}
+
+export default async function ProgramDetailPage({ params }: { params: { courseId: string } }) {
 
   let programName = ""
   let activityName = ""
@@ -64,16 +72,6 @@ export default async function ProgramDetailPage({ params }: { params: { courseId
   }
   else {
     body.activityName = "All"; // Set default if activityName is empty
-  }
-
-  const handleT = async () => {
-    "use server"
-    if (body.userId != undefined && body.programName != undefined && body.activityName != undefined) {
-      await customFetch("/participate", body)
-      redirect("/courses/" + programAndActivityName)
-    } else {
-      console.log("Something was undefined!");
-    }
   }
 
 
@@ -990,8 +988,16 @@ export default async function ProgramDetailPage({ params }: { params: { courseId
                 </DropdownMenuItem>
               </DropdownMenuContent>
             </DropdownMenu>
-            
-            <form action={handleT} className="w-full">
+
+            <form action={async () => {
+              "use server"
+              try {
+                await HandleEnroll(body, programAndActivityName)
+                redirect("/courses/" + programAndActivityName)
+              } catch (error) {
+                console.log(error);
+              }
+            }} className="w-full">
               <Button className="drop-shadow-mild bg-abyss py-3 w-full h-14 text-lg font-semibold rounded-2xl">
                 Sign up Now!
               </Button>
