@@ -27,6 +27,7 @@ export interface UserData {
     first: string;
     last: string;
   };
+  cmeId: string;
 }
 
 export class User {
@@ -40,6 +41,7 @@ export class User {
     last: "",
   };
   email: string | null = null;
+  cmeId: string | null = null;
 
   static queryLimit = 10;
 
@@ -71,6 +73,7 @@ export class User {
       this.name.last = user.name.last;
       this.role = user.role;
       this.email = user.email;
+      this.cmeId = user.cmeId;
     }
   }
 
@@ -88,7 +91,8 @@ export class User {
           last: this.name.last
         },
         role: this.role,
-        email: this.email
+        email: this.email,
+        cmeId: this.cmeId
       }
 
       merge = false;
@@ -113,7 +117,8 @@ export class User {
         last: this.name.last
       },
       role: this.role,
-      email: this.email
+      email: this.email,
+      cmeId: this.cmeId
     };
 
     return await setDoc(this.docRef, data);
@@ -153,6 +158,7 @@ export class User {
       });
       user.name = data.name;
       user.role = data.role;
+      user.cmeId = data.cmeId
       users.set(user.uid, user);
     });
 

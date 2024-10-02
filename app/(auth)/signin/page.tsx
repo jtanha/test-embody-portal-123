@@ -1,4 +1,3 @@
-"use client"
 
 import Image from "next/image";
 import OAuth from "@/components/auth/OAuth";
@@ -7,15 +6,25 @@ import Field from "@/components/form/Field";
 import HDivider from "@/components/HDivider";
 import ArrowIcon from "@/components/icons/ArrowIcon";
 import neon_xray from "@/public/assets/auth/neon-xray.jpg";
-import { AuthContext } from "@/components/providers/AuthProvider";
-import { useContext } from "react";
-import { signinX } from "@/app/actions/auth";
-import { useRouter } from "next/navigation";
+import { auth, signIn } from "@/auth";
+import { redirect } from "next/navigation";
 
-export default function SignIn() {
+export default async function SignIn() {
 
-  const authContext = useContext(AuthContext);
-  const route = useRouter()
+  // const authContext = useContext(AuthContext);
+  // const route = useRouter()
+
+  const session = await auth()
+  console.log(session?.user.id);
+
+
+  if (session != null) {
+    if (session.user?.role == 'admin') {
+      redirect("/admin")
+    } else if (session.user?.role == 'user') {
+      redirect("/dashboard")
+    }
+  }
 
   return (
 
@@ -37,51 +46,49 @@ export default function SignIn() {
           <h2 className="hidden text-center font-alexandria text-4xl/[2.75rem] font-bold sm:block">
             Sign in to your account
           </h2>
-          {authContext &&
-            <form action={async (data:FormData) => {
-              const role = await signinX(authContext)(data);
-              if (role == "admin") {
-                route.push("/admin")
-              }else{
-                route.push("/dashboard")
-              }
-            }} 
+
+          <form action={async (formData: FormData) => {
+            "use server"
+            await signIn("credentials", formData)
+          }}
+
             className="flex flex-col gap-6">
-              <div className="flex flex-col gap-4">
-                {/* Email */}
+            {session?.user?.role}
+            <div className="flex flex-col gap-4">
+              {/* Email */}
+              <Field
+                id="email"
+                name="email"
+                type="text"
+                title="Email address"
+                autoComplete="email"
+                placeholder="Email address"
+              />
+              {/* Password */}
+              <div className="flex flex-col gap-4 md:flex-row">
                 <Field
-                  id="email"
-                  name="email"
-                  type="text"
-                  title="Email address"
-                  autoComplete="email"
-                  placeholder="Email address"
+                  type="password"
+                  id="password"
+                  name="password"
+                  title="Password"
+                  placeholder="Password"
                 />
-                {/* Password */}
-                <div className="flex flex-col gap-4 md:flex-row">
-                  <Field
-                    type="password"
-                    id="password"
-                    name="password"
-                    title="Password"
-                    placeholder="Password"
-                  />
-                </div>
               </div>
-              <div className="flex flex-col items-start justify-between gap-6 sm:flex-row sm:items-center">
-                <Checkbox id="termsOfService" name="termsOfService">
-                  Remember me
-                </Checkbox>
-                <button
-                  type="submit"
-                  className="flex h-12 items-center justify-center gap-3 self-end whitespace-nowrap rounded-2xl bg-coral px-6 font-semibold text-white drop-shadow-mild"
-                >
-                  <span className="hidden sm:block">Sign In</span>
-                  <ArrowIcon className="h-6 w-6" />
-                </button>
-              </div>
-            </form>
-          }
+            </div>
+            <div className="flex flex-col items-start justify-between gap-6 sm:flex-row sm:items-center">
+              <Checkbox id="termsOfService" name="termsOfService">
+                Remember me
+              </Checkbox>
+              <button
+                type="submit"
+                className="flex h-12 items-center justify-center gap-3 self-end whitespace-nowrap rounded-2xl bg-coral px-6 font-semibold text-white drop-shadow-mild"
+              >
+                <span className="hidden sm:block">Sign In</span>
+                <ArrowIcon className="h-6 w-6" />
+              </button>
+            </div>
+          </form>
+
 
           <div className="flex flex-col gap-6">
             <HDivider>Sign in with</HDivider>

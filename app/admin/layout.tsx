@@ -1,9 +1,8 @@
 "use client";
 
+import { signOut } from "next-auth/react"
 import NewsIcon from "@/components/icons/NewsIcon";
 import Logo from "@/components/Logo";
-import User from "@/components/models/UserModel";
-import { AuthContext } from "@/components/providers/AuthProvider";
 import { cn } from "@/lib/utils";
 import wave_1 from "@/public/assets/dashboard/wave-1.svg";
 import {
@@ -17,19 +16,18 @@ import {
 import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useContext, useEffect } from "react";
+import { useRouter } from "next/navigation";
+import React from "react";
 
 export default function ADminDashboardLayout({
   children,
 }: Readonly<{
   children: React.ReactNode;
 }>) {
-  const { logOut, user } = useContext(AuthContext)!;
+  const router = useRouter()
 
   const handleLogout = async () => {
-    await logOut()
-
-    window.location.pathname = "/signin"
+    signOut({redirectTo: "/signin"})
   }
   const pathname = usePathname();
 

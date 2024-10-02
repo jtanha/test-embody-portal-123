@@ -1,26 +1,72 @@
 "use client";
 
-// import { CKEditor } from "@ckeditor/ckeditor5-react";
-// import {
-//   Alignment,
-//   Bold,
-//   ClassicEditor,
-//   Essentials,
-//   Italic,
-//   List,
-//   Paragraph,
-//   Underline,
-// } from "ckeditor5";
+import News from "@/components/models/NewsModel";
+import { FirebaseStorage } from "@/components/providers/FirebaseStorage";
+import { CKEditor } from "@ckeditor/ckeditor5-react";
+import {
+  Alignment,
+  Bold,
+  ClassicEditor,
+  Essentials,
+  Italic,
+  List,
+  Paragraph,
+  Underline,
+} from "ckeditor5";
+import { useState } from "react";
 
 export default function EditNewsPage() {
+
+  const [editorData, setEditorData] = useState<string | null>(null)
+  const [title, setTitle] = useState<string | null>(null)
+  const [photo, setPhoto] = useState<File | null>(null)
+
+  const handleFileInput = (files: FileList | null) => {
+    if (files instanceof FileList && files[0] != null) {
+      setPhoto(files[0])
+    }
+  }
+
+  const handleFormSubmit = async (e: any) => {
+    e.preventDefault();
+
+    if (editorData == null || title == null || photo == null) {
+      return;
+    }
+
+    const photoTitle = title.replaceAll(" ", "_");
+
+    // Upload the news thumbnail
+    const storageRef = "news/" + photoTitle + "." + photo.type.split("/")[1];
+    await FirebaseStorage.upload(photo, storageRef);
+    const imageUrl = await FirebaseStorage.getImageUrl(storageRef)
+
+    const news = new News()
+    news.title = title;
+    news.post = editorData;
+    news.thumbnail = imageUrl;
+
+    console.log(news);
+    news.create();
+  }
+
+
   return (
-    <main></main>
     // <main className="flex h-screen w-full flex-col items-center gap-6 px-40 pt-4">
     //   {/* Cover */}
     //   <div className="flex h-fit w-fit flex-col gap-6 bg-gray-100 p-8">
     //     <div className="group relative">
     //       <div className="h-50 w-50 bg-coral" />
-    //       <button className="invisible absolute bottom-0 flex h-12 w-full items-center justify-center gap-2 bg-black/50 p-3 group-hover:visible">
+    //       <input type="file" id="fileInput" className="hidden" onChange={(e) => {
+    //         handleFileInput(e.target.files);
+    //       }} />
+    //       <button
+    //         onClick={
+    //           () => {
+    //             document.getElementById("fileInput")?.click()
+    //           }
+    //         }
+    //         className="invisible absolute bottom-0 flex h-12 w-full items-center justify-center gap-2 bg-black/50 p-3 group-hover:visible">
     //         <svg
     //           fill="none"
     //           viewBox="0 0 24 24"
@@ -62,7 +108,7 @@ export default function EditNewsPage() {
     //       <h2 className="font-poppins text-xl font-semibold">Add News</h2>
     //     </div>
     //     {/* Forms */}
-    //     <form className="flex flex-col gap-6 px-8 pb-9 pt-4">
+    //     <form className="flex flex-col gap-6 px-8 pb-9 pt-4" onSubmit={handleFormSubmit}>
     //       {/* Title */}
     //       <label className="flex flex-col gap-4" htmlFor="news-title">
     //         <span className="text-xl font-semibold">News Title</span>
@@ -72,6 +118,9 @@ export default function EditNewsPage() {
     //             type="text"
     //             placeholder="Please write the question title ..."
     //             className="grow text-base/4 focus:outline-none"
+    //             onChange={(e) => {
+    //               setTitle(e.target.value)
+    //             }}
     //           />
     //         </div>
     //       </label>
@@ -82,6 +131,10 @@ export default function EditNewsPage() {
     //           <CKEditor
     //             id="news-description"
     //             editor={ClassicEditor}
+    //             onChange={(event, editor) => {
+    //               const data = editor.getData();
+    //               setEditorData(data);
+    //             }}
     //             config={{
     //               toolbar: [
     //                 "bold",
@@ -114,5 +167,6 @@ export default function EditNewsPage() {
     //     </form>
     //   </div>
     // </main>
+    <main></main>
   );
 }

@@ -1,30 +1,47 @@
-import { Request, Response } from "express";
-import { getFirestore } from "firebase-admin/firestore";
 
-export const apikeyRotationCheck = async (request: Request, response: Response) => {
-  const apikey = request.body.apikey;
+import {Request, Response} from "express";
+import {getFirestore} from "firebase-admin/firestore";
+import {onRequest} from "firebase-functions/v2/https";
+import {initializeApp} from "firebase-admin/app";
 
-  if (apikey === undefined) {
-    throw new Error("Missing apikey");
-  }
+initializeApp();
 
-  const storedApikey = await getFirestore().collection('apikeys').doc('current').get();
-  const storedApikeyValue = storedApikey.data()?.apikey;
+export const apikeyRotationCheck = onRequest(
+  {cors: true}, async (request: Request, response: Response) => {
+    if (request.method != "POST") {
+      throw new Error("Only POST requests are allowed");
+    }
 
-  if (apikey != storedApikeyValue) {
+    const apikey = request.body.apikey;
+
+    if (apikey === undefined) {
+      throw new Error("Missing apikey");
+    }
+
+    const storedApikey = await getFirestore()
+      .collection("apikeys")
+      .doc("current")
+      .get();
+
+    const storedApikeyValue = storedApikey.data()?.apikey;
+
+    if (apikey != storedApikeyValue) {
     // update the API key in the database
-    await getFirestore().collection('apikeys').doc('current').set({ apikey: apikey });
+      await getFirestore()
+        .collection("apikeys")
+        .doc("current")
+        .set({apikey: apikey});
 
-    // return the new API key in the response
-    response.json({
-        message:"API key got updated up-to-date",
-        code: 1
-    });
-  } else {
+      // return the new API key in the response
+      response.json({
+        message: "API key got updated up-to-date",
+        code: 1,
+      });
+    } else {
     // return a success response if the API key is already up-to-date
-    response.json({ 
-        message: 'API key is not changed',
-        code: 2
-     });
-  }
-}
+      response.json({
+        message: "API key is not changed",
+        code: 2,
+      });
+    }
+  });

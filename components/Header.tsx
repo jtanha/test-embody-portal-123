@@ -3,12 +3,13 @@
 import { cn } from "@/lib/utils";
 import Image from "next/image";
 import Link from "next/link";
-import React, { useState } from "react";
+import React, { useContext, useEffect, useState } from "react";
 
 import Button from "@/components/Button";
 import Logo from "@/components/Logo";
 
 import avatar from "@/public/assets/avatars/jamal.png";
+import { signOut, useSession } from "next-auth/react";
 
 const nav_links: Record<string, { name: string; link: string }> = {
   home: { name: "Home", link: "/" },
@@ -22,7 +23,25 @@ const nav_links: Record<string, { name: string; link: string }> = {
 type HeaderProps = React.HTMLAttributes<HTMLHeadingElement>;
 
 export default function Header({ className }: HeaderProps) {
+  const session = useSession()
+
   const [isLoggedIn, setLoggedIn] = useState(false);
+
+  const lo = () => {
+    console.log("trying");
+    if (isLoggedIn) {
+      console.log("trying to logout");
+      signOut();
+    }
+  };
+
+  useEffect(() => {
+    if (session.status == "authenticated") {
+      setLoggedIn(true);
+    } else {
+      setLoggedIn(false);
+    }
+  }, [session]);
 
   return (
     <header
@@ -58,7 +77,7 @@ export default function Header({ className }: HeaderProps) {
 
       <div className="flex items-center gap-4">
         {isLoggedIn ? (
-          <Link href="/profile">
+          <Link href="/dashboard/profile">
             <Image src={avatar} alt="avatar" className="w-14 rounded-full" />
           </Link>
         ) : (
@@ -68,11 +87,17 @@ export default function Header({ className }: HeaderProps) {
             </Button>
           </Link>
         )}
-        <Link href={isLoggedIn ? "/logout" : "/signup"}>
-          <Button className="gradient-sky-coral py-4">
-            {isLoggedIn ? "Log Out" : "Sign Up"}
-          </Button>
-        </Link>
+        {isLoggedIn ? (
+          <div onClick={lo}>
+            <Button className="gradient-sky-coral py-4">Log Out</Button>
+          </div>
+        ) : (
+          <Link href="/signup">
+            <Button className="gradient-sky-coral w-[107px] py-4">
+              Sign Up
+            </Button>
+          </Link>
+        )}
       </div>
     </header>
   );
