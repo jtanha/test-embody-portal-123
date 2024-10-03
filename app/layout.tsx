@@ -1,10 +1,10 @@
-import AuthProvider from "@/components/providers/AuthProvider";
 import { cn } from "@/lib/utils";
 import "ckeditor5/ckeditor5.css";
 import type { Metadata } from "next";
 import { alexandria, inter, roboto_mono } from "./fonts";
 import "./globals.css";
 import { SessionProvider } from "next-auth/react";
+import AuthProvider from "@/components/providers/AuthProvider";
 
 export const metadata: Metadata = {
   title: "Alexandria",
@@ -17,13 +17,12 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html
-      lang="en"
-      className={cn(inter.variable, roboto_mono.variable, alexandria.variable)}
-    >
+    <html lang="en" className={cn(inter.variable, roboto_mono.variable, alexandria.variable)}>
       <body className="relative bg-fog font-sans text-midnight antialiased">
         <SessionProvider>
-          <AuthProvider>{children}</AuthProvider>
+          <AuthProvider>
+            {children}
+          </AuthProvider>
         </SessionProvider>
       </body>
     </html>

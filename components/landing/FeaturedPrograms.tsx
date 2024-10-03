@@ -1,13 +1,10 @@
-"use client";
+"use server";
 
 import { cn } from "@/lib/utils";
-import React, { useState } from "react";
 
 import ProgramCard from "@/components/ProgramCard";
-
-import brain from "@/public/assets/landing/brain.jpg";
-import heart from "@/public/assets/landing/heart.jpg";
-import lung from "@/public/assets/landing/lung.jpg";
+import { customFetch } from "../providers/customFetch";
+import { ProgramModel } from "../models/ProgramModel";
 
 type FeaturedProgramsProps = React.HTMLAttributes<HTMLElement>;
 
@@ -17,38 +14,15 @@ const TAB_BUTTONS = [
   { name: "Expiring", translate: "translate-x-[200%]" },
 ];
 
-const PROGRAMS = [
-  {
-    cover: heart,
-    title: "Body Organs",
-    anatomy: "Heart",
-    by: "John Sebastian",
-    duration: "10hr 20m",
-    activities: 13,
-    price: 150.5,
-  },
-  {
-    cover: lung,
-    title: "Body Organs",
-    anatomy: "Lung",
-    by: "John Sebastian",
-    duration: "10hr 20m",
-    activities: 13,
-    price: 150.5,
-  },
-  {
-    cover: brain,
-    title: "Body Organs",
-    anatomy: "Brain",
-    by: "John Sebastian",
-    duration: "1hr 20m",
-    activities: 13,
-    price: 15,
-  },
-];
+export default async function FeaturedPrograms
+  ({ className }: FeaturedProgramsProps) {
 
-export default function FeaturedPrograms({ className }: FeaturedProgramsProps) {
-  const [selected, setSelected] = useState(TAB_BUTTONS[0]);
+
+  const selected = TAB_BUTTONS[0];
+
+  const response = await customFetch("/programs/all")
+  const programs = response.programs as ProgramModel[]
+
 
   return (
     <section
@@ -67,7 +41,6 @@ export default function FeaturedPrograms({ className }: FeaturedProgramsProps) {
         {TAB_BUTTONS.map(({ name, ...btn }, index) => (
           <button
             key={index}
-            onClick={() => setSelected({ name, ...btn })}
             className={cn(
               "h-14 w-1/3 rounded-2xl px-16 text-center text-xl/[150%] font-semibold transition-colors",
               selected.name === name && "text-fog"
@@ -79,7 +52,7 @@ export default function FeaturedPrograms({ className }: FeaturedProgramsProps) {
       </div>
       <div className="flex h-[1092px] w-full grid-flow-col flex-row flex-wrap justify-center gap-8">
         {Array(2)
-          .fill(PROGRAMS)
+          .fill(programs)
           .flat()
           .map((props, i) => (
             <ProgramCard key={i} {...props} />
