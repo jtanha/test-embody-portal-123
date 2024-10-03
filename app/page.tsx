@@ -27,6 +27,7 @@ import {
 import video from "@/public/assets/landing/Video.png";
 import { vr_lady, vr_lady_clipped } from "@/public/assets/landing/vr_lady";
 import CommunityInvite from "../components/landing/CommunityInvite";
+import React from "react";
 
 export default function Home() {
   return (
