@@ -8,8 +8,7 @@ import {
   CarouselNext,
   CarouselPrevious,
 } from "@/components/ui/carousel";
-import Image from "next/image";
-import certificate from "./certificate.png";
+import { useToPng } from "@hugocxl/react-to-image";
 
 function CarouselSize() {
   return (
@@ -39,13 +38,26 @@ function CarouselSize() {
 }
 
 export default function DashboardPage() {
+  const [_, convert, ref] = useToPng<HTMLDivElement>({
+    quality: 0.8,
+    onSuccess: (data) => {
+      const link = document.createElement("a");
+      link.download = "my-image-name.jpeg";
+      link.href = data;
+      link.click();
+    },
+  });
+
   return (
     <main className="flex h-dvh w-full flex-col gap-6 p-10">
       {/* Header */}
       <div className="flex justify-between">
         <h2 className="text-[2rem] font-bold">Claim your Certificate ! ✨</h2>
         <div className="flex items-center gap-6">
-          <button className="flex h-10 w-48 items-center justify-center gap-3 rounded-lg bg-coral px-2 text-fog drop-shadow-mild md:h-12">
+          <button
+            onClick={convert}
+            className="flex h-10 w-48 items-center justify-center gap-3 rounded-lg bg-coral px-2 text-fog drop-shadow-mild md:h-12"
+          >
             <span className="text-nowrap text-sm font-semibold">Download</span>
             <DownloadIcon className="size-5 fill-fog" />
           </button>
@@ -65,8 +77,67 @@ export default function DashboardPage() {
       </div>
       {/* Content */}
       <div className="flex h-full w-full flex-col items-center justify-center">
-        <Image src={certificate} alt="" />
+        <div
+          ref={ref}
+          className="relative max-h-[700px] min-h-[700px] min-w-[1300px] max-w-[1300px] bg-white"
+        >
+          <CertificateComp
+            name="Brain Program"
+            title="Brain Video
+          Activity"
+            date="2024-08-30"
+            signature="TEST"
+          />
+        </div>
       </div>
     </main>
   );
 }
+
+const CertificateComp = ({
+  name,
+  title,
+  date,
+  signature,
+}: {
+  name: string;
+  title: string;
+  date: string;
+  signature: string;
+}) => {
+  return (
+    <div className="absolute top-0 left-0 h-full w-full bg-white px-[76px] py-[120px]">
+      <div className="max-w-[75%]">
+        <h1 className="text-6xl font-extrabold text-abyss">Certificate</h1>
+        <h2 className="mt-1 text-3xl font-semibold text-coral">
+          OF APPRECIATION
+        </h2>
+        <h1 className="mt-4 text-3xl font-semibold text-abyss">
+          <span className="text-coral">{name}</span>/ {title}
+        </h1>
+        <p className="mt-5 text-2xl font-bold text-gray-700">
+          THIS CERTIFICATE IS PROUDLY PRESENTED TO
+        </p>
+        <h1 className="mt-7 border-b pb-5 text-5xl font-bold">Lorem</h1>
+        <p className="mt-5 text-xl font-bold text-gray-700">
+          Lorem ipsum dolor, sit amet consectetur adipisicing elit. Nobis
+          doloremque deleniti dignissimos aliquam aperiam odio, mollitia,
+          maiores, voluptatibus iusto eius cum expedita et illo! Harum, eum.
+          Aperiam illo id nesciunt.
+        </p>
+        <div className="mt-10 flex max-w-[75%] items-center justify-between p-5">
+          <div className="flex w-[210px] flex-col items-center justify-center gap-1">
+            <p className="text-2xl font-bold">{date}</p>
+            <span className="block h-[2px] w-full bg-gray-700"></span>
+            <p className="text-xl font-bold text-gray-700">Date</p>
+          </div>
+          <div className="flex w-[210px] flex-col items-center justify-center gap-1">
+            <p className="text-2xl font-bold">{signature}</p>
+            <span className="block h-[2px] w-full bg-gray-700"></span>
+            <p className="text-xl font-bold text-gray-700">Signature</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+};
