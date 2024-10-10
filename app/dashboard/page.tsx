@@ -23,8 +23,11 @@ import { MacIcon, VRIcon, WindowsIcon } from "@/components/icons/PlatformIcon";
 import neon_xray from "@/public/assets/auth/neon-xray.jpg";
 import { ArrowLeft2, ArrowRight2 } from "iconsax-react";
 import { Bar, BarChart, CartesianGrid, XAxis, YAxis } from "recharts";
+import { useEffect, useState } from "react";
+import { EventsModel } from "@/components/models/EventsModel";
+import { useSession } from "next-auth/react";
+import { customFetch } from "@/components/providers/customFetch";
 
-const user = { first_name: "Amin" };
 
 const chartData = [
   { month: "January", average: 37, progress: 27 },
@@ -52,7 +55,32 @@ const chartConfig = {
   },
 } satisfies ChartConfig;
 
+// interface smallCoursesType { icon: JSX.Element, object: string, progress: number }
+
 export default function DashboardPage() {
+
+
+  const session = useSession()
+  const [courses, setCourses] = useState<EventsModel[]>([])
+  const [coursesCount, setCoursesCount] = useState(0)
+  const [coursesCompleted, setCoursesCompleted] = useState(0)
+  // const [smallCourses, setSmallCourses] = useState<[{}]>([{}])
+
+
+  useEffect(() => {
+    const getCourses = async () => {
+      console.log(session.data?.user.id);
+      
+      const coursesData = await customFetch("/user/enrollments", { userId: session.data?.user.id });
+      if (coursesData != null) {
+        setCourses(coursesData.events)
+        setCoursesCount(coursesData.events.length)
+      }
+    }
+    getCourses()
+  }, [session])
+
+
   let data = {
     message: "Applications returned successfully",
     applications: {
@@ -105,7 +133,7 @@ export default function DashboardPage() {
           {/* Header */}
           <section className="flex flex-col gap-0.5">
             <h1 className="font-alexandria text-4xl font-bold">
-              Hello {user.first_name} 👋🏻
+              Hello {session.data?.user.name && session.data.user.name.split(" ")[0].slice(0, 1).toUpperCase() + session.data.user.name.split(" ")[0].slice(1)} 👋🏻
             </h1>
             <h2 className="text-xl text-[#85878d]">
               Let&#39;s Learn something new today!
@@ -127,8 +155,8 @@ export default function DashboardPage() {
               </div>
             </div>
             <ul className="flex gap-6">
-              {[1, 2].map((k, index) => (
-                <CourseCard key={index} as="li">
+              {courses.map((k, index) => (
+                <CourseCard key={index} as="li" className="w-80">
                   <CourseCard.Cover cover={neon_xray} alt="xray" />
                   <div className="inline-flex gap-2.5">
                     <CourseCard.Tag>Activity</CourseCard.Tag>

@@ -4,7 +4,7 @@ export interface ProgramModel {
         audience: string,
         courseDifficulty: string,
         description: string,
-        instructor: string,
+        instructorName: string,
         programName: string,
         price: string,
         requirements: string

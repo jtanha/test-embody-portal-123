@@ -7,13 +7,12 @@ import { AuthContext } from "@/components/providers/AuthProvider";
 import PrivateRoute from "@/components/providers/PrivateRoute";
 import { cn } from "@/lib/utils";
 import wave_1 from "@/public/assets/dashboard/wave-1.svg";
-import { Book1, LogoutCurve, Menu, Note, ProfileCircle } from "iconsax-react";
-import { signOut } from "next-auth/react";
+import { Book1, House, LogoutCurve, Menu, Note, ProfileCircle } from "iconsax-react";
+import { signOut, useSession } from "next-auth/react";
 import Image from "next/image";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import React from "react";
-import { useContext } from "react";
 
 export default function DashboardLayout({
   children,
@@ -23,17 +22,22 @@ export default function DashboardLayout({
   const pathname = usePathname();
   const route = useRouter()
 
+  const session = useSession()
+
   const handleLogout = async () => {
-    await signOut({redirectTo: "/signin"})
+    await signOut({ redirectTo: "/signin" })
   }
 
   return (
     <div className="min-h-dvh xl:grid xl:grid-cols-[auto_1fr]">
       <aside className="hidden grid-rows-[auto_1fr] gap-12 bg-abyss px-6 py-12 xl:grid">
-        <Logo className="w-50 fill-fog" />
+        <Link href={"/"}>
+          <Logo className="w-50 fill-fog" />
+        </Link>
         <div className="flex flex-col justify-between">
           <div className="flex flex-col gap-4">
             {[
+              { Icon: House, text: "Home", path: "/" },
               { Icon: Menu, text: "Dashboard", path: "/dashboard" },
               { Icon: Book1, text: "Archive", path: "/dashboard/archive" },
               { Icon: Note, text: "Results", path: "/dashboard/results" },

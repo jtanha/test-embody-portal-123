@@ -51,7 +51,7 @@ export default async function FeaturedPrograms
         ))}
       </div>
       <div className="flex h-[1092px] w-full grid-flow-col flex-row flex-wrap justify-center gap-8">
-        {Array(2)
+        {Array(1)
           .fill(programs)
           .flat()
           .map((props, i) => (

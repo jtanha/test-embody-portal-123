@@ -19,6 +19,10 @@ import ArrowIcon from "@/components/icons/ArrowIcon";
 import { HeartIcon } from "@/components/icons/HealthIconSet";
 import neon_xray from "@/public/assets/auth/neon-xray.jpg";
 import coral_hair_vr from "./coral_hair_vr.png";
+import { useEffect, useState } from "react";
+import { customFetch } from "@/components/providers/customFetch";
+import { EventsModel } from "@/components/models/EventsModel";
+import { useSession } from "next-auth/react";
 
 const user = { first_name: "Amin" };
 
@@ -43,6 +47,23 @@ const chartConfig = {
 } satisfies ChartConfig;
 
 export default function ResultsPage() {
+
+  const session = useSession()
+  const [courses, setCourses] = useState<EventsModel[]>([])
+  const [coursesCount, setCoursesCount] = useState(0)
+  const [coursesCompleted, setCoursesCompleted] = useState(0)
+
+  useEffect(() => {
+    const getCourses = async () => {
+      const coursesData = await customFetch("/user/enrollments", { userId: session.data?.user.id });
+      if (coursesData != null) {
+        setCourses(coursesData.events)
+        setCoursesCount(coursesData.events.length)
+      }
+    }
+    getCourses()
+  }, [session])
+
   return (
     <main className="flex max-h-dvh w-full flex-col gap-6 overflow-y-scroll px-4 pb-8 pt-6 md:p-8">
       {/* Header */}
@@ -54,6 +75,7 @@ export default function ResultsPage() {
           Here overview of your course.
         </h2>
       </section>
+
       {/* Overview */}
       <section className="flex w-full flex-col gap-4 md:flex-row md:gap-2 lg:gap-4">
         <div className="grow space-y-3 rounded-lg bg-white p-8 pb-6">
@@ -80,7 +102,7 @@ export default function ResultsPage() {
               </svg>
             </div>
           </div>
-          <span className="text-lg text-gray-500 lg:text-xl">5000</span>
+          <span className="text-lg text-gray-500 lg:text-xl">{coursesCount}</span>
         </div>
         <div className="grow space-y-3 rounded-lg bg-white p-8 pb-6">
           <div className="flex items-center justify-between">
@@ -101,7 +123,7 @@ export default function ResultsPage() {
               </svg>
             </div>
           </div>
-          <span className="text-lg text-gray-500 lg:text-xl">50</span>
+          <span className="text-lg text-gray-500 lg:text-xl">{coursesCompleted}</span>
         </div>
         <div className="grow space-y-3 rounded-lg bg-white p-8 pb-6">
           <div className="flex items-center justify-between">
@@ -131,6 +153,7 @@ export default function ResultsPage() {
           <span className="text-lg text-gray-500 lg:text-xl">78</span>
         </div>
       </section>
+
       <div className="flex flex-col gap-6 md:flex-row md:flex-wrap">
         {/* Courses */}
         <section className="flex w-full flex-col gap-3 rounded-lg bg-[#FDFDFD] p-4 lg:max-w-[calc(100%-380px)]">
@@ -164,15 +187,14 @@ export default function ResultsPage() {
             />
           </div>
           <ul className="flex gap-4 overflow-x-scroll px-1 py-3">
-            {[1, 2, 3, 4, 5].map((k, index) => (
-              <CourseCard key={index} as="li" className="min-w-72 shadow-md">
+            {courses.map((k) => (
+              <CourseCard as="li" className="w-72 shadow-md">
                 <CourseCard.Cover cover={neon_xray} alt="xray" />
                 <div className="inline-flex gap-2.5">
-                  <CourseCard.Tag>Activity</CourseCard.Tag>
+                  <CourseCard.Tag>{k.activity == "All" ? k.program + " - Full Program" : k.activity + " - from " + k.program} </CourseCard.Tag>
                 </div>
                 <CourseCard.Title className="text-sm">
-                  Beginner&#39;s Guide to becoming a professional frontend
-                  developer
+                  Sunt commodo officia sunt non ipsum Lorem tempor enim esse sunt est.
                 </CourseCard.Title>
                 <ProgressBar progress={30} />
                 <CourseCard.Footer
@@ -345,7 +367,7 @@ export default function ResultsPage() {
               </h3>
             </div>
             <ul className="flex flex-col gap-2.5">
-              {[1, 2, 3].map(({}, index) => (
+              {[1, 2, 3].map(({ }, index) => (
                 <li
                   key={index}
                   className="flex h-18 items-center justify-between rounded-xl bg-sea px-5 font-alexandria font-semibold text-fog"
