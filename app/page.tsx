@@ -25,9 +25,8 @@ import {
   wave_3,
 } from "@/public/assets/landing/background";
 import video from "@/public/assets/landing/Video.png";
-import { vr_lady, vr_lady_clipped } from "@/public/assets/landing/vr_lady";
+import vr_doctor from "@/public/assets/landing/vr_doctor.png";
 import CommunityInvite from "../components/landing/CommunityInvite";
-import React from "react";
 
 export default function Home() {
   return (
@@ -62,25 +61,16 @@ export default function Home() {
                 </Button>
               </div>
             </div>
-            <div className="stack absolute -right-[293px] top-[37px] -z-30">
+            <div className="stack absolute -right-[113px] top-[37px] -z-30">
               <Image
-                src={vr_lady_clipped}
+                src={vr_doctor}
                 alt=""
                 priority
                 loading="eager"
                 placeholder="empty"
                 draggable={false}
-                className="absolute left-[195.26px] top-[318px]"
-              />
-              <Image
-                src={vr_lady}
-                alt=""
-                priority
-                width={984}
-                loading="eager"
-                placeholder="empty"
-                draggable={false}
-                style={{ clipPath: "inset(0px 0px 80px 0px)" }}
+                // className="absolute left-[195.26px] top-[318px]"
+                className="h-[500px] w-[500px] relative top-12 right-5"
               />
             </div>
           </section>
