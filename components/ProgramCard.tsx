@@ -45,7 +45,7 @@ export default function ProgramCard({
             <div className="flex items-center gap-1">
               <Image alt="duration" src={video_clip} />
               <p className="text-xs/[150%] font-bold text-fog">
-                {activities} {activities.length > 1 ? "activities" : "activity"}
+                {activities} {activities?.length > 1 ? "activities" : "activity"}
               </p>
             </div>
           </div>
