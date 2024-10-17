@@ -1,7 +1,6 @@
 "use client";
 
 import { HeartIcon } from "@/components/icons/HealthIconSet";
-import { Progress } from "@/components/Progress";
 import Image from "next/image";
 import doctor_desk from "./doctor-desk.png";
 import Link from "next/link";
@@ -13,8 +12,6 @@ import { ChartConfig, ChartContainer, ChartTooltip, ChartTooltipContent } from "
 import { Label, PolarRadiusAxis, RadialBar, RadialBarChart } from "recharts";
 import { ActivityResultModel } from "@/components/models/ActivityResultModel";
 
-
-export const description = "A radial chart with stacked sections"
 
 interface ChartInterface {
   title: string
@@ -44,80 +41,83 @@ export default function CourseResultsPage({ params }: { params: { courseId: stri
   const courseType = params.courseId.split("~~")[0]
   const courseName = params.courseId.split("~~")[1]
 
-  const [title, setTitle] = useState<string | null>(null);
-  const [instructor, setInstructor] = useState<string | null>(null);
-  const [description, setDescription] = useState<string | null>(null);
+  const [title, setTitle] = useState<string | undefined>(undefined);
+  const [instructor, setInstructor] = useState<string | undefined>(undefined);
+  const [description, setDescription] = useState<string | undefined>(undefined);
 
   const [chartData, setChartData] = useState<ChartInterface[] | undefined>(undefined);
 
   useEffect(() => {
     const setActivityDetail = async () => {
-      let body: {};
+      try {
+        let body: {};
 
-      if (courseType == "activity") {
-        body = {
-          userId: session.data?.user.id,
-          name: courseName,
-          type: "activity"
-        }
-      } else {
-        body = {
-          userId: session.data?.user.id,
-          name: courseName,
-          type: "program"
-        }
-      }
-
-      const activityResults = await customFetch("/user/single-activity-results", body);
-      const chartDataArray: ChartInterface[] = [];
-
-      if (courseType == "program") {
-        setTitle(courseName);
-
-        const programInfo = activityResults?.programInfo as ProgramInfoModel
-
-        setInstructor(programInfo?.instructorName);
-        setDescription(programInfo?.description)
-
-      } else {
-        setTitle(courseName)
-
-        const activityInfo = activityResults?.activityInfo as ActivityInfoModel
-
-        setInstructor(activityInfo?.instructorName)
-        setDescription(activityInfo?.description)
-      }
-
-
-      let timeSpentOnQuizez = 0;
-
-      if (activityResults != undefined) {
-        for (const activityResult of activityResults?.results) {
-          const d = activityResult as ActivityResultModel
-
-          const quizResultsArray = Object.values(d.quiz_result)
-          quizResultsArray.forEach((quizResult) => {
-            timeSpentOnQuizez += parseInt(quizResult.spentTime)
-          })
-
-          const dd: ChartInterface = {
-            title: d.activity_name,
-            learning: (parseInt(d.activity_total_spent_time) / 3600),
-            quizes: (timeSpentOnQuizez / 3600)
+        if (courseType == "activity") {
+          body = {
+            userId: session.data?.user.id,
+            name: courseName,
+            type: "activity"
           }
-
-          chartDataArray.push(dd)
+        } else {
+          body = {
+            userId: session.data?.user.id,
+            name: courseName,
+            type: "program"
+          }
         }
+
+        const activityResults = await customFetch("/user/single-activity-results", body);
+        const chartDataArray: ChartInterface[] = [];
+
+        if (courseType == "program") {
+          setTitle(courseName);
+
+          const programInfo = activityResults?.programInfo as ProgramInfoModel
+
+          setInstructor(programInfo.instructorName);
+          setDescription(programInfo.description)
+
+        } else {
+          setTitle(courseName)
+
+          const activityInfo = activityResults?.activityInfo as ActivityInfoModel
+
+          setInstructor(activityInfo.instructorName)
+          setDescription(activityInfo.description)
+        }
+
+
+        let timeSpentOnQuizez = 0;
+
+        if (activityResults != undefined) {
+          for (const activityResult of activityResults?.results) {
+            const d = activityResult as ActivityResultModel
+
+            const quizResultsArray = Object.values(d.quiz_result)
+            quizResultsArray.forEach((quizResult) => {
+              timeSpentOnQuizez += parseInt(quizResult.spentTime)
+            })
+
+            const dd: ChartInterface = {
+              title: d.activity_name,
+              learning: (parseInt(d.activity_total_spent_time) / 3600),
+              quizes: (timeSpentOnQuizez / 3600)
+            }
+
+            chartDataArray.push(dd)
+          }
+        }
+
+        setChartData(chartDataArray)
+      } catch (error) {
+        console.log(error)
       }
-
-      setChartData(chartDataArray)
-
     }
 
     setActivityDetail();
 
 
-  }, [session.data?.user.id])
+  }, [session.data?.user.id, courseType, courseName])
 
   return (
     <main className="flex max-h-dvh w-full flex-col gap-6 overflow-y-scroll px-4 pb-8 pt-6 md:p-8 lg:flex-row lg:flex-wrap lg:p-10">

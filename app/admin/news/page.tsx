@@ -53,7 +53,7 @@ export default function NewsPage() {
       </div>
       <ul className="grid grid-cols-[repeat(auto-fill,minmax(264px,1fr))] gap-4 overflow-scroll">
         {[1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12].map((k, index) => (
-          <CourseCard key={index} as="li" className="">
+          <CourseCard key={index} as="li" className="" link={""}>
             <CourseCard.Cover cover={neon_xray} alt="xray" />
             <CourseCard.Title className="text-sm">
               Beginner&#39;s Guide to becoming a professional frontend developer

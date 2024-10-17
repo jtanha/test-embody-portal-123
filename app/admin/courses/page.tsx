@@ -18,20 +18,20 @@ export default async function QuizResultsPage() {
   const response = await customFetch("/programs/all")
   const programs = response.programs as ProgramModel[]
 
+  const activitiesCount = programs.reduce((sum, program) => sum + (program.activities == undefined ? 0 : program.activities.length), 0)
+
   return (
     <main className="flex max-h-dvh w-full flex-col gap-6 overflow-scroll px-4 pb-8 pt-6 md:p-8 lg:p-10">
-      <AdminCoursesOveralSection programs={programs} />
-      <AdminCoursesTableSection programs={programs} />
+      <AdminCoursesOveralSection programs={programs} activitiesCount={activitiesCount} />
+      <AdminCoursesTableSection programs={programs} activitiesCount={activitiesCount} />
     </main>
   );
 }
 
-type props = { programs: ProgramModel[]}
+type props = { programs: ProgramModel[], activitiesCount: number}
 
-function AdminCoursesOveralSection({programs} : props) {
-
-  let activitiesCount = 0;
-  activitiesCount = programs.reduce((sum, program) => sum + program.activities.length, 0)
+function AdminCoursesOveralSection({programs, activitiesCount} : props) {
+  
 
   return (
     <section className="self-center rounded-3xl bg-white px-12 py-8 shadow-md">
@@ -218,7 +218,7 @@ function AdminCoursesOveralSection({programs} : props) {
   );
 }
 
-async function AdminCoursesTableSection({programs} : props) {
+async function AdminCoursesTableSection({programs, activitiesCount} : props) {
 
   
   return (
@@ -254,7 +254,7 @@ async function AdminCoursesTableSection({programs} : props) {
           {programs.map((row, Y) => (
             <tr key={Y} className="h-20 text-center">
               <td>{row.program_info.programName}</td>
-              <td>{row.program_info.audience}</td>
+              <td>{row.program_info.audiance}</td>
               <td>{row.program_info.courseDifficulty}</td>
               <td>{row.program_info.price}</td>
               <td>{Math.floor(Math.random() * 1000)}</td>

@@ -11,7 +11,7 @@ type CourseCardProps = {
     studentCount: number;
     avrageScore: string;
     type: string;
-    price: number;
+    price: string | number;
     program: string;
     activity?: string;
 };
