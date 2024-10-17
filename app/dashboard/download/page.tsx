@@ -1,7 +1,11 @@
+"use client"
+
 import Link from "next/link";
 
 import DownloadIcon from "@/components/icons/DownloadIcon";
 import { MacIcon, VRIcon, WindowsIcon } from "@/components/icons/PlatformIcon";
+import { useEffect } from "react";
+import { customFetch } from "@/components/providers/customFetch";
 
 export default async function DashboardPage() {
   let data = {
@@ -47,7 +51,16 @@ export default async function DashboardPage() {
     api: "123541237812936",
   };
 
+
+
   let applications = data.applications;
+
+  useEffect(() => {
+    const setDownloadLinks = () => {
+      // const applications = customFetch("/applications");
+    }
+    setDownloadLinks();
+  }, [])
 
   return (
     <main className="flex max-h-dvh flex-col gap-6 overflow-y-scroll p-10">

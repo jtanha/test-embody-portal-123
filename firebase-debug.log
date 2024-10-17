@@ -534,3 +534,242 @@ Java(TM) SE Runtime Environment (build 17.0.9+11-LTS-201)
 
 Issues? Report them at https://github.com/firebase/firebase-tools/issues and attach the *-debug.log files.
  
+[debug] [2024-10-16T18:45:41.723Z] ----------------------------------------------------------------------
+[debug] [2024-10-16T18:45:41.726Z] Command:       C:\Program Files\nodejs\node.exe C:\Users\erfan\AppData\Local\pnpm\global\5\node_modules\firebase-tools\lib\bin\firebase.js deploy
+[debug] [2024-10-16T18:45:41.726Z] CLI Version:   13.20.2
+[debug] [2024-10-16T18:45:41.726Z] Platform:      win32
+[debug] [2024-10-16T18:45:41.726Z] Node Version:  v20.14.0
+[debug] [2024-10-16T18:45:41.727Z] Time:          Wed Oct 16 2024 22:15:41 GMT+0330 (Iran Standard Time)
+[debug] [2024-10-16T18:45:41.727Z] ----------------------------------------------------------------------
+[debug] 
+[debug] [2024-10-16T18:45:41.792Z] > command requires scopes: ["email","openid","https://www.googleapis.com/auth/cloudplatformprojects.readonly","https://www.googleapis.com/auth/firebase","https://www.googleapis.com/auth/cloud-platform"]
+[debug] [2024-10-16T18:45:41.792Z] > authorizing via signed-in user (embodyxr@gmail.com)
+[debug] [2024-10-16T18:45:41.792Z] [iam] checking project embodyxruniversity for permissions ["cloudfunctions.functions.create","cloudfunctions.functions.delete","cloudfunctions.functions.get","cloudfunctions.functions.list","cloudfunctions.functions.update","cloudfunctions.operations.get","datastore.indexes.create","datastore.indexes.delete","datastore.indexes.list","datastore.indexes.update","firebase.projects.get","firebasehosting.sites.update","firebaserules.releases.create","firebaserules.releases.update","firebaserules.rulesets.create"]
+[debug] [2024-10-16T18:45:41.793Z] Checked if tokens are valid: false, expires at: 1729104697858
+[debug] [2024-10-16T18:45:41.793Z] Checked if tokens are valid: false, expires at: 1729104697858
+[debug] [2024-10-16T18:45:41.794Z] > refreshing access token with scopes: []
+[debug] [2024-10-16T18:45:41.795Z] >>> [apiv2][query] POST https://www.googleapis.com/oauth2/v3/token [none]
+[debug] [2024-10-16T18:45:41.795Z] >>> [apiv2][body] POST https://www.googleapis.com/oauth2/v3/token [omitted]
+[debug] [2024-10-16T18:45:42.643Z] <<< [apiv2][status] POST https://www.googleapis.com/oauth2/v3/token 200
+[debug] [2024-10-16T18:45:42.643Z] <<< [apiv2][body] POST https://www.googleapis.com/oauth2/v3/token [omitted]
+[debug] [2024-10-16T18:45:42.649Z] >>> [apiv2][query] POST https://cloudresourcemanager.googleapis.com/v1/projects/embodyxruniversity:testIamPermissions [none]
+[debug] [2024-10-16T18:45:42.649Z] >>> [apiv2][(partial)header] POST https://cloudresourcemanager.googleapis.com/v1/projects/embodyxruniversity:testIamPermissions x-goog-quota-user=projects/embodyxruniversity
+[debug] [2024-10-16T18:45:42.649Z] >>> [apiv2][body] POST https://cloudresourcemanager.googleapis.com/v1/projects/embodyxruniversity:testIamPermissions {"permissions":["cloudfunctions.functions.create","cloudfunctions.functions.delete","cloudfunctions.functions.get","cloudfunctions.functions.list","cloudfunctions.functions.update","cloudfunctions.operations.get","datastore.indexes.create","datastore.indexes.delete","datastore.indexes.list","datastore.indexes.update","firebase.projects.get","firebasehosting.sites.update","firebaserules.releases.create","firebaserules.releases.update","firebaserules.rulesets.create"]}
+[debug] [2024-10-16T18:45:43.885Z] <<< [apiv2][status] POST https://cloudresourcemanager.googleapis.com/v1/projects/embodyxruniversity:testIamPermissions 200
+[debug] [2024-10-16T18:45:43.886Z] <<< [apiv2][body] POST https://cloudresourcemanager.googleapis.com/v1/projects/embodyxruniversity:testIamPermissions {"permissions":["cloudfunctions.functions.create","cloudfunctions.functions.delete","cloudfunctions.functions.get","cloudfunctions.functions.list","cloudfunctions.functions.update","cloudfunctions.operations.get","datastore.indexes.create","datastore.indexes.delete","datastore.indexes.list","datastore.indexes.update","firebase.projects.get","firebasehosting.sites.update","firebaserules.releases.create","firebaserules.releases.update","firebaserules.rulesets.create"]}
+[debug] [2024-10-16T18:45:43.886Z] Checked if tokens are valid: true, expires at: 1729107941643
+[debug] [2024-10-16T18:45:43.886Z] Checked if tokens are valid: true, expires at: 1729107941643
+[debug] [2024-10-16T18:45:43.886Z] >>> [apiv2][query] POST https://iam.googleapis.com/v1/projects/embodyxruniversity/serviceAccounts/embodyxruniversity@appspot.gserviceaccount.com:testIamPermissions [none]
+[debug] [2024-10-16T18:45:43.886Z] >>> [apiv2][body] POST https://iam.googleapis.com/v1/projects/embodyxruniversity/serviceAccounts/embodyxruniversity@appspot.gserviceaccount.com:testIamPermissions {"permissions":["iam.serviceAccounts.actAs"]}
+[debug] [2024-10-16T18:45:44.682Z] <<< [apiv2][status] POST https://iam.googleapis.com/v1/projects/embodyxruniversity/serviceAccounts/embodyxruniversity@appspot.gserviceaccount.com:testIamPermissions 200
+[debug] [2024-10-16T18:45:44.683Z] <<< [apiv2][body] POST https://iam.googleapis.com/v1/projects/embodyxruniversity/serviceAccounts/embodyxruniversity@appspot.gserviceaccount.com:testIamPermissions {"permissions":["iam.serviceAccounts.actAs"]}
+[debug] [2024-10-16T18:45:44.683Z] Checked if tokens are valid: true, expires at: 1729107941643
+[debug] [2024-10-16T18:45:44.683Z] Checked if tokens are valid: true, expires at: 1729107941643
+[debug] [2024-10-16T18:45:44.683Z] >>> [apiv2][query] GET https://firebase.googleapis.com/v1beta1/projects/embodyxruniversity [none]
+[debug] [2024-10-16T18:45:45.517Z] <<< [apiv2][status] GET https://firebase.googleapis.com/v1beta1/projects/embodyxruniversity 200
+[debug] [2024-10-16T18:45:45.518Z] <<< [apiv2][body] GET https://firebase.googleapis.com/v1beta1/projects/embodyxruniversity {"projectId":"embodyxruniversity","projectNumber":"214153620784","displayName":"EmbodyXRUniversity","name":"projects/embodyxruniversity","resources":{"hostingSite":"embodyxruniversity","storageBucket":"embodyxruniversity.appspot.com","locationId":"us-central"},"state":"ACTIVE","etag":"1_f4347c6d-d81d-4b7b-8368-d66308a07568"}
+[debug] [2024-10-16T18:45:54.564Z] defaultcredentials: writing to file C:\Users\erfan\AppData\Roaming\firebase\embodyxr_gmail_com_application_default_credentials.json
+[debug] [2024-10-16T18:45:54.568Z] Checked if tokens are valid: true, expires at: 1729107941643
+[debug] [2024-10-16T18:45:54.568Z] Checked if tokens are valid: true, expires at: 1729107941643
+[debug] [2024-10-16T18:45:54.569Z] >>> [apiv2][query] GET https://firebasehosting.googleapis.com/v1beta1/projects/embodyxruniversity/sites pageToken=&pageSize=10
+[debug] [2024-10-16T18:45:56.468Z] <<< [apiv2][status] GET https://firebasehosting.googleapis.com/v1beta1/projects/embodyxruniversity/sites 200
+[debug] [2024-10-16T18:45:56.469Z] <<< [apiv2][body] GET https://firebasehosting.googleapis.com/v1beta1/projects/embodyxruniversity/sites {"sites":[{"name":"projects/embodyxruniversity/sites/embodyxruniversity","defaultUrl":"https://embodyxruniversity.web.app","type":"DEFAULT_SITE"}]}
+[debug] [2024-10-16T18:45:56.470Z] Checked if tokens are valid: true, expires at: 1729107941643
+[debug] [2024-10-16T18:45:56.470Z] Checked if tokens are valid: true, expires at: 1729107941643
+[debug] [2024-10-16T18:45:56.471Z] >>> [apiv2][query] GET https://firebasehosting.googleapis.com/v1beta1/projects/embodyxruniversity/sites 
+[debug] [2024-10-16T18:45:57.235Z] <<< [apiv2][status] GET https://firebasehosting.googleapis.com/v1beta1/projects/embodyxruniversity/sites 200
+[debug] [2024-10-16T18:45:57.235Z] <<< [apiv2][body] GET https://firebasehosting.googleapis.com/v1beta1/projects/embodyxruniversity/sites {"sites":[{"name":"projects/embodyxruniversity/sites/embodyxruniversity","defaultUrl":"https://embodyxruniversity.web.app","type":"DEFAULT_SITE"}]}
+[debug] [2024-10-16T18:45:57.236Z] Checked if tokens are valid: true, expires at: 1729107941643
+[debug] [2024-10-16T18:45:57.236Z] Checked if tokens are valid: true, expires at: 1729107941643
+[debug] [2024-10-16T18:45:57.236Z] >>> [apiv2][query] GET https://firebase.googleapis.com/v1beta1/projects/embodyxruniversity/webApps/-/config [none]
+[debug] [2024-10-16T18:45:58.676Z] <<< [apiv2][status] GET https://firebase.googleapis.com/v1beta1/projects/embodyxruniversity/webApps/-/config 200
+[debug] [2024-10-16T18:45:58.676Z] <<< [apiv2][body] GET https://firebase.googleapis.com/v1beta1/projects/embodyxruniversity/webApps/-/config {"projectId":"embodyxruniversity","appId":"1:214153620784:web:6d2c4cc8eb8c0b44faacf5","storageBucket":"embodyxruniversity.appspot.com","locationId":"us-central","apiKey":"AIzaSyBcMvxPVDypiJicfcrokYuwPsuiZlRkkGo","authDomain":"embodyxruniversity.firebaseapp.com","messagingSenderId":"214153620784","measurementId":"G-LRXF2XYG4P"}
+[info] 
+   Thank you for trying our early preview of Next.js support on Firebase Hosting.
+   During the preview, support is best-effort and breaking changes can be expected. Proceed with caution.
+   The integration is known to work with Next.js version 12 - 14.0. You may encounter errors.
+
+   Documentation: https://firebase.google.com/docs/hosting/frameworks/nextjs
+   File a bug: https://github.com/firebase/firebase-tools/issues/new?template=bug_report.md
+   Submit a feature request: https://github.com/firebase/firebase-tools/issues/new?template=feature_request.md
+
+   We'd love to learn from you. Express your interest in helping us shape the future of Firebase Hosting: https://goo.gle/41enW5X
+
+[debug] [2024-10-16T18:46:15.786Z] Checked if tokens are valid: true, expires at: 1729107941643
+[debug] [2024-10-16T18:46:15.786Z] Checked if tokens are valid: true, expires at: 1729107941643
+[debug] [2024-10-16T18:46:15.786Z] >>> [apiv2][query] GET https://firebasehosting.googleapis.com/v1beta1/projects/embodyxruniversity/sites/embodyxruniversity [none]
+[debug] [2024-10-16T18:46:17.485Z] <<< [apiv2][status] GET https://firebasehosting.googleapis.com/v1beta1/projects/embodyxruniversity/sites/embodyxruniversity 200
+[debug] [2024-10-16T18:46:17.485Z] <<< [apiv2][body] GET https://firebasehosting.googleapis.com/v1beta1/projects/embodyxruniversity/sites/embodyxruniversity {"name":"projects/embodyxruniversity/sites/embodyxruniversity","defaultUrl":"https://embodyxruniversity.web.app","type":"DEFAULT_SITE"}
+[info]   ▲ Next.js 14.2.15
+
+[info]   - Environments: .env.local
+
+
+[info]    Creating an optimized production build ...
+
+[info] Failed to compile.
+
+
+[info] ./app/dashboard/download/page.tsx
+Error: 
+  x You're importing a component that needs useEffect. It only works in a Client Component but none of its parents are marked with "use client", so they're Server Components by default.
+  | Learn more: https://nextjs.org/docs/getting-started/react-essentials
+  | 
+  | 
+   ,-[E:\Projects\embody-uni-erf\app\dashboard\download\page.tsx:2:1]
+ 2 | 
+ 3 | import DownloadIcon from "@/components/icons/DownloadIcon";
+ 4 | import { MacIcon, VRIcon, WindowsIcon } from "@/components/icons/PlatformIcon";
+ 5 | import { useEffect } from "react";
+   :          ^^^^^^^^^
+ 6 | import { customFetch } from "@/components/providers/customFetch";
+ 7 | 
+ 7 | export default async function DashboardPage() {
+   `----
+
+Import trace for requested module:
+./app/dashboard/download/page.tsx
+
+
+[info] uncaughtException [Error: EPERM: operation not permitted, open 'E:\Projects\embody-uni-erf\.next\trace'] {
+  errno: -4048,
+  code: 'EPERM',
+  syscall: 'open',
+  path: 'E:\\Projects\\embody-uni-erf\\.next\\trace'
+}
+
+[debug] [2024-10-16T18:46:50.183Z] Error: ENOENT: no such file or directory, open 'E:\Projects\embody-uni-erf\.next\server\middleware-manifest.json'
+[error] 
+[error] Error: An unexpected error has occurred.
+[debug] [2024-10-16T18:47:31.367Z] ----------------------------------------------------------------------
+[debug] [2024-10-16T18:47:31.370Z] Command:       C:\Program Files\nodejs\node.exe C:\Users\erfan\AppData\Local\pnpm\global\5\node_modules\firebase-tools\lib\bin\firebase.js deploy
+[debug] [2024-10-16T18:47:31.370Z] CLI Version:   13.20.2
+[debug] [2024-10-16T18:47:31.371Z] Platform:      win32
+[debug] [2024-10-16T18:47:31.371Z] Node Version:  v20.14.0
+[debug] [2024-10-16T18:47:31.371Z] Time:          Wed Oct 16 2024 22:17:31 GMT+0330 (Iran Standard Time)
+[debug] [2024-10-16T18:47:31.371Z] ----------------------------------------------------------------------
+[debug] 
+[debug] [2024-10-16T18:47:31.432Z] > command requires scopes: ["email","openid","https://www.googleapis.com/auth/cloudplatformprojects.readonly","https://www.googleapis.com/auth/firebase","https://www.googleapis.com/auth/cloud-platform"]
+[debug] [2024-10-16T18:47:31.432Z] > authorizing via signed-in user (embodyxr@gmail.com)
+[debug] [2024-10-16T18:47:31.432Z] [iam] checking project embodyxruniversity for permissions ["cloudfunctions.functions.create","cloudfunctions.functions.delete","cloudfunctions.functions.get","cloudfunctions.functions.list","cloudfunctions.functions.update","cloudfunctions.operations.get","datastore.indexes.create","datastore.indexes.delete","datastore.indexes.list","datastore.indexes.update","firebase.projects.get","firebasehosting.sites.update","firebaserules.releases.create","firebaserules.releases.update","firebaserules.rulesets.create"]
+[debug] [2024-10-16T18:47:31.433Z] Checked if tokens are valid: true, expires at: 1729107941643
+[debug] [2024-10-16T18:47:31.434Z] Checked if tokens are valid: true, expires at: 1729107941643
+[debug] [2024-10-16T18:47:31.434Z] >>> [apiv2][query] POST https://cloudresourcemanager.googleapis.com/v1/projects/embodyxruniversity:testIamPermissions [none]
+[debug] [2024-10-16T18:47:31.435Z] >>> [apiv2][(partial)header] POST https://cloudresourcemanager.googleapis.com/v1/projects/embodyxruniversity:testIamPermissions x-goog-quota-user=projects/embodyxruniversity
+[debug] [2024-10-16T18:47:31.435Z] >>> [apiv2][body] POST https://cloudresourcemanager.googleapis.com/v1/projects/embodyxruniversity:testIamPermissions {"permissions":["cloudfunctions.functions.create","cloudfunctions.functions.delete","cloudfunctions.functions.get","cloudfunctions.functions.list","cloudfunctions.functions.update","cloudfunctions.operations.get","datastore.indexes.create","datastore.indexes.delete","datastore.indexes.list","datastore.indexes.update","firebase.projects.get","firebasehosting.sites.update","firebaserules.releases.create","firebaserules.releases.update","firebaserules.rulesets.create"]}
+[debug] [2024-10-16T18:47:32.820Z] <<< [apiv2][status] POST https://cloudresourcemanager.googleapis.com/v1/projects/embodyxruniversity:testIamPermissions 200
+[debug] [2024-10-16T18:47:32.821Z] <<< [apiv2][body] POST https://cloudresourcemanager.googleapis.com/v1/projects/embodyxruniversity:testIamPermissions {"permissions":["cloudfunctions.functions.create","cloudfunctions.functions.delete","cloudfunctions.functions.get","cloudfunctions.functions.list","cloudfunctions.functions.update","cloudfunctions.operations.get","datastore.indexes.create","datastore.indexes.delete","datastore.indexes.list","datastore.indexes.update","firebase.projects.get","firebasehosting.sites.update","firebaserules.releases.create","firebaserules.releases.update","firebaserules.rulesets.create"]}
+[debug] [2024-10-16T18:47:32.821Z] Checked if tokens are valid: true, expires at: 1729107941643
+[debug] [2024-10-16T18:47:32.821Z] Checked if tokens are valid: true, expires at: 1729107941643
+[debug] [2024-10-16T18:47:32.821Z] >>> [apiv2][query] POST https://iam.googleapis.com/v1/projects/embodyxruniversity/serviceAccounts/embodyxruniversity@appspot.gserviceaccount.com:testIamPermissions [none]
+[debug] [2024-10-16T18:47:32.821Z] >>> [apiv2][body] POST https://iam.googleapis.com/v1/projects/embodyxruniversity/serviceAccounts/embodyxruniversity@appspot.gserviceaccount.com:testIamPermissions {"permissions":["iam.serviceAccounts.actAs"]}
+[debug] [2024-10-16T18:47:33.596Z] <<< [apiv2][status] POST https://iam.googleapis.com/v1/projects/embodyxruniversity/serviceAccounts/embodyxruniversity@appspot.gserviceaccount.com:testIamPermissions 200
+[debug] [2024-10-16T18:47:33.596Z] <<< [apiv2][body] POST https://iam.googleapis.com/v1/projects/embodyxruniversity/serviceAccounts/embodyxruniversity@appspot.gserviceaccount.com:testIamPermissions {"permissions":["iam.serviceAccounts.actAs"]}
+[debug] [2024-10-16T18:47:33.596Z] Checked if tokens are valid: true, expires at: 1729107941643
+[debug] [2024-10-16T18:47:33.596Z] Checked if tokens are valid: true, expires at: 1729107941643
+[debug] [2024-10-16T18:47:33.596Z] >>> [apiv2][query] GET https://firebase.googleapis.com/v1beta1/projects/embodyxruniversity [none]
+[debug] [2024-10-16T18:47:34.466Z] <<< [apiv2][status] GET https://firebase.googleapis.com/v1beta1/projects/embodyxruniversity 200
+[debug] [2024-10-16T18:47:34.466Z] <<< [apiv2][body] GET https://firebase.googleapis.com/v1beta1/projects/embodyxruniversity {"projectId":"embodyxruniversity","projectNumber":"214153620784","displayName":"EmbodyXRUniversity","name":"projects/embodyxruniversity","resources":{"hostingSite":"embodyxruniversity","storageBucket":"embodyxruniversity.appspot.com","locationId":"us-central"},"state":"ACTIVE","etag":"1_f4347c6d-d81d-4b7b-8368-d66308a07568"}
+[debug] [2024-10-16T18:47:42.299Z] defaultcredentials: writing to file C:\Users\erfan\AppData\Roaming\firebase\embodyxr_gmail_com_application_default_credentials.json
+[debug] [2024-10-16T18:47:42.303Z] Checked if tokens are valid: true, expires at: 1729107941643
+[debug] [2024-10-16T18:47:42.303Z] Checked if tokens are valid: true, expires at: 1729107941643
+[debug] [2024-10-16T18:47:42.304Z] >>> [apiv2][query] GET https://firebasehosting.googleapis.com/v1beta1/projects/embodyxruniversity/sites pageToken=&pageSize=10
+[debug] [2024-10-16T18:47:43.824Z] <<< [apiv2][status] GET https://firebasehosting.googleapis.com/v1beta1/projects/embodyxruniversity/sites 200
+[debug] [2024-10-16T18:47:43.824Z] <<< [apiv2][body] GET https://firebasehosting.googleapis.com/v1beta1/projects/embodyxruniversity/sites {"sites":[{"name":"projects/embodyxruniversity/sites/embodyxruniversity","defaultUrl":"https://embodyxruniversity.web.app","type":"DEFAULT_SITE"}]}
+[debug] [2024-10-16T18:47:43.825Z] Checked if tokens are valid: true, expires at: 1729107941643
+[debug] [2024-10-16T18:47:43.825Z] Checked if tokens are valid: true, expires at: 1729107941643
+[debug] [2024-10-16T18:47:43.825Z] >>> [apiv2][query] GET https://firebasehosting.googleapis.com/v1beta1/projects/embodyxruniversity/sites 
+[debug] [2024-10-16T18:47:44.289Z] <<< [apiv2][status] GET https://firebasehosting.googleapis.com/v1beta1/projects/embodyxruniversity/sites 200
+[debug] [2024-10-16T18:47:44.289Z] <<< [apiv2][body] GET https://firebasehosting.googleapis.com/v1beta1/projects/embodyxruniversity/sites {"sites":[{"name":"projects/embodyxruniversity/sites/embodyxruniversity","defaultUrl":"https://embodyxruniversity.web.app","type":"DEFAULT_SITE"}]}
+[debug] [2024-10-16T18:47:44.289Z] Checked if tokens are valid: true, expires at: 1729107941643
+[debug] [2024-10-16T18:47:44.289Z] Checked if tokens are valid: true, expires at: 1729107941643
+[debug] [2024-10-16T18:47:44.289Z] >>> [apiv2][query] GET https://firebase.googleapis.com/v1beta1/projects/embodyxruniversity/webApps/-/config [none]
+[debug] [2024-10-16T18:47:45.469Z] <<< [apiv2][status] GET https://firebase.googleapis.com/v1beta1/projects/embodyxruniversity/webApps/-/config 200
+[debug] [2024-10-16T18:47:45.469Z] <<< [apiv2][body] GET https://firebase.googleapis.com/v1beta1/projects/embodyxruniversity/webApps/-/config {"projectId":"embodyxruniversity","appId":"1:214153620784:web:6d2c4cc8eb8c0b44faacf5","storageBucket":"embodyxruniversity.appspot.com","locationId":"us-central","apiKey":"AIzaSyBcMvxPVDypiJicfcrokYuwPsuiZlRkkGo","authDomain":"embodyxruniversity.firebaseapp.com","messagingSenderId":"214153620784","measurementId":"G-LRXF2XYG4P"}
+[info] 
+   Thank you for trying our early preview of Next.js support on Firebase Hosting.
+   During the preview, support is best-effort and breaking changes can be expected. Proceed with caution.
+   The integration is known to work with Next.js version 12 - 14.0. You may encounter errors.
+
+   Documentation: https://firebase.google.com/docs/hosting/frameworks/nextjs
+   File a bug: https://github.com/firebase/firebase-tools/issues/new?template=bug_report.md
+   Submit a feature request: https://github.com/firebase/firebase-tools/issues/new?template=feature_request.md
+
+   We'd love to learn from you. Express your interest in helping us shape the future of Firebase Hosting: https://goo.gle/41enW5X
+
+[debug] [2024-10-16T18:48:01.790Z] Checked if tokens are valid: true, expires at: 1729107941643
+[debug] [2024-10-16T18:48:01.790Z] Checked if tokens are valid: true, expires at: 1729107941643
+[debug] [2024-10-16T18:48:01.790Z] >>> [apiv2][query] GET https://firebasehosting.googleapis.com/v1beta1/projects/embodyxruniversity/sites/embodyxruniversity [none]
+[debug] [2024-10-16T18:48:03.019Z] <<< [apiv2][status] GET https://firebasehosting.googleapis.com/v1beta1/projects/embodyxruniversity/sites/embodyxruniversity 200
+[debug] [2024-10-16T18:48:03.019Z] <<< [apiv2][body] GET https://firebasehosting.googleapis.com/v1beta1/projects/embodyxruniversity/sites/embodyxruniversity {"name":"projects/embodyxruniversity/sites/embodyxruniversity","defaultUrl":"https://embodyxruniversity.web.app","type":"DEFAULT_SITE"}
+[info]   ▲ Next.js 14.2.15
+
+[info]   - Environments: .env.local
+
+
+[debug] [2024-10-16T18:51:51.891Z] ----------------------------------------------------------------------
+[debug] [2024-10-16T18:51:51.893Z] Command:       C:\Program Files\nodejs\node.exe C:\Users\erfan\AppData\Local\pnpm\global\5\node_modules\firebase-tools\lib\bin\firebase.js deploy
+[debug] [2024-10-16T18:51:51.894Z] CLI Version:   13.20.2
+[debug] [2024-10-16T18:51:51.894Z] Platform:      win32
+[debug] [2024-10-16T18:51:51.894Z] Node Version:  v20.14.0
+[debug] [2024-10-16T18:51:51.894Z] Time:          Wed Oct 16 2024 22:21:51 GMT+0330 (Iran Standard Time)
+[debug] [2024-10-16T18:51:51.894Z] ----------------------------------------------------------------------
+[debug] 
+[debug] [2024-10-16T18:51:51.955Z] > command requires scopes: ["email","openid","https://www.googleapis.com/auth/cloudplatformprojects.readonly","https://www.googleapis.com/auth/firebase","https://www.googleapis.com/auth/cloud-platform"]
+[debug] [2024-10-16T18:51:51.956Z] > authorizing via signed-in user (embodyxr@gmail.com)
+[debug] [2024-10-16T18:51:51.956Z] [iam] checking project embodyxruniversity for permissions ["cloudfunctions.functions.create","cloudfunctions.functions.delete","cloudfunctions.functions.get","cloudfunctions.functions.list","cloudfunctions.functions.update","cloudfunctions.operations.get","datastore.indexes.create","datastore.indexes.delete","datastore.indexes.list","datastore.indexes.update","firebase.projects.get","firebasehosting.sites.update","firebaserules.releases.create","firebaserules.releases.update","firebaserules.rulesets.create"]
+[debug] [2024-10-16T18:51:51.957Z] Checked if tokens are valid: true, expires at: 1729107941643
+[debug] [2024-10-16T18:51:51.957Z] Checked if tokens are valid: true, expires at: 1729107941643
+[debug] [2024-10-16T18:51:51.958Z] >>> [apiv2][query] POST https://cloudresourcemanager.googleapis.com/v1/projects/embodyxruniversity:testIamPermissions [none]
+[debug] [2024-10-16T18:51:51.958Z] >>> [apiv2][(partial)header] POST https://cloudresourcemanager.googleapis.com/v1/projects/embodyxruniversity:testIamPermissions x-goog-quota-user=projects/embodyxruniversity
+[debug] [2024-10-16T18:51:51.958Z] >>> [apiv2][body] POST https://cloudresourcemanager.googleapis.com/v1/projects/embodyxruniversity:testIamPermissions {"permissions":["cloudfunctions.functions.create","cloudfunctions.functions.delete","cloudfunctions.functions.get","cloudfunctions.functions.list","cloudfunctions.functions.update","cloudfunctions.operations.get","datastore.indexes.create","datastore.indexes.delete","datastore.indexes.list","datastore.indexes.update","firebase.projects.get","firebasehosting.sites.update","firebaserules.releases.create","firebaserules.releases.update","firebaserules.rulesets.create"]}
+[debug] [2024-10-16T18:51:53.662Z] <<< [apiv2][status] POST https://cloudresourcemanager.googleapis.com/v1/projects/embodyxruniversity:testIamPermissions 200
+[debug] [2024-10-16T18:51:53.662Z] <<< [apiv2][body] POST https://cloudresourcemanager.googleapis.com/v1/projects/embodyxruniversity:testIamPermissions {"permissions":["cloudfunctions.functions.create","cloudfunctions.functions.delete","cloudfunctions.functions.get","cloudfunctions.functions.list","cloudfunctions.functions.update","cloudfunctions.operations.get","datastore.indexes.create","datastore.indexes.delete","datastore.indexes.list","datastore.indexes.update","firebase.projects.get","firebasehosting.sites.update","firebaserules.releases.create","firebaserules.releases.update","firebaserules.rulesets.create"]}
+[debug] [2024-10-16T18:51:53.662Z] Checked if tokens are valid: true, expires at: 1729107941643
+[debug] [2024-10-16T18:51:53.662Z] Checked if tokens are valid: true, expires at: 1729107941643
+[debug] [2024-10-16T18:51:53.662Z] >>> [apiv2][query] POST https://iam.googleapis.com/v1/projects/embodyxruniversity/serviceAccounts/embodyxruniversity@appspot.gserviceaccount.com:testIamPermissions [none]
+[debug] [2024-10-16T18:51:53.662Z] >>> [apiv2][body] POST https://iam.googleapis.com/v1/projects/embodyxruniversity/serviceAccounts/embodyxruniversity@appspot.gserviceaccount.com:testIamPermissions {"permissions":["iam.serviceAccounts.actAs"]}
+[debug] [2024-10-16T18:51:54.569Z] <<< [apiv2][status] POST https://iam.googleapis.com/v1/projects/embodyxruniversity/serviceAccounts/embodyxruniversity@appspot.gserviceaccount.com:testIamPermissions 200
+[debug] [2024-10-16T18:51:54.569Z] <<< [apiv2][body] POST https://iam.googleapis.com/v1/projects/embodyxruniversity/serviceAccounts/embodyxruniversity@appspot.gserviceaccount.com:testIamPermissions {"permissions":["iam.serviceAccounts.actAs"]}
+[debug] [2024-10-16T18:51:54.570Z] Checked if tokens are valid: true, expires at: 1729107941643
+[debug] [2024-10-16T18:51:54.570Z] Checked if tokens are valid: true, expires at: 1729107941643
+[debug] [2024-10-16T18:51:54.570Z] >>> [apiv2][query] GET https://firebase.googleapis.com/v1beta1/projects/embodyxruniversity [none]
+[debug] [2024-10-16T18:51:55.381Z] <<< [apiv2][status] GET https://firebase.googleapis.com/v1beta1/projects/embodyxruniversity 200
+[debug] [2024-10-16T18:51:55.381Z] <<< [apiv2][body] GET https://firebase.googleapis.com/v1beta1/projects/embodyxruniversity {"projectId":"embodyxruniversity","projectNumber":"214153620784","displayName":"EmbodyXRUniversity","name":"projects/embodyxruniversity","resources":{"hostingSite":"embodyxruniversity","storageBucket":"embodyxruniversity.appspot.com","locationId":"us-central"},"state":"ACTIVE","etag":"1_f4347c6d-d81d-4b7b-8368-d66308a07568"}
+[debug] [2024-10-16T18:52:02.706Z] defaultcredentials: writing to file C:\Users\erfan\AppData\Roaming\firebase\embodyxr_gmail_com_application_default_credentials.json
+[debug] [2024-10-16T18:52:02.709Z] Checked if tokens are valid: true, expires at: 1729107941643
+[debug] [2024-10-16T18:52:02.709Z] Checked if tokens are valid: true, expires at: 1729107941643
+[debug] [2024-10-16T18:52:02.710Z] >>> [apiv2][query] GET https://firebasehosting.googleapis.com/v1beta1/projects/embodyxruniversity/sites pageToken=&pageSize=10
+[debug] [2024-10-16T18:52:04.180Z] <<< [apiv2][status] GET https://firebasehosting.googleapis.com/v1beta1/projects/embodyxruniversity/sites 200
+[debug] [2024-10-16T18:52:04.180Z] <<< [apiv2][body] GET https://firebasehosting.googleapis.com/v1beta1/projects/embodyxruniversity/sites {"sites":[{"name":"projects/embodyxruniversity/sites/embodyxruniversity","defaultUrl":"https://embodyxruniversity.web.app","type":"DEFAULT_SITE"}]}
+[debug] [2024-10-16T18:52:04.181Z] Checked if tokens are valid: true, expires at: 1729107941643
+[debug] [2024-10-16T18:52:04.181Z] Checked if tokens are valid: true, expires at: 1729107941643
+[debug] [2024-10-16T18:52:04.181Z] >>> [apiv2][query] GET https://firebasehosting.googleapis.com/v1beta1/projects/embodyxruniversity/sites 
+[debug] [2024-10-16T18:52:04.560Z] <<< [apiv2][status] GET https://firebasehosting.googleapis.com/v1beta1/projects/embodyxruniversity/sites 200
+[debug] [2024-10-16T18:52:04.560Z] <<< [apiv2][body] GET https://firebasehosting.googleapis.com/v1beta1/projects/embodyxruniversity/sites {"sites":[{"name":"projects/embodyxruniversity/sites/embodyxruniversity","defaultUrl":"https://embodyxruniversity.web.app","type":"DEFAULT_SITE"}]}
+[debug] [2024-10-16T18:52:04.560Z] Checked if tokens are valid: true, expires at: 1729107941643
+[debug] [2024-10-16T18:52:04.560Z] Checked if tokens are valid: true, expires at: 1729107941643
+[debug] [2024-10-16T18:52:04.561Z] >>> [apiv2][query] GET https://firebase.googleapis.com/v1beta1/projects/embodyxruniversity/webApps/-/config [none]
+[debug] [2024-10-16T18:52:05.821Z] <<< [apiv2][status] GET https://firebase.googleapis.com/v1beta1/projects/embodyxruniversity/webApps/-/config 200
+[debug] [2024-10-16T18:52:05.821Z] <<< [apiv2][body] GET https://firebase.googleapis.com/v1beta1/projects/embodyxruniversity/webApps/-/config {"projectId":"embodyxruniversity","appId":"1:214153620784:web:6d2c4cc8eb8c0b44faacf5","storageBucket":"embodyxruniversity.appspot.com","locationId":"us-central","apiKey":"AIzaSyBcMvxPVDypiJicfcrokYuwPsuiZlRkkGo","authDomain":"embodyxruniversity.firebaseapp.com","messagingSenderId":"214153620784","measurementId":"G-LRXF2XYG4P"}
+[info] 
+   Thank you for trying our early preview of Next.js support on Firebase Hosting.
+   During the preview, support is best-effort and breaking changes can be expected. Proceed with caution.
+   The integration is known to work with Next.js version 12 - 14.0. You may encounter errors.
+
+   Documentation: https://firebase.google.com/docs/hosting/frameworks/nextjs
+   File a bug: https://github.com/firebase/firebase-tools/issues/new?template=bug_report.md
+   Submit a feature request: https://github.com/firebase/firebase-tools/issues/new?template=feature_request.md
+
+   We'd love to learn from you. Express your interest in helping us shape the future of Firebase Hosting: https://goo.gle/41enW5X
+
+[debug] [2024-10-16T18:52:21.296Z] Checked if tokens are valid: true, expires at: 1729107941643
+[debug] [2024-10-16T18:52:21.296Z] Checked if tokens are valid: true, expires at: 1729107941643
+[debug] [2024-10-16T18:52:21.297Z] >>> [apiv2][query] GET https://firebasehosting.googleapis.com/v1beta1/projects/embodyxruniversity/sites/embodyxruniversity [none]
+[debug] [2024-10-16T18:52:22.498Z] <<< [apiv2][status] GET https://firebasehosting.googleapis.com/v1beta1/projects/embodyxruniversity/sites/embodyxruniversity 200
+[debug] [2024-10-16T18:52:22.498Z] <<< [apiv2][body] GET https://firebasehosting.googleapis.com/v1beta1/projects/embodyxruniversity/sites/embodyxruniversity {"name":"projects/embodyxruniversity/sites/embodyxruniversity","defaultUrl":"https://embodyxruniversity.web.app","type":"DEFAULT_SITE"}
+[info]   ▲ Next.js 14.2.15
+
+[info]   - Environments: .env.local
+
+

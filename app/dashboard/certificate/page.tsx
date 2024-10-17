@@ -3,7 +3,9 @@
 import CourseCard from "@/components/CourseCard";
 import ArrowIcon from "@/components/icons/ArrowIcon";
 import SearchIcon from "@/components/icons/SearchIcon";
+import { CertificateModel } from "@/components/models/CertificateModel";
 import ProgressBar from "@/components/ProgressBar";
+import { customFetch } from "@/components/providers/customFetch";
 import {
   Carousel,
   CarouselContent,
@@ -13,6 +15,7 @@ import {
 } from "@/components/ui/carousel";
 import neon_xray from "@/public/assets/auth/neon-xray.jpg";
 import { ArrowLeft2, ArrowRight2 } from "iconsax-react";
+import { useEffect, useState } from "react";
 
 function CarouselSize() {
   return (
@@ -42,6 +45,24 @@ function CarouselSize() {
 }
 
 export default function DashboardPage() {
+
+  const [videoActivityCertificates, setVideoActivityCertificates] = useState<CertificateModel[] | null>(null);
+  const [activityCertificates, setActivityCertificates] = useState<CertificateModel[] | null>(null);
+
+  useEffect(() => {
+    const getCertificates = async () => {
+      const fetchResult = await customFetch("/certificates")
+      console.log(fetchResult);
+      
+      const activityCertificates = fetchResult.activity_certificates as CertificateModel[];
+      const videoActivityCertificates = fetchResult.video_activity_certificates as CertificateModel[];
+      setVideoActivityCertificates(videoActivityCertificates);
+      setActivityCertificates(activityCertificates);
+    }
+    getCertificates();
+  }, [])
+
+
   return (
     <main className="flex h-dvh w-full flex-col gap-6 p-10">
       {/* Header */}
@@ -83,14 +104,14 @@ export default function DashboardPage() {
         ))}
       </CarouselContent> */}
       <ul className="bas grid grid-cols-[repeat(auto-fill,minmax(280px,1fr))] gap-4">
-        {[1, 2, 3, 4, 5, 6].map((k, index) => (
-          <CourseCard key={index} as="li" className="">
+        {activityCertificates && activityCertificates.slice(0,10).map((k, index) => (
+          <CourseCard key={index} as="li" className="" link={"/dashboard/certificate/1"}>
             <CourseCard.Cover cover={neon_xray} alt="xray" />
             <div className="inline-flex gap-2.5">
               <CourseCard.Tag>Activity</CourseCard.Tag>
             </div>
             <CourseCard.Title className="text-sm">
-              Beginner&#39;s Guide to becoming a professional frontend developer
+              {k.activity_name}
             </CourseCard.Title>
             <ProgressBar progress={30} />
             <CourseCard.Footer

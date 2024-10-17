@@ -36,8 +36,7 @@ const HandleEnroll = async (body: UserParticipate, programAndActivityName: strin
   "use server"
   if (body.userId != undefined && body.programName != undefined && body.activityName != undefined) {
     await customFetch("/participate", body)
-    await redirect("/courses/" + programAndActivityName)
-    return true;
+    redirect("/courses/" + programAndActivityName)
   } else {
     console.log("Something was undefined!");
   }

@@ -27,6 +27,8 @@ import { useEffect, useState } from "react";
 import { EventsModel } from "@/components/models/EventsModel";
 import { useSession } from "next-auth/react";
 import { customFetch } from "@/components/providers/customFetch";
+import { Enrollments } from "@/components/models/ProgramModel";
+import { Activity } from "lucide-react";
 
 
 const chartData = [
@@ -61,7 +63,7 @@ export default function DashboardPage() {
 
 
   const session = useSession()
-  const [courses, setCourses] = useState<EventsModel[]>([])
+  const [courses, setCourses] = useState<Enrollments[]>([])
   const [coursesCount, setCoursesCount] = useState(0)
   const [coursesCompleted, setCoursesCompleted] = useState(0)
   // const [smallCourses, setSmallCourses] = useState<[{}]>([{}])
@@ -70,11 +72,12 @@ export default function DashboardPage() {
   useEffect(() => {
     const getCourses = async () => {
       console.log(session.data?.user.id);
-      
+
       const coursesData = await customFetch("/user/enrollments", { userId: session.data?.user.id });
+      
       if (coursesData != null) {
-        setCourses(coursesData.events)
-        setCoursesCount(coursesData.events.length)
+        setCourses(coursesData.enrollments)
+        setCoursesCount(coursesData.enrollments.length)
       }
     }
     getCourses()
@@ -156,19 +159,18 @@ export default function DashboardPage() {
             </div>
             <ul className="flex gap-6">
               {courses.map((k, index) => (
-                <CourseCard key={index} as="li" className="w-80">
+                <CourseCard as="li" className="w-72 shadow-md" link={k.activity != undefined ? `/dashboard/results/course/activity~~${k.activity}` : `/dashboard/results/course/program~~${k.program}`}>
                   <CourseCard.Cover cover={neon_xray} alt="xray" />
                   <div className="inline-flex gap-2.5">
-                    <CourseCard.Tag>Activity</CourseCard.Tag>
-                    <CourseCard.Tag>Program</CourseCard.Tag>
+                    <CourseCard.Tag>{k.activity != undefined ? "ACTIVITY" : "PROGRAM"}</CourseCard.Tag>
                   </div>
                   <CourseCard.Title>
-                    Postoperative Care and Complication Management
+                    {k.activity != undefined ? k.program + " - Full Program" : k.activity + " - from " + k.program}
                   </CourseCard.Title>
                   <ProgressBar progress={30} />
                   <CourseCard.Footer
                     avatar={neon_xray}
-                    title="Dr.Emily Rodriguez"
+                    title={k.activityInfo?.activityName != undefined ? k.programInfo.instructorName : k.activityInfo?.instructorName + ""}
                     description="Clinical Professor"
                   />
                 </CourseCard>
@@ -251,7 +253,7 @@ export default function DashboardPage() {
                 tickCount={5}
               />
               <XAxis
-                dataKey="month"
+                dataKey="title"
                 tickLine={false}
                 tickMargin={5}
                 axisLine={false}
