@@ -29,6 +29,7 @@ import { useSession } from "next-auth/react";
 import { customFetch } from "@/components/providers/customFetch";
 import { Enrollments } from "@/components/models/ProgramModel";
 import { Activity } from "lucide-react";
+import { ApplicationAPI } from "./download/page";
 
 
 const chartData = [
@@ -83,51 +84,34 @@ export default function DashboardPage() {
     getCourses()
   }, [session])
 
+  const [windowsLink, setWindowsLink] = useState<string>("#");
+  const [macLink, setMacLink] = useState<string>("#");
+  const [vrLink, setVrLink] = useState<string>("#");
+  const [simulationLink, setSimulationLink] = useState<string>("#");
 
-  let data = {
-    message: "Applications returned successfully",
-    applications: {
-      windows: [
-        {
-          type: "windows",
-          version: "str",
-          timestamp: "",
-          link: "https://testfile.org/1.3GBiconpng",
-          fileName: "",
-        },
-      ],
-      mac: [
-        {
-          type: "mac",
-          version: "str",
-          timestamp: "",
-          link: "https://testfile.org/1.3GBiconpng",
-          fileName: "",
-        },
-      ],
-      simulation: [
-        {
-          type: "embody-simulation",
-          version: "str",
-          timestamp: "",
-          link: "https://testfile.org/1.3GBiconpng",
-          fileName: "",
-        },
-      ],
-      vr: [
-        {
-          type: "embody-vr",
-          version: "str",
-          timestamp: "",
-          link: "https://testfile.org/1.3GBiconpng",
-          fileName: "",
-        },
-      ],
-    },
-    api: "123541237812936",
-  };
+  useEffect(() => {
+    const setData = async () => {
+      const applicationAPI = await customFetch("/application");
+      const apps = applicationAPI.applications as ApplicationAPI
+      console.log(apps);
+      
 
-  const applications = data.applications;
+      if (apps.mac.length != 0) {
+        setMacLink(apps.mac[0].link)
+      }
+      if (apps.windows.length != 0) {
+        setWindowsLink(apps.windows[0].link)
+      }
+      if (apps.vr.length != 0) {
+        setVrLink(apps.vr[0].link)
+      }
+      if (apps.simulation.length != 0) {
+        setSimulationLink(apps.simulation[0].link)
+      }
+
+    }
+    setData();
+  }, [])
 
   return (
     <main className="flex max-h-dvh w-full flex-col gap-6 overflow-y-scroll p-10">
@@ -188,22 +172,22 @@ export default function DashboardPage() {
               {
                 Icon: WindowsIcon,
                 platform: "Windows",
-                link: applications.windows[0].link,
+                link: windowsLink,
               },
               {
                 Icon: VRIcon,
                 platform: "VR",
-                link: applications.vr[0].link,
+                link: vrLink,
               },
               {
                 Icon: VRIcon,
                 platform: "Simulation",
-                link: applications.simulation[0].link,
+                link: simulationLink,
               },
               {
                 Icon: MacIcon,
                 platform: "Mac",
-                link: applications.mac[0].link,
+                link: macLink,
               },
             ].map(({ Icon, platform, link }, index) => (
               <li
