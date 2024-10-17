@@ -1,3 +1,4 @@
+/* eslint-disable @next/next/no-img-element */
 "use client";
 
 import EyeIcon from "@/components/icons/EyeIcon";
@@ -247,7 +248,7 @@ export default function ProfilePage() {
           {/* Avatar */}
           <div className="flex h-fit flex-col gap-6 bg-gray-100 p-8">
             <div className="group relative w-50 min-w-16">
-              {profilePic && (<Image src={profilePic} className="" alt={""} />)}
+              {profilePic && (<img src={profilePic} className="" alt={""} />)}
               <div className="bg-coral" />
               <button
                 onClick={
