@@ -35,8 +35,8 @@ export interface UserParticipate {
 const HandleEnroll = async (body: UserParticipate, programAndActivityName: string) => {
   "use server"
   if (body.userId != undefined && body.programName != undefined && body.activityName != undefined) {
-    return await customFetch("/participate", body)
-
+    await customFetch("/participate", body)
+    redirect("/courses/" + programAndActivityName)
   } else {
     console.log("Something was undefined!");
   }
@@ -64,14 +64,13 @@ export default async function ProgramDetailPage({ params }: { params: { courseId
 
   if (session != null) {
     body.userId = session.user.id
-    console.log(session.user.id);
   }
 
   if (activityName != "") {
     body.activityName = activityName
   }
   else {
-    body.activityName = "All"; // Set default if activityName is empty
+    body.activityName = "All";
   }
 
 
@@ -993,7 +992,6 @@ export default async function ProgramDetailPage({ params }: { params: { courseId
               "use server"
               try {
                 await HandleEnroll(body, programAndActivityName)
-                redirect("/courses/" + programAndActivityName)
               } catch (error) {
                 console.log(error);
               }

@@ -19,17 +19,17 @@ import ArrowIcon from "@/components/icons/ArrowIcon";
 import { HeartIcon } from "@/components/icons/HealthIconSet";
 import neon_xray from "@/public/assets/auth/neon-xray.jpg";
 import coral_hair_vr from "./coral_hair_vr.png";
+import { useEffect, useState } from "react";
+import { customFetch } from "@/components/providers/customFetch";
+import { EventsModel } from "@/components/models/EventsModel";
+import { useSession } from "next-auth/react";
+import { Enrollments } from "@/components/models/ProgramModel";
+import Link from "next/link";
+import { ActivityResultModel, QuizResultModel } from "@/components/models/ActivityResultModel";
 
 const user = { first_name: "Amin" };
 
-const chartData = [
-  { month: "January", study: 37, test: 27 },
-  { month: "February", study: 20, test: 20 },
-  { month: "March", study: 61, test: 11 },
-  { month: "April", study: 38, test: 14 },
-  { month: "May", study: 17, test: 8 },
-  // { month: "Aug", study: 37, test: 27 },
-];
+export interface chartDataInterface { title: string, study: number, test: number }
 
 const chartConfig = {
   study: {
@@ -43,6 +43,52 @@ const chartConfig = {
 } satisfies ChartConfig;
 
 export default function ResultsPage() {
+
+  const session = useSession()
+  const [courses, setCourses] = useState<Enrollments[]>([])
+
+  const [coursesCount, setCoursesCount] = useState(0)
+  const [coursesCompleted, setCoursesCompleted] = useState(0)
+
+  const [chartData, setChartData] = useState<chartDataInterface[]>([])
+
+  useEffect(() => {
+    const getCourses = async () => {
+      const coursesData = await customFetch("/user/enrollments", { userId: session.data?.user.id });
+      if (coursesData != null) {
+        setCourses(coursesData.enrollments)
+        setCoursesCount(coursesData.enrollments.length)
+      }
+
+      // Activity and quiz data
+      const chartDataArray: chartDataInterface[] = []
+      const activityResults = await customFetch("/user/activity-results", { userId: session.data?.user.id });
+      if (activityResults != undefined) {
+        for (const activityResult of activityResults?.results) {
+          const d = activityResult as ActivityResultModel
+
+          let timeSpentOnQuiz = 0;
+
+          const quizResultsArray = Object.values(d.quiz_result)
+          quizResultsArray.forEach((quizResult) => {
+            timeSpentOnQuiz += parseInt(quizResult.spentTime)
+          })
+
+          const dd: chartDataInterface = {
+            title: d.activity_name,
+            study: (parseInt(d.activity_total_spent_time) / 3600),
+            test: (timeSpentOnQuiz / 3600)
+          }
+
+          chartDataArray.push(dd)
+        }
+      }
+
+      setChartData(chartDataArray)
+    }
+    getCourses()
+  }, [session])
+
   return (
     <main className="flex max-h-dvh w-full flex-col gap-6 overflow-y-scroll px-4 pb-8 pt-6 md:p-8">
       {/* Header */}
@@ -54,6 +100,7 @@ export default function ResultsPage() {
           Here overview of your course.
         </h2>
       </section>
+
       {/* Overview */}
       <section className="flex w-full flex-col gap-4 md:flex-row md:gap-2 lg:gap-4">
         <div className="grow space-y-3 rounded-lg bg-white p-8 pb-6">
@@ -80,7 +127,7 @@ export default function ResultsPage() {
               </svg>
             </div>
           </div>
-          <span className="text-lg text-gray-500 lg:text-xl">5000</span>
+          <span className="text-lg text-gray-500 lg:text-xl">{coursesCount}</span>
         </div>
         <div className="grow space-y-3 rounded-lg bg-white p-8 pb-6">
           <div className="flex items-center justify-between">
@@ -101,7 +148,7 @@ export default function ResultsPage() {
               </svg>
             </div>
           </div>
-          <span className="text-lg text-gray-500 lg:text-xl">50</span>
+          <span className="text-lg text-gray-500 lg:text-xl">{coursesCompleted}</span>
         </div>
         <div className="grow space-y-3 rounded-lg bg-white p-8 pb-6">
           <div className="flex items-center justify-between">
@@ -131,9 +178,10 @@ export default function ResultsPage() {
           <span className="text-lg text-gray-500 lg:text-xl">78</span>
         </div>
       </section>
+
       <div className="flex flex-col gap-6 md:flex-row md:flex-wrap">
         {/* Courses */}
-        <section className="flex w-full flex-col gap-3 rounded-lg bg-[#FDFDFD] p-4 lg:max-w-[calc(100%-380px)]">
+        <section className="flex w-full flex-col gap-3 rounded-lg bg-[#FDFDFD] p-4 lg:max-w-full">
           <div className="flex justify-between">
             <h2 className="text-xl font-bold">Courses</h2>
             <div className="flex items-center gap-14">
@@ -164,20 +212,19 @@ export default function ResultsPage() {
             />
           </div>
           <ul className="flex gap-4 overflow-x-scroll px-1 py-3">
-            {[1, 2, 3, 4, 5].map((k, index) => (
-              <CourseCard key={index} as="li" className="min-w-72 shadow-md">
+            {courses.map((k) => (
+              <CourseCard as="li" className="w-72 shadow-md" link={k.activity != undefined ? `/dashboard/results/course/activity~~${k.activity}` : `/dashboard/results/course/program~~${k.program}`}>
                 <CourseCard.Cover cover={neon_xray} alt="xray" />
                 <div className="inline-flex gap-2.5">
-                  <CourseCard.Tag>Activity</CourseCard.Tag>
+                  <CourseCard.Tag>{k.activity != undefined ? "ACTIVITY" : "PROGRAM"}</CourseCard.Tag>
                 </div>
                 <CourseCard.Title className="text-sm">
-                  Beginner&#39;s Guide to becoming a professional frontend
-                  developer
+                  {k.activity != undefined ? k.activity + " from " + k.program : k.program + " - Full Program"}
                 </CourseCard.Title>
                 <ProgressBar progress={30} />
                 <CourseCard.Footer
                   avatar={neon_xray}
-                  title="Dr.Emily Rodriguez"
+                  title={k.activityInfo?.activityName != undefined ? k.programInfo.instructorName : k.activityInfo?.instructorName + ""}
                   description="Clinical Professor"
                 />
               </CourseCard>
@@ -197,10 +244,10 @@ export default function ResultsPage() {
                 request and download your certificate from the course dashboard.
               </p>
             </div>
-            <button className="flex h-8 items-center gap-3 rounded-lg bg-abyss px-6 text-fog drop-shadow-mild md:h-12">
+            <Link href="/dashboard/certificate" className="flex h-8 items-center gap-3 rounded-lg bg-abyss px-6 text-fog drop-shadow-mild md:h-12">
               <span>Claim !</span>
               <ArrowIcon direction="right" className="size-5 stroke-fog" />
-            </button>
+            </Link>
             <div className="absolute inset-0 -z-[1] bg-[#EAECF0]">
               <svg
                 className="absolute -right-10 -top-[160px] fill-none blur-3xl"
@@ -303,11 +350,11 @@ export default function ResultsPage() {
                 tickCount={5}
               />
               <XAxis
-                dataKey="month"
+                dataKey="title"
                 tickLine={false}
                 tickMargin={5}
                 axisLine={false}
-                tickFormatter={(value) => value.slice(0, 3)}
+                tickFormatter={(value) => value}
               />
               <ChartLegend
                 content={<ChartLegendContent />}
@@ -331,42 +378,47 @@ export default function ResultsPage() {
             </BarChart>
           </ChartContainer>
         </section>
-        {/* Scores */}
-        <section className="flex h-fit flex-col gap-6 rounded-lg bg-[#FDFDFD] p-5 md:order-4 md:w-fit">
-          <h2 className="text-xl font-bold leading-6">User Test Scores</h2>
-          <div className="flex flex-col gap-4 ps-1">
-            {/* Topic */}
-            <div className="flex gap-4">
-              <div className="flex size-10 min-w-10 items-center justify-center rounded-full bg-[#FAE6E7]">
-                <HeartIcon className="size-5 stroke-[#E58C93]" />
-              </div>
-              <h3 className="max-w-64 text-wrap font-alexandria text-sm/4 font-semibold">
-                Postoperative Care and Complication Management
-              </h3>
-            </div>
-            <ul className="flex flex-col gap-2.5">
-              {[1, 2, 3].map(({}, index) => (
-                <li
-                  key={index}
-                  className="flex h-18 items-center justify-between rounded-xl bg-sea px-5 font-alexandria font-semibold text-fog"
-                >
-                  <div className="flex items-center gap-4">
-                    <svg
-                      viewBox="0 0 42 42"
-                      className="size-[42px] fill-fog"
-                      xmlns="http://www.w3.org/2000/svg"
-                    >
-                      <path d="M24.5 26.25C24.9958 26.25 25.4263 26.068 25.7915 25.704C26.1567 25.34 26.3387 24.9095 26.3375 24.4125C26.3363 23.9155 26.1543 23.4856 25.7915 23.1228C25.4287 22.7599 24.9982 22.5773 24.5 22.575C24.0018 22.5727 23.5719 22.7553 23.2102 23.1228C22.8486 23.4903 22.666 23.9202 22.6625 24.4125C22.659 24.9048 22.8416 25.3353 23.2102 25.704C23.5789 26.0727 24.0088 26.2547 24.5 26.25ZM23.1875 20.65H25.8125C25.8125 19.8042 25.9 19.1847 26.075 18.7915C26.25 18.3983 26.6583 17.8803 27.3 17.2375C28.175 16.3625 28.7583 15.6555 29.05 15.1165C29.3417 14.5775 29.4875 13.9428 29.4875 13.2125C29.4875 11.9 29.0278 10.8284 28.1085 9.99775C27.1892 9.16708 25.9863 8.75117 24.5 8.75C23.3042 8.75 22.2618 9.08542 21.3728 9.75625C20.4838 10.4271 19.8637 11.3167 19.5125 12.425L21.875 13.3875C22.1375 12.6583 22.4951 12.1117 22.9477 11.7477C23.4004 11.3837 23.9178 11.2012 24.5 11.2C25.2 11.2 25.7688 11.3972 26.2063 11.7915C26.6438 12.1858 26.8625 12.7178 26.8625 13.3875C26.8625 13.7958 26.7458 14.1826 26.5125 14.5477C26.2792 14.9129 25.8708 15.372 25.2875 15.925C24.325 16.7708 23.7347 17.4347 23.5165 17.9165C23.2983 18.3983 23.1887 19.3095 23.1875 20.65ZM14 31.5C13.0375 31.5 12.2138 31.1576 11.529 30.4728C10.8442 29.7879 10.5012 28.9637 10.5 28V7C10.5 6.0375 10.843 5.21383 11.529 4.529C12.215 3.84417 13.0387 3.50117 14 3.5H35C35.9625 3.5 36.7868 3.843 37.4728 4.529C38.1588 5.215 38.5012 6.03867 38.5 7V28C38.5 28.9625 38.1576 29.7868 37.4728 30.4728C36.7879 31.1588 35.9637 31.5012 35 31.5H14ZM7 38.5C6.0375 38.5 5.21383 38.1576 4.529 37.4728C3.84417 36.7879 3.50117 35.9637 3.5 35V10.5H7V35H31.5V38.5H7Z" />
-                    </svg>
-                    <span className="text-sm">Quiz 1</span>
-                  </div>
-                  <span className="text-xl">85</span>
-                </li>
-              ))}
-            </ul>
-          </div>
-        </section>
       </div>
     </main>
+  );
+}
+
+
+const quizez = () => {
+  return (
+    <section className="flex h-fit flex-col gap-6 rounded-lg bg-[#FDFDFD] p-5 md:order-4 md:w-fit">
+      <h2 className="text-xl font-bold leading-6">User Test Scores</h2>
+      <div className="flex flex-col gap-4 ps-1">
+        {/* Topic */}
+        <div className="flex gap-4">
+          <div className="flex size-10 min-w-10 items-center justify-center rounded-full bg-[#FAE6E7]">
+            <HeartIcon className="size-5 stroke-[#E58C93]" />
+          </div>
+          <h3 className="max-w-64 text-wrap font-alexandria text-sm/4 font-semibold">
+            Postoperative Care and Complication Management
+          </h3>
+        </div>
+        <ul className="flex flex-col gap-2.5">
+          {[1, 2, 3].map(({ }, index) => (
+            <li
+              key={index}
+              className="flex h-18 items-center justify-between rounded-xl bg-sea px-5 font-alexandria font-semibold text-fog"
+            >
+              <div className="flex items-center gap-4">
+                <svg
+                  viewBox="0 0 42 42"
+                  className="size-[42px] fill-fog"
+                  xmlns="http://www.w3.org/2000/svg"
+                >
+                  <path d="M24.5 26.25C24.9958 26.25 25.4263 26.068 25.7915 25.704C26.1567 25.34 26.3387 24.9095 26.3375 24.4125C26.3363 23.9155 26.1543 23.4856 25.7915 23.1228C25.4287 22.7599 24.9982 22.5773 24.5 22.575C24.0018 22.5727 23.5719 22.7553 23.2102 23.1228C22.8486 23.4903 22.666 23.9202 22.6625 24.4125C22.659 24.9048 22.8416 25.3353 23.2102 25.704C23.5789 26.0727 24.0088 26.2547 24.5 26.25ZM23.1875 20.65H25.8125C25.8125 19.8042 25.9 19.1847 26.075 18.7915C26.25 18.3983 26.6583 17.8803 27.3 17.2375C28.175 16.3625 28.7583 15.6555 29.05 15.1165C29.3417 14.5775 29.4875 13.9428 29.4875 13.2125C29.4875 11.9 29.0278 10.8284 28.1085 9.99775C27.1892 9.16708 25.9863 8.75117 24.5 8.75C23.3042 8.75 22.2618 9.08542 21.3728 9.75625C20.4838 10.4271 19.8637 11.3167 19.5125 12.425L21.875 13.3875C22.1375 12.6583 22.4951 12.1117 22.9477 11.7477C23.4004 11.3837 23.9178 11.2012 24.5 11.2C25.2 11.2 25.7688 11.3972 26.2063 11.7915C26.6438 12.1858 26.8625 12.7178 26.8625 13.3875C26.8625 13.7958 26.7458 14.1826 26.5125 14.5477C26.2792 14.9129 25.8708 15.372 25.2875 15.925C24.325 16.7708 23.7347 17.4347 23.5165 17.9165C23.2983 18.3983 23.1887 19.3095 23.1875 20.65ZM14 31.5C13.0375 31.5 12.2138 31.1576 11.529 30.4728C10.8442 29.7879 10.5012 28.9637 10.5 28V7C10.5 6.0375 10.843 5.21383 11.529 4.529C12.215 3.84417 13.0387 3.50117 14 3.5H35C35.9625 3.5 36.7868 3.843 37.4728 4.529C38.1588 5.215 38.5012 6.03867 38.5 7V28C38.5 28.9625 38.1576 29.7868 37.4728 30.4728C36.7879 31.1588 35.9637 31.5012 35 31.5H14ZM7 38.5C6.0375 38.5 5.21383 38.1576 4.529 37.4728C3.84417 36.7879 3.50117 35.9637 3.5 35V10.5H7V35H31.5V38.5H7Z" />
+                </svg>
+                <span className="text-sm">Quiz 1</span>
+              </div>
+              <span className="text-xl">85</span>
+            </li>
+          ))}
+        </ul>
+      </div>
+    </section>
   );
 }

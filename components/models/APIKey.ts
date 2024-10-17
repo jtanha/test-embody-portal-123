@@ -74,7 +74,6 @@ export class APIKeyModel {
     }
 
     async create() {
-        console.log("creating user");
 
         const data = {
             apikey: this.apikey

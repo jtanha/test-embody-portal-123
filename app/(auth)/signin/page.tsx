@@ -10,13 +10,13 @@ import { auth, signIn } from "@/auth";
 import { redirect } from "next/navigation";
 
 export default async function SignIn() {
-
+  
   // const authContext = useContext(AuthContext);
   // const route = useRouter()
 
   const session = await auth()
   console.log(session?.user.id);
-
+  
 
   if (session != null) {
     if (session.user?.role == 'admin') {

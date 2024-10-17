@@ -10,7 +10,7 @@ type ProgramCardProps = {
     audience: string,
     courseDifficulty: string,
     description: string,
-    instructor: string,
+    instructorName: string,
     programName: string,
     price: string,
     requirements: string
@@ -23,8 +23,8 @@ export default function ProgramCard({
 }: ProgramCardProps) {
   return (
     <div className="group h-fit w-fit overflow-hidden rounded-xl">
-      <div className="relative h-[270px] w-80 overflow-hidden">
-        <Image src={"/cover"} alt={"title"} fill className="object-cover" />
+      <div className="relative h-[270px] overflow-hidden">
+        <Image src={"/assets/landing/heart.jpg"} alt={"title"} fill className="object-cover" />
       </div>
       <div className="flex flex-col gap-10 p-4 pb-6 group-odd:bg-coral group-even:bg-abyss">
         <div className="flex flex-col gap-5">
@@ -34,7 +34,7 @@ export default function ProgramCard({
               Body Anatomy: <span>{"anatomy"}</span>
             </p>
             <p className="mt-1 text-base/[150%] font-light text-fog">
-              By <span>{program_info.instructor}</span>
+              By <span>{program_info.instructorName}</span>
             </p>
           </div>
           <div className="flex gap-6">
@@ -45,7 +45,7 @@ export default function ProgramCard({
             <div className="flex items-center gap-1">
               <Image alt="duration" src={video_clip} />
               <p className="text-xs/[150%] font-bold text-fog">
-                {activities} {activities?.length > 1 ? "activities" : "activity"}
+              {activities?.length} {activities?.length > 1 ? "activities" : "activity"}
               </p>
             </div>
           </div>

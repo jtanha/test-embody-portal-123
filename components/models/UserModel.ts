@@ -28,6 +28,10 @@ export interface UserData {
     last: string;
   };
   cmeId: string;
+  username: string;
+  profile: string | null;
+  title: string | null;
+  phoneNumber: string | null;
 }
 
 export class User {
@@ -42,6 +46,10 @@ export class User {
   };
   email: string | null = null;
   cmeId: string | null = null;
+  username : string | null = null;
+  profile: string | null = null
+  title: string | null = null
+  phoneNumber: string | null = null
 
   static queryLimit = 10;
 
@@ -59,7 +67,9 @@ export class User {
     if (userCredentials.email != undefined) {
       this.email = userCredentials.email;
     }
+    
     this.docRef = doc(db, User.collectionName, this.uid);
+
   }
 
 
@@ -74,6 +84,10 @@ export class User {
       this.role = user.role;
       this.email = user.email;
       this.cmeId = user.cmeId;
+      this.username = user.username;
+      this.profile = user.profile;
+      this.title = user.title;
+      this.phoneNumber = user.phoneNumber;
     }
   }
 
@@ -92,7 +106,11 @@ export class User {
         },
         role: this.role,
         email: this.email,
-        cmeId: this.cmeId
+        cmeId: this.cmeId,
+        username: this.username,
+        profile: this.profile,
+        title: this.title,
+        phoneNumber: this.phoneNumber
       }
 
       merge = false;
@@ -109,7 +127,6 @@ export class User {
   }
 
   async create() {
-    console.log("creating user");
 
     const data = {
       name: {
@@ -118,7 +135,11 @@ export class User {
       },
       role: this.role,
       email: this.email,
-      cmeId: this.cmeId
+      cmeId: this.cmeId,
+      username: this.username,
+      profile: this.profile,
+      title: this.title,
+      phoneNumber: this.phoneNumber
     };
 
     return await setDoc(this.docRef, data);
@@ -159,6 +180,11 @@ export class User {
       user.name = data.name;
       user.role = data.role;
       user.cmeId = data.cmeId
+      user.username = data.username
+      user.profile = data.profile
+      user.title = data.title
+      user.phoneNumber = data.phoneNumber
+      
       users.set(user.uid, user);
     });
 

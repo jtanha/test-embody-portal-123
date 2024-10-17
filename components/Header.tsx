@@ -28,9 +28,7 @@ export default function Header({ className }: HeaderProps) {
   const [isLoggedIn, setLoggedIn] = useState(false);
 
   const lo = () => {
-    console.log("trying");
     if (isLoggedIn) {
-      console.log("trying to logout");
       signOut();
     }
   };

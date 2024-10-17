@@ -23,8 +23,13 @@ import { MacIcon, VRIcon, WindowsIcon } from "@/components/icons/PlatformIcon";
 import neon_xray from "@/public/assets/auth/neon-xray.jpg";
 import { ArrowLeft2, ArrowRight2 } from "iconsax-react";
 import { Bar, BarChart, CartesianGrid, XAxis, YAxis } from "recharts";
+import { useEffect, useState } from "react";
+import { EventsModel } from "@/components/models/EventsModel";
+import { useSession } from "next-auth/react";
+import { customFetch } from "@/components/providers/customFetch";
+import { Enrollments } from "@/components/models/ProgramModel";
+import { Activity } from "lucide-react";
 
-const user = { first_name: "Amin" };
 
 const chartData = [
   { month: "January", average: 37, progress: 27 },
@@ -52,7 +57,33 @@ const chartConfig = {
   },
 } satisfies ChartConfig;
 
+// interface smallCoursesType { icon: JSX.Element, object: string, progress: number }
+
 export default function DashboardPage() {
+
+
+  const session = useSession()
+  const [courses, setCourses] = useState<Enrollments[]>([])
+  const [coursesCount, setCoursesCount] = useState(0)
+  const [coursesCompleted, setCoursesCompleted] = useState(0)
+  // const [smallCourses, setSmallCourses] = useState<[{}]>([{}])
+
+
+  useEffect(() => {
+    const getCourses = async () => {
+      console.log(session.data?.user.id);
+
+      const coursesData = await customFetch("/user/enrollments", { userId: session.data?.user.id });
+      
+      if (coursesData != null) {
+        setCourses(coursesData.enrollments)
+        setCoursesCount(coursesData.enrollments.length)
+      }
+    }
+    getCourses()
+  }, [session])
+
+
   let data = {
     message: "Applications returned successfully",
     applications: {
@@ -105,7 +136,7 @@ export default function DashboardPage() {
           {/* Header */}
           <section className="flex flex-col gap-0.5">
             <h1 className="font-alexandria text-4xl font-bold">
-              Hello {user.first_name} 👋🏻
+              Hello {session.data?.user.name && session.data.user.name.split(" ")[0].slice(0, 1).toUpperCase() + session.data.user.name.split(" ")[0].slice(1)} 👋🏻
             </h1>
             <h2 className="text-xl text-[#85878d]">
               Let&#39;s Learn something new today!
@@ -127,20 +158,19 @@ export default function DashboardPage() {
               </div>
             </div>
             <ul className="flex gap-6">
-              {[1, 2].map((k, index) => (
-                <CourseCard key={index} as="li">
+              {courses.map((k, index) => (
+                <CourseCard as="li" className="w-72 shadow-md" link={k.activity != undefined ? `/dashboard/results/course/activity~~${k.activity}` : `/dashboard/results/course/program~~${k.program}`}>
                   <CourseCard.Cover cover={neon_xray} alt="xray" />
                   <div className="inline-flex gap-2.5">
-                    <CourseCard.Tag>Activity</CourseCard.Tag>
-                    <CourseCard.Tag>Program</CourseCard.Tag>
+                    <CourseCard.Tag>{k.activity != undefined ? "ACTIVITY" : "PROGRAM"}</CourseCard.Tag>
                   </div>
                   <CourseCard.Title>
-                    Postoperative Care and Complication Management
+                    {k.activity != undefined ? k.program + " - Full Program" : k.activity + " - from " + k.program}
                   </CourseCard.Title>
                   <ProgressBar progress={30} />
                   <CourseCard.Footer
                     avatar={neon_xray}
-                    title="Dr.Emily Rodriguez"
+                    title={k.activityInfo?.activityName != undefined ? k.programInfo.instructorName : k.activityInfo?.instructorName + ""}
                     description="Clinical Professor"
                   />
                 </CourseCard>
@@ -223,7 +253,7 @@ export default function DashboardPage() {
                 tickCount={5}
               />
               <XAxis
-                dataKey="month"
+                dataKey="title"
                 tickLine={false}
                 tickMargin={5}
                 axisLine={false}
