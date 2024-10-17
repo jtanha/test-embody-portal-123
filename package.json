@@ -12,11 +12,8 @@
     "@auth/firebase-adapter": "^2.5.3",
     "@ckeditor/ckeditor5-react": "^9.1.0",
     "@google-cloud/functions-framework": "^3.4.2",
-<<<<<<< HEAD
-    "@next/eslint-plugin-next": "^14.2.15",
-=======
+
     "@hugocxl/react-to-image": "^0.0.9",
->>>>>>> b5ece145f9aa992288e9e96f20905785ed924bc8
     "@radix-ui/react-collapsible": "^1.1.0",
     "@radix-ui/react-dialog": "^1.1.1",
     "@radix-ui/react-dropdown-menu": "^2.1.1",
