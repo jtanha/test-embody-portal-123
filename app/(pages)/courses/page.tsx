@@ -19,11 +19,28 @@ export default async function Page() {
         <div className="h-fit grow grid-cols-[repeat(auto-fill,minmax(312px,1fr))] content-start justify-start md:grid md:gap-14 xl:gap-6">
           {programs.map((program) => (
             program.activities?.map((activity) => (
-              <CourseCard program={program.program_info.programName} activity={activity} key={test++} title={activity} imageUrl={"/assets/auth/vr-man.jpg"} studentCount={Math.floor(Math.random() * 1000)} avrageScore={Math.floor(Math.random() * 5).toString()} type={"Activity"} price={Number.parseInt(program.program_info.price)} />
+              <CourseCard 
+              program={program.program_info.programName} 
+              activity={activity} 
+              key={test++} 
+              title={activity} 
+              imageUrl={"/assets/auth/vr-man.jpg"} 
+              studentCount={Math.floor(Math.random() * 1000)} 
+              avrageScore={Math.floor(Math.random() * 5).toString()} 
+              type={"Activity"} 
+              price={program.program_info.price} />
             ))
           ))}
           {programs.map((program) => (
-            <CourseCard key={test++} title={program.program_info.programName + " - Full course"} program={program.program_info.programName} imageUrl={"/assets/auth/vr-man.jpg"} studentCount={Math.floor(Math.random() * 1000)} avrageScore={Math.floor(Math.random() * 5).toString()} type={"Program"} price={Number.parseInt(program.program_info.price)} />
+            <CourseCard 
+            key={test++} 
+            title={program.program_info.programName + " - Full course"} 
+            program={program.program_info.programName} 
+            imageUrl={"/assets/auth/vr-man.jpg"} 
+            studentCount={Math.floor(Math.random() * 1000)} 
+            avrageScore={Math.floor(Math.random() * 5).toString()} 
+            type={"Program"} 
+            price={program.program_info.price} />
 
           ))}
         </div>

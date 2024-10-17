@@ -16,6 +16,7 @@ import {
 import neon_xray from "@/public/assets/auth/neon-xray.jpg";
 import { ArrowLeft2, ArrowRight2 } from "iconsax-react";
 import { useEffect, useState } from "react";
+import Link from "next/link";
 
 function CarouselSize() {
   return (
@@ -120,9 +121,11 @@ export default function DashboardPage() {
               description="Clinical Professor"
             >
               <button className="flex max-h-8 items-center gap-3 rounded-lg bg-abyss px-2 text-fog drop-shadow-mild md:h-12">
-                <span className="text-nowrap text-sm font-semibold">
-                  Claim !
-                </span>
+                <Link href="certificate/1">
+                  <span className="text-nowrap text-sm font-semibold">
+                    Claim !
+                  </span>
+                </Link>
                 <ArrowIcon direction="right" className="size-5 stroke-fog" />
               </button>
             </CourseCard.Footer>

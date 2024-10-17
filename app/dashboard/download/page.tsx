@@ -7,7 +7,7 @@ import { MacIcon, VRIcon, WindowsIcon } from "@/components/icons/PlatformIcon";
 import { useEffect } from "react";
 import { customFetch } from "@/components/providers/customFetch";
 
-export default async function DashboardPage() {
+export default function DashboardPage() {
   let data = {
     message: "Applications returned successfully",
     applications: {

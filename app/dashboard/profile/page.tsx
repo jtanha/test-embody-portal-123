@@ -7,6 +7,7 @@ import { FirebaseStorage } from "@/components/providers/FirebaseStorage";
 import { createRandomString } from "@/components/providers/randomString";
 import { auth } from "@/firebase";
 import { useSession } from "next-auth/react";
+import Image from "next/image";
 import { useContext, useEffect, useRef, useState } from "react";
 
 function CountedField({
@@ -246,7 +247,7 @@ export default function ProfilePage() {
           {/* Avatar */}
           <div className="flex h-fit flex-col gap-6 bg-gray-100 p-8">
             <div className="group relative w-50 min-w-16">
-              {profilePic && (<img src={profilePic} className="" />)}
+              {profilePic && (<Image src={profilePic} className="" alt={""} />)}
               <div className="bg-coral" />
               <button
                 onClick={
