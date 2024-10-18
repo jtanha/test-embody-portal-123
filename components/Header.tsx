@@ -75,7 +75,7 @@ export default function Header({ className }: HeaderProps) {
 
       <div className="flex items-center gap-4">
         {isLoggedIn ? (
-          <Link href="/dashboard/profile">
+          <Link href="/dashboard">
             <Image src={avatar} alt="avatar" className="w-14 rounded-full" />
           </Link>
         ) : (

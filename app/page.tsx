@@ -39,8 +39,8 @@ export default function Home() {
           {/* Hero */}
           <section role="banner" className="stack relative mb-[113px] h-fit text-abyss">
             <div className="relative mt-[179px] flex w-fit flex-col">
-              <Image height={400} src={uabLogo} alt={"UAB-Logo"} />
-              <Image width={400} src={opexLogo} alt={"opxe-Logo"} />
+              <Image height={250} src={uabLogo} alt={"UAB-Logo"} />
+              <Image width={250} src={opexLogo} alt={"opxe-Logo"} />
               <h2
                 className={cn(
                   `max-w-[470px] font-alexandria text-5xl/[59px] font-bold`,
