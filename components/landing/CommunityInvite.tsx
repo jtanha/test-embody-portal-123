@@ -8,7 +8,7 @@ import React from "react";
 import Button from "@/components/Button";
 
 import group from "@/public/assets/landing/group.jpg";
-import Link from 'next/link';
+import Link from "next/link";
 
 type CommunityInviteProps = React.HTMLAttributes<HTMLElement>;
 
@@ -16,16 +16,16 @@ export default function CommunityInvite({ className }: CommunityInviteProps) {
   return (
     <section
       className={cn(
-        "flex w-full flex-row items-end justify-center gap-6",
+        "flex w-full flex-col items-center justify-center gap-6 sm:flex-row sm:items-end",
         className
       )}
     >
-      <div className="relative h-[420px] min-w-[560px]">
+      <div className="relative h-[420px] w-full sm:min-w-[40vw]">
         <svg
           width="480"
           height="320"
           fill="none"
-          className="absolute bottom-5 left-9"
+          className="absolute bottom-5 left-[-0.77rem] lg:left-9"
         >
           <rect
             x="0"
@@ -43,7 +43,7 @@ export default function CommunityInvite({ className }: CommunityInviteProps) {
           </defs>
         </svg>
         <motion.div
-          className="gradient-sea-sky absolute bottom-9 right-6 h-12 w-11 rounded-full bg-gradient-to-t"
+          className="gradient-sea-sky absolute bottom-9 right-6 h-12 w-5 rounded-full bg-gradient-to-t sm:w-11"
           initial={{ translateY: "-5px" }}
           animate={{ translateY: "5px" }}
           transition={{
@@ -120,16 +120,18 @@ export default function CommunityInvite({ className }: CommunityInviteProps) {
           </defs>
         </motion.svg>
       </div>
-      <div className="mb-16 flex flex-col gap-13">
-        <div className="flex flex-col gap-6">
-          <h2 className="font-alexandria text-4xl/[44px] font-bold">
+      <div className="mb-16 flex w-full flex-col items-center justify-center gap-13">
+        <div className="flex flex-col items-center justify-center gap-6">
+          <h2 className="text-center font-alexandria text-[22px] font-bold md:text-[24px] lg:text-4xl/[44px]">
             Join Our <span className="text-coral">Doctor-Designed XR/VR </span>
             Community, Today!
           </h2>
-          <p className="text-2xl/[29px]">Start learning by registering Now!</p>
+          <p className="text-[18px text-center md:text-[16px] lg:text-2xl/[29px]">
+            Start learning by registering Now!
+          </p>
         </div>
         <Link href="/signup">
-          <Button className="drop-shadow-mild bg-abyss py-3">
+          <Button className="bg-abyss py-3 drop-shadow-mild">
             Sign up Now!
           </Button>
         </Link>

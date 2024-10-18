@@ -48,7 +48,17 @@ export const { handlers, signIn, signOut, auth } = NextAuth({
             authorize: async (credentials) => {
                 let user: User | null = null
 
+                if (!user) {
+                    return null;
+                  }
+                  
+                  
+                  
+
                 const validatedFields = SigninFormSchema.safeParse(credentials)
+                if (!validatedFields.success) {
+                    return null;
+                  }
 
                 if (validatedFields.success) {
 

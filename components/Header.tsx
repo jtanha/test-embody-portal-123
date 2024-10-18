@@ -82,18 +82,18 @@ export default function Header({ className }: HeaderProps) {
           </Link>
         ) : (
           <Link href="/signin">
-            <Button secondary className="gradient-sky-coral w-[107px] py-4">
+            <Button secondary className="gradient-sky-coral sm:w-[107px] w-full sm:py-4 py-2">
               Sign In
             </Button>
           </Link>
         )}
         {isLoggedIn ? (
           <div onClick={lo}>
-            <Button className="gradient-sky-coral py-4">Log Out</Button>
+            <Button className="gradient-sky-coral sm:py-4 py-2">Log Out</Button>
           </div>
         ) : (
           <Link href="/signup">
-            <Button className="gradient-sky-coral w-[107px] py-4">
+            <Button className="gradient-sky-coral sm:w-[107px] w-full sm:py-4 py-2">
               Sign Up
             </Button>
           </Link>

@@ -32,36 +32,41 @@ export default function Home() {
   return (
     <>
       <div className="flex min-h-[100dvh] flex-col">
-        <Header className="mx-40 mt-8" />
-        <main className="grow overflow-clip px-40">
-          {/* Hero */}
-          <section role="banner" className="stack relative mb-[113px] h-fit">
-            <div className="relative mt-[179px] flex w-fit flex-col">
+        <Header className="mx-1 mt-2 sm:mx-40 sm:mt-8" />
+        <main className="grow overflow-clip px-3 md:px-10 lg:px-40">
+          <section
+            role="banner"
+            className="stack relative mb-[50px] h-fit sm:mb-[113px]"
+          >
+            <div className="relative mt-20 flex w-fit flex-col sm:mt-[179px]">
               <h2
                 className={cn(
-                  `max-w-[470px] font-alexandria text-5xl/[59px] font-bold`,
+                  `w-[70vw] font-alexandria text-[24px] font-bold md:w-[60vw] md:text-[32px] lg:max-w-[470px] lg:text-5xl/[59px]`,
                   "gradient-midnight-abyss bg-gradient-to-t bg-clip-text text-transparent"
                 )}
               >
                 Where Virtual Reality Meets Real Education
               </h2>
-              <p className="mt-8 max-w-[558px] font-inter text-xl/6 font-medium">
+              <p className="mt-5 w-[95vw] font-inter text-[16px] font-medium sm:mt-8 sm:max-w-[558px] md:text-xl/6">
                 Welcome to Embody XR University, where VR technology transforms
                 traditional learning into an immersive, real-world educational
                 experience.
               </p>
-              <div className="mt-24 flex w-fit flex-row gap-4">
-                <Button className="gradient-abyss-sea h-12 w-[212px]">
+              <div className="mt-12 flex w-fit flex-row gap-4 sm:mt-24">
+                <Button className="gradient-abyss-sea h-12 w-full sm:w-[212px]">
                   <Image src={redirect} alt="enroll" />
                   <span className="leading-[19px]">Enroll</span>
                 </Button>
-                <Button secondary className="gradient-abyss-sea h-12 w-[212px]">
+                <Button
+                  secondary
+                  className="gradient-abyss-sea h-12 w-full sm:w-[212px]"
+                >
                   <Image src={play_icon} alt="how it works" />
                   <span className="leading-[19px] text-abyss">Experience</span>
                 </Button>
               </div>
             </div>
-            <div className="stack absolute -right-[113px] top-[37px] -z-30">
+            <div className="right-[103px] top-[37px] -z-30 hidden sm:absolute sm:block">
               <Image
                 src={vr_doctor}
                 alt=""
@@ -69,22 +74,24 @@ export default function Home() {
                 loading="eager"
                 placeholder="empty"
                 draggable={false}
-                // className="absolute left-[195.26px] top-[318px]"
-                className="h-[500px] w-[500px] relative top-12 right-5"
+                // className="relative right-[-6rem] top-12 h-[300px] w-[300px] md:right-[-2rem] md:w-[300px] lg:h-[500px]"
+                className="relative right-[-6rem] top-12 h-[300px] w-[300px] md:w-[400px] lg:h-[520px] md:right-[-6rem] lg:right-0 "
               />
             </div>
           </section>
-          <SiteStats className="-mx-32" />
+          <SiteStats className="mx-0 sm:mx-3" />
 
-          {/* Introduction Video */}
           <section className="mt-[136px] flex flex-col items-center gap-11">
-            {/* TODO: Swap image with a Video */}
-            <Image src={video} alt="introduction video" />
-            <div className="flex flex-col items-center gap-8 text-center">
-              <h2 className="font-alexandria text-4xl/[44px] font-bold text-abyss">
+            <Image
+              src={video}
+              className="px-10 sm:px-0"
+              alt="introduction video"
+            />
+            <div className="flex flex-col items-center gap-4 text-center sm:gap-8">
+              <h2 className="font-alexandria text-[15px] font-bold text-abyss sm:text-4xl/[44px]">
                 Breaking Boundaries with Immersive Education
               </h2>
-              <p className="max-w-5xl text-center text-xl/6">
+              <p className="max-w-5xl text-center text-[16px] md:text-[16px] lg:text-xl/6">
                 Embody XR University transforms learning with XR and VR,
                 offering an unparalleled, interactive experience that transcends
                 traditional boundaries and prepares students for the future
@@ -92,16 +99,14 @@ export default function Home() {
             </div>
           </section>
 
-          {/* Feature Word in different language */}
-          <LanguageBanner className="relative inset-x-0 -mx-40 mt-36" />
+          <LanguageBanner className="relative inset-x-0 mx-1 mt-5 md:mt10 lg:mt-36 md:mx-2 lg:mx-20" />
 
-          {/* Why Embody */}
-          <section className="mt-52 flex flex-col gap-12">
-            <strong className="flex flex-col items-center text-4xl/[44px] font-bold text-abyss">
+          <section className="mt-5 md:mt-10 lg:mt-52 flex flex-col gap-6  sm:gap-12">
+            <strong className="flex flex-col items-center text-3xl font-bold text-abyss sm:text-4xl/[44px]">
               Why You Should Choose <br />
               <span className="text-coral">Embody</span>
             </strong>
-            <div className="flex justify-center gap-28">
+            <div className="grid gap-5 md:gap-10 lg:gap-18 grid-cols-1 md:grid-cols-3 lg:grid-cols-3 justify-items-center">
               {[
                 [
                   headset,
@@ -116,7 +121,7 @@ export default function Home() {
                 [
                   globe,
                   "Multilingual",
-                  "Our program features multilingual support, ensuring accessibility and inclusively for students worldwide.",
+                  "Our program features multilingual support, ensuring accessibility and inclusivity for students worldwide.",
                 ],
               ].map(([icon, title, description], index) => (
                 <WhyCard
@@ -125,18 +130,17 @@ export default function Home() {
                   title={title}
                   description={description}
                 />
+                
               ))}
             </div>
+
           </section>
 
-          {/* Featured programs */}
-          <FeaturedPrograms className="mt-[343px]" />
+          <FeaturedPrograms className="mt-20 md:mt-40 lg:mt-[343px]" />
 
-          {/* Testimonies */}
-          <Testimony className="mt-40 w-full justify-center" />
+          <Testimony className="mt-20 md:mt-20 lg:mt-40 w-full justify-center " />
 
-          {/* Community */}
-          <CommunityInvite className="mb-[109px] mt-40" />
+          <CommunityInvite className=" mt-20 md:mt-40 lg:mt-[109px] " />
         </main>
         <Footer />
       </div>

@@ -1,3 +1,4 @@
+"use client";
 
 import Image from "next/image";
 import OAuth from "@/components/auth/OAuth";
@@ -6,28 +7,47 @@ import Field from "@/components/form/Field";
 import HDivider from "@/components/HDivider";
 import ArrowIcon from "@/components/icons/ArrowIcon";
 import neon_xray from "@/public/assets/auth/neon-xray.jpg";
-import { auth, signIn } from "@/auth";
-import { redirect } from "next/navigation";
+import { signIn } from "next-auth/react"; // Adjusted to use the right import
+import { useRouter } from "next/navigation";
+import { useState } from "react";
+import { findOptimalInsertionRange } from "ckeditor5";
 
-export default async function SignIn() {
+async function loginWithCredentials(formObj: Record<string, FormDataEntryValue>) {
+  const result = await signIn("credentials", {
+    redirect: false, 
+    email: formObj.email as string,
+    password: formObj.password as string,
+  });
 
-  // const authContext = useContext(AuthContext);
-  // const route = useRouter()
+  return result;
+}
 
-  const session = await auth()
-  console.log(session?.user.id);
+export default function SignIn() {
+  const [error, setError] = useState<string | null>(null);
+  const [loading,setLoading]=useState<Boolean>(false)
+  const router = useRouter();
 
+  const handleSignIn = async (event: React.FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    const formData = new FormData(event.currentTarget);
+    const formObj = Object.fromEntries(formData.entries());
+    setLoading(true)
+    const result = await loginWithCredentials(formObj);
 
-  if (session != null) {
-    if (session.user?.role == 'admin') {
-      redirect("/admin")
-    } else if (session.user?.role == 'user') {
-      redirect("/dashboard")
+    if (result?.error) {
+      // setError(result.error);
+      setError("Email or password is wrong!")
+      setTimeout(() => {
+        setError(null);
+      }, 5000);
+      setLoading(false)
+    } else {
+      router.push("/dashboard");
+      setLoading(false)
     }
-  }
+  };
 
   return (
-
     <div className="flex">
       <aside className="relative hidden h-full w-7/12 overflow-clip rounded-ee-2xl lg:block">
         <Image
@@ -46,25 +66,17 @@ export default async function SignIn() {
           <h2 className="hidden text-center font-alexandria text-4xl/[2.75rem] font-bold sm:block">
             Sign in to your account
           </h2>
-
-          <form action={async (formData: FormData) => {
-            "use server"
-            await signIn("credentials", formData)
-          }}
-
-            className="flex flex-col gap-6">
-            {session?.user?.role}
+          {error && <p style={{ color: "red" }}>Error: {error}</p>}
+          <form onSubmit={handleSignIn} className="flex flex-col gap-6">
             <div className="flex flex-col gap-4">
-              {/* Email */}
               <Field
                 id="email"
                 name="email"
-                type="text"
+                type="email"
                 title="Email address"
                 autoComplete="email"
                 placeholder="Email address"
               />
-              {/* Password */}
               <div className="flex flex-col gap-4 md:flex-row">
                 <Field
                   type="password"
@@ -83,12 +95,13 @@ export default async function SignIn() {
                 type="submit"
                 className="flex h-12 items-center justify-center gap-3 self-end whitespace-nowrap rounded-2xl bg-coral px-6 font-semibold text-white drop-shadow-mild"
               >
-                <span className="hidden sm:block">Sign In</span>
-                <ArrowIcon className="h-6 w-6" />
+                <span className="hidden sm:block">
+                  {loading?"Loading...":"Sign In"}
+                  </span>
+                  {!loading&&(<ArrowIcon className="h-6 w-6" />)}
               </button>
             </div>
           </form>
-
 
           <div className="flex flex-col gap-6">
             <HDivider>Sign in with</HDivider>
