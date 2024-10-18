@@ -25,7 +25,8 @@ import {
   wave_3,
 } from "@/public/assets/landing/background";
 import video from "@/public/assets/landing/Video.png";
-import uabLogo from "@/public/assets/landing/uab-logo.png";
+import uabLogo from "@/public/assets/landing/uablogo.jpg";
+import opexLogo from "@/public/assets/landing/opxelogo.jpg";
 import header from "@/public/assets/landing/header.png";
 import CommunityInvite from "../components/landing/CommunityInvite";
 
@@ -36,37 +37,34 @@ export default function Home() {
         <Header className="mx-40 mt-8" />
         <main className="grow overflow-clip px-40">
           {/* Hero */}
-          <section role="banner" className="stack relative mb-[113px] h-fit">
+          <section role="banner" className="stack relative mb-[113px] h-fit text-abyss">
             <div className="relative mt-[179px] flex w-fit flex-col">
-              <div className="flex items-center justify-start space-x-4">
-
-                <Image height={200} src={uabLogo} alt={"UAB-Logo"} />
-                <h2
-                  className={cn(
-                    `max-w-[470px] font-alexandria text-5xl/[59px] font-bold`,
-                    "gradient-midnight-abyss bg-gradient-to-t bg-clip-text text-transparent"
-                  )}
-                >
-                  Welcome!
-
-                </h2>
-              </div>
+              <Image height={400} src={uabLogo} alt={"UAB-Logo"} />
+              <Image width={400} src={opexLogo} alt={"opxe-Logo"} />
+              <h2
+                className={cn(
+                  `max-w-[470px] font-alexandria text-5xl/[59px] font-bold`,
+                  "gradient-midnight-abyss bg-gradient-to-t bg-clip-text text-transparent mt-8"
+                )}
+              >
+                Welcome!
+              </h2>
               <div className="mt-8 max-w-[590px] font-inter text-xl/6 font-medium">
                 <p className="font-bold mb-2">Welcome to the UAB School of Nursing VR & Simulation Lab!</p>
                 <p>
-                  Immerse yourself in real-world scenarios powered by XR technology,
-                  designed to elevate your skills and boost clinical confidence.
+                  Immerse yourself in <b>real-world scenarios</b> powered by XR technology,
+                  designed to elevate your <b>skills</b> and boost clinical confidence.
                 </p>
               </div>
               <div className="mt-4">
                 <span className="font-bold">You’ll Experience…</span>
                 <ul className="list-disc list-inside ">
-                  <li className="list-item">Hands-on simulations for practical learning</li>
-                  <li className="list-item">Anywhere, anytime access to training</li>
-                  <li className="list-item">Confidence building with risk-free practice</li>
+                  <li className="list-item"><b>Hands-on simulations</b> for practical learning</li>
+                  <li className="list-item"><b>Anywhere, anytime</b> access to training</li>
+                  <li className="list-item">Confidence building with <b>risk-free practice</b></li>
                 </ul>
               </div>
-              <p className="mt-2">Enroll now and step into the future of nurse training.</p>
+              <p className="mt-2">Enroll <b className=" underline">now</b> and step into the <b>future of nurse training</b>.</p>
               <p className="text-sm italic mt-2">An OPXE Development and Training Innovation</p>
               <div className="mt-24 flex w-fit flex-row gap-4">
                 <Button className="gradient-abyss-sea h-12 w-[212px]">
