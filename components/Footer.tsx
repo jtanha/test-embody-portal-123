@@ -6,7 +6,7 @@ import Image from "next/image";
 import Link from "next/link";
 import React from "react";
 
-import Logo from "@/components/Logo";
+import FooterLogo from "@/public/assets/landing/IANCL-logo.jpg"
 import FacebookIcon from "@/components/icons/FacebookIcon";
 import LinkedInIcon from "@/components/icons/LinkedInIcon";
 
@@ -72,7 +72,7 @@ export default function Footer({ className }: FooterProps) {
       <div className="flex flex-col justify-between gap-10">
         <div className="grid-cols grid gap-14">
           <Link href="/">
-            <Logo mode="logo" className="fill-white" />
+            <Image src={FooterLogo} alt={""} />
           </Link>
           <p className="max-w-80 text-xl/6 text-fog">
             In tincidunt maecenas tellus velit condimentum amet ac blandit

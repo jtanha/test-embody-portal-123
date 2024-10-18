@@ -25,7 +25,8 @@ import {
   wave_3,
 } from "@/public/assets/landing/background";
 import video from "@/public/assets/landing/Video.png";
-import vr_doctor from "@/public/assets/landing/vr_doctor.png";
+import uabLogo from "@/public/assets/landing/uab-logo.png";
+import header from "@/public/assets/landing/header.png";
 import CommunityInvite from "../components/landing/CommunityInvite";
 
 export default function Home() {
@@ -37,19 +38,36 @@ export default function Home() {
           {/* Hero */}
           <section role="banner" className="stack relative mb-[113px] h-fit">
             <div className="relative mt-[179px] flex w-fit flex-col">
-              <h2
-                className={cn(
-                  `max-w-[470px] font-alexandria text-5xl/[59px] font-bold`,
-                  "gradient-midnight-abyss bg-gradient-to-t bg-clip-text text-transparent"
-                )}
-              >
-                Where Virtual Reality Meets Real Education
-              </h2>
-              <p className="mt-8 max-w-[558px] font-inter text-xl/6 font-medium">
-                Welcome to Embody XR University, where VR technology transforms
-                traditional learning into an immersive, real-world educational
-                experience.
-              </p>
+              <div className="flex items-center justify-start space-x-4">
+
+                <Image height={200} src={uabLogo} alt={"UAB-Logo"} />
+                <h2
+                  className={cn(
+                    `max-w-[470px] font-alexandria text-5xl/[59px] font-bold`,
+                    "gradient-midnight-abyss bg-gradient-to-t bg-clip-text text-transparent"
+                  )}
+                >
+                  Welcome!
+
+                </h2>
+              </div>
+              <div className="mt-8 max-w-[590px] font-inter text-xl/6 font-medium">
+                <p className="font-bold mb-2">Welcome to the UAB School of Nursing VR & Simulation Lab!</p>
+                <p>
+                  Immerse yourself in real-world scenarios powered by XR technology,
+                  designed to elevate your skills and boost clinical confidence.
+                </p>
+              </div>
+              <div className="mt-4">
+                <span className="font-bold">You’ll Experience…</span>
+                <ul className="list-disc list-inside ">
+                  <li className="list-item">Hands-on simulations for practical learning</li>
+                  <li className="list-item">Anywhere, anytime access to training</li>
+                  <li className="list-item">Confidence building with risk-free practice</li>
+                </ul>
+              </div>
+              <p className="mt-2">Enroll now and step into the future of nurse training.</p>
+              <p className="text-sm italic mt-2">An OPXE Development and Training Innovation</p>
               <div className="mt-24 flex w-fit flex-row gap-4">
                 <Button className="gradient-abyss-sea h-12 w-[212px]">
                   <Image src={redirect} alt="enroll" />
@@ -61,16 +79,16 @@ export default function Home() {
                 </Button>
               </div>
             </div>
-            <div className="stack absolute -right-[113px] top-[37px] -z-30">
+            <div className="stack overflow-hidden absolute -right-[113px] top-[37px] -z-30">
               <Image
-                src={vr_doctor}
+                src={header}
                 alt=""
                 priority
                 loading="eager"
                 placeholder="empty"
                 draggable={false}
                 // className="absolute left-[195.26px] top-[318px]"
-                className="h-[500px] w-[500px] relative top-12 right-5"
+                className="w-full max-h-[800px] relative top-12 right-5"
               />
             </div>
           </section>
