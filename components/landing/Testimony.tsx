@@ -29,7 +29,7 @@ export default function Testimony({ className }: SiteStatsProps) {
       <div className="mt-40 flex flex-col gap-6">
         <div className="flex flex-col gap-5">
           <h2 className="text-[32px]/[150%] font-semibold">
-            "The programs were both captivating and immersive."
+            The programs were both captivating and immersive.
           </h2>
           <p className="max-w-4xl text-base/[150%] font-medium">
             I absolutely loved this VR course! The faculty was exceptionally knowledgeable and engaging, the content was immersive and expertly designed, and the material was delivered in a way that was both impactful and unforgettable. The interactive 3D models were particularly valuable, allowing me to seamlessly apply my learning to real-world diagnostic and patient care scenarios.
