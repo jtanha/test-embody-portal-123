@@ -29,7 +29,7 @@ export default async function FeaturedPrograms
       className={cn("flex w-full flex-col items-center gap-6", className)}
     >
       <h2 className="gradient-abyss-sea bg-gradient-to-t bg-clip-text font-alexandria text-4xl font-bold text-transparent ease-in-out">
-        Our Featured Programs
+        Featured Programs
       </h2>
       <div className="flow relative mb-2">
         <div

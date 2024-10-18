@@ -29,21 +29,17 @@ export default function Testimony({ className }: SiteStatsProps) {
       <div className="mt-40 flex flex-col gap-6">
         <div className="flex flex-col gap-5">
           <h2 className="text-[32px]/[150%] font-semibold">
-            “The material is of high quality”
+            "The programs were both captivating and immersive."
           </h2>
           <p className="max-w-4xl text-base/[150%] font-medium">
-            I absolutely loved this online course! The instructor was incredibly
-            knowledgeable and engaging, and the material was presented in a way
-            that was easy to understand. I especially appreciated the
-            interactive elements, which allowed me to apply what I was learning
-            in real- world scenarios.
+            I absolutely loved this VR course! The faculty was exceptionally knowledgeable and engaging, the content was immersive and expertly designed, and the material was delivered in a way that was both impactful and unforgettable. The interactive 3D models were particularly valuable, allowing me to seamlessly apply my learning to real-world diagnostic and patient care scenarios.
           </p>
         </div>
         <div className="w-full rounded border-[0.25px] border-sea" />
         <div className="mt-4 flex items-center justify-between">
           <div className="flex flex-col gap-1">
-            <h2 className="text-2xl/[150%] font-semibold">Annette Walson</h2>
-            <p className="text-base/[150%] font-light">Medical student</p>
+            <h2 className="text-2xl/[150%] font-semibold">Annette Walson, MD</h2>
+            <p className="text-base/[150%] font-light">Neuroradiologist</p>
           </div>
           <div className="flex gap-5">
             <button className="flex h-13 w-13 items-center justify-center rounded-full bg-abyss drop-shadow-[0px_4px_4px_#00000040]">

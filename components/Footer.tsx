@@ -35,27 +35,27 @@ const footer_links: Record<
       { name: "Forum", href: "#" },
     ],
   },
-  courses: {
-    title: "Courses",
-    links: [
-      { name: "Design", href: "#" },
-      { name: "Language", href: "#" },
-      { name: "Marketing", href: "#" },
-      { name: "Developer", href: "#" },
-      { name: "Photography", href: "#" },
-    ],
-  },
+  // courses: {
+  //   title: "Courses",
+  //   links: [
+  //     { name: "Design", href: "#" },
+  //     { name: "Language", href: "#" },
+  //     { name: "Marketing", href: "#" },
+  //     { name: "Developer", href: "#" },
+  //     { name: "Photography", href: "#" },
+  //   ],
+  // },
   contact: {
     title: "Contact Information",
     links: [
       {
-        name: "2972 Westheimer Rd. Santa Ana, Illinois 85486",
+        name: "118 Bay Lane Centerville, MA 02632",
         href: "#",
         icon: location_pin,
         alt: "location",
       },
-      { name: "educare31@gmail.com", href: "#", icon: mail, alt: "mail" },
-      { name: "(704) 555-0127", href: "#", icon: phone, alt: "phone" },
+      { name: "smoloney@embodyxr.com", href: "email:smoloney@embodyxr.com", icon: mail, alt: "mail" },
+      // { name: "", href: "#", icon: phone, alt: "phone" },
     ],
   },
 };
@@ -75,8 +75,7 @@ export default function Footer({ className }: FooterProps) {
             <Image src={FooterLogo} alt={""} />
           </Link>
           <p className="max-w-80 text-xl/6 text-fog">
-            In tincidunt maecenas tellus velit condimentum amet ac blandit
-            fames.
+          EmbodyXR revolutionizes healthcare education and training with immersive VR and simulation programs, peer-reviewed for clinical accuracy and aligned with INACSL® guidelines.
           </p>
         </div>
         <div className="flex gap-4">
