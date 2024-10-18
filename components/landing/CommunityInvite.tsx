@@ -123,14 +123,14 @@ export default function CommunityInvite({ className }: CommunityInviteProps) {
       <div className="mb-16 flex flex-col gap-13">
         <div className="flex flex-col gap-6">
           <h2 className="font-alexandria text-4xl/[44px] font-bold">
-            Join Our <span className="text-coral">Doctor-Designed XR/VR </span>
-            Community, Today!
+            Join Our <span className="text-coral">Doctor-Designed VR </span>
+            and Simulation Community, Today!
           </h2>
           <p className="text-2xl/[29px]">Start learning by registering Now!</p>
         </div>
         <Link href="/signup">
           <Button className="drop-shadow-mild bg-abyss py-3">
-            Sign up Now!
+            Subscribe!
           </Button>
         </Link>
       </div>

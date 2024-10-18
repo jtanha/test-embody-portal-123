@@ -98,12 +98,10 @@ export default function Home() {
             <Image src={video} alt="introduction video" />
             <div className="flex flex-col items-center gap-8 text-center">
               <h2 className="font-alexandria text-4xl/[44px] font-bold text-abyss">
-                Breaking Boundaries with Immersive Education
+                Transforming Medical Education with Immersive XR and VR
               </h2>
               <p className="max-w-5xl text-center text-xl/6">
-                Embody XR University transforms learning with XR and VR,
-                offering an unparalleled, interactive experience that transcends
-                traditional boundaries and prepares students for the future
+                Interactive, cutting-edge programs that redefine clinical training, overcome geographical and resource barriers, and prepare healthcare professionals for the future.
               </p>
             </div>
           </section>
@@ -113,10 +111,6 @@ export default function Home() {
 
           {/* Why Embody */}
           <section className="mt-52 flex flex-col gap-12">
-            <strong className="flex flex-col items-center text-4xl/[44px] font-bold text-abyss">
-              Why You Should Choose <br />
-              <span className="text-coral">Embody</span>
-            </strong>
             <div className="flex justify-center gap-28">
               {[
                 [

@@ -1,5 +1,6 @@
 "use client";
 
+import { bahnschrift, BrushScriptMT } from "@/app/fonts";
 import DownloadIcon from "@/components/icons/DownloadIcon";
 import {
   Carousel,
@@ -8,7 +9,9 @@ import {
   CarouselNext,
   CarouselPrevious,
 } from "@/components/ui/carousel";
+import certBG from '@/public/assets/pictures/certificate/icon.png'
 import { useToPng } from "@hugocxl/react-to-image";
+import Image from "next/image";
 
 function CarouselSize() {
   return (
@@ -107,19 +110,21 @@ const CertificateComp = ({
 }) => {
   return (
     <div className="absolute top-0 left-0 h-full w-full bg-white px-[76px] py-[120px]">
-      <div className="max-w-[75%]">
-        <h1 className="text-6xl font-extrabold text-abyss">Certificate</h1>
-        <h2 className="mt-1 text-3xl font-semibold text-coral">
+      <Image className="absolute bottom-0 right-0 z-0" src={certBG} alt={""}/>
+      <span className=" absolute top-2 right-4 text-stone-500">sdawefadljvsdpdsoghspskfhdf</span>
+      <div className="max-w-[75%] relative z-10">
+        <h1 className={`text-7xl font-extrabold text-abyss ${bahnschrift.className}`}>Certificate</h1>
+        <h2 className={"mt-1 text-3xl font-semibold text-coral " + bahnschrift.className}>
           OF APPRECIATION
         </h2>
-        <h1 className="mt-4 text-3xl font-semibold text-abyss">
-          <span className="text-coral">{name}</span>/ {title}
+        <h1 className={"text-3xl font-semibold text-abyss " +  bahnschrift.className}>
+          <span className={"text-coral font-bold " + bahnschrift.className}>{name}</span>/ {title}
         </h1>
-        <p className="mt-5 text-2xl font-bold text-gray-700">
+        <p className="mt-8 text-sm font-bold text-gray-700">
           THIS CERTIFICATE IS PROUDLY PRESENTED TO
         </p>
-        <h1 className="mt-7 border-b pb-5 text-5xl font-bold">Lorem</h1>
-        <p className="mt-5 text-xl font-bold text-gray-700">
+        <h1 className={`mt-7 border-b pb-5 text-7xl ${BrushScriptMT.className}`}>Erfan Dehghani</h1>
+        <p className="mt-5 text-lg font-normal text-gray-700">
           Lorem ipsum dolor, sit amet consectetur adipisicing elit. Nobis
           doloremque deleniti dignissimos aliquam aperiam odio, mollitia,
           maiores, voluptatibus iusto eius cum expedita et illo! Harum, eum.

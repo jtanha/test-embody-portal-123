@@ -24,11 +24,9 @@ import neon_xray from "@/public/assets/auth/neon-xray.jpg";
 import { ArrowLeft2, ArrowRight2 } from "iconsax-react";
 import { Bar, BarChart, CartesianGrid, XAxis, YAxis } from "recharts";
 import { useEffect, useState } from "react";
-import { EventsModel } from "@/components/models/EventsModel";
 import { useSession } from "next-auth/react";
 import { customFetch } from "@/components/providers/customFetch";
 import { Enrollments } from "@/components/models/ProgramModel";
-import { Activity } from "lucide-react";
 import { ApplicationAPI } from "./download/page";
 
 
@@ -77,7 +75,7 @@ export default function DashboardPage() {
       const coursesData = await customFetch("/user/enrollments", { userId: session.data?.user.id });
       
       if (coursesData != null) {
-        setCourses(coursesData.enrollments)
+        setCourses(coursesData.enrollments.slice(0, 3))
         setCoursesCount(coursesData.enrollments.length)
       }
     }
@@ -141,9 +139,9 @@ export default function DashboardPage() {
                 </button>
               </div>
             </div>
-            <ul className="flex gap-6">
+            <ul className="flex gap-6 max-w-[1120px] overflow-x-auto">
               {courses.map((k, index) => (
-                <CourseCard as="li" key={index} className="w-72 shadow-md" link={k.activity != undefined ? `/dashboard/results/course/activity~~${k.activity}` : `/dashboard/results/course/program~~${k.program}`}>
+                <CourseCard as="li" key={index} className=" w-[22rem] shadow-md" link={k.activity != undefined ? `/dashboard/results/course/activity~~${k.activity}` : `/dashboard/results/course/program~~${k.program}`}>
                   <CourseCard.Cover cover={neon_xray} alt="xray" />
                   <div className="inline-flex gap-2.5">
                     <CourseCard.Tag>{k.activity != undefined ? "ACTIVITY" : "PROGRAM"}</CourseCard.Tag>
