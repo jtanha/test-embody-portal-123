@@ -27,8 +27,6 @@ import { Enrollments } from "@/components/models/ProgramModel";
 import Link from "next/link";
 import { ActivityResultModel, QuizResultModel } from "@/components/models/ActivityResultModel";
 
-const user = { first_name: "Amin" };
-
 export interface chartDataInterface { title: string, study: number, test: number }
 
 const chartConfig = {
@@ -94,7 +92,7 @@ export default function ResultsPage() {
       {/* Header */}
       <section className="flex flex-col gap-0.5">
         <h1 className="font-alexandria text-2xl font-bold md:text-4xl">
-          Welcome back <span className="text-nowrap">{user.first_name} 👋🏻</span>
+          Welcome back <span className="text-nowrap">{session.data?.user.name && session.data.user.name.split(" ")[0].slice(0, 1).toUpperCase() + session.data.user.name.split(" ")[0].slice(1) } 👋🏻</span>
         </h1>
         <h2 className="text-base text-[#85878d] md:text-xl">
           Here overview of your course.
