@@ -8,7 +8,7 @@ import React, { useContext, useEffect, useState } from "react";
 import Button from "@/components/Button";
 import Logo from "@/components/Logo";
 
-import avatar from "@/public/assets/avatars/jamal.png";
+import avatar from "@/public/assets/avatars/sean.jpg";
 import { signOut, useSession } from "next-auth/react";
 
 const nav_links: Record<string, { name: string; link: string }> = {
