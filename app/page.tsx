@@ -77,7 +77,7 @@ export default function Home() {
                 </Button>
               </div>
             </div>
-            <div className="stack overflow-hidden absolute -right-[113px] top-[37px] -z-30">
+            <div className="stack absolute -right-[113px] top-[37px] -z-30">
               <Image
                 src={header}
                 alt=""
@@ -86,7 +86,7 @@ export default function Home() {
                 placeholder="empty"
                 draggable={false}
                 // className="absolute left-[195.26px] top-[318px]"
-                className="w-full max-h-[800px] relative top-12 right-5"
+                className="w-full max-h-[820px] relative top-12 right-5"
               />
             </div>
           </section>
