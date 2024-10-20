@@ -55,7 +55,6 @@ export const { handlers, signIn, signOut, auth } = NextAuth({
                 if (validatedFields.success) {
 
                     // Login the user
-                    await setPersistence(firebaseAuth, browserLocalPersistence);
                     const userCred = await signInWithEmailAndPassword(firebaseAuth, validatedFields.data.email, validatedFields.data.password);
 
                     const userData = await (new UserModel({ uid: userCred.user.uid, email: userCred.user.email })).getInstance();
