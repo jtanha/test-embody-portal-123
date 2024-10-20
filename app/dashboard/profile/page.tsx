@@ -168,6 +168,8 @@ export default function ProfilePage() {
     user.profile = imageUrl
 
     const savedUser = await user.mergeWithDB()
+
+    session.update({ user: {image: user.profile} })
     console.log("ok");
     
 
