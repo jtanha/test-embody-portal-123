@@ -14,7 +14,6 @@ interface ApplicationInterface {
   timestamp: Timestamp;
   link: string;
   fileName: string;
-
 }
 
 export interface ApplicationAPI {
@@ -37,16 +36,16 @@ export default function DashboardPage() {
       const apps = applicationAPI.applications as ApplicationAPI
 
       if (apps.mac.length != 0) {
-        setMacLink(apps.mac[apps.mac.length - 1].link)
+        setMacLink(apps.mac[0].link)
       }
       if (apps.windows.length != 0) {
-        setWindowsLink(apps.windows[apps.windows.length - 1].link)
+        setWindowsLink(apps.windows[0].link)
       }
       if (apps.vr.length != 0) {
-        setVrLink(apps.vr[apps.vr.length - 1].link)
+        setVrLink(apps.vr[0].link)
       }
       if (apps.simulation.length != 0) {
-        setSimulationLink(apps.simulation[apps.simulation.length - 1].link)
+        setSimulationLink(apps.simulation[0].link)
       }
 
     }
