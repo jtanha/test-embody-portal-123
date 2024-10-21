@@ -20,7 +20,6 @@ export default async function Page() {
           {programs.map((program) => (
             program.activities?.map((activity) => (
               <CourseCard 
-              // id={program._id}
               program={program.program_info.programName} 
               activity={activity} 
               key={test++} 

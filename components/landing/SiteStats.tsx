@@ -12,30 +12,24 @@ type SiteStatsProps = React.HTMLAttributes<HTMLElement>;
 
 export default function SiteStats({ className }: SiteStatsProps) {
   return (
-    <section
-      className={cn(
-        "rounded-full bg-abyss sm:px-12 px-2 lg:py-8 md:4 py-3", 
-        "flex flex-col items-center",
-        className
-      )}
-    >
-      <ul className="flex w-full justify-center items-center gap-4 sm:gap-6">
+    <section className={cn("rounded-full bg-abyss px-16 py-13", className)}>
+      <ul className="flex w-full justify-center">
         {Object.entries(statistics).map(([key, { value, suffix }], index) => (
           <React.Fragment key={key}>
-            <li className="flex items-center justify-center">
-              <div className="flex items-center sm:gap-2 gap-1">
+            <li className="flex max-h-fit justify-center">
+              <div className="flex items-center gap-3">
                 <AnimatedCounter
                   from={0}
                   to={value}
-                  className="font-alexandria lg:text-[64px]/[78px] md:text-[20px] text-[16px] font-bold text-sky"
+                  className="font-alexandria text-[64px]/[78px] font-bold text-sky"
                 />
-                <p className="sm:w-[110px] w-full lg:text-base md:text-[10px] text-[8px] font-medium text-fog text-center"> {/* Adjusted width */}
+                <p className="w-[141px] text-base/[19px] font-medium text-fog">
                   {suffix}
                 </p>
               </div>
             </li>
             {index < Object.keys(statistics).length - 1 ? (
-              <div className="lg:mx-8 md:mx-4 mx-2 sm:h-[88px] h-[44px] border border-sky" /> 
+              <div className="mx-14 h-[88px] border border-sky" />
             ) : null}
           </React.Fragment>
         ))}
