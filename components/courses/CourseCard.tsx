@@ -31,7 +31,7 @@ export default function CourseCard({
     return (
         <a
             href={`/courses/${program}` + (activity ? `~${activity}` : "")}
-            className="flex h-[370px] grow flex-col divide-y divide-gray-200 overflow-hidden rounded-2xl border border-gray-200 bg-white md:h-[388px]"
+            className="flex h-[370px] grow flex-col divide-y divide-gray-200 overflow-hidden rounded-2xl border border-gray-200 bg-white md:h-[388px] mb-4 sm:mb-0 "
         >
             <div className="relative grow">
                 <Image
