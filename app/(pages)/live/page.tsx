@@ -5,6 +5,7 @@ import Image from "next/image";
 
 import { ScrollArea } from "@/components/ui/scroll-area";
 import avatar from "@/public/assets/avatars/jamal.png";
+import live from "@/public/assets/live.jpg"
 
 export default function LivePage() {
   return (
@@ -12,7 +13,8 @@ export default function LivePage() {
       {/* Video */}
       <section className="flex w-full flex-col gap-4 md:gap-6">
         {/* Video */}
-        <video src="/live.mp4" className="w-full" />
+        {/* <video src="/live.mp4" className="w-full" /> */}
+        <Image src={live} className="w-full" alt={""} />
 
         {/* Details */}
         <section className="space-y-3.5 md:space-y-4.5">

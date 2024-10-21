@@ -1,53 +1,57 @@
+"use client"
+
 import Link from "next/link";
 
 import DownloadIcon from "@/components/icons/DownloadIcon";
 import { MacIcon, VRIcon, WindowsIcon } from "@/components/icons/PlatformIcon";
+import { useEffect, useState } from "react";
+import { customFetch } from "@/components/providers/customFetch";
+import { Timestamp } from "firebase/firestore";
 
-export default async function DashboardPage() {
-  let data = {
-    message: "Applications returned successfully",
-    applications: {
-      windows: [
-        {
-          type: "windows",
-          version: "str",
-          timestamp: "",
-          link: "https://testfile.org/1.3GBiconpng",
-          fileName: "",
-        },
-      ],
-      mac: [
-        {
-          type: "mac",
-          version: "str",
-          timestamp: "",
-          link: "https://testfile.org/1.3GBiconpng",
-          fileName: "",
-        },
-      ],
-      simulation: [
-        {
-          type: "embody-simulation",
-          version: "str",
-          timestamp: "",
-          link: "https://testfile.org/1.3GBiconpng",
-          fileName: "",
-        },
-      ],
-      vr: [
-        {
-          type: "embody-vr",
-          version: "str",
-          timestamp: "",
-          link: "https://testfile.org/1.3GBiconpng",
-          fileName: "",
-        },
-      ],
-    },
-    api: "123541237812936",
-  };
+interface ApplicationInterface {
+  type: string;
+  version: string;
+  timestamp: Timestamp;
+  link: string;
+  fileName: string;
 
-  let applications = data.applications;
+}
+
+export interface ApplicationAPI {
+  mac: ApplicationInterface[];
+  windows: ApplicationInterface[];
+  vr: ApplicationInterface[];
+  simulation: ApplicationInterface[];
+}
+
+export default function DashboardPage() {
+
+  const [windowsLink, setWindowsLink] = useState<string>("#");
+  const [macLink, setMacLink] = useState<string>("#");
+  const [vrLink, setVrLink] = useState<string>("#");
+  const [simulationLink, setSimulationLink] = useState<string>("#");
+
+  useEffect(() => {
+    const setData = async () => {
+      const applicationAPI = await customFetch("/application");
+      const apps = applicationAPI.applications as ApplicationAPI
+
+      if (apps.mac.length != 0) {
+        setMacLink(apps.mac[apps.mac.length - 1].link)
+      }
+      if (apps.windows.length != 0) {
+        setWindowsLink(apps.windows[apps.windows.length - 1].link)
+      }
+      if (apps.vr.length != 0) {
+        setVrLink(apps.vr[apps.vr.length - 1].link)
+      }
+      if (apps.simulation.length != 0) {
+        setSimulationLink(apps.simulation[apps.simulation.length - 1].link)
+      }
+
+    }
+    setData();
+  }, [])
 
   return (
     <main className="flex max-h-dvh flex-col gap-6 overflow-y-scroll p-10">
@@ -76,11 +80,11 @@ export default async function DashboardPage() {
                 <br />
               </>
             ),
-            link: applications.vr[0].link,
+            link: vrLink,
           },
           {
             Icon: VRIcon,
-            platform: "VR Headset",
+            platform: "Simulation",
             Requirements: (
               <>
                 Meta Quest 2/3 and Quest Pro
@@ -90,7 +94,7 @@ export default async function DashboardPage() {
                 <br />
               </>
             ),
-            link: applications.simulation[0].link,
+            link: simulationLink,
           },
           {
             Icon: WindowsIcon,
@@ -110,7 +114,7 @@ export default async function DashboardPage() {
                 Storage: 600 MB available space
               </>
             ),
-            link: applications.windows[0].link,
+            link: windowsLink,
           },
           {
             Icon: MacIcon,
@@ -129,7 +133,7 @@ export default async function DashboardPage() {
                 <br />
               </>
             ),
-            link: applications.mac[0].link,
+            link: macLink,
           },
         ].map(({ Icon, Requirements, platform, link }, index) => (
           <li

@@ -8,7 +8,7 @@ type SiteStatsProps = React.HTMLAttributes<HTMLElement>;
 export default function Testimony({ className }: SiteStatsProps) {
   return (
     <section className={cn("flex sm:flex-row flex-col items-center gap-6", className)}>
-      <div className="relative h-[400px] w-[200px] sm:w-[301px] lg:w-[30vw]">
+      <div className="relative h-[400px] w-[200px] sm:w-[301px] lg:w-[35vw]">
         <div className="gradient-abyss-sea absolute bottom-0 left-[10px] md:left-[10] lg:left-[67px] h-[275px] sm:h-[325px] w-[218px] md:w-[251px] lg:w-[318px] rounded-b-[100px] rounded-t-[40px] bg-gradient-to-t px-2 pt-24 sm:pt-32">
           <p className="text-center font-alexandria text-[18px] sm:text-[24px] lg:text-4xl font-bold text-fog">
             What Those Who Join <span className="text-coral">Embody</span>
@@ -41,8 +41,8 @@ export default function Testimony({ className }: SiteStatsProps) {
         <div className="w-full rounded border-[0.25px] border-sea" />
         <div className="mt-4 flex items-center justify-between">
           <div className="flex flex-col gap-1">
-            <h2 className="text-xl sm:text-2xl/[150%] font-semibold">Annette Walson</h2>
-            <p className="text-sm sm:text-base/[150%] font-light">Medical student</p>
+            <h2 className="text-xl sm:text-2xl/[150%] font-semibold">Annette Walson, MD</h2>
+            <p className="text-sm sm:text-base/[150%] font-light">Neuroradiologist</p>
           </div>
           <div className="flex gap-5">
             <button className="flex h-10 w-10 sm:h-13 sm:w-13 items-center justify-center rounded-full bg-abyss drop-shadow-[0px_4px_4px_#00000040]">

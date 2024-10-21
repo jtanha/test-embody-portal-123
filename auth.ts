@@ -2,20 +2,21 @@ import NextAuth, { DefaultSession, User } from "next-auth"
 import Credentials from "next-auth/providers/credentials"
 import { SigninFormSchema } from "./lib/definitions"
 import UserModel, { Roles } from "./components/models/UserModel"
-import { signInWithEmailAndPassword } from "firebase/auth"
-import { auth as furebaseAuth } from "./firebase"
+import { browserLocalPersistence, setPersistence, signInWithEmailAndPassword } from "firebase/auth"
+import { auth as firebaseAuth } from "./firebase"
 import { JWT } from "next-auth/jwt"
-
 
 declare module "next-auth" {
 
     interface User {
         role: Roles
+        uid: string
     }
 
     interface Session {
         user: {
             role: Roles
+            uid: string
         } & DefaultSession["user"]
 
     }
@@ -26,6 +27,7 @@ declare module "next-auth/jwt" {
     interface JWT {
         role: Roles
         id?: string
+        uid: string
     }
 }
 
@@ -63,7 +65,8 @@ export const { handlers, signIn, signOut, auth } = NextAuth({
                 if (validatedFields.success) {
 
                     // Login the user
-                    const userCred = await signInWithEmailAndPassword(furebaseAuth, validatedFields.data.email, validatedFields.data.password);
+                    await setPersistence(firebaseAuth, browserLocalPersistence);
+                    const userCred = await signInWithEmailAndPassword(firebaseAuth, validatedFields.data.email, validatedFields.data.password);
 
                     const userData = await (new UserModel({ uid: userCred.user.uid, email: userCred.user.email })).getInstance();
 
@@ -71,7 +74,8 @@ export const { handlers, signIn, signOut, auth } = NextAuth({
                         email: userData.email,
                         name: userData.name.first + " " + userData.name.last,
                         id: userData.cmeId!,
-                        role: userData.role
+                        role: userData.role,
+                        uid: userCred.user.uid
                     }
 
                     return user;
@@ -99,7 +103,8 @@ export const { handlers, signIn, signOut, auth } = NextAuth({
 
             if (user) {
                 token.role = user.role;
-                token.id = user.id
+                token.id = user.id;
+                token.uid = user.uid;
             }
 
             return token;
@@ -111,7 +116,8 @@ export const { handlers, signIn, signOut, auth } = NextAuth({
                 user: {
                     ...session.user,
                     id: token.id,
-                    role: token.role
+                    role: token.role,
+                    uid: token.uid
                 }
             }
         }

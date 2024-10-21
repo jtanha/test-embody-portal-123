@@ -1,4 +1,5 @@
-import { Alexandria, Inter, Poppins, Roboto_Mono } from "next/font/google";
+import { Alexandria, Inter, Poppins, Roboto_Mono  } from "next/font/google";
+import localFont from 'next/font/local'
 
 export const inter = Inter({
   subsets: ["latin"],
@@ -24,3 +25,19 @@ export const poppins = Poppins({
   variable: "--font-poppins",
   weight: "400",
 });
+
+export const BrushScriptMT = localFont({
+  src:[
+    {
+      path:"./fonts/brushmc.ttf",
+    }
+  ]
+})
+
+export const bahnschrift = localFont({
+  src:[
+    {
+      path:"./fonts/bahnschrift.ttf",
+    }
+  ]
+})

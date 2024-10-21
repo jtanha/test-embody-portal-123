@@ -11,9 +11,6 @@ const PrivateRoute = ({ children }: Readonly<{
     const { loading, user } = useContext(AuthContext)!;
     const router = useRouter()
 
-    console.log(user);
-    
-
     if (loading) {
         return (
             <div className="w-screen h-screen p-52">

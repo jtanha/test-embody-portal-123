@@ -13,7 +13,7 @@ type CardProps = {
 
 export default function Card({ icon, title, description }: CardProps) {
   return (
-    <div className="flex flex-col items-center mx-0 md:mx-3 lg:mx-0 w-full md:w-[200px] w-full">
+    <div className="flex flex-col items-center mx-0 md:mx-3 lg:mx-0 w-full md:w-[200px]">
       <motion.div
         initial={{ translateY: "-4px" }}
         animate={{ translateY: "5px" }}
@@ -28,7 +28,7 @@ export default function Card({ icon, title, description }: CardProps) {
       >
         <Image src={icon} alt="headset" draggable={false} width={40} />
       </motion.div>
-      <div className="-mt-[45px] h-[245px] w-[290px] bg-[url('/assets/landing/card.svg')] bg-cover bg-center px-4 pb-13 pt-20">
+      <div className="-mt-[45px] h-[245px] md lg:w-[290px] bg-[url('/assets/landing/card.svg')] bg-cover bg-center px-4 pb-13 pt-20">
         <div className="flex flex-col items-center gap-3">
           <h3 className="text-center text-[16px] md:text-[16px] lg:text-[22px]/[27px] font-extrabold text-fog">
             {title}

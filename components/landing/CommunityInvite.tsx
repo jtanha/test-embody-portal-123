@@ -16,16 +16,15 @@ export default function CommunityInvite({ className }: CommunityInviteProps) {
   return (
     <section
       className={cn(
-        "flex w-full flex-col items-center justify-center gap-6 sm:flex-row sm:items-end",
+        "flex w-full flex-col items-center justify-center gap-6 sm:gap-20 sm:flex-row sm:items-end",
         className
       )}
     >
-      <div className="relative h-[420px] w-full sm:min-w-[40vw]">
+      <div className="relative h-[420px] w-full sm:min-w-[30vw] lg:w-[560px]">
+
         <svg
-          width="480"
-          height="320"
           fill="none"
-          className="absolute bottom-5 left-[-0.77rem] lg:left-9"
+          className="mt-20 absolute left-[-0.77rem] lg:left-9 w-[100px] md:w-[290px] lg:w-[480px] h-full  md:h-[194px] lg:h-[320px] "
         >
           <rect
             x="0"
@@ -89,13 +88,13 @@ export default function CommunityInvite({ className }: CommunityInviteProps) {
           height={320}
           width={480}
           draggable={false}
-          className="absolute bottom-0 left-4 rounded-[70px]"
+          className="absolute bottom-0 md:bottom-[5rem] lg:bottom-0  left-0 sm:left-4 rounded-[70px]"
         />
         <motion.svg
           width="45"
           height="50"
           fill="none"
-          className="absolute bottom-[275px] left-0"
+          className="absolute bottom-[275px]  left-0"
           initial={{ translateY: "10px" }}
           animate={{ translateY: "-10px" }}
           transition={{
@@ -120,13 +119,13 @@ export default function CommunityInvite({ className }: CommunityInviteProps) {
           </defs>
         </motion.svg>
       </div>
-      <div className="mb-16 flex w-full flex-col items-center justify-center gap-13">
-        <div className="flex flex-col items-center justify-center gap-6">
-          <h2 className="text-center font-alexandria text-[22px] font-bold md:text-[24px] lg:text-4xl/[44px]">
+      <div className="mb-16 flex w-full md:[330px] lg:w-[534px] flex-col items-center sm:items-start justify-center gap-13">
+        <div className="flex items-center sm:items-start flex-col justify-center gap-6">
+          <h2 className="font-alexandria items-center sm:items-start text-[22px] font-bold md:text-[24px] lg:text-4xl/[44px]">
             Join Our <span className="text-coral">Doctor-Designed XR/VR </span>
             Community, Today!
           </h2>
-          <p className="text-[18px text-center md:text-[16px] lg:text-2xl/[29px]">
+          <p className="text-[18px md:text-[16px] items-center sm:items-start lg:text-2xl/[29px]">
             Start learning by registering Now!
           </p>
         </div>

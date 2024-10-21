@@ -25,10 +25,16 @@ service cloud.firestore {
     match /users/{userId} {
     
     	// Allow users with the role admin to do anything with the users collection
-      allow read, write, create, delete: if isAdmin();
+      // allow read, write, create, delete: if isAdmin();
       
+      // Allowing read if true
+      // allow read: if true;
+
       // Allow users to read their own data
-      allow read, create, write: if request.auth.uid == userId;
+      // allow read, create, write: if request.auth.uid == userId;
+
+      
+      allow read, write, create, delete: if true;
     
     }
     

@@ -11,7 +11,7 @@ type ProgramCardProps = {
     audience: string,
     courseDifficulty: string,
     description: string,
-    instructor: string,
+    instructorName: string,
     programName: string,
     price: string,
     requirements: string
@@ -35,7 +35,7 @@ export default function ProgramCard({
               Body Anatomy: <span>{"anatomy"}</span>
             </p>
             <p className="mt-1 text-[8px] md:text-[8px] lg:text-base/[150%] font-light text-fog">
-              By <span>{program_info.instructor}</span>
+              By <span>{program_info.instructorName}</span>
             </p>
           </div>
           <div className="flex gap-6">

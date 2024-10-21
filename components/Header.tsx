@@ -8,7 +8,7 @@ import React, { useContext, useEffect, useState } from "react";
 import Button from "@/components/Button";
 import Logo from "@/components/Logo";
 
-import avatar from "@/public/assets/avatars/jamal.png";
+import avatar from "@/public/assets/avatars/sean.jpg";
 import { signOut, useSession } from "next-auth/react";
 
 const nav_links: Record<string, { name: string; link: string }> = {
@@ -28,9 +28,7 @@ export default function Header({ className }: HeaderProps) {
   const [isLoggedIn, setLoggedIn] = useState(false);
 
   const lo = () => {
-    console.log("trying");
     if (isLoggedIn) {
-      console.log("trying to logout");
       signOut();
     }
   };
@@ -77,7 +75,7 @@ export default function Header({ className }: HeaderProps) {
 
       <div className="flex items-center gap-4">
         {isLoggedIn ? (
-          <Link href="/dashboard/profile">
+          <Link href="/dashboard">
             <Image src={avatar} alt="avatar" className="w-14 rounded-full" />
           </Link>
         ) : (

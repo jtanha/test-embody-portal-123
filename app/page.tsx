@@ -25,7 +25,9 @@ import {
   wave_3,
 } from "@/public/assets/landing/background";
 import video from "@/public/assets/landing/Video.png";
-import vr_doctor from "@/public/assets/landing/vr_doctor.png";
+import uabLogo from "@/public/assets/landing/uablogo.jpg";
+import opexLogo from "@/public/assets/landing/opxelogo.jpg";
+import header from "@/public/assets/landing/header.png";
 import CommunityInvite from "../components/landing/CommunityInvite";
 
 export default function Home() {
@@ -45,7 +47,7 @@ export default function Home() {
                   "gradient-midnight-abyss bg-gradient-to-t bg-clip-text text-transparent"
                 )}
               >
-                Where Virtual Reality Meets Real Education
+                Welcome!
               </h2>
               <p className="mt-5 w-[95vw] font-inter text-[16px] font-medium sm:mt-8 sm:max-w-[558px] md:text-xl/6">
                 Welcome to Embody XR University, where VR technology transforms
@@ -68,7 +70,7 @@ export default function Home() {
             </div>
             <div className="right-[103px] top-[37px] -z-30 hidden sm:absolute sm:block">
               <Image
-                src={vr_doctor}
+                src={header}
                 alt=""
                 priority
                 loading="eager"
@@ -140,7 +142,7 @@ export default function Home() {
 
           <Testimony className="mt-20 md:mt-20 lg:mt-40 w-full justify-center " />
 
-          <CommunityInvite className=" mt-20 md:mt-40 lg:mt-[109px] " />
+          <CommunityInvite className=" mt-20 md:mt-40 lg:mt-[109px] mb-10 " />
         </main>
         <Footer />
       </div>

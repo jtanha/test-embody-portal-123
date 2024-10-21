@@ -4,6 +4,7 @@ import { cn } from "@/lib/utils";
 import { ClassValue } from "clsx";
 import { StaticImport } from "next/dist/shared/lib/get-img-props";
 import Image from "next/image";
+import Link, { LinkProps } from "next/link";
 import React, { createContext, HTMLAttributes, ReactNode } from "react";
 
 const CourseCardContext = createContext<{}>({});
@@ -12,21 +13,25 @@ function CourseCard({
   as: As,
   className,
   children,
+  link,
 }: {
   as: keyof JSX.IntrinsicElements;
   children?: React.ReactNode;
   className?: ClassValue;
+  link : LinkProps['href'];
 }) {
   return (
     <CourseCardContext.Provider value={{}}>
-      <As
-        className={cn(
-          "flex h-fit w-full flex-col gap-2.5 rounded-2xl bg-white p-3 shadow-sm",
-          className
-        )}
-      >
-        {children}
-      </As>
+      <Link href={link}>
+        <As
+          className={cn(
+            "flex h-fit w-full flex-col gap-2.5 rounded-2xl bg-white p-3 shadow-sm",
+            className
+          )}
+        >
+          {children}
+        </As>
+      </Link>
     </CourseCardContext.Provider>
   );
 }
