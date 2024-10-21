@@ -20,7 +20,7 @@ export default function LanguageBanner({ className }: BannerProps) {
           duration: 40,
           ease: "linear",
         }}
-        className="gradient-sky-coral flex w-fit items-center font-alexandria  text-[20px] mdtext-[24px] lg:text-4xl/[44px] font-bold text-transparent"
+        className="gradient-sky-coral flex w-fit items-center font-alexandria text-4xl/[44px] font-bold text-transparent"
       >
         {Array(2)
           .fill([
