@@ -55,7 +55,6 @@ export const { handlers, signIn, signOut, auth } = NextAuth({
                 if (validatedFields.success) {
 
                     // Login the user
-                    await setPersistence(firebaseAuth, browserLocalPersistence);
                     const userCred = await signInWithEmailAndPassword(firebaseAuth, validatedFields.data.email, validatedFields.data.password);
 
                     const userData = await (new UserModel({ uid: userCred.user.uid, email: userCred.user.email })).getInstance();
@@ -65,7 +64,8 @@ export const { handlers, signIn, signOut, auth } = NextAuth({
                         name: userData.name.first + " " + userData.name.last,
                         id: userData.cmeId!,
                         role: userData.role,
-                        uid: userCred.user.uid
+                        uid: userCred.user.uid,
+                        image: userData.profile
                     }
 
                     return user;
@@ -95,6 +95,7 @@ export const { handlers, signIn, signOut, auth } = NextAuth({
                 token.role = user.role;
                 token.id = user.id;
                 token.uid = user.uid;
+                token.picture = user.image
             }
 
             return token;
@@ -107,7 +108,8 @@ export const { handlers, signIn, signOut, auth } = NextAuth({
                     ...session.user,
                     id: token.id,
                     role: token.role,
-                    uid: token.uid
+                    uid: token.uid,
+                    image: token.picture
                 }
             }
         }

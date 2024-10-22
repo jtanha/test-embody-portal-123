@@ -3,6 +3,7 @@ import {Request, Response} from "express";
 import {getFirestore} from "firebase-admin/firestore";
 import {onRequest} from "firebase-functions/v2/https";
 import {initializeApp} from "firebase-admin/app";
+import {getAuth} from "firebase-admin/auth";
 
 initializeApp();
 
@@ -26,7 +27,7 @@ export const apikeyRotationCheck = onRequest(
     const storedApikeyValue = storedApikey.data()?.apikey;
 
     if (apikey != storedApikeyValue) {
-    // update the API key in the database
+      // update the API key in the database
       await getFirestore()
         .collection("apikeys")
         .doc("current")
@@ -38,10 +39,33 @@ export const apikeyRotationCheck = onRequest(
         code: 1,
       });
     } else {
-    // return a success response if the API key is already up-to-date
+      // return a success response if the API key is already up-to-date
       response.json({
         message: "API key is not changed",
         code: 2,
       });
     }
+  }
+);
+
+export const createUser = onRequest(
+  {cors: true}, async (request: Request, response: Response) => {
+    if (request.method != "POST") {
+      throw new Error("Only POST requests are allowed");
+    }
+
+    const email = request.body.email;
+    const password = request.body.password;
+
+    if (email === undefined || password === undefined) {
+      throw new Error("Missing email or password");
+      response.send("Missing email or password");
+    }
+
+    const userRecord = await getAuth()
+      .createUser({email: email, password: password});
+
+    response.json({
+      userRecord: userRecord,
+    });
   });

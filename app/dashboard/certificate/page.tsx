@@ -106,7 +106,7 @@ export default function DashboardPage() {
       </CarouselContent> */}
       <ul className="bas grid grid-cols-[repeat(auto-fill,minmax(280px,1fr))] gap-4">
         {activityCertificates && activityCertificates.slice(0,10).map((k, index) => (
-          <CourseCard key={index} as="li" className="" link={"/dashboard/certificate/1"}>
+          <CourseCard key={index} as="li" className="" link={"/dashboard/certificate/" + "activity" + "~~" + k.certificate_number}>
             <CourseCard.Cover cover={neon_xray} alt="xray" />
             <div className="inline-flex gap-2.5">
               <CourseCard.Tag>Activity</CourseCard.Tag>

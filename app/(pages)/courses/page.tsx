@@ -11,7 +11,6 @@ export default async function Page() {
   const response = await customFetch("/programs/all")
   const programs = response.programs as ProgramModel[]
 
-
   return (
     <main className="flex flex-col gap-10 px-4 py-12 md:px-8 md:py-11 lg:px-24 lg:py-14 xl:px-56 xl:py-16">
       {/* Courses */}

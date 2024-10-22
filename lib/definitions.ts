@@ -32,6 +32,15 @@ export const SignupFormSchema = z.object({
     //   message: 'Contain at least one special character.',
     // })
     .trim(),
+  country: z.string().min(1, { message: 'Please select a country.' }).trim(),
+  city: z.string().min(1, { message: 'Please select a city.' }).trim(),
+  npi: z.string().length(10, { message: 'Please enter a valid NPI.' }).trim(),
+  graduationyear: z.string().length(4, { message: 'Please enter a valid year.' }).trim(),
+  credentials: z.string().trim(),
+  practicesetting: z.string().trim(),
+  medicalspecialties: z.string().trim(),
+  career: z.string().trim(),
+  state: z.string().min(1, { message: 'Please select a state.' }).trim(),
 })
 
 export const SigninFormSchema = z.object({

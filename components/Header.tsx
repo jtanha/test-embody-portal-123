@@ -10,6 +10,7 @@ import Logo from "@/components/Logo";
 
 import avatar from "@/public/assets/avatars/sean.jpg";
 import { signOut, useSession } from "next-auth/react";
+import { FirebaseStorage } from "./providers/FirebaseStorage";
 
 const nav_links: Record<string, { name: string; link: string }> = {
   home: { name: "Home", link: "/" },
@@ -26,6 +27,7 @@ export default function Header({ className }: HeaderProps) {
   const session = useSession()
 
   const [isLoggedIn, setLoggedIn] = useState(false);
+  const [profilePic, setProfilePic] = useState<string | undefined>(undefined);
 
   const lo = () => {
     if (isLoggedIn) {
@@ -33,9 +35,14 @@ export default function Header({ className }: HeaderProps) {
     }
   };
 
+
   useEffect(() => {
+    const pp = async () => {
+      setProfilePic(await FirebaseStorage.getImageUrl(session.data.user.image))
+    }
     if (session.status == "authenticated") {
       setLoggedIn(true);
+      pp();
     } else {
       setLoggedIn(false);
     }
@@ -76,7 +83,7 @@ export default function Header({ className }: HeaderProps) {
       <div className="flex items-center gap-4">
         {isLoggedIn ? (
           <Link href="/dashboard">
-            <Image src={avatar} alt="avatar" className="w-14 rounded-full" />
+            <Image loading="eager" src={profilePic} width={56} height={56} alt="avatar" className="w-14 rounded-full" />
           </Link>
         ) : (
           <Link href="/signin">
