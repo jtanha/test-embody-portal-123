@@ -1,338 +1,108 @@
-"use client";
+'use client'
 
-import {
-  Dialog,
-  DialogClose,
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-  DialogTrigger,
-} from "@/components/Dialog";
-import ChevronIcon from "@/components/icons/ChevronIcon";
-import SearchIcon from "@/components/icons/SearchIcon";
-import { cn } from "@/lib/utils";
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuTrigger,
-} from "@radix-ui/react-dropdown-menu";
-import { Monitor, Profile2User, ProfileTick } from "iconsax-react";
-import Link from "next/link";
+import { alexandria, inter } from "@/app/fonts";
+import { ImportUsersWithCSVIcon } from "@/components/icons/ImportUsersWithCSVIcon";
+import User, { Roles } from "@/components/models/UserModel";
+import { customFetch } from "@/components/providers/customFetch";
+import axios from "axios";
+import { CheckIcon, CircleCheckBigIcon } from "lucide-react";
+import { useRef, useState } from "react";
 
 export default function QuizResultsPage() {
+
+  const inputRef = useRef(undefined);
+  const [importStatus, setImportStatus] = useState<boolean>(false);
+
+  const uploadFile = async (e: any) => {
+    const file: File = e.target.files[0];
+    e.target.disable = true;
+    const text = await file.text();
+
+    const linesWithExtraRows = text.split('\n');
+    const lines = linesWithExtraRows.slice(0, linesWithExtraRows.length - 1);
+    const users = lines.map((line) => {
+      const values = line.split(',');
+      return {
+        firstName: values[0],
+        lastName: values[1],
+        email: values[2],
+        password: values[3],
+        role: values[4],
+        username: values[5]
+      };
+    })
+
+    console.log(users);
+
+    for (const user of users) {
+      const userCred = await axios.post("https://createuser-sibk5zhata-uc.a.run.app", {
+        email: user.email,
+        password: user.password,
+      })
+
+      if (userCred.data.userRecord == undefined) {
+        throw new Error("User creation failed");
+      }
+
+      const userCredData: { uid: string, email: string } = userCred.data.userRecord
+
+      // Create an instance of the user
+      const userModel = new User({
+        uid: userCredData.uid,
+        email: userCredData.email,
+      })
+
+      // Set the data
+      userModel.name.first = user.firstName;
+      userModel.name.last = user.lastName;
+      userModel.username = user.username;
+      userModel.role = Roles.user;
+
+      // Create the data in The embody Portal
+      const portalResponse = await customFetch("/user", {
+        firstName: userModel.name.first,
+        lastName: userModel.name.last,
+        email: userModel.email,
+        role: userModel.role,
+        password: user.password,
+      })
+
+      userModel.cmeId = portalResponse.uid
+
+      await userModel.create();
+    }
+
+    setImportStatus(true);
+
+  }
+
+  const uploadButtonController = () => {
+    if (inputRef.current !== undefined) {
+      inputRef.current.click();
+    }
+  }
+
   return (
     <main className="flex max-h-dvh w-full flex-col gap-6 overflow-scroll px-4 pb-8 pt-6 md:p-8 lg:p-10">
-      <section className="self-center rounded-3xl bg-white px-12 py-8 shadow-md">
-        <div className="flex gap-12">
-          <div className="flex gap-5">
-            <div className="flex size-20 items-center justify-center rounded-full bg-gradient-to-bl from-[#9ACBEC]/40 to-[#9ACBEC]/10">
-              <Profile2User className="size-10 text-coral" />
+      <section className="w-full bg-white rounded-lg p-4">
+        {!importStatus ?
+          <button
+            onClick={uploadButtonController}
+            className=" border-4 border-dashed border-[#3F87FD] w-full rounded-lg h-[64vh] flex items-center justify-center flex-col space-y-8">
+            <ImportUsersWithCSVIcon />
+            <h2 className={" text-4xl " + alexandria.className}>Drag and Drop Your File Here!</h2>
+            <div className={" flex flex-col items-center text-2xl " + inter.className}>
+              <span className="">Please upload <b>CSV</b> file</span>
+              <span className="">maximum upload size: <b>5MB</b></span>
             </div>
-            <div className="gap-1.5">
-              <h3 className="text-[#ACACAC]">Total Users</h3>
-              <strong className="text-4xl font-semibold">5,423</strong>
-              <div className="flex items-center gap-2.5">
-                <svg
-                  width="20"
-                  height="20"
-                  viewBox="0 0 20 20"
-                  fill="none"
-                  stroke="#00AC4F"
-                  xmlns="http://www.w3.org/2000/svg"
-                >
-                  <path
-                    d="M10 17L10 5"
-                    strokeWidth="2"
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                  />
-                  <path
-                    d="M4.16699 10.0001L10.0003 4.16675L15.8337 10.0001"
-                    strokeWidth="2"
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                  />
-                </svg>
-                <small className="flex items-center">
-                  <span className="font-bold text-[#00AC4F]">16%</span> this
-                  month
-                </small>
-              </div>
-            </div>
+            <input type="file" className="hidden" ref={inputRef} onInput={uploadFile} accept="text/csv" />
+          </button>
+          : 
+          <div className="w-full rounded-lg h-[64vh] flex items-center justify-center flex-col">
+            <CircleCheckBigIcon width={300} height={300} color="#3F87"/>
           </div>
-          <div className="h-20 w-px bg-[#F0F0F0]" />
-          <div className="flex gap-5">
-            <div className="flex size-20 items-center justify-center rounded-full bg-gradient-to-bl from-[#9ACBEC]/40 to-[#9ACBEC]/10">
-              <ProfileTick className="size-10 text-coral" />
-            </div>
-            <div className="gap-1.5">
-              <h3 className="text-[#ACACAC]">Active Users</h3>
-              <strong className="text-4xl font-semibold">1,893</strong>
-              <div className="flex items-center gap-2.5">
-                <svg
-                  width="20"
-                  height="20"
-                  viewBox="0 0 20 20"
-                  fill="none"
-                  stroke="#D0004B"
-                  strokeWidth="2"
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                  xmlns="http://www.w3.org/2000/svg"
-                >
-                  <path d="M10 3L10 15" />
-                  <path d="M15.833 9.99992L9.99967 15.8333L4.16634 9.99992" />
-                </svg>
+          }
 
-                <small className="flex items-center">
-                  <span className="font-bold text-[#D0004B]">1%</span> this
-                  month
-                </small>
-              </div>
-            </div>
-          </div>
-          <div className="h-20 w-px bg-[#F0F0F0]" />
-
-          <div className="flex gap-5">
-            <div className="flex size-20 items-center justify-center rounded-full bg-gradient-to-bl from-[#9ACBEC]/40 to-[#9ACBEC]/10">
-              <Monitor className="size-10 text-coral" />
-            </div>
-            <div className="gap-1.5">
-              <h3 className="text-[#ACACAC]">Active Now</h3>
-              <strong className="text-4xl font-semibold">189</strong>
-            </div>
-          </div>
-        </div>
-      </section>
-      <section className="flex w-full flex-col gap-11 rounded-3xl bg-white px-11 py-12 shadow-sm">
-        <div className="flex items-center justify-between">
-          <div className="flex flex-col gap-4">
-            <h1 className="font-alexandria text-2xl font-bold text-abyss">
-              All Users
-            </h1>
-
-            <DropdownMenu>
-              <DropdownMenuTrigger className="flex items-center gap-2 rounded-lg border border-sea p-2.5 pe-8">
-                <svg
-                  width="20"
-                  height="20"
-                  viewBox="0 0 20 20"
-                  className="fill-none stroke-sea"
-                  xmlns="http://www.w3.org/2000/svg"
-                >
-                  <path
-                    d="M9.99996 4.79175V15.2084M15.2083 10.0001H4.79163"
-                    strokeWidth="1.5"
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                  />
-                </svg>
-                <span className="uppercase text-sea">New User</span>
-              </DropdownMenuTrigger>
-
-              <DropdownMenuContent className="font-midnight mt-2 rounded-lg border bg-white py-2 shadow-md">
-                <DropdownMenuItem className="flex h-10 items-center">
-                  <Link href="#" className="px-3 py-2 leading-6">
-                    Importing by a CSV file
-                  </Link>
-                </DropdownMenuItem>
-                <DropdownMenuItem className="flex h-10 items-center">
-                  <Link href="#" className="px-3 py-2 leading-6">
-                    Entering manually
-                  </Link>
-                </DropdownMenuItem>
-              </DropdownMenuContent>
-            </DropdownMenu>
-          </div>
-          <div className="flex items-center gap-16">
-            <div className="flex h-[38px] items-center gap-2 rounded-xl border border-[#E7E7E7] bg-fog p-2">
-              <SearchIcon className="h-6 w-6 stroke-[#7E7E7E]" />
-              <input
-                type="text"
-                placeholder="Search"
-                className="w-full bg-transparent text-base placeholder:text-[#8C94A3] focus:outline-none"
-              />
-            </div>
-            <DropdownMenu>
-              <DropdownMenuTrigger className="flex gap-4 rounded-lg bg-fog px-4 py-2.5">
-                <p className="text-[#7E7E7E]">
-                  Sort by :{" "}
-                  <span className="font-semibold text-midnight">Newest</span>
-                </p>
-                <ChevronIcon className="h-6 w-6 transition-transform group-data-[state=open]:rotate-180" />
-              </DropdownMenuTrigger>
-
-              <DropdownMenuContent className="font-midnight mt-2 w-36 rounded-lg border bg-white shadow-md">
-                <DropdownMenuItem className="px-3 py-2">
-                  Newest
-                </DropdownMenuItem>
-                <DropdownMenuItem className="px-3 py-2">
-                  Oldest
-                </DropdownMenuItem>
-              </DropdownMenuContent>
-            </DropdownMenu>
-          </div>
-        </div>
-        <table className="w-full divide-y-2">
-          <thead>
-            <tr className="[&>th]:font-semibold [&>th]:text-[#757575]">
-              <th>Full Name</th>
-              <th>Username</th>
-              <th>Number of Courses</th>
-              <th>Email</th>
-              <th>Country</th>
-              <th>Status</th>
-              <th></th>
-            </tr>
-          </thead>
-          <tbody className="divide-y-2">
-            {[
-              {
-                name: "Jane Cooper",
-                username: "arman_vp",
-                courses: 1,
-                email: "jane@microsoft.com",
-                country: "United States",
-                active: true,
-              },
-              {
-                name: "Floyd Miles",
-                username: "_jackiche",
-                courses: 2,
-                email: "floyd@yahoo.com",
-                country: "United States",
-                active: false,
-              },
-              {
-                name: "Ronald Richards",
-                username: "CardioKing",
-                courses: 0,
-                email: "ronald@adobe.com",
-                country: "N/A",
-                active: false,
-              },
-            ].map((row, Y) => (
-              <tr key={Y} className="h-20 text-center">
-                <td>{row.name}</td>
-                <td>{row.username}</td>
-                <td>{row.courses}</td>
-                <td>{row.email}</td>
-                <td>{row.country}</td>
-                <td>
-                  <button
-                    data-active={row.active}
-                    className="w-20 rounded-lg border border-[#F14747] bg-[#F14747]/30 px-3 py-1 data-[active=true]:border-[#2FD74A] data-[active=true]:bg-[#2FD74A]/30"
-                  >
-                    {row.active ? "Active" : "Inactive"}
-                  </button>
-                </td>
-                <td>
-                  <Dialog>
-                    <DialogTrigger className="size-10 rounded-lg border border-[#CED4DA] bg-white p-2.5">
-                      <svg
-                        viewBox="0 0 20 20"
-                        className="size-5 fill-none stroke-[#212529]"
-                        xmlns="http://www.w3.org/2000/svg"
-                      >
-                        <path
-                          d="M5.62484 6.45825L6.3258 14.5193C6.40069 15.3806 7.12169 16.0416 7.9862 16.0416H12.0135C12.878 16.0416 13.599 15.3806 13.6738 14.5193L14.3748 6.45825M8.12484 6.24992V5.62492C8.12484 4.70444 8.871 3.95825 9.7915 3.95825H10.2082C11.1287 3.95825 11.8748 4.70444 11.8748 5.62492V6.24992M4.1665 6.45825H15.8332"
-                          strokeWidth="1.5"
-                          strokeLinecap="round"
-                          strokeLinejoin="round"
-                        />
-                      </svg>
-                    </DialogTrigger>
-                    <DialogContent className="gap-9 p-8">
-                      <DialogHeader className="gap-4">
-                        <DialogTitle className="text-center">
-                          Are you sure you want to delete this account?
-                        </DialogTitle>
-                        <DialogDescription className="text-center">
-                          Note: Please note that deleting your account is
-                          permanent and cannot be undone. All your data,
-                          including personal information and history, will be
-                          permanently removed. If you have any concerns or need
-                          assistance, please contact our support team before
-                          proceeding.
-                        </DialogDescription>
-                      </DialogHeader>
-                      <DialogFooter className="gap-6 px-4">
-                        <DialogClose className="flex grow items-center justify-center gap-2 rounded-xl bg-sea px-5 py-3.5">
-                          <svg
-                            viewBox="0 0 21 20"
-                            className="size-5 fill-none stroke-fog"
-                            xmlns="http://www.w3.org/2000/svg"
-                          >
-                            <path
-                              d="M14.875 5.625L6.125 14.375M6.125 5.625L14.875 14.375"
-                              strokeWidth="1.5"
-                              strokeLinecap="round"
-                              strokeLinejoin="round"
-                            />
-                          </svg>
-                          <span className="text-sm/6 font-medium uppercase text-fog">
-                            Cancel
-                          </span>
-                        </DialogClose>
-                        <DialogClose className="flex grow items-center justify-center gap-2 rounded-xl border-2 border-midnight px-5 py-3.5">
-                          <svg
-                            viewBox="0 0 20 20"
-                            className="size-5 fill-none stroke-midnight"
-                            xmlns="http://www.w3.org/2000/svg"
-                          >
-                            <path
-                              d="M5.62484 6.45825L6.3258 14.5193C6.40069 15.3806 7.12169 16.0416 7.9862 16.0416H12.0135C12.878 16.0416 13.599 15.3806 13.6738 14.5193L14.3748 6.45825M8.12484 6.24992V5.62492C8.12484 4.70444 8.871 3.95825 9.7915 3.95825H10.2082C11.1287 3.95825 11.8748 4.70444 11.8748 5.62492V6.24992M4.1665 6.45825H15.8332"
-                              strokeWidth="1.5"
-                              strokeLinecap="round"
-                              strokeLinejoin="round"
-                            />
-                          </svg>
-                          <span className="text-sm/6 font-medium uppercase">
-                            Delete !
-                          </span>
-                        </DialogClose>
-                      </DialogFooter>
-                    </DialogContent>
-                  </Dialog>
-                </td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
-        <div className="flex items-center justify-between">
-          <p className="text-sm font-medium text-[#B5B7C0]">
-            Showing data 1 to 8 of 256K entries
-          </p>
-
-          {/* Pagination */}
-          <div className="flex items-center justify-center gap-3">
-            <button className="group flex size-6 items-center justify-center rounded-md hover:bg-sea/60 active:bg-sea active:text-fog">
-              <span className="font-poppins text-sm text-black">&lt;</span>
-            </button>
-
-            <div className="flex gap-3">
-              {["1", "2", "3"].map((page, index) => (
-                <button
-                  key={index}
-                  className={cn(
-                    "flex size-6 items-center justify-center rounded-md bg-transparent",
-                    "text-center text-sm font-medium",
-                    "hover:bg-sea/60 active:bg-sea active:text-fog",
-                    "1" == page && "bg-sea text-fog"
-                  )}
-                >
-                  {page}
-                </button>
-              ))}
-            </div>
-            <button className="group flex size-6 items-center justify-center rounded-md hover:bg-sea/60 active:bg-sea">
-              <span className="font-poppins text-sm text-black">&gt;&gt;</span>
-            </button>
-          </div>
-        </div>
       </section>
     </main>
   );

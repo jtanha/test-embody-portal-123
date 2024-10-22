@@ -17,6 +17,15 @@ export async function anonymousSignup(formData: FormData) {
             email: formData.get('email'),
             password: formData.get('password'),
             confirmPassword: formData.get('confirmPassword'),
+            country: formData.get('country'),
+            city: formData.get('city'),
+            npi: formData.get('npi'),
+            graduationyear: formData.get('graduationyear'),
+            credentials: formData.get('credentials'),
+            practicesetting : formData.get('practicesetting'),
+            medicalspecialties: formData.get('medicalspecialties'),
+            career: formData.get('career'),
+            state: formData.get('state'),
         })
 
         if (validatedFields.success) {
@@ -32,6 +41,16 @@ export async function anonymousSignup(formData: FormData) {
             user.name.first = validatedFields.data.firstName;
             user.name.last = validatedFields.data.lastName;
             user.role = Roles.user;
+            user.username = validatedFields.data.username;
+            user.country = validatedFields.data.country;
+            user.city = validatedFields.data.city;
+            user.npi = validatedFields.data.npi;
+            user.graduationyear = validatedFields.data.graduationyear;
+            user.credentials = validatedFields.data.credentials;
+            user.practicesetting = validatedFields.data.practicesetting;
+            user.medicalspecialties = validatedFields.data.medicalspecialties;
+            user.career = validatedFields.data.career;
+            user.state = validatedFields.data.state;
             
 
             // Create the data in The embody Portal

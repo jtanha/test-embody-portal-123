@@ -12,6 +12,8 @@ import {
 } from "@/components/Dialog";
 import ChevronIcon from "@/components/icons/ChevronIcon";
 import SearchIcon from "@/components/icons/SearchIcon";
+import User from "@/components/models/UserModel";
+import { customFetch } from "@/components/providers/customFetch";
 import { cn } from "@/lib/utils";
 import {
   DropdownMenu,
@@ -21,8 +23,23 @@ import {
 } from "@radix-ui/react-dropdown-menu";
 import { Monitor, Profile2User, ProfileTick } from "iconsax-react";
 import Link from "next/link";
+import { useEffect, useState } from "react";
 
 export default function QuizResultsPage() {
+
+  const [users, setUsers] = useState<User[] | undefined>(undefined)
+
+  useEffect(() => {
+
+    const usersInDatabase = async () => {
+      const usersDb = await User.query();
+
+      setUsers(usersDb.values().toArray());
+    }
+
+    usersInDatabase();
+  }, []);
+
   return (
     <main className="flex max-h-dvh w-full flex-col gap-6 overflow-scroll px-4 pb-8 pt-6 md:p-8 lg:p-10">
       <section className="self-center rounded-3xl bg-white px-12 py-8 shadow-md">
@@ -195,44 +212,19 @@ export default function QuizResultsPage() {
             </tr>
           </thead>
           <tbody className="divide-y-2">
-            {[
-              {
-                name: "Jane Cooper",
-                username: "arman_vp",
-                courses: 1,
-                email: "jane@microsoft.com",
-                country: "United States",
-                active: true,
-              },
-              {
-                name: "Floyd Miles",
-                username: "_jackiche",
-                courses: 2,
-                email: "floyd@yahoo.com",
-                country: "United States",
-                active: false,
-              },
-              {
-                name: "Ronald Richards",
-                username: "CardioKing",
-                courses: 0,
-                email: "ronald@adobe.com",
-                country: "N/A",
-                active: false,
-              },
-            ].map((row, Y) => (
+            {users?.map((row, Y) => (
               <tr key={Y} className="h-20 text-center">
-                <td>{row.name}</td>
+                <td>{row.name.first + " " + row.name.last}</td>
                 <td>{row.username}</td>
-                <td>{row.courses}</td>
+                <td>{0}</td>
                 <td>{row.email}</td>
-                <td>{row.country}</td>
+                <td>{"N-A"}</td>
                 <td>
                   <button
-                    data-active={row.active}
+                    data-active={true}
                     className="w-20 rounded-lg border border-[#F14747] bg-[#F14747]/30 px-3 py-1 data-[active=true]:border-[#2FD74A] data-[active=true]:bg-[#2FD74A]/30"
                   >
-                    {row.active ? "Active" : "Inactive"}
+                    {true ? "Active" : "Inactive"}
                   </button>
                 </td>
                 <td>

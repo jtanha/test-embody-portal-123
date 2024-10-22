@@ -32,6 +32,15 @@ export interface UserData {
   profile: string | null;
   title: string | null;
   phoneNumber: string | null;
+  country: string | null;
+  city: string | null;
+  state: string | null;
+  npi: string | null;
+  graduationyear: string | null;
+  credentials: string | null;
+  practicesetting: string | null;
+  medicalspecialties: string | null;
+  career: string | null;
 }
 
 export class User {
@@ -46,10 +55,19 @@ export class User {
   };
   email: string | null = null;
   cmeId: string | null = null;
-  username : string | null = null;
+  username: string | null = null;
   profile: string | null = null
   title: string | null = null
   phoneNumber: string | null = null
+  country: string | null = null;
+  city: string | null = null;
+  state: string | null = null;
+  npi: string | null = null;
+  graduationyear: string | null = null;
+  credentials: string | null = null;
+  practicesetting: string | null = null;
+  medicalspecialties: string | null = null;
+  career: string | null = null;
 
   static queryLimit = 10;
 
@@ -62,12 +80,12 @@ export class User {
   private static Ref: any = collection(db, User.collectionName);
 
   // User Model Constructor
-  constructor(userCredentials: {uid: string, email: string | null}) {
+  constructor(userCredentials: { uid: string, email: string | null }) {
     this.uid = userCredentials.uid;
     if (userCredentials.email != undefined) {
       this.email = userCredentials.email;
     }
-    
+
     this.docRef = doc(db, User.collectionName, this.uid);
 
   }
@@ -88,6 +106,16 @@ export class User {
       this.profile = user.profile;
       this.title = user.title;
       this.phoneNumber = user.phoneNumber;
+      this.career = user.career;
+      this.country = user.country;
+      this.city = user.city;
+      this.state = user.state;
+      this.npi = user.npi;
+      this.graduationyear = user.graduationyear;
+      this.credentials = user.credentials;
+      this.practicesetting = user.practicesetting;
+      this.medicalspecialties = user.medicalspecialties;
+
     }
   }
 
@@ -110,7 +138,16 @@ export class User {
         username: this.username,
         profile: this.profile,
         title: this.title,
-        phoneNumber: this.phoneNumber
+        phoneNumber: this.phoneNumber,
+        career: this.career,
+        country: this.country,
+        city: this.city,
+        state: this.state,
+        npi: this.npi,
+        graduationyear: this.graduationyear,
+        credentials: this.credentials,
+        practicesetting: this.practicesetting,
+        medicalspecialties: this.medicalspecialties
       }
 
       merge = false;
@@ -139,7 +176,16 @@ export class User {
       username: this.username,
       profile: this.profile,
       title: this.title,
-      phoneNumber: this.phoneNumber
+      phoneNumber: this.phoneNumber,
+      career: this.career,
+      country: this.country,
+      city: this.city,
+      state: this.state,
+      npi: this.npi,
+      graduationyear: this.graduationyear,
+      credentials: this.credentials,
+      practicesetting: this.practicesetting,
+      medicalspecialties: this.medicalspecialties
     };
 
     return await setDoc(this.docRef, data);
@@ -163,7 +209,6 @@ export class User {
     let q = query(
       User.Ref,
       ...args,
-      where("isDeleted", "==", false),
       limit(User.queryLimit),
     );
 
@@ -183,8 +228,17 @@ export class User {
       user.username = data.username
       user.profile = data.profile
       user.title = data.title
-      user.phoneNumber = data.phoneNumber
-      
+      user.phoneNumber = data.phoneNumber;
+      user.career = data.career;
+      user.country = data.country;
+      user.city = data.city;
+      user.state = data.state;
+      user.npi = data.npi;
+      user.graduationyear = data.graduationyear;
+      user.credentials = data.credentials;
+      user.practicesetting = data.practicesetting;
+      user.medicalspecialties = data.medicalspecialties;
+
       users.set(user.uid, user);
     });
 

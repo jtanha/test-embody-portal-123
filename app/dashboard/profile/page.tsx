@@ -1,6 +1,8 @@
 /* eslint-disable @next/next/no-img-element */
 "use client";
 
+import Field from "@/components/form/Field";
+import SelectField from "@/components/form/SelectField";
 import EyeIcon from "@/components/icons/EyeIcon";
 import User from "@/components/models/UserModel";
 import { AuthContext } from "@/components/providers/AuthProvider";
@@ -100,37 +102,55 @@ export default function ProfilePage() {
   const [title, setTitle] = useState<null | string | undefined>(null);
   const [photo, setPhoto] = useState<null | File>(null);
   const [profilePic, setProfilePic] = useState<null | string>(null);
+  const [npi, setNPI] = useState<null | string>(null);
+  const [graduationyear, setGraduationYear] = useState<null | string>(null);
+  const [credentials, setCredentials] = useState<null | string>(null);
+  const [practicesetting, setPracticeSetting] = useState<null | string>(null);
+  const [medicalspecialties, setMedicalSpecialties] = useState<null | string>(null);
+  const [career, setCareer] = useState<null | string>(null);
+  const [state, setState] = useState<null | string>(null);
+  const [country, setCountry] = useState<null | string>(null);
+  const [city, setCity] = useState<null | string>(null);
 
   useEffect(() => {
     const setProfileData = async () => {
       try {
         if (session != null) {
           console.log(session);
-          
+
           const userId = session.data?.user.uid as string;
           const email = session.data?.user.email as string
 
           let user = new User({ uid: userId, email: email });
-    
+
           user = await user.getInstance();
-          
+
           setFirstName(user.name.first);
           setLastName(user.name.last);
           setUsername(user.username);
           setPhoneNumber(user.phoneNumber);
           setTitle(user.title);
           if (user.profile) {
-            setProfilePic(await FirebaseStorage.getImageUrl(user.profile)); 
+            setProfilePic(await FirebaseStorage.getImageUrl(user.profile));
           }
+          setNPI(user.npi);
+          setGraduationYear(user.graduationyear);
+          setCredentials(user.credentials);
+          setPracticeSetting(user.practicesetting);
+          setMedicalSpecialties(user.medicalspecialties);
+          setCareer(user.career);
+          setState(user.state);
+          setCountry(user.country);
+          setCity(user.city);
         }
 
-        
-        
+
+
       } catch (error) {
         throw error;
       }
-    }    
-    
+    }
+
     setProfileData();
   }, [session, authContext])
 
@@ -166,12 +186,22 @@ export default function ProfilePage() {
     user.phoneNumber = phoneNumber;
     user.title = title;
     user.profile = imageUrl
+    user.career = career;
+    user.country = country;
+    user.city = city;
+    user.state = state;
+    user.npi = npi;
+    user.graduationyear = graduationyear;
+    user.credentials = credentials;
+    user.practicesetting = practicesetting;
+    user.medicalspecialties = medicalspecialties;
+    
 
     const savedUser = await user.mergeWithDB()
 
-    session.update({ user: {image: user.profile} })
+    session.update({ user: { image: user.profile } })
     console.log("ok");
-    
+
 
 
   }
@@ -244,12 +274,203 @@ export default function ProfilePage() {
                 </div>
               </label>
               {/* Title */}
-              <CountedField id="title" title="Title" max={50} onChange={(e) => { setTitle(e.target.value); } } value={(title as string)} />
+              <CountedField id="title" title="Title" max={50} onChange={(e) => { setTitle(e.target.value); }} value={(title as string)} />
+              <label className="flex flex-col gap-1.5" htmlFor="phone-number">
+                <span className="text-sm/6">NPI</span>
+                <div className="flex h-12 items-center gap-2 rounded-lg border border-gray-100 px-4.5 has-[:focus]:border-abyss">
+                  <input
+                    className="grow text-base/6 focus:outline-none"
+                    type="text"
+                    id="npi"
+                    name="npi"
+                    placeholder="4568795421"
+                    onChange={(e) => setNPI(e.target.value)}
+                    value={npi}
+                  />
+                </div>
+              </label>
+
+              <div className="flex flex-col gap-4 md:flex-row">
+                <div className="flex flex-col gap-1.5 w-[624px]">
+
+                  <label htmlFor="graduationyear" className="text-sm/6">Graduation Year</label>
+                  <div className="flex items-center gap-2 rounded-lg border border-gray-100 px-4.5 has-[:focus]:border-abyss">
+                    <input
+                      type="text"
+                      className="grow text-base/6 focus:outline-none h-12"
+                      id="graduationyear"
+                      name="graduationyear"
+                      placeholder="1995"
+                      onChange={(e) => setGraduationYear(e.target.value)}
+                      value={graduationyear}
+                    />
+                  </div>
+                </div>
+                <div className="flex flex-col gap-1.5 w-[624px]">
+
+                  <label htmlFor="credentials" className="text-sm/6">Credentials</label>
+                  <div className="flex items-center gap-2 rounded-lg border border-gray-100 px-4.5 has-[:focus]:border-abyss">
+                    <select
+                      className="grow text-base/6 focus:outline-none h-12"
+                      id="credentials"
+                      name="credentials"
+                      onChange={(e) => setCredentials(e.target.value)}
+                      value={credentials}
+                    >
+                      {["MD", "DO", "PA", "NP", "PharmD", "PhD", "RN", "None", "Other"].map((option) => (
+                        <option key={option} value={option}>{option}</option>
+                      ))}
+                    </select>
+                  </div>
+                </div>
+              </div>
+
+              <div className="flex flex-col gap-4 md:flex-row">
+                <div className="flex flex-col gap-1.5 w-[624px]">
+                  <label htmlFor="practicesetting" className="text-sm/6">Practice Setting</label>
+                  <div className="flex items-center gap-2 rounded-lg border border-gray-100 px-4.5 has-[:focus]:border-abyss">
+                    <select
+                      className="grow text-base/6 focus:outline-none h-12"
+                      id="practicesetting"
+                      name="practicesetting"
+                      onChange={(e) => setPracticeSetting(e.target.value)}
+                      value={practicesetting}
+                    >
+                      {["Academic Full-Time",
+                        "Community Mental Health Care",
+                        "Federal or Government Agency (e.g. VA, NIH)",
+                        "Long term care facility",
+                        "Manager Care facility",
+                        "Private Practice or Office Based",
+                        "Other"].map((option) => (
+                          <option key={option} value={option}>{option}</option>
+                        ))}
+                    </select>
+                  </div>
+                </div>
+                <div className="flex flex-col gap-1.5 w-[624px]">
+                  <label htmlFor="medicalspecialties" className="text-sm/6">Medical Specialties</label>
+                  <div className="flex items-center gap-2 rounded-lg border border-gray-100 px-4.5 has-[:focus]:border-abyss">
+                    <select
+                      className="grow text-base/6 focus:outline-none h-12"
+                      id="medicalspecialties"
+                      name="medicalspecialties"
+                      onChange={(e) => setMedicalSpecialties(e.target.value)}
+                      value={medicalspecialties}
+                    >
+                      {
+                        [
+                          "Cardiology",
+                          "Clinical Neuropsychology",
+                          "Counseling - Addiction",
+                          "Counseling - Mental Health",
+                          "Developmental Therapy",
+                          "Emergency Medicine",
+                          "Endocrinology",
+                          "Internal Medicine",
+                          "Naturopath",
+                          "Nephrology",
+                          "Neurology",
+                          "Neuropsychiatry",
+                          "Neuropsychology",
+                          "Nursing",
+                          "Obstetrics/Gynecology",
+                          "Oncology",
+                          "Pediatrics",
+                          "Pharmacy",
+                          "Primary Care/Family Practice",
+                          "Psychiatry",
+                          "Psychiatry - Addiction",
+                          "Psychiatry - Child/Adolescent",
+                          "Psychiatry - Geriatric",
+                          "Psychology",
+                          "Surgery",
+                          "None",
+                          "Other"
+                        ].map((option) => (
+                          <option key={option} value={option}>{option}</option>
+                        ))}
+                    </select>
+                  </div>
+                </div>
+              </div>
+              <div className="flex flex-col gap-4 md:flex-row">
+                <div className="flex flex-col gap-1.5 w-[624px]">
+                  <label htmlFor="career" className="text-sm/6">Career</label>
+                  <div className="flex items-center gap-2 rounded-lg border border-gray-100 px-4.5 has-[:focus]:border-abyss">
+                    <select
+                      className="grow text-base/6 focus:outline-none h-12"
+                      id="career"
+                      name="career"
+                      onChange={(e) => setCareer(e.target.value)}
+                      value={career}
+                    >
+                      {[
+                        "Social Worker",
+                        "Journalist",
+                        "Attorney",
+                        "Student - Medical",
+                        "Student - Other",
+                        "Pharmaceutical/Industry",
+                        "Practicing Clinician",
+                        "Other Career"
+                      ].map((option) => (
+                        <option key={option} value={option}>{option}</option>
+                      ))}
+                    </select>
+                  </div>
+                </div>
+                <div className="flex flex-col gap-1.5 w-[624px]">
+                  <label htmlFor="state" className="text-sm/6">State</label>
+                  <div className="flex items-center gap-2 rounded-lg border border-gray-100 px-4.5 has-[:focus]:border-abyss">
+                    <input
+                      type="text"
+                      className="grow text-base/6 focus:outline-none h-12"
+                      id="state"
+                      name="state"
+                      placeholder="New York"
+                      value={state}
+                      onChange={(e) => setState(e.target.value)}
+                    />
+                  </div>
+                </div>
+              </div>
+              <div className="flex flex-col gap-4 md:flex-row">
+                <div className="flex flex-col gap-1.5 w-[624px]">
+                  <label htmlFor="country" className="text-sm/6">Country</label>
+                  <div className="flex items-center gap-2 rounded-lg border border-gray-100 px-4.5 has-[:focus]:border-abyss">
+                    <input
+                      type="text"
+                      className="grow text-base/6 focus:outline-none h-12"
+                      id="country"
+                      name="country"
+                      placeholder="United States"
+                      value={country}
+                      onChange={(e) => setCountry(e.target.value)}
+                    />
+                  </div>
+                </div>
+
+                <div className="flex flex-col gap-1.5 w-[624px]">
+                  <label htmlFor="city" className="text-sm/6">City</label>
+                  <div className="flex items-center gap-2 rounded-lg border border-gray-100 px-4.5 has-[:focus]:border-abyss">
+                    <input
+                      type="text"
+                      className="grow text-base/6 focus:outline-none h-12"
+                      id="city"
+                      name="city"
+                      placeholder="New york"
+                      value={city}
+                      onChange={(e) => setCity(e.target.value)}
+                    />
+                  </div>
+                </div>
+              </div>
             </div>
           </div>
           {/* Avatar */}
           <div className="flex h-fit flex-col gap-6 bg-gray-100 p-8">
-            <div className="group relative w-50 min-w-16">
+            <div className="group relative w-50 min-w-16 min-h-16">
               {profilePic && (<img src={profilePic} className="" alt={""} />)}
               <div className="bg-coral" />
               <button
