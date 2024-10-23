@@ -896,14 +896,14 @@ export default async function ProgramDetailPage({ params }: { params: { courseId
               <ClockIcon />
               <span>Course Duration</span>
             </div>
-            <span className="text-[#6E7485] text-sm">200 H</span>
+            <span className="text-[#6E7485] text-sm">15 Minutes</span>
           </div>
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-2 text-sm">
               <BaseLineMergeIcon />
               <span>Course Type</span>
             </div>
-            <span className="text-[#6E7485] text-sm">Program</span>
+            <span className="text-[#6E7485] text-sm">{activityName != "" ? "Activity" : "Program"}</span>
           </div>
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-2 text-sm">
@@ -922,7 +922,7 @@ export default async function ProgramDetailPage({ params }: { params: { courseId
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-2 text-sm">
               <UsersIcon />
-              <span>Students Enrolled</span>
+              <span>Learners Enrolled</span>
             </div>
             <span className="text-[#6E7485] text-sm">{Math.floor(Math.random() * 10000)}</span>
           </div>
