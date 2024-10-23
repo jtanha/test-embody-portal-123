@@ -17,6 +17,7 @@
   import { ArrowLeft2, ArrowRight2 } from "iconsax-react";
   import { useEffect, useState } from "react";
   import Link from "next/link";
+  import { useSession } from "next-auth/react";
 
   function CarouselSize() {
     return (
@@ -50,9 +51,14 @@
     const [videoActivityCertificates, setVideoActivityCertificates] = useState<CertificateModel[] | null>(null);
     const [activityCertificates, setActivityCertificates] = useState<CertificateModel[] | null>(null);
 
+    const [userId, setUserId] = useState(null);
+
+    // Get the session
+    const session = useSession();
+
     useEffect(() => {
       const getCertificates = async () => {
-        const fetchResult = await customFetch("/certificates")
+        const fetchResult = await customFetch("/certificates/user?user_id=" + userId)
         console.log(fetchResult);
         
         const activityCertificates = fetchResult.activity_certificates as CertificateModel[];
@@ -60,8 +66,16 @@
         setVideoActivityCertificates(videoActivityCertificates);
         setActivityCertificates(activityCertificates);
       }
-      getCertificates();
-    }, [])
+      userId !== null && getCertificates();
+    }, [userId])
+
+    useEffect(() => {
+        if (session != null) {
+          setUserId(session.data?.user.uid as string)
+        }
+    }, [session]);
+
+    
 
 
     return (

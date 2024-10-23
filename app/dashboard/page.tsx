@@ -70,7 +70,6 @@ export default function DashboardPage() {
 
   useEffect(() => {
     const getCourses = async () => {
-      console.log(session.data?.user.id);
 
       const coursesData = await customFetch("/user/enrollments", { userId: session.data?.user.id });
       
