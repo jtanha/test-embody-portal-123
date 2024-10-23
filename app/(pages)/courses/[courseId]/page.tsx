@@ -96,7 +96,7 @@ export default async function ProgramDetailPage({ params }: { params: { courseId
             {activityName != "" ? activityName : programName}
           </h1>
           <p className="text-xl/8 text-[#4E5566]">
-          Evaluation, Diagnosis, and Treatment of Alzheimer's Dementia (Major Neurocognitive Disorder Due to Alzheimer’s Disease) and Minor Neurocognitive Disorder
+          Evaluation, Diagnosis, and Treatment of Alzheimer’s Dementia (Major Neurocognitive Disorder Due to Alzheimer’s Disease) and Minor Neurocognitive Disorder
           </p>
           <div className="flex items-center justify-between">
             <div className="flex gap-3">
