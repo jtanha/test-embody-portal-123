@@ -14,8 +14,8 @@ import { FirebaseStorage } from "./providers/FirebaseStorage";
 
 const nav_links: Record<string, { name: string; link: string }> = {
   home: { name: "Home", link: "/" },
-  courses: { name: "Courses", link: "/courses" },
-  live: { name: "Live CME", link: "/live" },
+  courses: { name: "Programs", link: "/courses" },
+  live: { name: "Live Program", link: "/live" },
   news: { name: "News", link: "/news" },
   support: { name: "Support", link: "/support" },
   forum: { name: "Forum", link: "/forum" },

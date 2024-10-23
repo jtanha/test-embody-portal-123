@@ -7,6 +7,7 @@ import { MacIcon, VRIcon, WindowsIcon } from "@/components/icons/PlatformIcon";
 import { useEffect, useState } from "react";
 import { customFetch } from "@/components/providers/customFetch";
 import { Timestamp } from "firebase/firestore";
+import { features } from "process";
 
 interface ApplicationInterface {
   type: string;
@@ -23,7 +24,7 @@ export interface ApplicationAPI {
   simulation: ApplicationInterface[];
 }
 
-export default function DashboardPage() {
+export default function EmbodyXRappsPage() {
 
   const [windowsLink, setWindowsLink] = useState<string>("#");
   const [macLink, setMacLink] = useState<string>("#");
@@ -70,9 +71,16 @@ export default function DashboardPage() {
           {
             Icon: VRIcon,
             platform: "VR Headset",
+            features: <>
+              Live Classrooms
+              <br />
+              Live Presentations
+              <br />
+              Activities & Programs
+            </>,
             Requirements: (
               <>
-                Meta Quest 2/3 and Quest Pro
+                Meta Quest 2, Pro, 3S and 3
                 <br />
                 HTC Vive XR Elite and Vive Focus 3, Pico 4<br />
                 And all standalone VR Headsets with OpenXR support
@@ -84,9 +92,12 @@ export default function DashboardPage() {
           {
             Icon: VRIcon,
             platform: "Simulation",
+            features: <>
+              - House calls training programs
+            </>,
             Requirements: (
               <>
-                Meta Quest 2/3 and Quest Pro
+                Meta Quest 2, Pro, 3S and 3
                 <br />
                 HTC Vive XR Elite and Vive Focus 3, Pico 4<br />
                 And all standalone VR Headsets with OpenXR support
@@ -98,6 +109,15 @@ export default function DashboardPage() {
           {
             Icon: WindowsIcon,
             platform: "Windows",
+            features: <>
+              Live Classrooms
+              <br />
+              Live Presentations
+              <br />
+              Activities & Programs
+              <br />
+              Interactive Video Activities
+            </>,
             Requirements: (
               <>
                 Requires a 64-bit processor and operating system
@@ -118,6 +138,16 @@ export default function DashboardPage() {
           {
             Icon: MacIcon,
             platform: "MacOs",
+            features:
+              <>
+                Live Classrooms
+                <br />
+                Live Presentations
+                <br />
+                Activities & Programs
+                <br />
+                Interactive Video Activities
+              </>,
             Requirements: (
               <>
                 OS: macOS 11 (Big Sur) or later
@@ -134,16 +164,27 @@ export default function DashboardPage() {
             ),
             link: macLink,
           },
-        ].map(({ Icon, Requirements, platform, link }, index) => (
+        ].map(({ Icon, Requirements, features, platform, link }, index) => (
           <li
             key={index}
             className="flex min-w-96 items-center justify-between rounded-lg bg-[#FDFDFD] p-7 px-20 shadow-sm"
           >
-            <div className="flex items-center gap-16">
-              <Icon className="min-h-[120px] min-w-[120px] fill-abyss" />
-              <div className="inline-flex flex-col text-abyss">
+            <div className="flex items-center w-full">
+              <div className="flex gap-16 items-center">
+                <Icon className="min-h-[120px] min-w-[120px] fill-abyss" />
+                <h2 className="text-xl font-bold text-abyss w-32">{platform}</h2>
+                <div className="flex flex-col text-abyss  w-64">
+                  <span className="whitespace-nowrap font-black">
+                    What you get in the app:
+                  </span>
+                  <p className="text-lg/[22px] font-medium ps-2">
+                    {features}
+                  </p>
+                </div>
+              </div>
+              <div className="inline-flex flex-col text-abyss ms-44">
                 <span className="whitespace-nowrap font-black">
-                  {platform} requirements:
+                  Requirements:
                 </span>
                 <p className="text-lg/[22px] font-medium">{Requirements}</p>
               </div>

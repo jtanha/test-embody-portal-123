@@ -118,11 +118,11 @@ export default function DashboardPage() {
           {[
             { icon: CourseIcon, key: "Programs", value: "932" },
             { icon: SolarCourseIcon, key: "Activities", value: "1,032" },
-            { icon: StudentIcon, key: "Students", value: "1.1M" },
-            { icon: LiveIcon, key: "Lives", value: "321" },
+            { icon: StudentIcon, key: "Learners", value: "1.1M" },
+            { icon: LiveIcon, key: "Live Programs", value: "321" },
             {
               icon: TeacherIcon,
-              key: "Instructors",
+              key: "Faculties",
               value: "321",
             },
           ].map(({ icon: Icon, key, value }) => (
@@ -153,7 +153,7 @@ export default function DashboardPage() {
           <foreignObject x={350} y={288} width={121} height={86}>
             <div className="gap-6">
               <p>Programs</p>
-              <h2>$37,123</h2>
+              <h2>37,123</h2>
             </div>
           </foreignObject>
           <g filter="url(#filter1_i_480_2362)">
@@ -163,7 +163,7 @@ export default function DashboardPage() {
           <foreignObject x={587} y={77} width={121} height={86}>
             <div className="gap-6">
               <p>VR</p>
-              <h2>$37,123</h2>
+              <h2>37,123</h2>
             </div>
           </foreignObject>
           <g filter="url(#filter2_i_480_2362)">
@@ -173,7 +173,7 @@ export default function DashboardPage() {
           <foreignObject x={427} y={594} width={121} height={86}>
             <div className="gap-6">
               <p>Simulation</p>
-              <h2>$37,123</h2>
+              <h2>37,123</h2>
             </div>
           </foreignObject>
           <g filter="url(#filter3_i_480_2362)">
@@ -183,7 +183,7 @@ export default function DashboardPage() {
           <foreignObject x={60} y={180} width={121} height={86}>
             <div className="gap-6">
               <p>Video</p>
-              <h2>$37,123</h2>
+              <h2>37,123</h2>
             </div>
           </foreignObject>
           <g filter="url(#filter4_i_480_2362)">
@@ -574,11 +574,11 @@ export default function DashboardPage() {
             </filter>
           </defs>
         </svg>
-        <div className="flex flex-col gap-2">
+        {/* <div className="flex flex-col gap-2">
           <div className="gradient-midnight-abyss flex min-w-64 flex-col justify-between gap-13 rounded-2xl bg-gradient-to-t px-7 py-10">
             <div className="flex flex-col gap-2 font-semibold text-fog">
               <h3 className="text-xs">Total Earnings</h3>
-              <strong className="text-2xl">$12,345,789</strong>
+              <strong className="text-2xl">12,345,789</strong>
               <div className="mt-2 flex items-center gap-2">
                 <div className="size-0 border-x-[5px] border-b-[8px] border-x-transparent border-b-[#00AC4F]" />
                 <span className="text-[#00AC4F]">2.0%</span>
@@ -589,7 +589,7 @@ export default function DashboardPage() {
             </div>
             <div className="flex flex-col gap-2 font-semibold text-fog">
               <h3 className="text-xs">Monthly Income</h3>
-              <strong className="text-2xl">$1,000</strong>
+              <strong className="text-2xl">1,000</strong>
               <div className="mt-2 flex items-center gap-2">
                 <div className="size-0 border-x-[5px] border-t-[8px] border-x-transparent border-t-[#D0004B]" />
                 <span className="text-[#D0004B]">2.0%</span>
@@ -690,7 +690,7 @@ export default function DashboardPage() {
               </linearGradient>
             </defs>
           </svg>
-        </div>
+        </div> */}
       </div>
     </main>
   );

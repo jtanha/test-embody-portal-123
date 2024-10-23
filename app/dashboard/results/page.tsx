@@ -74,8 +74,8 @@ export default function ResultsPage() {
 
           const dd: chartDataInterface = {
             title: d.activity_name,
-            study: (parseInt(d.activity_total_spent_time) / 3600),
-            test: (timeSpentOnQuiz / 3600)
+            study: (parseInt(d.activity_total_spent_time) / 60),
+            test: (timeSpentOnQuiz / 60)
           }
 
           chartDataArray.push(dd)
@@ -210,7 +210,7 @@ export default function ResultsPage() {
             />
           </div>
           <ul className="flex gap-4 overflow-x-scroll px-1 py-3">
-            {courses.map((k, index) => (
+            {courses?.map((k, index) => (
               <CourseCard as="li" key={index} className="w-72 shadow-md" link={k.activity != undefined ? `/dashboard/results/course/activity~~${k.activity}` : `/dashboard/results/course/program~~${k.program}`}>
                 <CourseCard.Cover cover={neon_xray} alt="xray" />
                 <div className="inline-flex gap-2.5">

@@ -27,7 +27,7 @@ import { useEffect, useState } from "react";
 import { useSession } from "next-auth/react";
 import { customFetch } from "@/components/providers/customFetch";
 import { Enrollments } from "@/components/models/ProgramModel";
-import { ApplicationAPI } from "./download/page";
+import { ApplicationAPI } from "./EmbodyXRapps/page";
 
 
 const chartData = [
@@ -75,7 +75,7 @@ export default function DashboardPage() {
       const coursesData = await customFetch("/user/enrollments", { userId: session.data?.user.id });
       
       if (coursesData != null) {
-        setCourses(coursesData.enrollments.slice(0, 3))
+        setCourses(coursesData.enrollments.slice(0, 4))
         setCoursesCount(coursesData.enrollments.length)
       }
     }
@@ -139,7 +139,7 @@ export default function DashboardPage() {
                 </button>
               </div>
             </div>
-            <ul className="flex gap-6 max-w-[1120px] overflow-x-auto">
+            <ul className="flex gap-6">
               {courses.map((k, index) => (
                 <CourseCard as="li" key={index} className=" w-[22rem] shadow-md" link={k.activity != undefined ? `/dashboard/results/course/activity~~${k.activity}` : `/dashboard/results/course/program~~${k.program}`}>
                   <CourseCard.Cover cover={neon_xray} alt="xray" />
@@ -161,13 +161,13 @@ export default function DashboardPage() {
           </section>
         </div>
         {/* Downloads */}
-        <section className="flex flex-col gap-5 self-end rounded-lg bg-white p-4 pt-6 shadow-sm">
+        {/* <section className="flex flex-col gap-5 self-end rounded-lg bg-white p-4 pt-6 shadow-sm"> */}
           {/* Header */}
-          <h2 className="text-lg font-bold">Download Section</h2>
+          {/* <h2 className="text-lg font-bold">Download Section</h2> */}
           {/* Platforms */}
-          <ul className="flex flex-col gap-5">
-            {[
-              {
+          {/* <ul className="flex flex-col gap-5"> */}
+            {/* {[ */}
+              {/* {
                 Icon: WindowsIcon,
                 platform: "Windows",
                 link: windowsLink,
@@ -186,13 +186,13 @@ export default function DashboardPage() {
                 Icon: MacIcon,
                 platform: "Mac",
                 link: macLink,
-              },
-            ].map(({ Icon, platform, link }, index) => (
-              <li
-                key={index}
-                className="flex max-h-[66px] min-w-96 items-center justify-between gap-8 rounded-lg bg-sea p-7 drop-shadow-md"
-              >
-                <div className="inline-flex items-center gap-8">
+              }, */}
+            {/* ].map(({ Icon, platform, link }, index) => ( */}
+              {/* <li */}
+                {/* key={index} */}
+                {/* className="flex max-h-[66px] min-w-96 items-center justify-between gap-8 rounded-lg bg-sea p-7 drop-shadow-md" */}
+              {/* > */}
+                {/* <div className="inline-flex items-center gap-8">
                   <Icon className="fill-white" />
                   <span className="whitespace-nowrap font-medium text-fog">
                     Download for {platform}
@@ -203,10 +203,10 @@ export default function DashboardPage() {
                     <DownloadIcon className="h-6 w-6 fill-white" />
                   </button>
                 </Link>
-              </li>
-            ))}
-          </ul>
-        </section>
+              </li> */}
+            {/* ))} */}
+          {/* </ul> */}
+        {/* </section> */}
       </div>
       {/* Charts */}
       <div className="flex h-full grow gap-2">
