@@ -58,7 +58,7 @@
 
     useEffect(() => {
       const getCertificates = async () => {
-        const fetchResult = await customFetch("/certificates/user?user_id=" + userId)
+        const fetchResult = await customFetch("/certificates")
         console.log(fetchResult);
         
         const activityCertificates = fetchResult.activity_certificates as CertificateModel[];
