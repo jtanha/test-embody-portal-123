@@ -54,11 +54,12 @@ export default function CourseCard({
                             {type}
                         </div>
                     </div>
-                    <span className="text-lg font-medium text-abyss">${price}</span>
+                    <span className="text-lg font-medium text-abyss">{price}<span className="text-sm text-gray-400">Tokens</span></span>
                 </div>
                 <h3 className="text-base/ font-medium">
                     {title}
                 </h3>
+                <p className="text-sm text-gray-500">Evaluation, Diagnosis, and Treatment of Alzhei...</p>
             </div>
             <div className="flex justify-between px-4.5 py-3.5">
                 <div className="flex gap-1.5">

@@ -1,5 +1,4 @@
 "use client";
-
 import {
   ChartConfig,
   ChartContainer,
@@ -10,6 +9,8 @@ import {
   Bar,
   BarChart,
   CartesianGrid,
+  Cell,
+  LabelList,
   Pie,
   PieChart,
   XAxis,
@@ -22,6 +23,26 @@ const chartData = [
   { week: "W2", participated: 186, finished: 100 },
   { week: "W1", participated: 186, finished: 100 },
 ];
+
+// cartesian Date - PracticeSetting
+const PracticeSettingData = [
+  { week: "Private Practice", participated: 150 },
+  { week: "Hospital", participated: 50 },
+  { week: "Community", participated: 25 },
+  { week: "Mng Care/Govt Agency", participated: 110 },
+  { week: "Academic", participated: 100 },
+  { week: "Other", participated: 180 },
+];
+
+// cartesian Date - Years In Practis
+const YearsData = [
+  { week: "> 40 yrs", participated: 150 },
+  { week: "31-40 yrs", participated: 50 },
+  { week: "21-30 yrs", participated: 25 },
+  { week: "11-20 yrs", participated: 110 },
+  { week: "1-10 yrs", participated: 100 },
+];
+
 const chartConfig = {
   participated: {
     label: "Participated in Course",
@@ -38,6 +59,24 @@ const categoryChartData = [
   { category: "cardiology", percent: 30, fill: "var(--color-cardiology)" },
   { category: "neurology", percent: 25, fill: "var(--color-neurology)" },
 ];
+// Degree Data
+const DegreeData = [
+  { name: "Group A", value: 400 },
+  { name: "Group B", value: 300 },
+  { name: "Group C", value: 300 },
+  { name: "Group D", value: 200 },
+  { name: "Group D", value: 200 },
+];
+// Speciality Data
+const SpecialityData = [
+  { name: "Group A", value: 400 },
+  { name: "Group B", value: 300 },
+  { name: "Group C", value: 300 },
+  { name: "Group D", value: 200 },
+];
+
+const COLORS = ["#0088FE", "#00C49F", "#FFBB28", "#FF8042", "#000000"];
+
 const categoryChartConfig = {
   percent: {
     label: "Percent",
@@ -81,6 +120,34 @@ const revenueConfig = {
     color: "#9ACBEC",
   },
 } satisfies ChartConfig;
+
+// degree chart
+const RADIAN = Math.PI / 180;
+const renderCustomizedLabel = ({
+  cx,
+  cy,
+  midAngle,
+  innerRadius,
+  outerRadius,
+  percent,
+  index,
+}) => {
+  const radius = innerRadius + (outerRadius - innerRadius) * 0.5;
+  const x = cx + radius * Math.cos(-midAngle * RADIAN);
+  const y = cy + radius * Math.sin(-midAngle * RADIAN);
+
+  return (
+    <text
+      x={x}
+      y={y}
+      fill="white"
+      textAnchor={x > cx ? "start" : "end"}
+      dominantBaseline="central"
+    >
+      {`${(percent * 100).toFixed(0)}%`}
+    </text>
+  );
+};
 
 export default function AdminResultsPage() {
   return (
@@ -244,11 +311,290 @@ export default function AdminResultsPage() {
         </section>
       </div>
 
-      {/* Revenue */}
-      {/* Finished Courses */}
+      {/* Pie Plot - Degree Plot - Speciality Plot */}
       <section className="flex flex-col gap-4.5 rounded-lg bg-white px-10 py-7">
         <div className="flex items-center justify-between">
-          <h2 className="font-semibold">Revenue</h2>
+          <h2 className="text-xl font-bold">Learner Demographics</h2>
+          {/* <div className="flex gap-4">
+            <div className="flex items-center gap-2">
+              <div className="gradient-midnight-abyss size-4 rounded-sm bg-gradient-to-t" />
+              <span className="text-xs font-semibold">Overall Course Sale</span>
+            </div>
+            <div className="flex items-center gap-2">
+              <div className="gradient-sea-sky size-4 rounded-sm bg-gradient-to-t" />
+              <span className="text-xs font-semibold">
+                Overall Course Visit
+              </span>
+            </div>
+          </div> */}
+        </div>
+        {/* <ChartContainer config={revenueConfig} className="max-h-64">
+          <BarChart accessibilityLayer data={revenueData}>
+            <ChartTooltip
+              content={<ChartTooltipContent hideLabel color="black" />}
+            />
+            <CartesianGrid
+              vertical={false}
+              strokeDashoffset={3.27}
+              strokeDasharray={7}
+              strokeLinecap="round"
+            />
+            <YAxis tickLine={false} axisLine={false} tickMargin={16} />
+            <XAxis
+              dataKey="month"
+              tickLine={false}
+              tickMargin={5}
+              axisLine={false}
+              tickFormatter={(value) => value.slice(0, 3)}
+            />
+            <Bar
+              z={2}
+              dataKey="sale"
+              fill="url(#fillSale)"
+              radius={[999, 999, 0, 0]}
+            />
+            <Bar
+              dataKey="visit"
+              fill="url(#fillVisit)"
+              transform="translate(-15)"
+              radius={[999, 999, 0, 0]}
+            />
+            <defs>
+              <linearGradient id="fillSale" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="5%" stopColor="var(--color-sale)" />
+                <stop offset="95%" stopColor="#232323" />
+              </linearGradient>
+              <linearGradient id="fillVisit" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="5%" stopColor="var(--color-visit)" />
+                <stop offset="95%" stopColor="#3B86A4" />
+              </linearGradient>
+            </defs>
+          </BarChart>
+        </ChartContainer> */}
+        <div className="flex">
+          <div className="grid basis-1/2 grid-cols-2">
+            <div className="col-span-1 grid grid-rows-2">
+              <div className="">
+                <p className="text-black">Degree</p>
+                <p className="text-sm text-[#C5C0CE]">n=435</p>
+              </div>
+              <div className="flex flex-col gap-4 text-[#C5C0CE]">
+                <div className="flex items-center gap-2">
+                  <div className="size-4 rounded-sm bg-[#0088FE]" />
+                  <span className="text-xs font-semibold">MD/Do (45%)</span>
+                </div>
+                <div className="flex items-center gap-2">
+                  <div className="size-4 rounded-sm bg-[#00C49F]" />
+                  <span className="text-xs font-semibold">NP/PA (30%)</span>
+                </div>
+                <div className="flex items-center gap-2">
+                  <div className="size-4 rounded-sm bg-[#FFBB28]" />
+                  <span className="text-xs font-semibold">RN/PharmD (25%)</span>
+                </div>
+                <div className="flex items-center gap-2">
+                  <div className="size-4 rounded-sm bg-[#FF8042]" />
+                  <span className="text-xs font-semibold">PhD (25%)</span>
+                </div>
+                <div className="flex items-center gap-2">
+                  <div className="size-4 rounded-sm bg-[#000000]" />
+                  <span className="text-xs font-semibold">Other HCP (25%)</span>
+                </div>
+              </div>
+            </div>
+            <ChartContainer
+              config={categoryChartConfig}
+              className="col-span-1 mx-0 aspect-square min-h-[200px]"
+            >
+              <PieChart>
+                <ChartTooltip
+                  cursor={false}
+                  content={<ChartTooltipContent hideLabel />}
+                />
+                <Pie
+                  data={DegreeData}
+                  cx="50%"
+                  cy="50%"
+                  labelLine={false}
+                  label={renderCustomizedLabel}
+                  outerRadius={80}
+                  fill="#8884d8"
+                  dataKey="value"
+                >
+                  {DegreeData.map((entry, index) => (
+                    <Cell
+                      key={`cell-${index}`}
+                      fill={COLORS[index % COLORS.length]}
+                    />
+                  ))}
+                </Pie>
+              </PieChart>
+            </ChartContainer>
+          </div>
+          <div className="grid basis-1/2 grid-cols-2">
+            <div className="col-span-1 grid grid-rows-2">
+              <div className="">
+                <p className="text-black">Speciality</p>
+                <p className="text-sm text-[#C5C0CE]">n=435</p>
+              </div>
+              <div className="flex flex-col gap-4 text-[#C5C0CE]">
+                <div className="flex items-center gap-2">
+                  <div className="size-4 rounded-sm bg-[#0088FE]" />
+                  <span className="text-xs font-semibold">
+                    Psychiatry (45%)
+                  </span>
+                </div>
+                <div className="flex items-center gap-2">
+                  <div className="size-4 rounded-sm bg-[#00C49F]" />
+                  <span className="text-xs font-semibold">Neurology (30%)</span>
+                </div>
+                <div className="flex items-center gap-2">
+                  <div className="size-4 rounded-sm bg-[#FFBB28]" />
+                  <span className="text-xs font-semibold">
+                    Primary Care (25%)
+                  </span>
+                </div>
+                <div className="flex items-center gap-2">
+                  <div className="size-4 rounded-sm bg-[#FF8042]" />
+                  <span className="text-xs font-semibold">
+                    Other Speciality (25%)
+                  </span>
+                </div>
+              </div>
+            </div>
+            <ChartContainer
+              config={categoryChartConfig}
+              className="col-span-1 mx-0 aspect-square min-h-[200px]"
+            >
+              <PieChart>
+                <ChartTooltip
+                  cursor={false}
+                  content={<ChartTooltipContent hideLabel />}
+                />
+                <Pie
+                  data={SpecialityData}
+                  cx="50%"
+                  cy="50%"
+                  labelLine={false}
+                  label={renderCustomizedLabel}
+                  outerRadius={80}
+                  fill="#8884d8"
+                  dataKey="value"
+                >
+                  {SpecialityData.map((entry, index) => (
+                    <Cell
+                      key={`cell-${index}`}
+                      fill={COLORS[index % COLORS.length]}
+                    />
+                  ))}
+                </Pie>
+              </PieChart>
+            </ChartContainer>
+          </div>
+        </div>
+      </section>
+      {/* Cartesian Chart - Practice Setting - Years in Practice  */}
+      <section className="flex flex-col gap-4.5 rounded-lg bg-white px-10 py-7">
+        <div className="flex">
+          <div className="grid basis-1/2">
+            <div className="">
+              <div className="">
+                <p className="text-black">Practice Setting</p>
+                <p className="text-sm text-[#C5C0CE]">n=435</p>
+              </div>
+            </div>
+            <ChartContainer config={chartConfig} className="max-h-64 mx-5">
+              <BarChart accessibilityLayer data={PracticeSettingData} layout="vertical">
+                <CartesianGrid
+                  horizontal={false}
+                  strokeWidth={10}
+                  strokeDashoffset={3.27}
+                  strokeDasharray={7}
+                  strokeLinecap="round"
+                />
+                <XAxis
+                  type="number"
+                  tickLine={false}
+                  axisLine={false}
+                  tick={{ fontWeight: 600 }}
+                />
+                <YAxis
+                  type="category"
+                  dataKey="week"
+                  tick={{ fontWeight: 600 }}
+                  tickMargin={0}
+                  tickLine={false}
+                  axisLine={false}
+                />
+                <ChartTooltip
+                  cursor={false}
+                  content={<ChartTooltipContent hideLabel />}
+                />
+                <Bar dataKey="participated" fill={"#0088FE"}>
+                  <LabelList
+                    dataKey="participated"
+                    position="insideRight"
+                    formatter={(value) =>
+                      `${((value / PracticeSettingData.reduce((acc, item) => acc + item.participated, 0)) * 100).toFixed(2)}%`
+                    }
+                    fill="#fff"
+                  />
+                </Bar>
+              </BarChart>
+            </ChartContainer>
+          </div>
+          <div className="grid basis-1/2">
+            <div className="">
+              <div className="">
+                <p className="text-black">Years in Practice</p>
+                <p className="text-sm text-[#C5C0CE]">n=435</p>
+              </div>
+            </div>
+            <ChartContainer config={chartConfig} className="max-h-64 mx-5">
+              <BarChart accessibilityLayer data={YearsData} layout="vertical">
+                <CartesianGrid
+                  horizontal={false}
+                  strokeWidth={10}
+                  strokeDashoffset={3.27}
+                  strokeDasharray={7}
+                  strokeLinecap="round"
+                />
+                <XAxis
+                  type="number"
+                  tickLine={false}
+                  axisLine={false}
+                  tick={{ fontWeight: 600 }}
+                />
+                <YAxis
+                  type="category"
+                  dataKey="week"
+                  tick={{ fontWeight: 600 }}
+                  tickMargin={0}
+                  tickLine={false}
+                  axisLine={false}
+                />
+                <ChartTooltip
+                  cursor={false}
+                  content={<ChartTooltipContent hideLabel />}
+                />
+                <Bar dataKey="participated" fill="var(--color-participated)">
+                  <LabelList
+                    dataKey="participated"
+                    position="insideRight"
+                    formatter={(value) =>
+                      `${((value / YearsData.reduce((acc, item) => acc + item.participated, 0)) * 100).toFixed(2)}%`
+                    }
+                    fill="#fff"
+                  />
+                </Bar>
+              </BarChart>
+            </ChartContainer>
+          </div>
+        </div>
+      </section>
+      {/* Revenue */}
+      <section className="flex flex-col gap-4.5 rounded-lg bg-white px-10 py-7">
+        <div className="flex items-center justify-between">
+          <h2 className="text-xl font-bold">Revenue</h2>
           <div className="flex gap-4">
             <div className="flex items-center gap-2">
               <div className="gradient-midnight-abyss size-4 rounded-sm bg-gradient-to-t" />
@@ -305,6 +651,7 @@ export default function AdminResultsPage() {
             </defs>
           </BarChart>
         </ChartContainer>
+        
       </section>
       <div className="h-fit w-full bg-white"></div>
     </main>

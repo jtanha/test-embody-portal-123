@@ -70,10 +70,9 @@ export default function DashboardPage() {
 
   useEffect(() => {
     const getCourses = async () => {
-      console.log(session.data?.user.id);
 
       const coursesData = await customFetch("/user/enrollments", { userId: session.data?.user.id });
-      
+
       if (coursesData != null) {
         setCourses(coursesData.enrollments.slice(0, 4))
         setCoursesCount(coursesData.enrollments.length)
@@ -92,7 +91,7 @@ export default function DashboardPage() {
       const applicationAPI = await customFetch("/application");
       const apps = applicationAPI.applications as ApplicationAPI
       console.log(apps);
-      
+
 
       if (apps.mac.length != 0) {
         setMacLink(apps.mac[0].link)
@@ -162,12 +161,12 @@ export default function DashboardPage() {
         </div>
         {/* Downloads */}
         {/* <section className="flex flex-col gap-5 self-end rounded-lg bg-white p-4 pt-6 shadow-sm"> */}
-          {/* Header */}
-          {/* <h2 className="text-lg font-bold">Download Section</h2> */}
-          {/* Platforms */}
-          {/* <ul className="flex flex-col gap-5"> */}
-            {/* {[ */}
-              {/* {
+        {/* Header */}
+        {/* <h2 className="text-lg font-bold">Download Section</h2> */}
+        {/* Platforms */}
+        {/* <ul className="flex flex-col gap-5"> */}
+        {/* {[ */}
+        {/* {
                 Icon: WindowsIcon,
                 platform: "Windows",
                 link: windowsLink,
@@ -187,12 +186,12 @@ export default function DashboardPage() {
                 platform: "Mac",
                 link: macLink,
               }, */}
-            {/* ].map(({ Icon, platform, link }, index) => ( */}
-              {/* <li */}
-                {/* key={index} */}
-                {/* className="flex max-h-[66px] min-w-96 items-center justify-between gap-8 rounded-lg bg-sea p-7 drop-shadow-md" */}
-              {/* > */}
-                {/* <div className="inline-flex items-center gap-8">
+        {/* ].map(({ Icon, platform, link }, index) => ( */}
+        {/* <li */}
+        {/* key={index} */}
+        {/* className="flex max-h-[66px] min-w-96 items-center justify-between gap-8 rounded-lg bg-sea p-7 drop-shadow-md" */}
+        {/* > */}
+        {/* <div className="inline-flex items-center gap-8">
                   <Icon className="fill-white" />
                   <span className="whitespace-nowrap font-medium text-fog">
                     Download for {platform}
@@ -204,8 +203,8 @@ export default function DashboardPage() {
                   </button>
                 </Link>
               </li> */}
-            {/* ))} */}
-          {/* </ul> */}
+        {/* ))} */}
+        {/* </ul> */}
         {/* </section> */}
       </div>
       {/* Charts */}
@@ -215,7 +214,7 @@ export default function DashboardPage() {
           <div className="flex flex-col gap-1">
             <h2 className="font-bold">Learning Activity</h2>
             <h3 className="text-sm text-gray-500">
-              Track how your rating compares to your industry average.
+              Your program completion compared with industry peers.
             </h3>
           </div>
           {/* Chart */}
@@ -269,10 +268,11 @@ export default function DashboardPage() {
           {/* Content */}
           <div className="flex flex-col gap-4">
             {[
-              { Icon: HeartIcon, object: "Cardiology", progress: 55 },
-              { Icon: BrainIcon, object: "Neurology", progress: 75 },
-              { Icon: HexagonCellIcon, object: "Oenology", progress: 70 },
-              { Icon: BonesIcon, object: "Orthopedics", progress: 90 },
+              { Icon: HeartIcon, object: "Oncology Research", progress: 100 },
+              { Icon: BrainIcon, object: "Central Nervous System", progress: 100 },
+              { Icon: HexagonCellIcon, object: "Mental Health First Aid", progress: 100 },
+              { Icon: BonesIcon, object: "Outpatient Training", progress: 100 },
+              // { Icon: BonesIcon, object: "In Patient Training", progress: 100 },
             ].map(({ Icon, object, progress }, index) => (
               <div
                 key={index}
@@ -284,7 +284,7 @@ export default function DashboardPage() {
                 <div className="flex h-fit w-full flex-col justify-between gap-2">
                   <div className="flex justify-between text-sm group-odd:text-coral group-even:text-abyss">
                     <span className="font-medium">{object}</span>
-                    <span>{progress}%</span>
+                    {/* <span>{progress}%</span> */}
                   </div>
                   <ProgressBar
                     progress={progress}

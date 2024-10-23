@@ -23,14 +23,14 @@ export default async function Page() {
               activity={activity} 
               key={test++} 
               title={activity} 
-              imageUrl={"/assets/auth/vr-man.jpg"} 
+              imageUrl={"https://firebasestorage.googleapis.com/v0/b/embodyxr-7d310.appspot.com/o/Frame%20125938.png?alt=media&token=1137243a-01b3-4f6f-b111-046b0269ea95"} 
               studentCount={Math.floor(Math.random() * 1000)} 
               avrageScore={Math.floor(Math.random() * 5).toString()} 
               type={"Activity"} 
               price={program.program_info.price} />
             ))
           ))}
-          {programs.map((program) => (
+          {/* {programs.map((program) => (
             <CourseCard 
             key={test++} 
             title={program.program_info.programName + " - Full course"} 
@@ -41,7 +41,7 @@ export default async function Page() {
             type={"Program"} 
             price={program.program_info.price} />
 
-          ))}
+          ))} */}
         </div>
       </div>
     </main>
