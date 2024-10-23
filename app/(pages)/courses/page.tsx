@@ -30,7 +30,7 @@ export default async function Page() {
               price={program.program_info.price} />
             ))
           ))}
-          {programs.map((program) => (
+          {/* {programs.map((program) => (
             <CourseCard 
             key={test++} 
             title={program.program_info.programName + " - Full course"} 
@@ -41,7 +41,7 @@ export default async function Page() {
             type={"Program"} 
             price={program.program_info.price} />
 
-          ))}
+          ))} */}
         </div>
       </div>
     </main>
