@@ -78,7 +78,7 @@ export default async function ProgramDetailPage({ params }: { params: { courseId
   let enrollmentStatus = false
   if (body.userId != undefined && body.programName != undefined && body.activityName != undefined) {
     const response = await customFetch("/user/enrollment-status", body) as any
-    if (response.exist) {
+    if (response?.exist) {
       enrollmentStatus = true
     }
   } else {
@@ -93,11 +93,10 @@ export default async function ProgramDetailPage({ params }: { params: { courseId
       <section className="flex flex-col gap-10 w-8/12">
         <div className="flex flex-col gap-10">
           <h1 className="text-3xl font-semibold">
-            {program.program_info.programName}
+            {activityName != "" ? activityName : programName}
           </h1>
           <p className="text-xl/8 text-[#4E5566]">
-            Explore the fundamentals of neuroscience and the intricacies of
-            neural networks through immersive, hands-on VR experiences.
+          Evaluation, Diagnosis, and Treatment of Alzheimer’s Dementia (Major Neurocognitive Disorder Due to Alzheimer’s Disease) and Minor Neurocognitive Disorder
           </p>
           <div className="flex items-center justify-between">
             <div className="flex gap-3">
@@ -144,7 +143,7 @@ export default async function ProgramDetailPage({ params }: { params: { courseId
           </div>
         </div>
         <div className="border-gradient-to-t gradient-abyss-sea w-ful relative h-fit overflow-clip rounded-2xl">
-          <Image src={vid} alt="course" className="object-cover" />
+          <Image src={"https://firebasestorage.googleapis.com/v0/b/embodyxr-7d310.appspot.com/o/Frame%20125938.png?alt=media&token=1137243a-01b3-4f6f-b111-046b0269ea95"} width={1039} height={700} alt="course" className="object-cover" />
         </div>
         <Tabs defaultValue="overview" className="flex w-full flex-col gap-10">
           <TabsList className="flex justify-evenly gap-5 border-b-2 font-medium text-[#4E5566]">
@@ -174,122 +173,109 @@ export default async function ProgramDetailPage({ params }: { params: { courseId
             </TabsTrigger>
           </TabsList>
           <TabsContent value="overview" className="flex flex-col gap-10">
-            <div className="flex flex-col gap-5">
-              <h2 className="text-2xl font-semibold">Description</h2>
-              <p className="text-sm">
-                It gives you a huge self-satisfaction when you look at your work
-                and say, &#34;I made this!&#34;. I love that feeling after
-                I&#39;m done working on something. When I lean back in my chair,
-                look at the final result with a smile, and have this little
-                &#34;spark joy&#34; moment. It&#39;s especially satisfying when
-                I know I just made $5,000.
-                <br />
-                <br />I do! And that&#39;s why I got into this field. Not for
-                the love of Web Design, which I do now. But for the LIFESTYLE!
-                There are many ways one can achieve this lifestyle. This is my
-                way. This is how I achieved a lifestyle I&#39;ve been
-                fantasizing about for five years. And I&#39;m going to teach you
-                the same. Often people think Web Design is complicated. That it
-                needs some creative talent or knack for computers. Sure, a lot
-                of people make it very complicated. People make the simplest
-                things complicated. Like most subjects taught in the
-                universities. But I don&#39;t like complicated. I like easy. I
-                like life hacks. I like to take the shortest and simplest route
-                to my destination. I haven&#39;t gone to an art school or have a
-                computer science degree. I&#39;m an outsider to this field who
-                hacked himself into it, somehow ending up being a sought-after
-                professional. That&#39;s how I&#39;m going to teach you Web
-                Design. So you&#39;re not demotivated on your way with needless
-                complexity. So you enjoy the process because it&#39;s simple and
-                fun. So you can become a Freelance Web Designer in no time.
-                <br />
-                <br />
-                For example, this is a Design course but I don&#39;t teach you
-                Photoshop. Because Photoshop is needlessly complicated for Web
-                Design. But people still teach it to web designers. I don&#39;t.
-                I teach Figma – a simple tool that is taking over the design
-                world. You will be designing a complete website within a week
-                while others are still learning how to create basic layouts in
-                Photoshop.
-                <br />
-                <br />
-                Second, this is a Development course. But I don&#39;t teach you
-                how to code. Because for Web Design coding is needlessly
-                complicated and takes too long to learn. Instead, I teach
-                Webflow – a tool that is taking over the web design world. You
-                will be building complex websites within two weeks while others
-                are still learning the basics of HTML & CSS. Third, this is a
-                Freelancing course. But I don&#39;t just teach you how to write
-                great proposals. I give you a winning proposal template. When
-                you&#39;re done with the course, you will have a stunning
-                portfolio website with portfolio pieces already in it. Buy this
-                course now and take it whenever the time is right for you.
+            <div className="flex flex-col gap-4">
+              <h2 className="text-2xl">Overview</h2>
+              <p>
+                This continuing education program provides healthcare professionals with the tools and knowledge to diagnose and manage Major and Minor Neurocognitive Disorders, focusing on Alzheimer’s disease. Participants will gain practical insights into terminology, differential diagnoses, early detection, patient assessment, and personalized treatment planning, ensuring timely interventions and improved patient outcomes.
               </p>
+              <ul className="list-disc ps-4">
+                <li><b>Target Audience:</b> Neurologists, Psychiatrists, Primary Care Clinicians, Registered Nurses (RNs), Family Physicians, Radiologists, and Residents.</li>
+                <li><b>Program Type:</b> Enduring CME activity (VR interactive) or (online interactive)</li>
+                <li><b>Release Date:</b> TBD</li>
+                <li><b>Expiration Date:</b> TBD</li>
+              </ul>
+            </div>
+            <div className="flex flex-col gap-4">
+              <h2 className="text-2xl">Program Description</h2>
+              <p>
+                This program provides a concise, interactive approach to diagnosing and managing Major and Minor Neurocognitive Disorders, with a focus on Alzheimer’s Dementia. Aligned with key learning objectives, it equips healthcare professionals with the knowledge and tools needed to overcome diagnostic challenges, implement early interventions, and develop patient-centered care plans.     Participants will gain practical strategies to enhance diagnostic accuracy, design personalized treatments, and communicate effectively with patients and caregivers. This course prepares clinicians to deliver timely, evidence-based care, ensuring better outcomes for individuals with neurocognitive disorders, including Alzheimer’s Dementia. </p>
+              <strong>Key areas of focus include:</strong>
+              <ul className="list-disc ps-4">
+                <li>Reviewing critical terminology relevant to Major and Minor Neurocognitive Disorders, fostering clarity in clinical discussions and documentation.</li>
+                <li>Applying validated screening tools like the Montreal Cognitive Assessment (MoCA) to detect neurocognitive decline at an early stage.</li>
+                <li>Mastering differential diagnosis techniques to distinguish between Alzheimer’s Dementia and other neurocognitive disorders, ensuring accurate diagnosis.</li>
+                <li>Developing comprehensive strategies for early identification, evaluation, and individualized treatment planning tailored to the patient’s cognitive condition.</li>
+                <li>Enhancing patient assessment skills to conduct thorough diagnostic evaluations that inform treatment decisions.</li>
+                <li>Facilitating effective communication with patients and caregivers to address diagnosis, treatment options, and available support services, promoting patient engagement and shared decision-making.</li>
+              </ul>
+            </div>
+            <div className="flex flex-col gap-4">
+              <h2 className="text-2xl">Faculty Affiliation and Disclosure</h2>
+              <strong>Presenters:</strong>
+              <ul className="list-disc ps-4">
+                <li>
+                  <b>Matthew Macaluso, DO</b> - Department of Psychiatry, UAB Medicine
+                  <br />
+                  <b>Relevant Relationships:</b> TBD
+                </li>
+                <li>
+                  <b>TBD</b>
+                  <br />
+                  <b>Relevant Relationships:</b> TBD
+                </li>
+              </ul>
+              <p>All conflicts of interest have been mitigated per ACCME guidelines.</p>
             </div>
 
-            <div className="flex flex-col gap-5">
-              <h2 className="text-2xl font-semibold">
-                Who this course is for:
-              </h2>
-              <ul className="flex flex-col gap-3 text-sm [&>li]:flex [&>li]:items-center [&>li]:gap-3">
-                <li>
-                  <ArrowIcon className="size-6 stroke-sea" />
-                  This course is for those who want to launch a Freelance Web
-                  Design career.
-                </li>
-                <li>
-                  <ArrowIcon className="size-6 stroke-sea" />
-                  Praesent eget consequat elit. Duis a pretium purus.
-                </li>
-                <li>
-                  <ArrowIcon className="size-6 stroke-sea" />
-                  Sed sagittis suscipit condimentum pellentesque vulputate
-                  feugiat libero nec accumsan.
-                </li>
-                <li>
-                  <ArrowIcon className="size-6 stroke-sea" />
-                  Sed nec dapibus orci integer nisl turpis, eleifend sit amet
-                  aliquam vel, lacinia quis ex.
-                </li>
-                <li>
-                  <ArrowIcon className="size-6 stroke-sea" />
-                  Nunc auctor consequat lorem, in posuere enim hendrerit sed.
-                </li>
-                <li>
-                  <ArrowIcon className="size-6 stroke-sea" />
-                  Duis ornare enim ullamcorper congue consectetur suspendisse
-                  interdum tristique est sed molestie.
-                </li>
-              </ul>
+            <div className="flex flex-col gap-4">
+              <h2 className="text-2xl">Learning Objectives</h2>
+              <p>
+                At the conclusion of this program, participants will gain knowledge and skills in the following areas:
+              </p>
+              <ol className="list-decimal ps-8">
+                <li><b>Review</b> important terminology associated with Major and Minor Neurocognitive Disorders.</li>
+                <li><b>Understand</b> the differential diagnosis for Major and Minor Neurocognitive Disorders, including Alzheimer’s Dementia.</li>
+                <li><b>Develop</b> strategies for early identification, assessment, and treatment planning for patients with Minor and Major Neurocognitive Disorders due to Alzheimer’s Dementia.</li>
+                <li><b>Master</b> patient assessment techniques and diagnostic evaluation processes.</li>
+                <li><b>Diagnose</b> patients with mild cognitive impairment or mild Alzheimer’s dementia.</li>
+                <li><b>Facilitate</b> prompt treatment initiation for patients with MCI or early-stage Alzheimer’s dementia.</li>
+              </ol>
             </div>
-            <div className="flex flex-col gap-5">
-              <h2 className="text-2xl font-semibold">Course requirements</h2>
-              <ul className="list-inside list-disc space-y-3 text-sm">
-                <li>
-                  Nunc auctor consequat lorem, in posuere enim hendrerit sed.
-                </li>
-                <li>
-                  Sed sagittis suscipit condimentum pellentesque vulputate
-                  feugiat libero nec accumsan.
-                </li>
-                <li>
-                  Duis ornare enim ullamcorper congue consectetur suspendisse
-                  interdum tristique est sed molestie.
-                </li>
-                <li>
-                  Those who are looking to reboot their work life and try a new
-                  profession that is fun, rewarding and highly in-demand.
-                </li>
-                <li>Praesent eget consequat elit. Duis a pretium purus.</li>
-                <li>
-                  Sed nec dapibus orci integer nisl turpis, eleifend sit amet
-                  aliquam vel, lacinia quis ex.
-                </li>
-                <li>
-                  This course is for those who want to launch a Freelance Web
-                  Design career.
-                </li>
-              </ul>
+            <div className="flex flex-col gap-4">
+              <h2 className="text-2xl">Accreditation and Credit Information</h2>
+              <p>
+                <ul className="list-disc ps-4">
+                  <li>
+                    <b>Accreditation:</b>
+                    <br /> UAB Medical Center is accredited by the ACCME to provide continuing medical education for physicians.</li>
+                  <li><b>Credit Designation:</b>
+                    <br /> This activity is designated for 2.00 AMA PRA Category 2 Credit™. The ANCC and AAPA accept certificates of participation for AMA PRA Category 2 Credit™.</li>
+                </ul>
+              </p>
+            </div>
+            <div className="flex flex-col gap-4">
+              <h2 className="text-2xl">Support and Financial Disclosures</h2>
+              <p>
+                <ul>
+                  <li>
+                    <b>
+                      Support Statement:
+                    </b>
+                    <br />
+                    This activity is supported by no educational grant.</li>
+                  <li>
+                    <b>Unlabeled and Investigational Usage:</b>
+                    <br /> No endorsement.</li>
+                </ul>
+              </p>
+            </div>
+            <div className="flex flex-col gap-4">
+              <h2 className="text-2xl">Activity Instructions</h2>
+              <p>
+                <strong>To Obtain Credit:</strong>
+                <ol className="list-decimal ps-8">
+                  <li><b>Review</b> the course materials.</li>
+                  <li><b>Complete</b> the post-test with a passing score.</li>
+                  <li><b>Submit</b> the evaluation form to receive a participation certificate.</li>
+                  <li>
+                    <b>Credit Validity:</b>
+                    <br />
+                    <ul className="list-disc ps-4">
+                      <li> Activity available until: TBD</li>
+                    </ul>
+                  </li>
+                </ol>
+              </p>
             </div>
           </TabsContent>
           <TabsContent value="curriculum">
@@ -627,13 +613,13 @@ export default async function ProgramDetailPage({ params }: { params: { courseId
             <div className="flex flex-col gap-5">
               <h2 className="text-2xl font-semibold">Course instructor (02)</h2>
               <ul className="space-y-5 text-sm">
-                {[1, 2].map((_, index) => (
+                {[1].map((_, index) => (
                   <li
                     key={index}
                     className="border-gradient-to-t gradient-abyss-sea flex gap-6 rounded-2xl bg-white p-8"
                   >
                     <Image
-                      src={avatar}
+                      src={"https://firebasestorage.googleapis.com/v0/b/embodyxr-7d310.appspot.com/o/65ddf3cdf19abaf5688af2f8_shutterstock_1933145801%20(1).jpg?alt=media&token=c2dd5bb3-f7f4-4e96-bd44-8520148526c9"}
                       alt="instructor"
                       width={136}
                       height={136}
@@ -641,7 +627,7 @@ export default async function ProgramDetailPage({ params }: { params: { courseId
                     />
                     <div className="space-y-4">
                       <div className="space-y-1.5">
-                        <h3 className="text-xl/6 font-semibold">Nima Tahami</h3>
+                        <h3 className="text-xl/6 font-semibold">Dr Naomi</h3>
                         <p className="text-sm/6 text-[#4E5566]">
                           Entrepreneur & Designer • Founder of ShiftRide
                         </p>
@@ -704,7 +690,7 @@ export default async function ProgramDetailPage({ params }: { params: { courseId
             className="flex w-full flex-col gap-10 p-px"
           >
             <div className="flex w-full flex-col gap-5">
-              <h2 className="text-2xl font-semibold">Course Reting</h2>
+              <h2 className="text-2xl font-semibold">Program Rating</h2>
               <div className="flex gap-6">
                 <div className="border-gradient-to-t gradient-abyss-sea flex w-50 flex-col items-center justify-center gap-6 rounded-2xl bg-white py-8">
                   <strong className="text-5xl/[52px] font-semibold">4.8</strong>
@@ -714,7 +700,7 @@ export default async function ProgramDetailPage({ params }: { params: { courseId
                         <StarIcon key={index} className="size-5" />
                       ))}
                     </div>
-                    <p className="text-sm/5 font-medium">Course Rating</p>
+                    <p className="text-sm/5 font-medium">Program Rating</p>
                   </div>
                 </div>
                 <div className="flex w-full flex-col gap-5">
@@ -844,9 +830,9 @@ export default async function ProgramDetailPage({ params }: { params: { courseId
               </div>
             </div>
             <div className="flex w-full flex-col gap-5">
-              <h2 className="text-2xl font-semibold">Students Feedback</h2>
+              <h2 className="text-2xl font-semibold">Learners Feedback</h2>
               <ul className="flex flex-col divide-y-2">
-                {[1, 2].map((_, index) => (
+                {[1].map((_, index) => (
                   <li key={index} className="flex gap-4 py-5">
                     <Image
                       src={avatar}
@@ -859,7 +845,7 @@ export default async function ProgramDetailPage({ params }: { params: { courseId
                       <div className="flex flex-col gap-2">
                         <div className="flex items-center gap-2 text-sm/4">
                           <span className="font-medium leading-5">
-                            Guy Hawkins
+                            Dr. Tahami
                           </span>
                           <span className="text-[#6E7485]">•</span>
                           <span className="text-[#6E7485]">1 week ago</span>
@@ -1017,7 +1003,7 @@ export default async function ProgramDetailPage({ params }: { params: { courseId
         {/* Course Includes */}
         <div className="space-y-3 p-6">
           <h3 className="text-stone-900 mb-3 font-medium">This course includes:</h3>
-          
+
           <div className="text-[#3B86A4] flex space-x-2 items-center text-sm">
             <NotepadIcon />
             <span className="text-stone-700 font-normal">Multilingual course</span>

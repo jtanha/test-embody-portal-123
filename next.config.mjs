@@ -8,6 +8,12 @@ const nextConfig = {
                 port: '',
                 pathname: '/v0/b/embodyxruniversity.appspot.com/**',
             },
+            {
+                protocol: 'https',
+                hostname: 'firebasestorage.googleapis.com',
+                port: '',
+                pathname: '/v0/b/embodyxr-7d310.appspot.com/**',
+            },
         ],
     }
 };

@@ -59,7 +59,7 @@ export default function CourseCard({
                 <h3 className="text-base/ font-medium">
                     {title}
                 </h3>
-                <p className="text-sm text-gray-500">Description for Activity</p>
+                <p className="text-sm text-gray-500">Evaluation, Diagnosis, and Treatment of Alzhei...</p>
             </div>
             <div className="flex justify-between px-4.5 py-3.5">
                 <div className="flex gap-1.5">

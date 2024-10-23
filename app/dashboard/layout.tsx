@@ -48,7 +48,7 @@ export default function DashboardLayout({
               },
               {
                 Icon: CertificateIcon,
-                text: "Certificate",
+                text: "Certificates",
                 path: "/dashboard/certificate",
               },
               {
