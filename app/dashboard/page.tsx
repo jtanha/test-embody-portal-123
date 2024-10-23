@@ -264,7 +264,7 @@ export default function DashboardPage() {
         </section>
         <section className="flex h-full min-w-80 flex-col gap-8 rounded-lg bg-white px-6 py-4 shadow-sm">
           {/* Header */}
-          <h2 className="text-lg font-bold">My Courses</h2>
+          <h2 className="text-lg font-bold">My Programs</h2>
           {/* Content */}
           <div className="flex flex-col gap-4">
             {[
