@@ -892,15 +892,15 @@ export default async function ProgramDetailPage({ params }: { params: { courseId
         {/* Course Price and Offers */}
         <div className="p-6 space-y-4">
           <div className="flex items-center justify-between text-2xl">
-            <div>${program.program_info.price}
+            <div>{program.program_info.price} Tokens
               {/* <del className="text-[#6E7485]">$26.00</del> */}
             </div>
-            <div className="text-[#21527C] text-sm bg-[#9ACBEC4D] bg-opacity-30 px-3 py-2">56% OFF</div>
+            {/* <div className="text-[#21527C] text-sm bg-[#9ACBEC4D] bg-opacity-30 px-3 py-2">56% OFF</div> */}
           </div>
-          <div className="text-[#3B86A4] flex space-x-2 items-center">
+          {/* <div className="text-[#3B86A4] flex space-x-2 items-center">
             <AlarmClock />
             <span>2 days left at this price!</span>
-          </div>
+          </div> */}
         </div>
 
         {/* Course Details */}
@@ -1017,10 +1017,7 @@ export default async function ProgramDetailPage({ params }: { params: { courseId
         {/* Course Includes */}
         <div className="space-y-3 p-6">
           <h3 className="text-stone-900 mb-3 font-medium">This course includes:</h3>
-          <div className="text-[#3B86A4] flex space-x-2 items-center text-sm">
-            <TrophyIcon />
-            <span className="text-stone-700 font-normal">2 days left at this price!</span>
-          </div>
+          
           <div className="text-[#3B86A4] flex space-x-2 items-center text-sm">
             <NotepadIcon />
             <span className="text-stone-700 font-normal">Multilingual course</span>

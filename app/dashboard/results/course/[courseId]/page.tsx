@@ -100,8 +100,8 @@ export default function CourseResultsPage({ params }: { params: { courseId: stri
 
             const dd: ChartInterface = {
               title: d.activity_name,
-              learning: (parseInt(d.activity_total_spent_time) / 3600),
-              quizes: (timeSpentOnQuizez / 3600)
+              learning: (parseInt(d.activity_total_spent_time) / 60),
+              quizes: (timeSpentOnQuizez / 60)
             }
 
             chartDataArray.push(dd)

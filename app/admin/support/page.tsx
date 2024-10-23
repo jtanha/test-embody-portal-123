@@ -70,7 +70,7 @@ export default function AdminSupportPage() {
               </defs>
             </svg>
             <div className="gap-1.5">
-              <h3 className="text-[#ACACAC]">Total Tokens</h3>
+              <h3 className="text-[#ACACAC]">Total Tickets</h3>
               <strong className="text-4xl font-semibold">5,423</strong>
               <div className="flex items-center gap-2.5">
                 <svg

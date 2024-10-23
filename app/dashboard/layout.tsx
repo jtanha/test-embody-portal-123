@@ -53,8 +53,8 @@ export default function DashboardLayout({
               },
               {
                 Icon: DownloadIcon,
-                text: "Download",
-                path: "/dashboard/download",
+                text: "EmbodyXR.ai apps",
+                path: "/dashboard/EmbodyXRapps",
                 style: "fill-white",
               },
             ].map(({ Icon, text, path, style = "" }, index) => (
