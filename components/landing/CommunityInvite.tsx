@@ -22,10 +22,8 @@ export default function CommunityInvite({ className }: CommunityInviteProps) {
     >
       <div className="relative h-[420px] min-w-[560px]">
         <svg
-          width= {window.innerWidth < 700 ? "350" : "480"}
-          height= {window.innerWidth < 700 ? "250" : "320"}
           fill="none"
-          className="absolute bottom-5 sm:left-9 left-28"
+          className="absolute bottom-5 sm:left-9 left-28 w-[350px] sm:w-[480px] h-[250px] sm:h-[320px]"
         >
           <rect
             x="0"
@@ -86,10 +84,8 @@ export default function CommunityInvite({ className }: CommunityInviteProps) {
         <Image
           src={group}
           alt="alt"
-          height={window.innerWidth < 700 ? 250 : 320}
-          width={window.innerWidth < 700 ? 350 : 480}
           draggable={false}
-          className="absolute bottom-0 sm:left-4 left-28 rounded-[70px]"
+          className="absolute bottom-0 sm:left-4 left-28 rounded-[70px] w-[350px] sm:w-[480px] h-[250px] sm:h-[320px]"
         />
         <motion.svg
           width="45"
