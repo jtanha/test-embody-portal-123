@@ -9,7 +9,7 @@ export default function Testimony({ className }: SiteStatsProps) {
   return (
     <section className={cn("flex flex-row flex-wrap sm:flex-nowrap items-center gap-2", className)}>
       <div className="relative h-[500px] min-w-[432px]">
-        <div className="gradient-abyss-sea absolute bottom-0 left-[67px] h-[325px] sm:w-[318px] w-[60%] rounded-b-[159px] rounded-t-[60px] bg-gradient-to-t px-4 pt-32">
+        <div className="gradient-abyss-sea absolute bottom-0 xl:left-[67px] h-[325px] sm:w-[318px] w-[60%] rounded-b-[159px] rounded-t-[60px] bg-gradient-to-t px-4 pt-32">
           <p className="text-center font-alexandria sm:text-4xl mt-5 sm:mt-0 text-2xl font-bold text-fog ">
             What Those Who Join <span className="text-coral">Embody</span>
             <span className="text-sea">.</span>
@@ -22,7 +22,7 @@ export default function Testimony({ className }: SiteStatsProps) {
           alt="testimony"
           width={352.34}
           draggable={false}
-          className="absolute sm:w-full bottom-[183.96px] left-[47.85px] w-[70%]"
+          className="absolute sm:w-full bottom-[183.96px] xl:left-[47.85px] w-[70%]"
         />
         <div className="gradient-sky-coral border-gradient-to-b absolute left-[22px] top-[49px] h-[207px] w-[388px] rotate-[164.36deg] drop-shadow-[0px_-2px_2px_#D783FF] before:rounded-[100%] before:border" />
       </div>

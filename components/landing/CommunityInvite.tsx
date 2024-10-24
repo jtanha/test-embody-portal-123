@@ -16,7 +16,7 @@ export default function CommunityInvite({ className }: CommunityInviteProps) {
   return (
     <section
       className={cn(
-        "flex w-full flex-row flex-wrap sm:flex-nowrap items-end justify-center gap-6",
+        "flex w-full flex-row flex-wrap sm:flex-nowrap items-center justify-center gap-6",
         className
       )}
     >

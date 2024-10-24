@@ -35,14 +35,14 @@ export default function Home() {
     <>
       <div className="flex min-h-[100dvh] flex-col">
         <Header className="mx-5 mt-8 sm:mx-40" />
-        <main className="grow overflow-clip sm:px-40">
+        <main className="grow overflow-clip xl:px-40 sm:px-10">
           {/* Hero */}
           <section
             role="banner"
-            className="stack relative h-fit text-abyss sm:mb-[113px]"
+            className="stack relative h-fit text-abyss sm:mb-[113px] sm:mx-24"
           >
-            <div className="mt-20 w-full p-5 sm:hidden">
-              <h1 className="text-2xl font-bold text-[#21527C] sm:hidden">
+            <div className="mt-20 w-full p-5 xl:hidden sm:mr-10 sm:pr-60 ">
+              <h1 className="text-2xl font-bold text-[#21527C] xl:hidden">
                 Where Virtual Reality{" "}
                 <span className="block text-[#232323]">
                   Meets Real Education
@@ -64,15 +64,15 @@ export default function Home() {
                 </Button>
               </div>
             </div>
-            <div className="relative mt-[179px] flex hidden w-fit flex-col sm:inline-block">
+            <div className="relative mt-[179px] xl:flex hidden w-fit flex-col">
               <Image
-                className="hidden sm:inline-block"
+                className="hidden xl:inline-block"
                 height={250}
                 src={uabLogo}
                 alt={"UAB-Logo"}
               />
               <Image
-                className="hidden sm:inline-block"
+                className="hidden xl:inline-block"
                 width={250}
                 src={opexLogo}
                 alt={"opxe-Logo"}
@@ -140,7 +140,7 @@ export default function Home() {
               />
             </div>
           </section>
-          <SiteStats className="mx-5 px-2 sm:-mx-32" />
+          <SiteStats className=" sm:mt-60 xl:mt-0 mx-5 xl:-mx-32" />
 
           {/* Introduction Video */}
           <section className="mt-10 flex flex-col items-center sm:mt-[136px] sm:gap-11">
@@ -166,8 +166,8 @@ export default function Home() {
 
           <h1 className="my-5 font-extrabold text-2xl text-center text-[#21527C] sm:hidden">Why You Should Choose <span className="text-[#E58C93]">Embody.</span></h1>
           {/* Why Embody */}
-          <section className="mt-5 flex flex-col flex-wrap sm:gap-12 sm:mt-52">
-            <div className="flex flex-wrap gap-y-5 justify-center sm:gap-28">
+          <section className="mt-5 flex flex-col xl:flex-wrap flex-nowrap sm:gap-12 sm:mt-28 xl:mt-52">
+            <div className="flex xl:flex-wrap gap-y-5 justify-center sm:gap-10 xl:gap-28">
               {[
                 [
                   headset,
