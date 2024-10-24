@@ -88,7 +88,7 @@ export default function Footer({ className }: FooterProps) {
           </Link>
         </div>
       </div>
-      <div className="flex flex-row gap-18">
+      <div className="flex flex-row flex-wrap sm:flex-nowrap gap-18">
         {Object.entries(footer_links).map(([key, { title, links }]) => (
           <div key={key} className="flex w-fit flex-col gap-10">
             <h3 className="h-9 text-left align-top font-alexandria text-2xl/[29px] font-bold">
