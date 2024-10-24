@@ -56,7 +56,8 @@ export const { handlers, signIn, signOut, auth } = NextAuth({
 
                     // Login the user
                     const userCred = await signInWithEmailAndPassword(firebaseAuth, validatedFields.data.email, validatedFields.data.password);
-
+                    console.log(userCred);
+                    
                     const userData = await (new UserModel({ uid: userCred.user.uid, email: userCred.user.email })).getInstance();
 
                     user = {
@@ -72,6 +73,7 @@ export const { handlers, signIn, signOut, auth } = NextAuth({
 
                 } else {
                     console.log('Validation failed:', validatedFields.error);
+                    
                 }
 
 

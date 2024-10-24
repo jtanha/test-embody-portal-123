@@ -15,7 +15,19 @@ export default async function SignIn() {
   // const route = useRouter()
 
   const session = await auth()
-  console.log(session?.user.id);
+  // console.log(session?.user.id);
+
+  let result;
+
+  async function handleSign(formData: FormData) {
+    "use server" // Reset status on each attempt
+
+    result = await signIn("credentials", {
+      redirect: false,  // Disable redirect for handling response manually
+      email: formData.get("email"),
+      password: formData.get("password"),
+    });
+  }
   
 
   if (session != null) {
@@ -47,10 +59,7 @@ export default async function SignIn() {
             Sign in to your account
           </h2>
 
-          <form action={async (formData: FormData) => {
-            "use server"
-            await signIn("credentials", formData)
-          }}
+          <form action={handleSign}
 
             className="flex flex-col gap-6">
             {session?.user?.role}
