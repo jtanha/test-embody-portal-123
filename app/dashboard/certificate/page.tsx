@@ -58,7 +58,7 @@
 
     useEffect(() => {
       const getCertificates = async () => {
-        const fetchResult = await customFetch("/certificates")
+        const fetchResult = await customFetch("/certificates/user", {userId: userId})
         console.log(fetchResult);
         
         const activityCertificates = fetchResult.activity_certificates as CertificateModel[];
@@ -71,7 +71,7 @@
 
     useEffect(() => {
         if (session != null) {
-          setUserId(session.data?.user.uid as string)
+          setUserId(session.data?.user.id as string)
         }
     }, [session]);
 

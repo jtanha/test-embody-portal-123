@@ -65,9 +65,10 @@ export default function Footer({ className }: FooterProps) {
   return (
     <footer
       className={cn(
-        "flex flex-row justify-between gap-13 bg-abyss px-40 pb-32 pt-28 text-fog",
+        "grid grid-cols-1 md:grid-cols-2 lg:grid-cols-2 gap-10 bg-abyss px-6 md:px-5 lg:pl-40 pb-28 pt-24 text-fog",
         className
       )}
+
     >
       <div className="flex flex-col justify-between gap-10">
         <div className="grid-cols grid gap-14">
@@ -109,3 +110,5 @@ export default function Footer({ className }: FooterProps) {
     </footer>
   );
 }
+
+
