@@ -89,23 +89,23 @@ export default async function ProgramDetailPage({ params }: { params: { courseId
   const program = response.program as ProgramModel
 
   return (
-    <main className="flex gap-6 px-40 py-16">
-      <section className="flex flex-col gap-10 w-8/12">
-        <div className="flex flex-col gap-10">
-          <h1 className="text-3xl font-semibold">
+    <main className="flex flex-wrap xl:gap-6 px-5 sm:px-10 xl:px-40 py-16 overflow-hidden">
+      <section className="flex flex-col gap-10 xl:w-8/12 w-full ">
+        <div className="flex flex-col sm:gap-10 gap-5">
+          <h1 className="sm:text-3xl text-xl font-semibold">
             {activityName != "" ? activityName : programName}
           </h1>
-          <p className="text-xl/8 text-[#4E5566]">
+          <p className="sm:text-xl/8 text-md text-[#4E5566]">
           Evaluation, Diagnosis, and Treatment of Alzheimer’s Dementia (Major Neurocognitive Disorder Due to Alzheimer’s Disease) and Minor Neurocognitive Disorder
           </p>
-          <div className="flex items-center justify-between">
-            <div className="flex gap-3">
+          <div className="flex flex-wrap sx:flex-nowrap items-center justify-between">
+            <div className="flex sm:gap-3 gap-x-10">
               {/* Avatars */}
               <div className="flex -space-x-6">
                 <Image
                   src={avatar}
                   alt="jamal"
-                  width={50}
+                  width={50}  
                   height={50}
                   className="rounded-full object-cover ring-2 ring-white"
                 />
@@ -118,7 +118,7 @@ export default async function ProgramDetailPage({ params }: { params: { courseId
                 />
               </div>
               <div className="space-y-1">
-                <span className="h-[22px] text-sm text-[#6E7485]">
+                <span className="h-[22px] sm:text-sm text-xs text-[#6E7485]">
                   Created by:
                 </span>
                 <p className="h-[22px] font-medium">
@@ -126,7 +126,7 @@ export default async function ProgramDetailPage({ params }: { params: { courseId
                 </p>
               </div>
             </div>
-            <div className="flex items-center gap-2">
+            <div className="flex items-center gap-2 sm:mt-0 mt-5">
               <div className="flex">
                 {[1, 2, 3, 4, 5].map((_, index) => (
                   <StarIcon key={index} className="size-6" />
@@ -873,7 +873,7 @@ export default async function ProgramDetailPage({ params }: { params: { courseId
         </Tabs>
       </section>
 
-      <aside className="rounded-2xl h-max border border-[#3B86A4] bg-white w-4/12 divide divide-y-2 divide-[#9ACBEC]">
+      <aside className="rounded-2xl h-max border border-[#3B86A4] bg-white xl:w-4/12 w-full divide divide-y-2 divide-[#9ACBEC]">
 
         {/* Course Price and Offers */}
         <div className="p-6 space-y-4">
@@ -1022,7 +1022,7 @@ export default async function ProgramDetailPage({ params }: { params: { courseId
         <div className="space-y-4 p-6">
           <h3 className="text-stone-900 mb-3 font-medium">Share this course:</h3>
           {/* Course Share Buttons and ways */}
-          <div className="flex space-x-2">
+          <div className="flex space-x-2 flex-wrap sm:flex-nowrap gap-3 sm:gap-0">
             <Button className="bg-[#f5f7fa] rounded-2xl font-medium px-5 py-3.5 text-stone-700">
               <CopyIcon />
               <span>Copy link</span>
