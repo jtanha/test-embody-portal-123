@@ -24,7 +24,7 @@ export default function Logo({
       {mode !== "logo" && (
         <svg
           viewBox="0 0 88 38"
-          className="w-[46px] md:w-[88px] xl:w-[100px]"
+          className="w-[55px] md:w-[88px] xl:w-[100px]"
           xmlns="http://www.w3.org/2000/svg"
         >
           <path
