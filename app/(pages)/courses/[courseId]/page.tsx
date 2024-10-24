@@ -89,7 +89,7 @@ export default async function ProgramDetailPage({ params }: { params: { courseId
   const program = response.program as ProgramModel
 
   return (
-    <main className="flex flex-wrap xl:gap-6 px-5 sm:px-10 xl:px-40 py-16 overflow-hidden">
+    <main className="flex flex-wrap sm:flex-nowrap xl:gap-6 px-5 sm:px-10 xl:px-40 py-16 overflow-hidden">
       <section className="flex flex-col gap-10 xl:w-8/12 w-full ">
         <div className="flex flex-col sm:gap-10 gap-5">
           <h1 className="sm:text-3xl text-xl font-semibold">
