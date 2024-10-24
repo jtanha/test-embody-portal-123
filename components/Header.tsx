@@ -72,13 +72,13 @@ export default function Header({ className }: HeaderProps) {
         <div>
           {/* Drawer */}
           <div
-            className={`fixed left-0 top-0 z-50 h-[100%] w-[30%] transform bg-[#21527C] text-white shadow-lg ${isOpen ? "translate-x-0" : "-translate-x-full"
+            className={`fixed left-0 top-0 z-50 h-[100%] w-[50%] transform bg-[#21527C] text-white shadow-lg ${isOpen ? "translate-x-0" : "-translate-x-full"
               } transition-transform duration-300 ease-in-out`}
           >
             <div className=" p-4">
               <Link href="/" className="flex items-center gap-1">
                 <Logo className="" />
-                <p className="inline text-[#21527C] sm:hidden">University</p>
+                <p className="inline text-white sm:hidden">University</p>
               </Link>
               <div className="flex flex-col justify-between mt-10">
                 <div className="flex flex-col xl:gap-4">
