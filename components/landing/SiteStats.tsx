@@ -12,24 +12,24 @@ type SiteStatsProps = React.HTMLAttributes<HTMLElement>;
 
 export default function SiteStats({ className }: SiteStatsProps) {
   return (
-    <section className={cn("rounded-full bg-abyss px-16 py-13", className)}>
+    <section className={cn("rounded-full bg-abyss sm:px-16 sm:py-13 py-5", className)}>
       <ul className="flex w-full justify-center">
         {Object.entries(statistics).map(([key, { value, suffix }], index) => (
           <React.Fragment key={key}>
-            <li className="flex max-h-fit justify-center">
-              <div className="flex items-center gap-3">
+            <li className="flex sm:max-h-fit justify-center">
+              <div className="flex items-center sm:gap-3">
                 <AnimatedCounter
                   from={0}
                   to={value}
-                  className="font-alexandria text-[64px]/[78px] font-bold text-sky"
+                  className="font-alexandria ml-1 sm:ml-0 sm:text-[64px]/[78px] text-2xl font-bold text-sky"
                 />
-                <p className="w-[141px] text-base/[19px] font-medium text-fog">
+                <p className="sm:ml-0 sm:w-[141px] ml-1 sm:text-base/[19px] text-[10px] font-medium text-fog">
                   {suffix}
                 </p>
               </div>
             </li>
             {index < Object.keys(statistics).length - 1 ? (
-              <div className="mx-14 h-[88px] border border-sky" />
+              <div className="sm:mx-14 sm:h-[88px] border border-sky" />
             ) : null}
           </React.Fragment>
         ))}

@@ -24,48 +24,98 @@ import {
   wave_2,
   wave_3,
 } from "@/public/assets/landing/background";
-import video from "@/public/assets/landing/Video.png";
-import uabLogo from "@/public/assets/landing/uablogo.jpg";
-import opexLogo from "@/public/assets/landing/opxelogo.jpg";
 import header from "@/public/assets/landing/header.png";
+import opexLogo from "@/public/assets/landing/opxelogo.jpg";
+import uabLogo from "@/public/assets/landing/uablogo.jpg";
+import video from "@/public/assets/landing/Video.png";
 import CommunityInvite from "../components/landing/CommunityInvite";
 
 export default function Home() {
   return (
     <>
       <div className="flex min-h-[100dvh] flex-col">
-        <Header className="mx-40 mt-8" />
-        <main className="grow overflow-clip px-40">
+        <Header className="mx-5 mt-8 sm:mx-40" />
+        <main className="grow overflow-clip sm:px-40">
           {/* Hero */}
-          <section role="banner" className="stack relative mb-[113px] h-fit text-abyss">
-            <div className="relative mt-[179px] flex w-fit flex-col">
-              <Image height={250} src={uabLogo} alt={"UAB-Logo"} />
-              <Image width={250} src={opexLogo} alt={"opxe-Logo"} />
+          <section
+            role="banner"
+            className="stack relative h-fit text-abyss sm:mb-[113px]"
+          >
+            <div className="mt-20 w-full p-5 sm:hidden">
+              <h1 className="text-2xl font-bold text-[#21527C] sm:hidden">
+                Where Virtual Reality{" "}
+                <span className="block text-[#232323]">
+                  Meets Real Education
+                </span>
+              </h1>
+              <p className="mt-5">
+                Welcome to Emboxy XR University, where VR technology transforms
+                traditional learning into an immersive, real-world educational
+                experience.
+              </p>
+              <div className="mt-10 flex w-fit flex-row gap-2">
+                <Button className="gradient-abyss-sea h-10">
+                  <Image src={redirect} alt="enroll" />
+                  <span className="leading-[19px]">Enroll</span>
+                </Button>
+                <Button secondary className="gradient-abyss-sea h-10">
+                  <Image src={play_icon} alt="how it works" />
+                  <span className="leading-[19px] text-abyss">Experience</span>
+                </Button>
+              </div>
+            </div>
+            <div className="relative mt-[179px] flex hidden w-fit flex-col sm:inline-block">
+              <Image
+                className="hidden sm:inline-block"
+                height={250}
+                src={uabLogo}
+                alt={"UAB-Logo"}
+              />
+              <Image
+                className="hidden sm:inline-block"
+                width={250}
+                src={opexLogo}
+                alt={"opxe-Logo"}
+              />
               <h2
                 className={cn(
                   `max-w-[470px] font-alexandria text-5xl/[59px] font-bold`,
-                  "gradient-midnight-abyss bg-gradient-to-t bg-clip-text text-transparent mt-8"
+                  "gradient-midnight-abyss mt-8 bg-gradient-to-t bg-clip-text text-transparent"
                 )}
               >
                 Welcome!
               </h2>
               <div className="mt-8 max-w-[590px] font-inter text-xl/6 font-medium">
-                <p className="font-bold mb-2">Welcome to the UAB School of Nursing VR & Simulation Lab!</p>
+                <p className="mb-2 font-bold">
+                  Welcome to the UAB School of Nursing VR & Simulation Lab!
+                </p>
                 <p>
-                  Immerse yourself in <b>real-world scenarios</b> powered by XR technology,
-                  designed to elevate your <b>skills</b> and boost clinical confidence.
+                  Immerse yourself in <b>real-world scenarios</b> powered by XR
+                  technology, designed to elevate your <b>skills</b> and boost
+                  clinical confidence.
                 </p>
               </div>
               <div className="mt-4">
                 <span className="font-bold">You’ll Experience…</span>
-                <ul className="list-disc list-inside ">
-                  <li className="list-item"><b>Hands-on simulations</b> for practical learning</li>
-                  <li className="list-item"><b>Anywhere, anytime</b> access to training</li>
-                  <li className="list-item">Confidence building with <b>risk-free practice</b></li>
+                <ul className="list-inside list-disc">
+                  <li className="list-item">
+                    <b>Hands-on simulations</b> for practical learning
+                  </li>
+                  <li className="list-item">
+                    <b>Anywhere, anytime</b> access to training
+                  </li>
+                  <li className="list-item">
+                    Confidence building with <b>risk-free practice</b>
+                  </li>
                 </ul>
               </div>
-              <p className="mt-2">Enroll <b className=" underline">now</b> and step into the <b>future of nurse training</b>.</p>
-              <p className="text-sm italic mt-2">An OPXE Development and Training Innovation</p>
+              <p className="mt-2">
+                Enroll <b className="underline">now</b> and step into the{" "}
+                <b>future of nurse training</b>.
+              </p>
+              <p className="mt-2 text-sm italic">
+                An OPXE Development and Training Innovation
+              </p>
               <div className="mt-24 flex w-fit flex-row gap-4">
                 <Button className="gradient-abyss-sea h-12 w-[212px]">
                   <Image src={redirect} alt="enroll" />
@@ -86,32 +136,38 @@ export default function Home() {
                 placeholder="empty"
                 draggable={false}
                 // className="absolute left-[195.26px] top-[318px]"
-                className="w-full max-h-[820px] relative top-12 right-5"
+                className="relative right-5 top-12 hidden max-h-[820px] w-full sm:inline-block"
               />
             </div>
           </section>
-          <SiteStats className="-mx-32" />
+          <SiteStats className="mx-5 px-2 sm:-mx-32" />
 
           {/* Introduction Video */}
-          <section className="mt-[136px] flex flex-col items-center gap-11">
+          <section className="mt-10 flex flex-col items-center sm:mt-[136px] sm:gap-11">
             {/* TODO: Swap image with a Video */}
-            <Image src={video} alt="introduction video" />
-            <div className="flex flex-col items-center gap-8 text-center">
-              <h2 className="font-alexandria text-4xl/[44px] font-bold text-abyss">
+            <Image src={video} alt="introduction video" className="px-10" />
+            <div className="mt-5 flex flex-col items-center px-6 text-center sm:gap-8">
+              <h2 className="hidden font-alexandria text-4xl/[44px] font-bold text-abyss sm:inline-block">
                 Transforming Medical Education with Immersive XR and VR
               </h2>
-              <p className="max-w-5xl text-center text-xl/6">
-                Interactive, cutting-edge programs that redefine clinical training, overcome geographical and resource barriers, and prepare healthcare professionals for the future.
+              <h2 className="font-alexandria text-sm font-semibold text-abyss sm:hidden">
+                Breaking Boundaries with Immersive Education
+              </h2>
+              <p className="mt-5 max-w-5xl text-center text-xs sm:mt-0 sm:text-xl/6">
+                Interactive, cutting-edge programs that redefine clinical
+                training, overcome geographical and resource barriers, and
+                prepare healthcare professionals for the future.
               </p>
             </div>
           </section>
 
           {/* Feature Word in different language */}
-          <LanguageBanner className="relative inset-x-0 -mx-40 mt-36" />
+          <LanguageBanner className="relative inset-x-0 -mx-40 mt-5 sm:mt-36" />
 
+          <h1 className="my-5 font-extrabold text-2xl text-center text-[#21527C] sm:hidden">Why You Should Choose <span className="text-[#E58C93]">Embody.</span></h1>
           {/* Why Embody */}
-          <section className="mt-52 flex flex-col gap-12">
-            <div className="flex justify-center gap-28">
+          <section className="mt-5 flex flex-col flex-wrap sm:gap-12 sm:mt-52">
+            <div className="flex flex-wrap gap-y-5 justify-center sm:gap-28">
               {[
                 [
                   headset,
@@ -140,13 +196,13 @@ export default function Home() {
           </section>
 
           {/* Featured programs */}
-          <FeaturedPrograms className="mt-[343px]" />
+          <FeaturedPrograms className="sm:mt-[200px] mt-10" />
 
           {/* Testimonies */}
-          <Testimony className="mt-40 w-full justify-center" />
+          <Testimony className="sm:-mt-[400px] mt-10 w-full justify-center" />
 
           {/* Community */}
-          <CommunityInvite className="mb-[109px] mt-40" />
+          <CommunityInvite className="mb-[109px] sm:mt-40" />
         </main>
         <Footer />
       </div>
