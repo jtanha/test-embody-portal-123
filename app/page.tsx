@@ -166,8 +166,8 @@ export default function Home() {
 
           <h1 className="my-5 font-extrabold text-2xl text-center text-[#21527C] sm:hidden">Why You Should Choose <span className="text-[#E58C93]">Embody.</span></h1>
           {/* Why Embody */}
-          <section className="mt-5 flex flex-col xl:flex-wrap flex-nowrap sm:gap-12 sm:mt-28 xl:mt-52">
-            <div className="flex xl:flex-wrap gap-y-5 justify-center sm:gap-10 xl:gap-28">
+          <section className="mt-5 flex flex-col xl:flex-nowrap flex-wrap sm:gap-12 sm:mt-28 xl:mt-52">
+            <div className="flex sm:flex-nowrap flex-wrap gap-y-5 justify-center sm:gap-10 xl:gap-28">
               {[
                 [
                   headset,

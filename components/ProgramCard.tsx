@@ -22,7 +22,7 @@ export default function ProgramCard({
   program_info
 }: ProgramCardProps) {
   return (
-    <div className="group h-fit w-fit overflow-hidden rounded-xl">
+    <div className="group h-fit w-fit rounded-xl">
       <div className="relative sm:h-[270px] h-[110px] w-[300px] overflow-hidden">
         <Image src={"/assets/landing/heart.jpg"} alt={"title"} fill className="object-cover" />
       </div>
