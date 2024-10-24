@@ -92,7 +92,7 @@ const icons = {
 
 export default function SupportPage() {
   return (
-    <section className="grid w-full max-w-6xl grid-cols-[repeat(auto-fill,minmax(320px,1fr))] gap-4">
+    <section className="grid px-10 xl:grid-cols-3 sm:grid-cols-2 grid-cols-1 w-full max-w-6xl  gap-4">
       {faq.map(({ category, icon, questions }, index) => (
         <div
           key={index}
@@ -108,7 +108,7 @@ export default function SupportPage() {
             <span className="text-lg font-bold">{category}</span>
           </div>
           {/* Questions */}
-          <ul className="flex flex-col gap-6">
+          <ul className="flex flex-col  gap-6">
             {questions.slice(0, 5).map(({ id, question, link }) => (
               <li key={`q-${id}`} className="flex items-center gap-2">
                 <svg

@@ -16,7 +16,7 @@ export default function AuthLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <main className="flex flex-col items-center gap-14 px-40 pb-28 pt-18">
+    <main className="flex flex-col items-center gap-14 xl:px-40 pb-28 pt-18">
       {/* Heading */}
       <section className="flex w-fit flex-col items-center gap-5">
         {/* Header */}
