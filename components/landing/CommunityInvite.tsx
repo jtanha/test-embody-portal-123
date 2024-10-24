@@ -16,16 +16,16 @@ export default function CommunityInvite({ className }: CommunityInviteProps) {
   return (
     <section
       className={cn(
-        "flex w-full flex-row items-end justify-center gap-6",
+        "flex w-full flex-row flex-wrap sm:flex-nowrap items-center justify-center gap-6",
         className
       )}
     >
       <div className="relative h-[420px] min-w-[560px]">
         <svg
-          width="480"
-          height="320"
+          width= {window.innerWidth < 700 ? "350" : "480"}
+          height= {window.innerWidth < 700 ? "250" : "320"}
           fill="none"
-          className="absolute bottom-5 left-9"
+          className="absolute bottom-5 sm:left-9 left-28"
         >
           <rect
             x="0"
@@ -43,7 +43,7 @@ export default function CommunityInvite({ className }: CommunityInviteProps) {
           </defs>
         </svg>
         <motion.div
-          className="gradient-sea-sky absolute bottom-9 right-6 h-12 w-11 rounded-full bg-gradient-to-t"
+          className="gradient-sea-sky absolute sm:bottom-9 bottom-0 sm:right-6 right-20 h-12 w-11 rounded-full bg-gradient-to-t"
           initial={{ translateY: "-5px" }}
           animate={{ translateY: "5px" }}
           transition={{
@@ -57,7 +57,7 @@ export default function CommunityInvite({ className }: CommunityInviteProps) {
           fill="none"
           width={130}
           height={71}
-          className="absolute right-0 top-16"
+          className="absolute sm:right-0 right-24 sm:top-16 top-28"
           initial={{ translateX: "-10px", translateY: "-10px" }}
           animate={{ translateX: "10px", translateY: "10px" }}
           transition={{
@@ -86,10 +86,10 @@ export default function CommunityInvite({ className }: CommunityInviteProps) {
         <Image
           src={group}
           alt="alt"
-          height={320}
-          width={480}
+          height={window.innerWidth < 700 ? 250 : 320}
+          width={window.innerWidth < 700 ? 350 : 480}
           draggable={false}
-          className="absolute bottom-0 left-4 rounded-[70px]"
+          className="absolute bottom-0 sm:left-4 left-28 rounded-[70px]"
         />
         <motion.svg
           width="45"
@@ -120,16 +120,16 @@ export default function CommunityInvite({ className }: CommunityInviteProps) {
           </defs>
         </motion.svg>
       </div>
-      <div className="mb-16 flex flex-col gap-13">
+      <div className="mb-16 flex flex-col gap-13 sm:p-0 px-10" >
         <div className="flex flex-col gap-6">
-          <h2 className="font-alexandria text-4xl/[44px] font-bold">
+          <h2 className="font-alexandria sm:text-4xl/[44px] text-lg font-bold">
             Join Our <span className="text-coral">Doctor-Designed VR </span>
             and Simulation Community, Today!
           </h2>
-          <p className="text-2xl/[29px]">Start learning by registering Now!</p>
+          <p className="sm:text-2xl/[29px] text-md">Start learning by registering Now!</p>
         </div>
         <Link href="/signup">
-          <Button className="drop-shadow-mild bg-abyss py-3">
+          <Button className="drop-shadow-mild bg-abyss py-3 mx-auto sm:m-0">
             Subscribe!
           </Button>
         </Link>

@@ -3,8 +3,8 @@
 import { cn } from "@/lib/utils";
 
 import ProgramCard from "@/components/ProgramCard";
-import { customFetch } from "../providers/customFetch";
 import { ProgramModel } from "../models/ProgramModel";
+import { customFetch } from "../providers/customFetch";
 
 type FeaturedProgramsProps = React.HTMLAttributes<HTMLElement>;
 
@@ -14,27 +14,28 @@ const TAB_BUTTONS = [
   { name: "Expiring", translate: "translate-x-[200%]" },
 ];
 
-export default async function FeaturedPrograms
-  ({ className }: FeaturedProgramsProps) {
-
-
+export default async function FeaturedPrograms({
+  className,
+}: FeaturedProgramsProps) {
   const selected = TAB_BUTTONS[0];
 
-  const response = await customFetch("/programs/all")
-  const programs = response.programs as ProgramModel[]
-
+  const response = await customFetch("/programs/all");
+  const programs = response.programs as ProgramModel[];
 
   return (
     <section
-      className={cn("flex w-full flex-col items-center gap-6", className)}
+      className={cn("px-2 flex w-full flex-col items-center sm:gap-6", className)}
     >
-      <h2 className="gradient-abyss-sea bg-gradient-to-t bg-clip-text font-alexandria text-4xl font-bold text-transparent ease-in-out">
+      <h2 className="gradient-abyss-sea hidden bg-gradient-to-t bg-clip-text font-alexandria text-4xl font-bold text-transparent ease-in-out sm:inline-block">
         Featured Programs
       </h2>
-      <div className="flow relative mb-2">
+      <h2 className="sm:hidden gradient-abyss-sea inline-block bg-gradient-to-t bg-clip-text font-alexandria text-2xl font-bold text-transparent ease-in-out">
+        Our Featured Programs
+      </h2>
+      <div className="flow relative my-2">
         <div
           className={cn(
-            "drop-shadow-mild absolute -z-10 h-14 w-1/3 rounded-2xl bg-sea transition-transform",
+            "absolute -z-10 mx-0 h-14 w-1/3 sm:rounded-2xl rounded-full bg-sea drop-shadow-mild transition-transform",
             selected.translate
           )}
         />
@@ -42,7 +43,7 @@ export default async function FeaturedPrograms
           <button
             key={index}
             className={cn(
-              "h-14 w-1/3 rounded-2xl px-16 text-center text-xl/[150%] font-semibold transition-colors",
+              "h-14 w-1/3 rounded-2xl px-5 text-center sm:text-xl/[150%] font-semibold transition-colors",
               selected.name === name && "text-fog"
             )}
           >
@@ -50,7 +51,7 @@ export default async function FeaturedPrograms
           </button>
         ))}
       </div>
-      <div className="flex h-[1092px] w-full grid-flow-col flex-row flex-wrap justify-center gap-8">
+      <div className="flex overflow-x-auto sm:h-[1092px] sm:w-full w-[300] grid-flow-col gap-x-1 flex-row justify-center sm:gap-8">
         {Array(1)
           .fill(programs)
           .flat()

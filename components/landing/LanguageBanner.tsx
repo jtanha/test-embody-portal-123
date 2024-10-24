@@ -20,7 +20,7 @@ export default function LanguageBanner({ className }: BannerProps) {
           duration: 40,
           ease: "linear",
         }}
-        className="gradient-sky-coral flex w-fit items-center font-alexandria text-4xl/[44px] font-bold text-transparent"
+        className="gradient-sky-coral flex w-fit items-center font-alexandria sm:text-4xl/[44px] font-bold text-transparent"
       >
         {Array(2)
           .fill([
@@ -42,13 +42,13 @@ export default function LanguageBanner({ className }: BannerProps) {
             <Fragment key={index}>
               <span
                 data-direction={index % 2 ? "r" : "l"}
-                className="w-fit whitespace-nowrap bg-clip-text data-[direction=l]:bg-gradient-to-l data-[direction=r]:bg-gradient-to-r"
+                className="sm:w-fit whitespace-nowrap bg-clip-text data-[direction=l]:bg-gradient-to-l data-[direction=r]:bg-gradient-to-r"
               >
                 {name}
               </span>
               <div
                 data-direction={index % 2 ? "r" : "l"}
-                className="mx-[10px] h-[10px] w-[10px] rounded-full data-[direction=l]:bg-sky data-[direction=r]:bg-coral"
+                className="mx-[10px] h-[10px] sm:w-[10px] w-[5px] rounded-full data-[direction=l]:bg-sky data-[direction=r]:bg-coral"
               />
             </Fragment>
           ))}

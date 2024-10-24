@@ -23,10 +23,10 @@ export default function ProgramCard({
 }: ProgramCardProps) {
   return (
     <div className="group h-fit w-fit overflow-hidden rounded-xl">
-      <div className="relative h-[270px] overflow-hidden">
+      <div className="relative sm:h-[270px] h-[110px] w-[300px] overflow-hidden">
         <Image src={"/assets/landing/heart.jpg"} alt={"title"} fill className="object-cover" />
       </div>
-      <div className="flex flex-col gap-10 p-4 pb-6 group-odd:bg-coral group-even:bg-abyss">
+      <div className="flex flex-col sm:gap-10 p-4 pb-6 group-odd:bg-coral group-even:bg-abyss">
         <div className="flex flex-col gap-5">
           <div className="flex flex-col gap-2">
             <p className="text-base/[150%] font-semibold text-fog">{program_info.programName}</p>
