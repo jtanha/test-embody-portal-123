@@ -72,9 +72,8 @@ export default function Header({ className }: HeaderProps) {
         <div>
           {/* Drawer */}
           <div
-            className={`fixed left-0 top-0 z-50 h-[100%] w-[30%] transform bg-[#21527C] text-white shadow-lg ${
-              isOpen ? "translate-x-0" : "-translate-x-full"
-            } transition-transform duration-300 ease-in-out`}
+            className={`fixed left-0 top-0 z-50 h-[100%] w-[30%] transform bg-[#21527C] text-white shadow-lg ${isOpen ? "translate-x-0" : "-translate-x-full"
+              } transition-transform duration-300 ease-in-out`}
           >
             <div className=" p-4">
               <Link href="/" className="flex items-center gap-1">
@@ -93,7 +92,7 @@ export default function Header({ className }: HeaderProps) {
                       text: "Forum",
                       path: "/forum",
                     },
-                  ].map(({ Icon, text, path, style = "" }, index) => (
+                  ].map(({ Icon, text, path }, index) => (
                     <Link key={index} href={path}>
                       <button
                         data-active={pathname === path}
@@ -102,7 +101,7 @@ export default function Header({ className }: HeaderProps) {
                         <Icon
                           size={20}
                           color="#fff"
-                          className={cn("order-first h-5 w-5", style)}
+                          className={cn("order-first h-5 w-5")}
                         />
                         <span className="order-last font-medium text-white">
                           {text}
