@@ -104,7 +104,7 @@ export default function DashboardPage() {
 
 
   return (
-    <main className="flex max-h-dvh w-full flex-col gap-6 overflow-y-scroll p-10">
+    <main className="flex max-h-dvh w-full flex-col gap-6 overflow-y-scroll overflow-hidden p-10">
       <div className="flex gap-4.5">
         <div className="flex grow flex-col items-start justify-between gap-4">
           {/* Header */}
@@ -121,7 +121,7 @@ export default function DashboardPage() {
             </h2>
           </section>
           {/* Continue courses */}
-          <section className="flex w-full flex-col gap-5">
+          <section className="flex w-full flex-col gap-5 overflow-x-scroll">
             {/* Header */}
             <div className="flex justify-between">
               <h3 className="font-bold">Continue Your Progress</h3>
@@ -135,7 +135,7 @@ export default function DashboardPage() {
                 </button>
               </div>
             </div>
-            <ul className="flex gap-6">
+            <ul className="flex gap-6 ">
               {courses.map((k, index) => (
                 <CourseCard
                   as="li"
