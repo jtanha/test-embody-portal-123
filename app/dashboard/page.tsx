@@ -106,7 +106,7 @@ export default function DashboardPage() {
   return (
     <main className="flex max-h-dvh w-full flex-col gap-6 overflow-y-scroll overflow-hidden p-10">
       <div className="flex gap-4.5">
-        <div className="flex grow flex-col items-start justify-between gap-4">
+        <div className="flex grow flex-col items-start justify-between gap-4 overflow-x-scroll xl:overflow-auto">
           {/* Header */}
           <section className="flex flex-col gap-0.5">
             <h1 className="font-alexandria text-4xl font-bold">
@@ -121,7 +121,7 @@ export default function DashboardPage() {
             </h2>
           </section>
           {/* Continue courses */}
-          <section className="flex w-full flex-col gap-5 overflow-x-scroll">
+          <section className="flex w-full flex-col gap-5">
             {/* Header */}
             <div className="flex justify-between">
               <h3 className="font-bold">Continue Your Progress</h3>
@@ -222,7 +222,7 @@ export default function DashboardPage() {
         {/* </section> */}
       </div>
       {/* Charts */}
-      <div className="flex h-full grow gap-2">
+      <div className="flex flex-wrap sm:flex-nowrap h-full grow gap-2">
         <section className="flex h-full grow flex-col gap-6 rounded-lg bg-white p-6 shadow-sm">
           {/* Header */}
           <div className="flex flex-col gap-1">

@@ -95,7 +95,7 @@ export default function DashboardLayout({
       <div className="xl:hidden">
         {/* Drawer */}
         <div
-          className={`fixed left-0 top-0 z-50 h-[100%] w-[40%] transform bg-[#21527C] text-white shadow-lg xl:hidden ${
+          className={`fixed left-0 top-0 z-50 h-[100%] w-[60%] sm:w-[40%] transform bg-[#21527C] text-white shadow-lg xl:hidden ${
             isOpen ? "translate-x-0" : "-translate-x-full"
           } transition-transform duration-300 ease-in-out`}
         >
@@ -243,7 +243,7 @@ export default function DashboardLayout({
       </div>
       <svg
         viewBox="0 0 24 24"
-        className="ml-7 mt-5 size-10 fill-[#21527C] md:size-11 xl:hidden"
+        className="ml-3 sm:ml-9 mt-5 size-10 fill-[#21527C] md:size-11 xl:hidden"
         xmlns="http://www.w3.org/2000/svg"
         onClick={() => setIsOpen(!isOpen)}
       >
