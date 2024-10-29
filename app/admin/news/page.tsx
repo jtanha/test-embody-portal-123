@@ -9,7 +9,7 @@ import Link from "next/link";
 export default function NewsPage() {
   return (
     <div className="flex h-screen w-full flex-col gap-6 px-10 pt-18">
-      <div className="flex justify-between">
+      <div className="flex flex-wrap sm:flex-nowrap justify-between">
         <div className="flex gap-8">
           <h2 className="text-[2rem] font-bold">News</h2>
           <Link href="/admin/news/new">
@@ -32,7 +32,7 @@ export default function NewsPage() {
             </button>
           </Link>
         </div>
-        <div className="flex items-center gap-16">
+        <div className="flex items-center mt-5 sm:mt-0 gap-16">
           <div className="flex h-[38px] items-center gap-2 rounded-xl border border-[#E7E7E7] bg-white p-2">
             <SearchIcon className="h-6 w-6 stroke-[#7E7E7E]" />
             <input

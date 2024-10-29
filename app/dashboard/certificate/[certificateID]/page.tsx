@@ -83,9 +83,9 @@ export default function CerteficateIDPage({ params }: { params: { certificateID:
   return (
     <main className="flex h-dvh w-full flex-col gap-6 p-10">
       {/* Header */}
-      <div className="flex justify-between">
-        <h2 className="text-[2rem] font-bold">Claim your Certificate ! ✨</h2>
-        <div className="flex items-center gap-6">
+      <div className="flex flex-wrap sm:flex-nowrap justify-between">
+        <h2 className="sm:text-[2rem] text-[1.5rem] font-bold">Claim your Certificate ! ✨</h2>
+        <div className="flex w-2/3 sm:w-full items-center gap-6">
           <button
             onClick={convert}
             className="flex h-10 w-48 items-center justify-center gap-3 rounded-lg bg-coral px-2 text-fog drop-shadow-mild md:h-12"
@@ -108,7 +108,7 @@ export default function CerteficateIDPage({ params }: { params: { certificateID:
         </div>
       </div>
       {/* Content */}
-      <div className="flex h-full w-full flex-col items-center justify-center">
+      <div className="flex h-fit xl:h-full w-full overflow-x-scroll flex-col xl:items-center justify-center">
         <div
           ref={ref}
           className="relative max-h-[700px] min-h-[700px] min-w-[1300px] max-w-[1300px] bg-white"

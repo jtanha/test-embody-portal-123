@@ -151,11 +151,11 @@ const renderCustomizedLabel = ({
 
 export default function AdminResultsPage() {
   return (
-    <main className="flex max-h-dvh flex-col gap-6 overflow-y-scroll px-16 py-8">
-      <div className="flex gap-4">
+    <main className="flex max-h-dvh flex-col gap-6 overflow-y-scroll xm:px-16 px-5 py-8">
+      <div className="flex flex-wrap sm:flex-nowrap gap-4">
         <div className="flex w-full flex-col gap-6">
           {/* Stats */}
-          <section className="flex w-full gap-4.5">
+          <section className="flex flex-wrap sm:flex-nowrap w-full gap-4.5">
             <div className="flex grow items-center gap-6 rounded-lg bg-sea px-8 py-5">
               <svg
                 width="42"
@@ -371,7 +371,7 @@ export default function AdminResultsPage() {
             </defs>
           </BarChart>
         </ChartContainer> */}
-        <div className="flex">
+        <div className="sm:flex">
           <div className="grid basis-1/2 grid-cols-2">
             <div className="col-span-1 grid grid-rows-2">
               <div className="">
@@ -430,7 +430,7 @@ export default function AdminResultsPage() {
               </PieChart>
             </ChartContainer>
           </div>
-          <div className="grid basis-1/2 grid-cols-2">
+          <div className="grid basis-1/2 grid-cols-2 mt-10 sm:mt-0">
             <div className="col-span-1 grid grid-rows-2">
               <div className="">
                 <p className="text-black">Speciality</p>
@@ -494,7 +494,7 @@ export default function AdminResultsPage() {
       </section>
       {/* Cartesian Chart - Practice Setting - Years in Practice  */}
       <section className="flex flex-col gap-4.5 rounded-lg bg-white px-10 py-7">
-        <div className="flex">
+        <div className="sm:flex">
           <div className="grid basis-1/2">
             <div className="">
               <div className="">

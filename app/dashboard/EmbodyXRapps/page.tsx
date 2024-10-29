@@ -167,10 +167,10 @@ export default function EmbodyXRappsPage() {
         ].map(({ Icon, Requirements, features, platform, link }, index) => (
           <li
             key={index}
-            className="flex flex-wrap gap-y-4 sm:min-w-96 items-center justify-around rounded-lg bg-[#FDFDFD] p-7 sm:px-20 px-5 shadow-sm"
+            className="flex flex-wrap sm:flex-nowrap gap-y-4 sm:min-w-96 items-center justify-around rounded-lg bg-[#FDFDFD] p-7 sm:px-20 px-5 shadow-sm"
           >
             {/* body */}
-            <div className="flex flex-wrap items-center gap-x-5 w-full">
+            <div className="flex flex-wrap xl:flex-nowrap items-center gap-x-5 w-full">
               <div className="flex gap-16 items-center">
                 <Icon className="min-h-[120px] min-w-[120px] fill-abyss" />
                 <h2 className="text-xl font-bold hidden xl:inline-block text-abyss w-32">{platform}</h2>
