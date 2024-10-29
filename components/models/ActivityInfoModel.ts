@@ -22,5 +22,6 @@ export interface ActivityInfoModel {
 
 export type PageSection = {
     title: string
-    detail: Array<string | Object>
+    detail: Array<string | Map<string, string[] | Map<string, Map<string, string>>>>
 }
+

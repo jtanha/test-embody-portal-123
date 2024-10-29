@@ -41,8 +41,8 @@ import { customFetch } from "@/components/providers/customFetch";
 import avatar from "@/public/assets/avatars/jamal.png";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@radix-ui/react-tabs";
 import { redirect } from "next/navigation";
+import React from "react";
 import { cn } from "../../../../lib/utils";
-import { object } from "zod";
 
 export interface UserParticipate {
   userId?: string;
@@ -67,7 +67,60 @@ const HandleEnroll = async (
   }
 };
 
-const isNumeric = (string) => /^[+-]?\d+(\.\d+)?$/.test(string)
+const handleStringArray = (value: string): JSX.Element => {
+  return <p>{value}</p>;
+};
+
+const handleListObject = (value: object) => {
+  return (
+    <ul className="list-disc ps-4">
+      {Object.values(value).map((item) => {
+        if (typeof item === "string") {
+          return <li>{item}</li>;
+        }
+        else
+        {
+          return <li>{handleObject(item)}</li>;
+        }
+      })}
+    </ul>
+  );
+};
+
+const handleKeyValueList = (value:object) => {
+
+  let elements: JSX.Element[] = [];
+
+  for (const [valueKey, valueValue] of Object.entries(value)) {
+      elements.push(<li><strong>{valueKey}: </strong>{valueValue}</li>)
+  }
+
+  return <ul className="list-disc ps-4">{elements.map((element) => element)}</ul>
+}
+
+const handleObject = (object: Object) => {
+  const obj = Object.entries(object);
+  const key = obj[0][0];
+  const value = obj[0][1];
+
+  let elements: JSX.Element[] = [];
+
+  if (key !== "noHeader") {
+    elements.push(<strong>{key}: </strong>);
+  }
+
+  if (Array.isArray(value)) {
+    elements.push(handleListObject(value));
+  }
+  else
+  {
+    elements.push(handleKeyValueList(value))
+  }
+
+  return <React.Fragment>{elements.map((element) => element)}</React.Fragment>;
+};
+
+const isNumeric = (string) => /^[+-]?\d+(\.\d+)?$/.test(string);
 
 export default async function ProgramDetailPage({
   params,
@@ -232,80 +285,23 @@ export default async function ProgramDetailPage({
           <TabsContent value="overview" className="flex flex-col gap-10">
             {page.map((pageSection) => {
               return (
-              <div className="flex flex-col gap-4">
-                <h2 className="text-2xl">{pageSection.title}</h2>
+                <div className="flex flex-col gap-4">
+                  <h2 className="text-2xl">{pageSection.title}</h2>
                   {Object.values(pageSection.detail).map((part) => {
-                    if (typeof part === "string")
-                      return <p>{part}</p>;
-                    else
-                    {
-                      const entries = Object.entries(part)[0];
-                      const key = entries[0];
-                      const value = entries[1];
-                      const valueType = typeof value;
-                      
-                      if (key != "noHeader") {
-                        
-                        
-                        return (
-                          <>
-                          <strong>{isNumeric(key) ? "" : key + ":"} </strong>
 
-                          <ul className="ps-4 list-decimal">
-                          
-                          {valueType == "string" ? <li>{value}</li> 
-                          : 
-                          Object.entries(value).map((listItem) => 
-                            {          
-                              if (typeof listItem === "string") {return <li>{listItem}</li>}
-                              else {
-                                const entries = Object.values(listItem);
-                                
-                                const key = entries[0] as string;
-                                const value = entries[1] as string;
-                              
-                                return (
-                                <li>
-                                  <strong>{isNumeric(key) ? "" : key + ":" }</strong> 
-                                  {
-                                    typeof value === "string" ? value 
-                                    : 
-                                      Object.entries(value).map((listItem) => {
-                                        
-                                        const entries = Object.values(listItem);
-                                        
-                                        const key = entries[0] as string;
-                                        const value = entries[1] as string;
-                                        
-                                        return <><strong>{isNumeric(key) ? "" : key + ":"}</strong> 
-                                        
-                                        <ul className=" ps-4">
-                                        {
-                                          Object.entries(value).map((listItem) => {
-                                            const entries = Object.values(listItem);
-                                            const key = entries[0] as string;
-                                            const value = entries[1] as string;
-                                            return <li><strong>{isNumeric(key) ? "" : key + ":"}</strong> {value}</li>
-                                          })
-                                        }
-                                        </ul>
-                                        </>;
-                                      })
-                                  }
-                                </li>
-                                )
-                              }
-                            })
-                          }
-
-                          </ul> 
-                          </>
-                        )
-                      }
+                    switch (typeof part) {
+                      case "string":
+                        return handleStringArray(part);
+                      case "object":
+                        return handleObject(part);
+                      default:
+                        console.log(part);
+                        break;
                     }
+
                   })}
-              </div>
-              )
+                </div>
+              );
             })}
           </TabsContent>
           <TabsContent value="curriculum">
