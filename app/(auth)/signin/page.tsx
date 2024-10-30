@@ -10,7 +10,7 @@ import { auth, signIn } from "@/auth";
 import { redirect } from "next/navigation";
 
 export default async function SignIn() {
-  
+
   // const authContext = useContext(AuthContext);
   // const route = useRouter()
 
@@ -22,17 +22,20 @@ export default async function SignIn() {
   async function handleSign(formData: FormData) {
     "use server" // Reset status on each attempt
 
-    signIn("credentials", {
-      redirect: false,  // Disable redirect for handling response manually
-      email: formData.get("email"),
-      password: formData.get("password"),
-    }).then((res) => {
-      
-    }).catch((err) => {
+    try {
+
+      const res = await signIn("credentials", {
+        redirect: false,  // Disable redirect for handling response manually
+        email: formData.get("email"),
+        password: formData.get("password"),
+      })
+        
+    } catch (err) {
       const errorText = (err.cause.err.toString()).split(":")[2].trim()
-    })
+      console.log(errorText);
+    }
   }
-  
+
 
   if (session != null) {
     if (session.user?.role == 'admin') {

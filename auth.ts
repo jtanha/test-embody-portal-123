@@ -69,12 +69,15 @@ export const { handlers, signIn, signOut, auth } = NextAuth({
                             image: userData.profile
                         }
 
-                        return user;
+                        
                     } catch (error) {
                         const err = error as Error
                         throw new Error(err.message);
                     }
+                    
+                    return user;
 
+                    
                 } else {
                     console.log('Validation failed:', validatedFields.error);
 
