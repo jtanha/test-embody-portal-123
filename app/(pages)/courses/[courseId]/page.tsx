@@ -34,7 +34,7 @@ import {
   WhatsappIcon,
 } from "@/components/icons/SocialIcons";
 import StarIcon from "@/components/icons/StartIcon";
-import { PageSection } from "@/components/models/ActivityInfoModel";
+import { ActivityInfoModel, PageSection } from "@/components/models/ActivityInfoModel";
 import { ProgramModel } from "@/components/models/ProgramModel";
 import { Progress } from "@/components/Progress";
 import { customFetch } from "@/components/providers/customFetch";
@@ -130,6 +130,9 @@ export default async function ProgramDetailPage({
   let programName = "";
   let activityName = "";
 
+  let shortDesc = "";
+  let thumbnail = "";
+
   const programAndActivityName = params.courseId;
 
   if (programAndActivityName && programAndActivityName.match("~")) {
@@ -149,6 +152,9 @@ export default async function ProgramDetailPage({
     body.userId = session.user.id;
   }
 
+  const response = await customFetch(`/programs?programId=${programName}`);
+  const program = response.program as ProgramModel;
+
   let page: PageSection[];
 
   if (activityName != "") {
@@ -158,11 +164,16 @@ export default async function ProgramDetailPage({
     const activityInfoData = await customFetch(
       "/activities?activityName=" + activityName
     );
-    page = Object.values(activityInfoData.activity.page);
+    const acInfo = activityInfoData.activity as ActivityInfoModel
+    page = Object.values(acInfo.page);
+    shortDesc = acInfo.description;
+    thumbnail = acInfo.thumbnail
 
     // console.log(page)
   } else {
     body.activityName = "All";
+    shortDesc = program.program_info.description
+    thumbnail = program.program_info.thumbnail
   }
 
   // Check if is enrolled
@@ -185,8 +196,6 @@ export default async function ProgramDetailPage({
     );
   }
 
-  const response = await customFetch(`/programs?programId=${programName}`);
-  const program = response.program as ProgramModel;
 
   return (
     <main className="flex gap-6 px-40 py-16">
@@ -196,9 +205,7 @@ export default async function ProgramDetailPage({
             {activityName != "" ? activityName : programName}
           </h1>
           <p className="text-xl/8 text-[#4E5566]">
-            Evaluation, Diagnosis, and Treatment of Alzheimer’s Dementia (Major
-            Neurocognitive Disorder Due to Alzheimer’s Disease) and Minor
-            Neurocognitive Disorder
+            {shortDesc}
           </p>
           <div className="flex items-center justify-between">
             <div className="flex gap-3">
@@ -247,7 +254,7 @@ export default async function ProgramDetailPage({
         <div className="border-gradient-to-t gradient-abyss-sea w-ful relative h-fit overflow-clip rounded-2xl">
           <Image
             src={
-              "https://firebasestorage.googleapis.com/v0/b/embodyxr-7d310.appspot.com/o/Frame%20125938.png?alt=media&token=1137243a-01b3-4f6f-b111-046b0269ea95"
+              thumbnail
             }
             width={1039}
             height={700}
