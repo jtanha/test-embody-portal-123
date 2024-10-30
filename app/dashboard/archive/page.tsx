@@ -1,6 +1,5 @@
 "use client";
 
-import SearchIcon from "@/components/icons/SearchIcon";
 import {
   Carousel,
   CarouselContent,
@@ -8,42 +7,109 @@ import {
   CarouselNext,
   CarouselPrevious,
 } from "@/components/ui/carousel";
-import Image from "next/image";
-import archve from "@/public/assets/pictures/archive/archive.png"
 
-function CarouselSize() {
-  return (
-    <Carousel
-      opts={{
-        align: "start",
-      }}
-      className="w-full max-w-sm"
-    >
-      <CarouselContent>
-        {Array.from({ length: 5 }).map((_, index) => (
-          <CarouselItem key={index} className="md:basis-1/2 lg:basis-1/3">
-            <div className="p-1">
-              <div>
-                <div className="flex aspect-square items-center justify-center p-6">
-                  <span className="text-3xl font-semibold">{index + 1}</span>
-                </div>
-              </div>
-            </div>
-          </CarouselItem>
-        ))}
-      </CarouselContent>
-      <CarouselPrevious />
-      <CarouselNext />
-    </Carousel>
-  );
+import { ChartConfig } from "@/components/Chart";
+import CourseCard from "@/components/CourseCard";
+import ProgressBar from "@/components/ProgressBar";
+
+import { ActivityResultModel } from "@/components/models/ActivityResultModel";
+import { Enrollments } from "@/components/models/ProgramModel";
+import { customFetch } from "@/components/providers/customFetch";
+import neon_xray from "@/public/assets/auth/neon-xray.jpg";
+import { useSession } from "next-auth/react";
+import { useEffect, useState } from "react";
+
+export interface chartDataInterface {
+  title: string;
+  study: number;
+  test: number;
 }
 
 export default function DashboardPage() {
+  const session = useSession();
+  const [courses, setCourses] = useState<Enrollments[]>([]);
+
+  const [chartData, setChartData] = useState<chartDataInterface[]>([]);
+
+  useEffect(() => {
+    const getCourses = async () => {
+      const coursesData = await customFetch("/user/enrollments", {
+        userId: session.data?.user.id,
+      });
+      if (coursesData != null) {
+        setCourses(coursesData.enrollments);
+      }
+
+      // Activity and quiz data
+      const chartDataArray: chartDataInterface[] = [];
+      const activityResults = await customFetch("/user/activity-results", {
+        userId: session.data?.user.id,
+      });
+      if (activityResults != undefined) {
+        for (const activityResult of activityResults?.results) {
+          const d = activityResult as ActivityResultModel;
+
+          let timeSpentOnQuiz = 0;
+
+          const quizResultsArray = Object.values(d.quiz_result);
+          quizResultsArray.forEach((quizResult) => {
+            timeSpentOnQuiz += parseInt(quizResult.spentTime);
+          });
+
+          const dd: chartDataInterface = {
+            title: d.activity_name,
+            study: parseInt(d.activity_total_spent_time) / 60,
+            test: timeSpentOnQuiz / 60,
+          };
+
+          chartDataArray.push(dd);
+        }
+      }
+
+      setChartData(chartDataArray);
+    };
+    getCourses();
+  }, [session]);
   return (
     <main className="flex h-dvh w-full flex-col gap-6 p-10">
       <div className="flex flex-col items-start justify-between">
         <h2 className="text-[2rem] font-bold">Archive</h2>
-        <Image alt="" src={archve} className="w-full h-full object-cover" />
+        <ul className="flex flex-wrap gap-4 px-1 py-3">
+          {courses?.map((k, index) => (
+            <CourseCard
+              as="li"
+              key={index}
+              className="w-72 shadow-md"
+              link={
+                k.activity != undefined
+                  ? `/dashboard/results/course/activity~~${k.activity}`
+                  : `/dashboard/results/course/program~~${k.program}`
+              }
+            >
+              <CourseCard.Cover cover={neon_xray} alt="xray" />
+              <div className="inline-flex gap-2.5">
+                <CourseCard.Tag>
+                  {k.activity != undefined ? "ACTIVITY" : "PROGRAM"}
+                </CourseCard.Tag>
+              </div>
+              <CourseCard.Title className="text-sm">
+                {k.activity != undefined
+                  ? k.activity + " from " + k.program
+                  : k.program + " - Full Program"}
+              </CourseCard.Title>
+              <ProgressBar progress={30} />
+              <CourseCard.Footer
+                avatar={neon_xray}
+                title={
+                  k.activityInfo?.activityName != undefined
+                    ? k.programInfo.instructorName
+                    : k.activityInfo?.instructorName + ""
+                }
+                description="Clinical Professor"
+              />
+            </CourseCard>
+          ))}
+        </ul>
       </div>
     </main>
     // <Carousel asChild>
