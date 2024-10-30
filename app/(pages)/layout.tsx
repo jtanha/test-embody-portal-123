@@ -12,7 +12,7 @@ export default function AuthLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <div className="relative grid min-h-dvh grid-rows-[auto_1fr_auto] overflow-y-clip pt-8">
+    <div className="relative lg:overflow-hidden grid min-h-dvh grid-rows-[auto_1fr_auto] overflow-y-clip pt-8">
       <Header className="mx-4 md:mx-8 lg:mx-20 xl:mx-40" />
       <>{children}</>
       <Footer />

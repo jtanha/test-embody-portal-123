@@ -16,7 +16,7 @@ export default function Logo({
     <div
       className={cn(
         "flex gap-1 md:gap-1.5 xl:gap-2",
-        "h-10 w-fit fill-abyss",
+        "h-fit w-fit fill-abyss",
         orientation === "horizontal" ? "flex-row" : "flex-col",
         className
       )}

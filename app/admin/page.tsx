@@ -109,12 +109,12 @@ function LiveIcon() {
 
 export default function DashboardPage() {
   return (
-    <main className="flex max-h-dvh w-full flex-col gap-6 overflow-y-scroll px-4 pb-8 pt-6 md:p-8">
+    <main className="flex max-h-dvh w-full flex-col gap-6 overflow-hidden sm:overflow-y-scroll px-4 pb-8 pt-6 md:p-8">
       <div className="flex flex-col items-center justify-between gap-12">
         <h1 className="font-alexandria text-3xl font-semibold">
           Data & Statistics
         </h1>
-        <ul className="flex gap-12">
+        <ul className="flex flex-wrap sm:flex-nowrap gap-12">
           {[
             { icon: CourseIcon, key: "Programs", value: "932" },
             { icon: SolarCourseIcon, key: "Activities", value: "1,032" },
@@ -140,10 +140,10 @@ export default function DashboardPage() {
       </div>
       <div className="flex w-full flex-col justify-between lg:flex-row">
         <svg
-          width="750"
+          width="350"
           height="738"
           viewBox="0 0 750 738"
-          className="grow self-center fill-none font-semibold text-fog [&_div]:flex [&_div]:size-full [&_div]:flex-col [&_div]:items-center [&_h2]:text-3xl [&_h3]:text-base/[1.1875rem] [&_small]:text-xs/[0.9375rem]"
+          className="grow -mt-44 sm:mt-0 self-center fill-none font-semibold text-fog [&_div]:flex [&_div]:size-full [&_div]:flex-col [&_div]:items-center [&_h2]:text-3xl [&_h3]:text-base/[1.1875rem] [&_small]:text-xs/[0.9375rem]"
           xmlns="http://www.w3.org/2000/svg"
         >
           <g filter="url(#filter0_i_480_2362)">

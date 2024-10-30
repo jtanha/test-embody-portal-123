@@ -39,8 +39,8 @@ function FilterButton({
 export default function ForumPage() {
   const [currentPage, setCurrentPage] = useState("01");
   return (
-    <div className="flex gap-18 px-40 pb-28 pt-18">
-      <main className="flex grow flex-col gap-4">
+    <div className="flex flex-wrap gap-18 px-5 sm:px-10 pb-28 pt-18 xl:flex-nowrap xl:px-40">
+      <main className="flex grow basis-full flex-col gap-4">
         {/* Search */}
         <div className="flex gap-2.5 rounded-full border border-sea bg-white px-5 py-2.5">
           <SearchIcon className="h-8 w-8" />
@@ -54,6 +54,78 @@ export default function ForumPage() {
         <p className="text-sm text-[#7A757D]">
           Filter by: <span className="text-[#34364A]">All discussions</span>
         </p>
+
+        <aside className="flex gap-4 xl:hidden">
+          {/* Ask */}
+          <div className="basis-1/2">
+            <button className="rounded-full  bg-abyss sm:px-10 px-5 py-2.5 font-bold text-white drop-shadow-mild">
+              Ask Your Question
+            </button>
+          </div>
+          {/* Filters */}
+          <div className="flex justify-center items-center gap-4 basis-1/2 w-fit rounded-xl border border-midnight bg-white sm:p-4">
+            <h3 className="font-semibold">Filtered by:</h3>
+            <div className="hidden w-fit flex-col gap-6 px-2 xl:flex">
+              <form className="hidden flex-col gap-2.5 xl:flex">
+                <FilterButton
+                  id="allDiscussions"
+                  name="filter1"
+                  label="All discussions"
+                />
+                <FilterButton
+                  id="myDiscussions"
+                  name="filter1"
+                  label="My discussions"
+                />
+                <FilterButton
+                  id="myParticipation"
+                  name="filter1"
+                  label="My participation"
+                />
+                <FilterButton
+                  id="myAnswers"
+                  name="filter1"
+                  label="My answers"
+                />
+              </form>
+              <HDivider />
+              <form className="flex flex-col gap-2.5">
+                <FilterButton
+                  id="completed"
+                  name="filter2"
+                  label="Completed discussions"
+                />
+                <FilterButton
+                  id="ongoing"
+                  name="filter2"
+                  label="Ongoing discussions"
+                />
+              </form>
+              <HDivider />
+              <form className="flex flex-col gap-2.5">
+                <FilterButton
+                  id="oldest"
+                  name="filter3"
+                  label="Oldest discussions"
+                />
+                <FilterButton
+                  id="newest"
+                  name="filter3"
+                  label="Newest discussions"
+                />
+              </form>
+              <HDivider />
+              <form className="flex flex-col gap-2.5">
+                <FilterButton
+                  id="noReplies"
+                  name="filter4"
+                  label="No replies yet"
+                  type="checkbox"
+                />
+              </form>
+            </div>
+          </div>
+        </aside>
         {/* Discussions */}
         <ol className="flex flex-col gap-4">
           {[1, 2, 3].map((_, index) => (
@@ -141,7 +213,7 @@ export default function ForumPage() {
           </button>
         </div>
       </main>
-      <aside className="flex flex-col gap-4">
+      <aside className="hidden flex-col gap-4 xl:flex">
         {/* Ask */}
         <button className="rounded-full bg-abyss px-10 py-2.5 font-bold text-white drop-shadow-mild">
           Ask Your Question

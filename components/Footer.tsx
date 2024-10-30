@@ -65,7 +65,7 @@ export default function Footer({ className }: FooterProps) {
   return (
     <footer
       className={cn(
-        "grid grid-cols-1 md:grid-cols-2 lg:grid-cols-2 gap-10 bg-abyss px-6 md:px-5 lg:pl-40 pb-28 pt-24 text-fog",
+        "grid grid-cols-1 md:grid-cols-2 lg:grid-cols-2 xl:gap-10 bg-abyss px-6 md:px-5 xl:pl-40 pb-28 pt-24 text-fog",
         className
       )}
 
@@ -88,7 +88,7 @@ export default function Footer({ className }: FooterProps) {
           </Link>
         </div>
       </div>
-      <div className="flex flex-row gap-18">
+      <div className="flex flex-row flex-wrap sm:flex-nowrap xl:gap-18 gap-5">
         {Object.entries(footer_links).map(([key, { title, links }]) => (
           <div key={key} className="flex w-fit flex-col gap-10">
             <h3 className="h-9 text-left align-top font-alexandria text-2xl/[29px] font-bold">

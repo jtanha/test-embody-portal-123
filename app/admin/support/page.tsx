@@ -26,7 +26,7 @@ export default function AdminSupportPage() {
   return (
     <main className="flex max-h-dvh w-full flex-col gap-6 overflow-scroll px-4 pb-8 pt-6 md:p-8 lg:p-10">
       <section className="self-center rounded-3xl bg-white px-12 py-8 shadow-md">
-        <div className="flex gap-12">
+        <div className="flex flex-wrap gap-y-5 sm:flex-nowrap sm:gap-12 sm:gap-y-0">
           <div className="flex gap-5">
             <svg
               width="84"
@@ -207,11 +207,11 @@ export default function AdminSupportPage() {
         </div>
       </section>
       <section className="flex w-full flex-col gap-11 rounded-3xl bg-white px-11 py-12 shadow-sm">
-        <div className="flex items-center justify-between">
+        <div className="flex flex-wrap gap-y-5 sm:flex-nowrap sm:gap-y-0 items-center justify-between">
           <h1 className="font-alexandria text-2xl font-bold text-abyss">
             All Tokens
           </h1>
-          <div className="flex items-center gap-16">
+          <div className="flex flex-wrap gap-y-5 sm:flex-nowrap sm:gap-y-0 items-center gap-16">
             <div className="flex h-[38px] items-center gap-2 rounded-xl border border-[#E7E7E7] bg-fog p-2">
               <SearchIcon className="h-6 w-6 stroke-[#7E7E7E]" />
               <input
@@ -259,157 +259,159 @@ export default function AdminSupportPage() {
             </DropdownMenu>
           </div>
         </div>
-        <table className="w-full divide-y-2">
-          <thead>
-            <tr className="[&>th]:font-semibold [&>th]:text-[#757575]">
-              <th>Full Name</th>
-              <th>Username</th>
-              <th>Token Subject</th>
-              <th>Email</th>
-              <th>Status</th>
-              <th></th>
-              <th></th>
-            </tr>
-          </thead>
-          <tbody className="divide-y-2">
-            {[
-              {
-                name: "Jane Copper",
-                username: "arman_vp",
-                subject: "Account issues",
-                email: "jane@microsoft.com",
-                responded: true,
-                description: "can't login to my account!",
-              },
-              {
-                name: "Floyd Miles",
-                username: "_jackiche",
-                subject: "Payments",
-                email: "floyd@yahoo.com",
-                responded: false,
-                description:
-                  "I have pied for a course but its not in my profile",
-              },
-              {
-                name: "Ronald Richards",
-                username: "CardioKing",
-                subject: "Course Enrollment",
-                email: "ronald@adobe.com",
-                responded: false,
-                description: "cannot enroll",
-              },
-            ].map((row, Y) => (
-              <tr key={Y} className="h-20 text-center">
-                <td>{row.name}</td>
-                <td>{row.username}</td>
-                <td>{row.subject}</td>
-                <td>{row.email}</td>
-                <td>
-                  <button
-                    disabled
-                    data-responded={row.responded}
-                    className="w-28 rounded-lg border border-[#F14747] bg-[#F14747]/30 px-3 py-1 data-[responded=true]:border-[#2FD74A] data-[responded=true]:bg-[#2FD74A]/30"
-                  >
-                    {row.responded ? "Responded" : "Pending"}
-                  </button>
-                </td>
-                <td>
-                  <Dialog>
-                    <DialogTrigger className="font-font-medium h-10 w-28 rounded-lg bg-coral px-3 py-1 text-sm/6 text-fog shadow-lg">
-                      Preview
-                    </DialogTrigger>
-                    <DialogContent className="min-w-[850px] gap-9 bg-fog p-8">
-                      <DialogHeader className="h-fit justify-start gap-4 border-b-4 pb-2">
-                        <DialogTitle className="text-start">
-                          Support Token
-                        </DialogTitle>
-                      </DialogHeader>
-                      <form className="flex flex-col gap-6">
-                        <label
-                          htmlFor="token-title"
-                          className="flex flex-col gap-4"
-                        >
-                          <span className="text-xl/6 font-semibold">
-                            Question Title
-                          </span>
-                          <input
-                            type="text"
-                            id="token-title"
-                            disabled
-                            className="rounded-2xl border border-sky px-5 py-2.5 text-sm/4 disabled:bg-white"
-                            value={row.subject}
-                          />
-                        </label>
-                        <label
-                          htmlFor="token-response"
-                          className="flex flex-col gap-4"
-                        >
-                          <span className="text-xl/6 font-semibold">
-                            Question Description
-                          </span>
-                          <textarea
-                            id="token-response"
-                            aria-multiline={true}
-                            disabled
-                            value={row.description}
-                            className="min-h-80 rounded-2xl border border-sky bg-white p-6"
-                          />
-                        </label>
-                      </form>
-                    </DialogContent>
-                  </Dialog>
-                </td>
-                <td>
-                  <Dialog>
-                    <DialogTrigger className="font-font-medium h-10 w-28 rounded-lg bg-abyss px-3 py-1 text-sm/6 text-fog shadow-lg">
-                      Respond
-                    </DialogTrigger>
-                    <DialogContent className="min-w-[850px] gap-9 bg-fog p-8">
-                      <DialogHeader className="h-fit justify-start gap-4 border-b-4 pb-2">
-                        <DialogTitle className="text-start">
-                          Support Token
-                        </DialogTitle>
-                      </DialogHeader>
-                      <form className="flex flex-col gap-6">
-                        <label
-                          htmlFor="token-title"
-                          className="flex flex-col gap-4"
-                        >
-                          <span className="text-xl/6 font-semibold">
-                            Question Title
-                          </span>
-                          <input
-                            type="text"
-                            id="token-title"
-                            disabled
-                            className="rounded-2xl border border-sky px-5 py-2.5 text-sm/4 disabled:bg-white"
-                            value={row.subject}
-                          />
-                        </label>
-                        <label
-                          htmlFor="token-response"
-                          className="flex flex-col gap-4"
-                        >
-                          <span className="text-xl/6 font-semibold">
-                            Response
-                          </span>
-                          <textarea
-                            id="token-response"
-                            aria-multiline={true}
-                            className="min-h-80 rounded-2xl border border-sky bg-white p-6"
-                          />
-                        </label>
-                        <DialogClose className="font-font-medium self-center rounded-full bg-abyss px-10 py-2.5 text-sm/6 text-fog shadow-lg">
-                          Respond
-                        </DialogClose>
-                      </form>
-                    </DialogContent>
-                  </Dialog>
-                </td>
+        <div className="overflow-x-scroll">
+          <table className="w-full divide-y-2">
+            <thead>
+              <tr className="[&>th]:font-semibold [&>th]:text-[#757575]">
+                <th>Full Name</th>
+                <th>Username</th>
+                <th>Token Subject</th>
+                <th>Email</th>
+                <th>Status</th>
+                <th></th>
+                <th></th>
               </tr>
-            ))}
-          </tbody>
-        </table>
+            </thead>
+            <tbody className="divide-y-2">
+              {[
+                {
+                  name: "Jane Copper",
+                  username: "arman_vp",
+                  subject: "Account issues",
+                  email: "jane@microsoft.com",
+                  responded: true,
+                  description: "can't login to my account!",
+                },
+                {
+                  name: "Floyd Miles",
+                  username: "_jackiche",
+                  subject: "Payments",
+                  email: "floyd@yahoo.com",
+                  responded: false,
+                  description:
+                    "I have pied for a course but its not in my profile",
+                },
+                {
+                  name: "Ronald Richards",
+                  username: "CardioKing",
+                  subject: "Course Enrollment",
+                  email: "ronald@adobe.com",
+                  responded: false,
+                  description: "cannot enroll",
+                },
+              ].map((row, Y) => (
+                <tr key={Y} className="h-20 text-center">
+                  <td>{row.name}</td>
+                  <td>{row.username}</td>
+                  <td>{row.subject}</td>
+                  <td>{row.email}</td>
+                  <td>
+                    <button
+                      disabled
+                      data-responded={row.responded}
+                      className="w-28 rounded-lg border border-[#F14747] bg-[#F14747]/30 px-3 py-1 data-[responded=true]:border-[#2FD74A] data-[responded=true]:bg-[#2FD74A]/30"
+                    >
+                      {row.responded ? "Responded" : "Pending"}
+                    </button>
+                  </td>
+                  <td>
+                    <Dialog>
+                      <DialogTrigger className="font-font-medium h-10 w-28 rounded-lg bg-coral px-3 py-1 text-sm/6 text-fog shadow-lg">
+                        Preview
+                      </DialogTrigger>
+                      <DialogContent className="sm:min-w-[850px] min-w-[300px] gap-9 bg-fog p-8">
+                        <DialogHeader className="h-fit justify-start gap-4 border-b-4 pb-2">
+                          <DialogTitle className="text-start">
+                            Support Token
+                          </DialogTitle>
+                        </DialogHeader>
+                        <form className="flex flex-col gap-6">
+                          <label
+                            htmlFor="token-title"
+                            className="flex flex-col gap-4"
+                          >
+                            <span className="text-xl/6 font-semibold">
+                              Question Title
+                            </span>
+                            <input
+                              type="text"
+                              id="token-title"
+                              disabled
+                              className="rounded-2xl border border-sky px-5 py-2.5 text-sm/4 disabled:bg-white"
+                              value={row.subject}
+                            />
+                          </label>
+                          <label
+                            htmlFor="token-response"
+                            className="flex flex-col gap-4"
+                          >
+                            <span className="text-xl/6 font-semibold">
+                              Question Description
+                            </span>
+                            <textarea
+                              id="token-response"
+                              aria-multiline={true}
+                              disabled
+                              value={row.description}
+                              className="min-h-80 rounded-2xl border border-sky bg-white p-6"
+                            />
+                          </label>
+                        </form>
+                      </DialogContent>
+                    </Dialog>
+                  </td>
+                  <td>
+                    <Dialog>
+                      <DialogTrigger className="font-font-medium h-10 w-28 rounded-lg bg-abyss px-3 py-1 text-sm/6 text-fog shadow-lg">
+                        Respond
+                      </DialogTrigger>
+                      <DialogContent className="sm:min-w-[850px] min-w-[300px] gap-9 bg-fog p-8">
+                        <DialogHeader className="h-fit justify-start gap-4 border-b-4 pb-2">
+                          <DialogTitle className="text-start">
+                            Support Token
+                          </DialogTitle>
+                        </DialogHeader>
+                        <form className="flex flex-col gap-6">
+                          <label
+                            htmlFor="token-title"
+                            className="flex flex-col gap-4"
+                          >
+                            <span className="text-xl/6 font-semibold">
+                              Question Title
+                            </span>
+                            <input
+                              type="text"
+                              id="token-title"
+                              disabled
+                              className="rounded-2xl border border-sky px-5 py-2.5 text-sm/4 disabled:bg-white"
+                              value={row.subject}
+                            />
+                          </label>
+                          <label
+                            htmlFor="token-response"
+                            className="flex flex-col gap-4"
+                          >
+                            <span className="text-xl/6 font-semibold">
+                              Response
+                            </span>
+                            <textarea
+                              id="token-response"
+                              aria-multiline={true}
+                              className="min-h-80 rounded-2xl border border-sky bg-white p-6"
+                            />
+                          </label>
+                          <DialogClose className="font-font-medium self-center rounded-full bg-abyss px-10 py-2.5 text-sm/6 text-fog shadow-lg">
+                            Respond
+                          </DialogClose>
+                        </form>
+                      </DialogContent>
+                    </Dialog>
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
         <div className="flex items-center justify-between">
           <p className="text-sm font-medium text-[#B5B7C0]">
             Showing data 1 to 8 of 256K entries

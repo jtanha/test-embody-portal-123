@@ -30,7 +30,7 @@ function CountedField({
   return (
     <label className="flex flex-col gap-1.5" htmlFor="title">
       <span className="text-sm/6">{title}</span>
-      <div className="flex h-12 items-center gap-2 rounded-lg border border-gray-100 px-4.5 has-[:focus]:border-abyss">
+      <div className="flex w-1/3 sm:w-full h-12 items-center gap-2 rounded-lg border border-gray-100 px-4.5 has-[:focus]:border-abyss">
         <input
           id={id}
           type="text"
@@ -209,10 +209,10 @@ export default function ProfilePage() {
 
 
   return (
-    <div className="flex h-full flex-col gap-6 p-10">
+    <div className="sm:flex h-full flex-wrap sm:flex-col gap-6 p-10 overflow-hidden">
       {/* Account settings */}
-      <section className="flex flex-col gap-6 rounded-lg bg-white px-10 py-6">
-        <section className="flex gap-10">
+      <section className="flex flex-col gap-6 rounded-lg bg-white sm:px-10 px-5 py-6">
+        <section className="flex flex-wrap sm:flex-nowrap gap-10">
           {/* Settings */}
           <div className="flex grow flex-col gap-6">
             <h2 className="font-alexandria text-2xl font-semibold">
@@ -222,8 +222,8 @@ export default function ProfilePage() {
               {/* Full name */}
               <label className="flex flex-col gap-1.5" htmlFor="full-name">
                 <span className="text-sm/6">Full name</span>
-                <div className="flex gap-8" id="full-name">
-                  <div className="flex h-12 grow items-center gap-2 rounded-lg border border-gray-100 px-4.5 has-[:focus]:border-abyss">
+                <div className="flex flex-wrap gap-8" id="full-name">
+                  <div className="sm:flex sm:h-12 sm:grow sm:items-center gap-2 rounded-lg border border-gray-100 px-4.5 has-[:focus]:border-abyss">
                     <input
                       id="first-name"
                       type="text"
@@ -233,7 +233,7 @@ export default function ProfilePage() {
                       value={firstName as any}
                     />
                   </div>
-                  <div className="flex h-12 grow items-center gap-2 rounded-lg border border-gray-100 px-4.5 has-[:focus]:border-abyss">
+                  <div className="sm:flex hidden h-12 sm:grow items-center gap-2 rounded-lg border border-gray-100 px-4.5 has-[:focus]:border-abyss">
                     <input
                       id="last-name"
                       type="text"
@@ -245,10 +245,21 @@ export default function ProfilePage() {
                   </div>
                 </div>
               </label>
+              {/* last name Field */}
+              <div className="flex w-5/12 sm:w-full h-12 sm:grow items-center gap-2 rounded-lg border border-gray-100 px-4.5 has-[:focus]:border-abyss">
+                    <input
+                      id="last-name"
+                      type="text"
+                      placeholder="Last name"
+                      className="grow text-base/6 focus:outline-none"
+                      onChange={(e) => setLastName(e.target.value)}
+                      value={lastName as any}
+                    />
+                  </div>
               {/* Username */}
-              <label className="flex flex-col gap-1.5" htmlFor="username">
+              <label className="flex flex-wrap flex-col gap-1.5" htmlFor="username">
                 <span className="text-sm/6">Username</span>
-                <div className="flex h-12 items-center gap-2 rounded-lg border border-gray-100 px-4.5 has-[:focus]:border-abyss">
+                <div className="flex w-1/3 sm:w-full h-12 items-center gap-2 rounded-lg border border-gray-100 px-4.5 has-[:focus]:border-abyss">
                   <input
                     id="username"
                     type="text"
@@ -262,12 +273,12 @@ export default function ProfilePage() {
               {/* Phone number */}
               <label className="flex flex-col gap-1.5" htmlFor="phone-number">
                 <span className="text-sm/6">Phone Number</span>
-                <div className="flex h-12 items-center gap-2 rounded-lg border border-gray-100 px-4.5 has-[:focus]:border-abyss">
+                <div className="flex w-1/3 sm:w-full h-12 items-center gap-2 rounded-lg border border-gray-100 px-4.5 has-[:focus]:border-abyss">
                   <input
                     id="phone-number"
                     type="text"
                     placeholder="Your phone number"
-                    className="grow text-base/6 focus:outline-none"
+                    className="sm:grow text-base/6 focus:outline-none"
                     onChange={(e) => setPhoneNumber(e.target.value)}
                     value={phoneNumber as any}
                   />
@@ -277,7 +288,7 @@ export default function ProfilePage() {
               <CountedField id="title" title="Title" max={50} onChange={(e) => { setTitle(e.target.value); }} value={(title as string)} />
               <label className="flex flex-col gap-1.5" htmlFor="phone-number">
                 <span className="text-sm/6">NPI</span>
-                <div className="flex h-12 items-center gap-2 rounded-lg border border-gray-100 px-4.5 has-[:focus]:border-abyss">
+                <div className="flex w-1/3 sm:w-full h-12 items-center gap-2 rounded-lg border border-gray-100 px-4.5 has-[:focus]:border-abyss">
                   <input
                     className="grow text-base/6 focus:outline-none"
                     type="text"
@@ -294,7 +305,7 @@ export default function ProfilePage() {
                 <div className="flex flex-col gap-1.5 w-[624px]">
 
                   <label htmlFor="graduationyear" className="text-sm/6">Graduation Year</label>
-                  <div className="flex items-center gap-2 rounded-lg border border-gray-100 px-4.5 has-[:focus]:border-abyss">
+                  <div className="flex w-1/3 sm:w-full items-center gap-2 rounded-lg border border-gray-100 px-4.5 has-[:focus]:border-abyss">
                     <input
                       type="text"
                       className="grow text-base/6 focus:outline-none h-12"
@@ -309,7 +320,7 @@ export default function ProfilePage() {
                 <div className="flex flex-col gap-1.5 w-[624px]">
 
                   <label htmlFor="credentials" className="text-sm/6">Credentials</label>
-                  <div className="flex items-center gap-2 rounded-lg border border-gray-100 px-4.5 has-[:focus]:border-abyss">
+                  <div className="flex w-1/3 sm:w-full items-center gap-2 rounded-lg border border-gray-100 px-4.5 has-[:focus]:border-abyss">
                     <select
                       className="grow text-base/6 focus:outline-none h-12"
                       id="credentials"
@@ -328,7 +339,7 @@ export default function ProfilePage() {
               <div className="flex flex-col gap-4 md:flex-row">
                 <div className="flex flex-col gap-1.5 w-[624px]">
                   <label htmlFor="practicesetting" className="text-sm/6">Practice Setting</label>
-                  <div className="flex items-center gap-2 rounded-lg border border-gray-100 px-4.5 has-[:focus]:border-abyss">
+                  <div className="flex w-1/3 sm:w-full items-center gap-2 rounded-lg border border-gray-100 px-4.5 has-[:focus]:border-abyss">
                     <select
                       className="grow text-base/6 focus:outline-none h-12"
                       id="practicesetting"
@@ -350,7 +361,7 @@ export default function ProfilePage() {
                 </div>
                 <div className="flex flex-col gap-1.5 w-[624px]">
                   <label htmlFor="medicalspecialties" className="text-sm/6">Medical Specialties</label>
-                  <div className="flex items-center gap-2 rounded-lg border border-gray-100 px-4.5 has-[:focus]:border-abyss">
+                  <div className="flex w-1/3 sm:w-full items-center gap-2 rounded-lg border border-gray-100 px-4.5 has-[:focus]:border-abyss">
                     <select
                       className="grow text-base/6 focus:outline-none h-12"
                       id="medicalspecialties"
@@ -397,7 +408,7 @@ export default function ProfilePage() {
               <div className="flex flex-col gap-4 md:flex-row">
                 <div className="flex flex-col gap-1.5 w-[624px]">
                   <label htmlFor="career" className="text-sm/6">Career</label>
-                  <div className="flex items-center gap-2 rounded-lg border border-gray-100 px-4.5 has-[:focus]:border-abyss">
+                  <div className="flex w-1/3 sm:w-full items-center gap-2 rounded-lg border border-gray-100 px-4.5 has-[:focus]:border-abyss">
                     <select
                       className="grow text-base/6 focus:outline-none h-12"
                       id="career"
@@ -422,7 +433,7 @@ export default function ProfilePage() {
                 </div>
                 <div className="flex flex-col gap-1.5 w-[624px]">
                   <label htmlFor="state" className="text-sm/6">State</label>
-                  <div className="flex items-center gap-2 rounded-lg border border-gray-100 px-4.5 has-[:focus]:border-abyss">
+                  <div className="flex w-1/3 sm:w-full items-center gap-2 rounded-lg border border-gray-100 px-4.5 has-[:focus]:border-abyss">
                     <input
                       type="text"
                       className="grow text-base/6 focus:outline-none h-12"
@@ -438,9 +449,9 @@ export default function ProfilePage() {
               <div className="flex flex-col gap-4 md:flex-row">
                 <div className="flex flex-col gap-1.5 w-[624px]">
                   <label htmlFor="country" className="text-sm/6">Country</label>
-                  <div className="flex items-center gap-2 rounded-lg border border-gray-100 px-4.5 has-[:focus]:border-abyss">
+                  <div className="flex w-1/3 sm:w-full items-center gap-2 rounded-lg border border-gray-100 px-4.5 has-[:focus]:border-abyss">
                     <input
-                      type="text"
+                      type="text" 
                       className="grow text-base/6 focus:outline-none h-12"
                       id="country"
                       name="country"
@@ -453,7 +464,7 @@ export default function ProfilePage() {
 
                 <div className="flex flex-col gap-1.5 w-[624px]">
                   <label htmlFor="city" className="text-sm/6">City</label>
-                  <div className="flex items-center gap-2 rounded-lg border border-gray-100 px-4.5 has-[:focus]:border-abyss">
+                  <div className="flex w-1/3 sm:w-full items-center gap-2 rounded-lg border border-gray-100 px-4.5 has-[:focus]:border-abyss">
                     <input
                       type="text"
                       className="grow text-base/6 focus:outline-none h-12"
@@ -527,7 +538,7 @@ export default function ProfilePage() {
         </button>
       </section>
       {/* Change password */}
-      <section className="flex flex-col gap-6 rounded-lg bg-white px-8 py-4">
+      <section className="flex mt-10 sm:mt-0 flex-col gap-6 rounded-lg bg-white px-8 py-4">
         <h2 className="font-alexandria text-2xl font-semibold">
           Change Password
         </h2>

@@ -42,7 +42,7 @@ export default function EditNewsPage() {
 
 
   return (
-    <main className="flex h-screen w-full flex-col items-center gap-6 px-40 pt-4">
+    <main className="flex h-screen w-full flex-col items-center gap-6 sm:px-40 px-5 pt-4">
       {/* Cover */}
       <div className="flex h-fit w-fit flex-col gap-6 bg-gray-100 p-8">
         <div className="group relative">

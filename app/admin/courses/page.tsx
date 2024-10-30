@@ -1,4 +1,4 @@
-"use server"
+"use server";
 
 import ChevronIcon from "@/components/icons/ChevronIcon";
 import SearchIcon from "@/components/icons/SearchIcon";
@@ -14,28 +14,35 @@ import {
 } from "@radix-ui/react-dropdown-menu";
 
 export default async function QuizResultsPage() {
+  const response = await customFetch("/programs/all");
+  const programs = response.programs as ProgramModel[];
 
-  const response = await customFetch("/programs/all")
-  const programs = response.programs as ProgramModel[]
-
-  const activitiesCount = programs.reduce((sum, program) => sum + (program.activities == undefined ? 0 : program.activities.length), 0)
+  const activitiesCount = programs.reduce(
+    (sum, program) =>
+      sum + (program.activities == undefined ? 0 : program.activities.length),
+    0
+  );
 
   return (
     <main className="flex max-h-dvh w-full flex-col gap-6 overflow-scroll px-4 pb-8 pt-6 md:p-8 lg:p-10">
-      <AdminCoursesOveralSection programs={programs} activitiesCount={activitiesCount} />
-      <AdminCoursesTableSection programs={programs} activitiesCount={activitiesCount} />
+      <AdminCoursesOveralSection
+        programs={programs}
+        activitiesCount={activitiesCount}
+      />
+      <AdminCoursesTableSection
+        programs={programs}
+        activitiesCount={activitiesCount}
+      />
     </main>
   );
 }
 
-type props = { programs: ProgramModel[], activitiesCount: number}
+type props = { programs: ProgramModel[]; activitiesCount: number };
 
-function AdminCoursesOveralSection({programs, activitiesCount} : props) {
-  
-
+function AdminCoursesOveralSection({ programs, activitiesCount }: props) {
   return (
     <section className="self-center rounded-3xl bg-white px-12 py-8 shadow-md">
-      <div className="flex gap-12">
+      <div className="flex flex-wrap gap-y-5 sm:flex-nowrap sm:gap-12">
         <div className="flex gap-5">
           <svg
             width="84"
@@ -80,7 +87,9 @@ function AdminCoursesOveralSection({programs, activitiesCount} : props) {
           </svg>
           <div className="gap-1.5">
             <h3 className="text-[#ACACAC]">Total Courses</h3>
-            <strong className="text-4xl font-semibold">{programs.length}</strong>
+            <strong className="text-4xl font-semibold">
+              {programs.length}
+            </strong>
             <div className="flex items-center gap-2.5">
               <svg
                 width="20"
@@ -104,8 +113,7 @@ function AdminCoursesOveralSection({programs, activitiesCount} : props) {
                 />
               </svg>
               <small className="flex items-center">
-                <span className="font-bold text-[#00AC4F]">16%</span> this
-                month
+                <span className="font-bold text-[#00AC4F]">16%</span> this month
               </small>
             </div>
           </div>
@@ -146,7 +154,9 @@ function AdminCoursesOveralSection({programs, activitiesCount} : props) {
 
           <div className="gap-1.5">
             <h3 className="text-[#ACACAC]">Total Activities</h3>
-            <strong className="text-4xl font-semibold">{activitiesCount}</strong>
+            <strong className="text-4xl font-semibold">
+              {activitiesCount}
+            </strong>
             <div className="flex items-center gap-2.5">
               <svg
                 width="20"
@@ -164,8 +174,7 @@ function AdminCoursesOveralSection({programs, activitiesCount} : props) {
               </svg>
 
               <small className="flex items-center">
-                <span className="font-bold text-[#D0004B]">1%</span> this
-                month
+                <span className="font-bold text-[#D0004B]">1%</span> this month
               </small>
             </div>
           </div>
@@ -210,7 +219,9 @@ function AdminCoursesOveralSection({programs, activitiesCount} : props) {
           </svg>
           <div className="gap-1.5">
             <h3 className="text-[#ACACAC]">Active Now</h3>
-            <strong className="text-4xl font-semibold">{Math.floor(Math.random() * programs.length)}</strong>
+            <strong className="text-4xl font-semibold">
+              {Math.floor(Math.random() * programs.length)}
+            </strong>
           </div>
         </div>
       </div>
@@ -218,16 +229,14 @@ function AdminCoursesOveralSection({programs, activitiesCount} : props) {
   );
 }
 
-async function AdminCoursesTableSection({programs, activitiesCount} : props) {
-
-  
+async function AdminCoursesTableSection({ programs, activitiesCount }: props) {
   return (
     <section className="flex w-full flex-col gap-11 rounded-3xl bg-white px-11 py-12 shadow-sm">
-      <div className="flex items-center justify-between">
+      <div className="flex flex-wrap sm:flex-nowrap items-center justify-between">
         <h1 className="font-alexandria text-2xl font-bold text-abyss">
           All Courses
         </h1>
-        <div className="flex items-center gap-16">
+        <div className="flex flex-wrap sm:flex-nowrap items-center sm:gap-16 gap-y-3 sm:gap-y-0">
           <div className="flex h-[38px] items-center gap-2 rounded-xl border border-[#E7E7E7] bg-fog p-2">
             <SearchIcon className="h-6 w-6 stroke-[#7E7E7E]" />
             <input
@@ -239,37 +248,39 @@ async function AdminCoursesTableSection({programs, activitiesCount} : props) {
           <AdminCoursesDropdownMenu />
         </div>
       </div>
-      <table className="w-full divide-y-2">
-        <thead>
-          <tr className="[&>th]:font-semibold [&>th]:text-[#757575]">
-            <th>Course Name</th>
-            <th>Course Audiance</th>
-            <th>Course Level</th>
-            <th>Course Price</th>
-            <th>Attendees</th>
-            <th>Status</th>
-          </tr>
-        </thead>
-        <tbody className="divide-y-2">
-          {programs.map((row, Y) => (
-            <tr key={Y} className="h-20 text-center">
-              <td>{row.program_info.programName}</td>
-              <td>{row.program_info.audiance}</td>
-              <td>{row.program_info.courseDifficulty}</td>
-              <td>{row.program_info.price}</td>
-              <td>{Math.floor(Math.random() * 1000)}</td>
-              <td className="flex justify-center">
-                <div
-                  data-active={Math.floor(Math.random() * 2) == 1}
-                  className="my-6 w-fit rounded-lg border border-[#F14747] bg-[#F14747]/30 px-3 py-1 data-[active=true]:border-[#2FD74A] data-[active=true]:bg-[#2FD74A]/30"
-                >
-                  {Math.floor(Math.random() * 2) == 1 ? "Active" : "Expired"}
-                </div>
-              </td>
+      <div className="overflow-x-scroll">
+        <table className="w-full divide-y-">
+          <thead>
+            <tr className="[&>th]:font-semibold [&>th]:text-[#757575]">
+              <th>Course Name</th>
+              <th>Course Audiance</th>
+              <th>Course Level</th>
+              <th>Course Price</th>
+              <th>Attendees</th>
+              <th>Status</th>
             </tr>
-          ))}
-        </tbody>
-      </table>
+          </thead>
+          <tbody className="divide-y-2">
+            {programs.map((row, Y) => (
+              <tr key={Y} className="h-20 text-center">
+                <td>{row.program_info.programName}</td>
+                <td>{row.program_info.audiance}</td>
+                <td>{row.program_info.courseDifficulty}</td>
+                <td>{row.program_info.price}</td>
+                <td>{Math.floor(Math.random() * 1000)}</td>
+                <td className="flex justify-center">
+                  <div
+                    data-active={Math.floor(Math.random() * 2) == 1}
+                    className="my-6 w-fit rounded-lg border border-[#F14747] bg-[#F14747]/30 px-3 py-1 data-[active=true]:border-[#2FD74A] data-[active=true]:bg-[#2FD74A]/30"
+                  >
+                    {Math.floor(Math.random() * 2) == 1 ? "Active" : "Expired"}
+                  </div>
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
       <div className="flex items-center justify-between">
         <p className="text-sm font-medium text-[#B5B7C0]">
           Showing data 1 to 8 of 256K entries
@@ -310,26 +321,17 @@ function AdminCoursesDropdownMenu() {
     <DropdownMenu>
       <DropdownMenuTrigger className="flex gap-4 rounded-lg bg-fog px-4 py-2.5">
         <p className="text-[#7E7E7E]">
-          Sort by :{" "}
-          <span className="font-semibold text-midnight">Newest</span>
+          Sort by : <span className="font-semibold text-midnight">Newest</span>
         </p>
         <ChevronIcon className="h-6 w-6 transition-transform group-data-[state=open]:rotate-180" />
       </DropdownMenuTrigger>
 
       <DropdownMenuContent className="font-midnight mt-2 w-36 rounded-lg border bg-white shadow-md">
-        <DropdownMenuItem className="px-3 py-2">
-          Newest
-        </DropdownMenuItem>
-        <DropdownMenuItem className="px-3 py-2">
-          Oldest
-        </DropdownMenuItem>
+        <DropdownMenuItem className="px-3 py-2">Newest</DropdownMenuItem>
+        <DropdownMenuItem className="px-3 py-2">Oldest</DropdownMenuItem>
         <DropdownMenuSeparator className="h-px bg-[#E9ECEF]" />
-        <DropdownMenuItem className="px-3 py-2">
-          Program
-        </DropdownMenuItem>
-        <DropdownMenuItem className="px-3 py-2">
-          Activity
-        </DropdownMenuItem>
+        <DropdownMenuItem className="px-3 py-2">Program</DropdownMenuItem>
+        <DropdownMenuItem className="px-3 py-2">Activity</DropdownMenuItem>
       </DropdownMenuContent>
     </DropdownMenu>
   );

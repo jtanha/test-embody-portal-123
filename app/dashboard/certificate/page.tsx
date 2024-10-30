@@ -81,7 +81,7 @@
     return (
       <main className="flex h-dvh w-full flex-col gap-6 p-10">
         {/* Header */}
-        <div className="flex justify-between">
+        <div className="flex flex-wrap sm:flex-nowrap justify-between">
           <h2 className="text-[2rem] font-bold">Download Certificate ! ✨</h2>
           <div className="flex items-center gap-16">
             <div className="flex h-[38px] items-center gap-2 rounded-xl border border-[#E7E7E7] bg-white p-2">

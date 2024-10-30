@@ -75,7 +75,7 @@ export default function SignupPage() {
 
         <div className="flex flex-col gap-4">
           {/* Full Name & */}
-          <div id="fullName" className="flex grow items-end gap-4">
+          <div id="fullName" className="flex flex-wrap sm:flex-nowrap grow items-end gap-4">
             <Field
               id="firstName"
               name="firstName"
@@ -140,7 +140,7 @@ export default function SignupPage() {
             type="submit"
             className="gradient-abyss-sea flex h-12 items-center justify-center gap-3 whitespace-nowrap rounded-2xl bg-gradient-to-t px-6 font-semibold text-white drop-shadow-mild"
           >
-            <span className="hidden sm:block">Create</span>
+            <span className="block">Create</span>
           </button>
         </div>
       </form>

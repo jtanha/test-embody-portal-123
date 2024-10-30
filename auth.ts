@@ -32,9 +32,9 @@ declare module "next-auth/jwt" {
 }
 
 export const { handlers, signIn, signOut, auth } = NextAuth({
-    debug: true,
     pages: {
         signIn: "/signin",
+        error: "/error",
     },
     trustHost: true,
     providers: [
@@ -54,24 +54,33 @@ export const { handlers, signIn, signOut, auth } = NextAuth({
 
                 if (validatedFields.success) {
 
-                    // Login the user
-                    const userCred = await signInWithEmailAndPassword(firebaseAuth, validatedFields.data.email, validatedFields.data.password);
+                    try {
+                        // Login the user
+                        const userCred = await signInWithEmailAndPassword(firebaseAuth, validatedFields.data.email, validatedFields.data.password);
 
-                    const userData = await (new UserModel({ uid: userCred.user.uid, email: userCred.user.email })).getInstance();
+                        const userData = await (new UserModel({ uid: userCred.user.uid, email: userCred.user.email })).getInstance();
 
-                    user = {
-                        email: userData.email,
-                        name: userData.name.first + " " + userData.name.last,
-                        id: userData.cmeId!,
-                        role: userData.role,
-                        uid: userCred.user.uid,
-                        image: userData.profile
+                        user = {
+                            email: userData.email,
+                            name: userData.name.first + " " + userData.name.last,
+                            id: userData.cmeId!,
+                            role: userData.role,
+                            uid: userCred.user.uid,
+                            image: userData.profile
+                        }
+
+                        
+                    } catch (error) {
+                        const err = error as Error
+                        throw new Error(err.message);
                     }
-
+                    
                     return user;
 
+                    
                 } else {
                     console.log('Validation failed:', validatedFields.error);
+
                 }
 
 

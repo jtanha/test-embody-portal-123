@@ -66,7 +66,7 @@ export default function EmbodyXRappsPage() {
       </section>
 
       {/* Download Platforms */}
-      <ul className="flex flex-col gap-5">
+      <ul className="flex flex-col flex-wrap xl:flex-nowrap gap-5">
         {[
           {
             Icon: VRIcon,
@@ -167,13 +167,14 @@ export default function EmbodyXRappsPage() {
         ].map(({ Icon, Requirements, features, platform, link }, index) => (
           <li
             key={index}
-            className="flex min-w-96 items-center justify-between rounded-lg bg-[#FDFDFD] p-7 px-20 shadow-sm"
+            className="flex flex-wrap sm:flex-nowrap gap-y-4 sm:min-w-96 items-center justify-around rounded-lg bg-[#FDFDFD] p-7 sm:px-20 px-5 shadow-sm"
           >
-            <div className="flex items-center w-full">
+            {/* body */}
+            <div className="flex flex-wrap xl:flex-nowrap items-center gap-x-5 w-full">
               <div className="flex gap-16 items-center">
                 <Icon className="min-h-[120px] min-w-[120px] fill-abyss" />
-                <h2 className="text-xl font-bold text-abyss w-32">{platform}</h2>
-                <div className="flex flex-col text-abyss  w-64">
+                <h2 className="text-xl font-bold hidden xl:inline-block text-abyss w-32">{platform}</h2>
+                <div className="xl:flex hidden flex-col text-abyss  w-64">
                   <span className="whitespace-nowrap font-black">
                     What you get in the app:
                   </span>
@@ -182,13 +183,15 @@ export default function EmbodyXRappsPage() {
                   </p>
                 </div>
               </div>
-              <div className="inline-flex flex-col text-abyss ms-44">
+              {/* Requirements */}
+              <div className="inline-flex flex-col text-abyss">
                 <span className="whitespace-nowrap font-black">
                   Requirements:
                 </span>
                 <p className="text-lg/[22px] font-medium">{Requirements}</p>
               </div>
             </div>
+            {/* Download */}
             <Link href={link}>
               <button className="flex h-[60px] w-[60px] items-center justify-center rounded-lg bg-coral drop-shadow-mild">
                 <DownloadIcon className="h-[42px] w-[42px] fill-white" />

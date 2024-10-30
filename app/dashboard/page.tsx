@@ -1,8 +1,7 @@
-"use client"
+"use client";
 
 import CourseCard from "@/components/CourseCard";
 import ProgressBar from "@/components/ProgressBar";
-import Link from "next/link";
 
 import {
   ChartConfig,
@@ -12,23 +11,20 @@ import {
   ChartTooltip,
   ChartTooltipContent,
 } from "@/components/Chart";
-import DownloadIcon from "@/components/icons/DownloadIcon";
 import {
   BonesIcon,
   BrainIcon,
   HeartIcon,
   HexagonCellIcon,
 } from "@/components/icons/HealthIconSet";
-import { MacIcon, VRIcon, WindowsIcon } from "@/components/icons/PlatformIcon";
+import { Enrollments } from "@/components/models/ProgramModel";
+import { customFetch } from "@/components/providers/customFetch";
 import neon_xray from "@/public/assets/auth/neon-xray.jpg";
 import { ArrowLeft2, ArrowRight2 } from "iconsax-react";
-import { Bar, BarChart, CartesianGrid, XAxis, YAxis } from "recharts";
-import { useEffect, useState } from "react";
 import { useSession } from "next-auth/react";
-import { customFetch } from "@/components/providers/customFetch";
-import { Enrollments } from "@/components/models/ProgramModel";
+import { useEffect, useState } from "react";
+import { Bar, BarChart, CartesianGrid, XAxis, YAxis } from "recharts";
 import { ApplicationAPI } from "./EmbodyXRapps/page";
-
 
 const chartData = [
   { month: "January", average: 37, progress: 27 },
@@ -59,27 +55,25 @@ const chartConfig = {
 // interface smallCoursesType { icon: JSX.Element, object: string, progress: number }
 
 export default function DashboardPage() {
-
-
-  const session = useSession()
-  const [courses, setCourses] = useState<Enrollments[]>([])
-  const [coursesCount, setCoursesCount] = useState(0)
-  const [coursesCompleted, setCoursesCompleted] = useState(0)
+  const session = useSession();
+  const [courses, setCourses] = useState<Enrollments[]>([]);
+  const [coursesCount, setCoursesCount] = useState(0);
+  const [coursesCompleted, setCoursesCompleted] = useState(0);
   // const [smallCourses, setSmallCourses] = useState<[{}]>([{}])
-
 
   useEffect(() => {
     const getCourses = async () => {
-
-      const coursesData = await customFetch("/user/enrollments", { userId: session.data?.user.id });
+      const coursesData = await customFetch("/user/enrollments", {
+        userId: session.data?.user.id,
+      });
 
       if (coursesData != null) {
-        setCourses(coursesData.enrollments.slice(0, 4))
-        setCoursesCount(coursesData.enrollments.length)
+        setCourses(coursesData.enrollments.slice(0, 4));
+        setCoursesCount(coursesData.enrollments.length);
       }
-    }
-    getCourses()
-  }, [session])
+    };
+    getCourses();
+  }, [session]);
 
   const [windowsLink, setWindowsLink] = useState<string>("#");
   const [macLink, setMacLink] = useState<string>("#");
@@ -89,35 +83,38 @@ export default function DashboardPage() {
   useEffect(() => {
     const setData = async () => {
       const applicationAPI = await customFetch("/application");
-      const apps = applicationAPI.applications as ApplicationAPI
+      const apps = applicationAPI.applications as ApplicationAPI;
       console.log(apps);
 
-
       if (apps.mac.length != 0) {
-        setMacLink(apps.mac[0].link)
+        setMacLink(apps.mac[0].link);
       }
       if (apps.windows.length != 0) {
-        setWindowsLink(apps.windows[0].link)
+        setWindowsLink(apps.windows[0].link);
       }
       if (apps.vr.length != 0) {
-        setVrLink(apps.vr[0].link)
+        setVrLink(apps.vr[0].link);
       }
       if (apps.simulation.length != 0) {
-        setSimulationLink(apps.simulation[0].link)
+        setSimulationLink(apps.simulation[0].link);
       }
-
-    }
+    };
     setData();
-  }, [])
+  }, []);
+
 
   return (
-    <main className="flex max-h-dvh w-full flex-col gap-6 overflow-y-scroll p-10">
+    <main className="flex max-h-dvh w-full flex-col gap-6 overflow-y-scroll overflow-hidden p-10">
       <div className="flex gap-4.5">
-        <div className="flex grow flex-col items-start justify-between gap-4">
+        <div className="flex grow flex-col items-start justify-between gap-4 overflow-x-scroll xl:overflow-auto">
           {/* Header */}
           <section className="flex flex-col gap-0.5">
             <h1 className="font-alexandria text-4xl font-bold">
-              Hello {session.data?.user.name && session.data.user.name.split(" ")[0].slice(0, 1).toUpperCase() + session.data.user.name.split(" ")[0].slice(1)} 👋🏻
+              Hello{" "}
+              {session.data?.user.name &&
+                session.data.user.name.split(" ")[0].slice(0, 1).toUpperCase() +
+                  session.data.user.name.split(" ")[0].slice(1)}{" "}
+              👋🏻
             </h1>
             <h2 className="text-xl text-[#85878d]">
               Let&#39;s Learn something new today!
@@ -138,20 +135,37 @@ export default function DashboardPage() {
                 </button>
               </div>
             </div>
-            <ul className="flex gap-6">
+            <ul className="flex gap-6 ">
               {courses.map((k, index) => (
-                <CourseCard as="li" key={index} className=" w-[22rem] shadow-md" link={k.activity != undefined ? `/dashboard/results/course/activity~~${k.activity}` : `/dashboard/results/course/program~~${k.program}`}>
+                <CourseCard
+                  as="li"
+                  key={index}
+                  className="w-[22rem] shadow-md"
+                  link={
+                    k.activity != undefined
+                      ? `/dashboard/results/course/activity~~${k.activity}`
+                      : `/dashboard/results/course/program~~${k.program}`
+                  }
+                >
                   <CourseCard.Cover cover={neon_xray} alt="xray" />
                   <div className="inline-flex gap-2.5">
-                    <CourseCard.Tag>{k.activity != undefined ? "ACTIVITY" : "PROGRAM"}</CourseCard.Tag>
+                    <CourseCard.Tag>
+                      {k.activity != undefined ? "ACTIVITY" : "PROGRAM"}
+                    </CourseCard.Tag>
                   </div>
                   <CourseCard.Title>
-                    {k.activity != undefined ? k.program + " - Full Program" : k.activity + " - from " + k.program}
+                    {k.activity != undefined
+                      ? k.program + " - Full Program"
+                      : k.activity + " - from " + k.program}
                   </CourseCard.Title>
                   <ProgressBar progress={30} />
                   <CourseCard.Footer
                     avatar={neon_xray}
-                    title={k.activityInfo?.activityName != undefined ? k.programInfo.instructorName : k.activityInfo?.instructorName + ""}
+                    title={
+                      k.activityInfo?.activityName != undefined
+                        ? k.programInfo.instructorName
+                        : k.activityInfo?.instructorName + ""
+                    }
                     description="Clinical Professor"
                   />
                 </CourseCard>
@@ -208,7 +222,7 @@ export default function DashboardPage() {
         {/* </section> */}
       </div>
       {/* Charts */}
-      <div className="flex h-full grow gap-2">
+      <div className="flex flex-wrap sm:flex-nowrap h-full grow gap-2">
         <section className="flex h-full grow flex-col gap-6 rounded-lg bg-white p-6 shadow-sm">
           {/* Header */}
           <div className="flex flex-col gap-1">
@@ -269,8 +283,16 @@ export default function DashboardPage() {
           <div className="flex flex-col gap-4">
             {[
               { Icon: HeartIcon, object: "Oncology Research", progress: 100 },
-              { Icon: BrainIcon, object: "Central Nervous System", progress: 100 },
-              { Icon: HexagonCellIcon, object: "Mental Health First Aid", progress: 100 },
+              {
+                Icon: BrainIcon,
+                object: "Central Nervous System",
+                progress: 100,
+              },
+              {
+                Icon: HexagonCellIcon,
+                object: "Mental Health First Aid",
+                progress: 100,
+              },
               { Icon: BonesIcon, object: "Outpatient Training", progress: 100 },
               // { Icon: BonesIcon, object: "In Patient Training", progress: 100 },
             ].map(({ Icon, object, progress }, index) => (

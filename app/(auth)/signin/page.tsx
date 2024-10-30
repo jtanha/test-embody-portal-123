@@ -10,13 +10,32 @@ import { auth, signIn } from "@/auth";
 import { redirect } from "next/navigation";
 
 export default async function SignIn() {
-  
+
   // const authContext = useContext(AuthContext);
   // const route = useRouter()
 
   const session = await auth()
-  console.log(session?.user.id);
-  
+  // console.log(session?.user.id);
+
+  let result;
+
+  async function handleSign(formData: FormData) {
+    "use server" // Reset status on each attempt
+
+    try {
+
+      const res = await signIn("credentials", {
+        redirect: false,  // Disable redirect for handling response manually
+        email: formData.get("email"),
+        password: formData.get("password"),
+      })
+        
+    } catch (err) {
+      const errorText = (err.cause.err.toString()).split(":")[2].trim()
+      console.log(errorText);
+    }
+  }
+
 
   if (session != null) {
     if (session.user?.role == 'admin') {
@@ -47,10 +66,7 @@ export default async function SignIn() {
             Sign in to your account
           </h2>
 
-          <form action={async (formData: FormData) => {
-            "use server"
-            await signIn("credentials", formData)
-          }}
+          <form action={handleSign}
 
             className="flex flex-col gap-6">
             {session?.user?.role}
