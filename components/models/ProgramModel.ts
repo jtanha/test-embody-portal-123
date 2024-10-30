@@ -13,6 +13,7 @@ export interface ProgramInfoModel {
     programName: string,
     price: number,
     requirements: string
+    thumbnail: string
 }
 
 export interface ActivityInfoModel {

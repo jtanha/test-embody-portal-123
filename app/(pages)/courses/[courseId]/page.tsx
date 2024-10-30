@@ -2,29 +2,47 @@
 
 import Image from "next/image";
 
+import { auth } from "@/auth";
+import Button from "@/components/Button";
 import {
   Collapsible,
   CollapsibleContent,
   CollapsibleTrigger,
 } from "@/components/Collapsible";
-import ArrowIcon from "@/components/icons/ArrowIcon";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from "@/components/Dropdown";
 import ChevronIcon from "@/components/icons/ChevronIcon";
+import {
+  BarChartIcon,
+  BaseLineMergeIcon,
+  CategoryLightIcon,
+  ClockIcon,
+  CopyIcon,
+  LanguageIcon,
+  NotepadIcon,
+  StackIcon,
+  UsersIcon,
+} from "@/components/icons/CourseIcons";
+import {
+  EnvelopeIcon,
+  LinkedInIcon,
+  WhatsappIcon,
+} from "@/components/icons/SocialIcons";
 import StarIcon from "@/components/icons/StartIcon";
+import { ActivityInfoModel, PageSection } from "@/components/models/ActivityInfoModel";
+import { ProgramModel } from "@/components/models/ProgramModel";
 import { Progress } from "@/components/Progress";
+import { customFetch } from "@/components/providers/customFetch";
 import avatar from "@/public/assets/avatars/jamal.png";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@radix-ui/react-tabs";
-import { cn } from "../../../../lib/utils";
-import vid from "./video.png";
-import { AlarmClock } from "lucide-react";
-import { BarChartIcon, BaseLineMergeIcon, CategoryLightIcon, ClockIcon, CopyIcon, LanguageIcon, NotepadIcon, StackIcon, TrophyIcon, UsersIcon } from "@/components/icons/CourseIcons";
-import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuTrigger } from "@/components/Dropdown";
-import Button from "@/components/Button";
-import { EnvelopeIcon, LinkedInIcon, WhatsappIcon } from "@/components/icons/SocialIcons";
-import { headers } from "next/headers";
-import { ProgramModel } from "@/components/models/ProgramModel";
-import { auth, signIn } from "@/auth";
 import { redirect } from "next/navigation";
-import { customFetch } from "@/components/providers/customFetch";
+import React from "react";
+import { cn } from "../../../../lib/utils";
 
 export interface UserParticipate {
   userId?: string;
@@ -32,20 +50,88 @@ export interface UserParticipate {
   activityName?: string;
 }
 
-const HandleEnroll = async (body: UserParticipate, programAndActivityName: string) => {
-  "use server"
-  if (body.userId != undefined && body.programName != undefined && body.activityName != undefined) {
-    await customFetch("/participate", body)
-    redirect("/courses/" + programAndActivityName)
+const HandleEnroll = async (
+  body: UserParticipate,
+  programAndActivityName: string
+) => {
+  "use server";
+  if (
+    body.userId != undefined &&
+    body.programName != undefined &&
+    body.activityName != undefined
+  ) {
+    await customFetch("/participate", body);
+    redirect("/courses/" + programAndActivityName);
   } else {
     console.log("Something was undefined!");
   }
+};
+
+const handleStringArray = (value: string): JSX.Element => {
+  return <p>{value}</p>;
+};
+
+const handleListObject = (value: object) => {
+  return (
+    <ul className="list-disc ps-4">
+      {Object.values(value).map((item) => {
+        if (typeof item === "string") {
+          return <li>{item}</li>;
+        }
+        else
+        {
+          return <li>{handleObject(item)}</li>;
+        }
+      })}
+    </ul>
+  );
+};
+
+const handleKeyValueList = (value:object) => {
+
+  let elements: JSX.Element[] = [];
+
+  for (const [valueKey, valueValue] of Object.entries(value)) {
+      elements.push(<li><strong>{valueKey}: </strong>{valueValue}</li>)
+  }
+
+  return <ul className="list-disc ps-4">{elements.map((element) => element)}</ul>
 }
 
-export default async function ProgramDetailPage({ params }: { params: { courseId: string } }) {
+const handleObject = (object: Object) => {
+  const obj = Object.entries(object);
+  const key = obj[0][0];
+  const value = obj[0][1];
 
-  let programName = ""
-  let activityName = ""
+  let elements: JSX.Element[] = [];
+
+  if (key !== "noHeader") {
+    elements.push(<strong>{key}: </strong>);
+  }
+
+  if (Array.isArray(value)) {
+    elements.push(handleListObject(value));
+  }
+  else
+  {
+    elements.push(handleKeyValueList(value))
+  }
+
+  return <React.Fragment>{elements.map((element) => element)}</React.Fragment>;
+};
+
+const isNumeric = (string) => /^[+-]?\d+(\.\d+)?$/.test(string);
+
+export default async function ProgramDetailPage({
+  params,
+}: {
+  params: { courseId: string };
+}) {
+  let programName = "";
+  let activityName = "";
+
+  let shortDesc = "";
+  let thumbnail = "";
 
   const programAndActivityName = params.courseId;
 
@@ -58,35 +144,58 @@ export default async function ProgramDetailPage({ params }: { params: { courseId
 
   let body: UserParticipate = {
     programName: programName,
-  }
+  };
 
-  const session = await auth()
+  const session = await auth();
 
   if (session != null) {
-    body.userId = session.user.id
+    body.userId = session.user.id;
   }
+
+  const response = await customFetch(`/programs?programId=${programName}`);
+  const program = response.program as ProgramModel;
+
+  let page: PageSection[];
 
   if (activityName != "") {
-    body.activityName = activityName
-  }
-  else {
-    body.activityName = "All";
-  }
+    // Set the activity name for when the user wants to enroll in some activity
+    body.activityName = activityName;
 
+    const activityInfoData = await customFetch(
+      "/activities?activityName=" + activityName
+    );
+    const acInfo = activityInfoData.activity as ActivityInfoModel
+    page = Object.values(acInfo.page);
+    shortDesc = acInfo.description;
+    thumbnail = acInfo.thumbnail
+
+    // console.log(page)
+  } else {
+    body.activityName = "All";
+    shortDesc = program.program_info.description
+    thumbnail = program.program_info.thumbnail
+  }
 
   // Check if is enrolled
-  let enrollmentStatus = false
-  if (body.userId != undefined && body.programName != undefined && body.activityName != undefined) {
-    const response = await customFetch("/user/enrollment-status", body) as any
+  let enrollmentStatus = false;
+  if (
+    body.userId != undefined &&
+    body.programName != undefined &&
+    body.activityName != undefined
+  ) {
+    const response = (await customFetch(
+      "/user/enrollment-status",
+      body
+    )) as any;
     if (response?.exist) {
-      enrollmentStatus = true
+      enrollmentStatus = true;
     }
   } else {
-    console.log("Something was undefined when trying to get enrollment status!");
+    console.log(
+      "Something was undefined when trying to get enrollment status!"
+    );
   }
 
-  const response = await customFetch(`/programs?programId=${programName}`)
-  const program = response.program as ProgramModel
 
   return (
     <main className="flex flex-wrap sm:flex-nowrap xl:gap-6 px-5 sm:px-10 xl:px-40 py-16 overflow-hidden">
@@ -97,6 +206,7 @@ export default async function ProgramDetailPage({ params }: { params: { courseId
           </h1>
           <p className="sm:text-xl/8 text-md text-[#4E5566]">
           Evaluation, Diagnosis, and Treatment of Alzheimer’s Dementia (Major Neurocognitive Disorder Due to Alzheimer’s Disease) and Minor Neurocognitive Disorder
+            {shortDesc}
           </p>
           <div className="flex flex-wrap sx:flex-nowrap items-center justify-between">
             <div className="flex sm:gap-3 gap-x-10">
@@ -143,7 +253,15 @@ export default async function ProgramDetailPage({ params }: { params: { courseId
           </div>
         </div>
         <div className="border-gradient-to-t gradient-abyss-sea w-ful relative h-fit overflow-clip rounded-2xl">
-          <Image src={"https://firebasestorage.googleapis.com/v0/b/embodyxr-7d310.appspot.com/o/Frame%20125938.png?alt=media&token=1137243a-01b3-4f6f-b111-046b0269ea95"} width={1039} height={700} alt="course" className="object-cover" />
+          <Image
+            src={
+              thumbnail
+            }
+            width={1039}
+            height={700}
+            alt="course"
+            className="object-cover"
+          />
         </div>
         <Tabs defaultValue="overview" className="flex w-full flex-col gap-10">
           <TabsList className="flex justify-evenly gap-5 border-b-2 font-medium text-[#4E5566]">
@@ -173,110 +291,26 @@ export default async function ProgramDetailPage({ params }: { params: { courseId
             </TabsTrigger>
           </TabsList>
           <TabsContent value="overview" className="flex flex-col gap-10">
-            <div className="flex flex-col gap-4">
-              <h2 className="text-2xl">Overview</h2>
-              <p>
-                This continuing education program provides healthcare professionals with the tools and knowledge to diagnose and manage Major and Minor Neurocognitive Disorders, focusing on Alzheimer’s disease. Participants will gain practical insights into terminology, differential diagnoses, early detection, patient assessment, and personalized treatment planning, ensuring timely interventions and improved patient outcomes.
-              </p>
-              <ul className="list-disc ps-4">
-                <li><b>Target Audience:</b> Neurologists, Psychiatrists, Primary Care Clinicians, Registered Nurses (RNs), Family Physicians, Radiologists, and Residents.</li>
-                <li><b>Program Type:</b> Enduring CME activity (VR interactive) or (online interactive)</li>
-                <li><b>Release Date:</b> TBD</li>
-                <li><b>Expiration Date:</b> TBD</li>
-              </ul>
-            </div>
-            <div className="flex flex-col gap-4">
-              <h2 className="text-2xl">Program Description</h2>
-              <p>
-                This program provides a concise, interactive approach to diagnosing and managing Major and Minor Neurocognitive Disorders, with a focus on Alzheimer’s Dementia. Aligned with key learning objectives, it equips healthcare professionals with the knowledge and tools needed to overcome diagnostic challenges, implement early interventions, and develop patient-centered care plans.     Participants will gain practical strategies to enhance diagnostic accuracy, design personalized treatments, and communicate effectively with patients and caregivers. This course prepares clinicians to deliver timely, evidence-based care, ensuring better outcomes for individuals with neurocognitive disorders, including Alzheimer’s Dementia. </p>
-              <strong>Key areas of focus include:</strong>
-              <ul className="list-disc ps-4">
-                <li>Reviewing critical terminology relevant to Major and Minor Neurocognitive Disorders, fostering clarity in clinical discussions and documentation.</li>
-                <li>Applying validated screening tools like the Montreal Cognitive Assessment (MoCA) to detect neurocognitive decline at an early stage.</li>
-                <li>Mastering differential diagnosis techniques to distinguish between Alzheimer’s Dementia and other neurocognitive disorders, ensuring accurate diagnosis.</li>
-                <li>Developing comprehensive strategies for early identification, evaluation, and individualized treatment planning tailored to the patient’s cognitive condition.</li>
-                <li>Enhancing patient assessment skills to conduct thorough diagnostic evaluations that inform treatment decisions.</li>
-                <li>Facilitating effective communication with patients and caregivers to address diagnosis, treatment options, and available support services, promoting patient engagement and shared decision-making.</li>
-              </ul>
-            </div>
-            <div className="flex flex-col gap-4">
-              <h2 className="text-2xl">Faculty Affiliation and Disclosure</h2>
-              <strong>Presenters:</strong>
-              <ul className="list-disc ps-4">
-                <li>
-                  <b>Matthew Macaluso, DO</b> - Department of Psychiatry, UAB Medicine
-                  <br />
-                  <b>Relevant Relationships:</b> TBD
-                </li>
-                <li>
-                  <b>TBD</b>
-                  <br />
-                  <b>Relevant Relationships:</b> TBD
-                </li>
-              </ul>
-              <p>All conflicts of interest have been mitigated per ACCME guidelines.</p>
-            </div>
+            {page.map((pageSection) => {
+              return (
+                <div className="flex flex-col gap-4">
+                  <h2 className="text-2xl">{pageSection.title}</h2>
+                  {Object.values(pageSection.detail).map((part) => {
 
-            <div className="flex flex-col gap-4">
-              <h2 className="text-2xl">Learning Objectives</h2>
-              <p>
-                At the conclusion of this program, participants will gain knowledge and skills in the following areas:
-              </p>
-              <ol className="list-decimal ps-8">
-                <li><b>Review</b> important terminology associated with Major and Minor Neurocognitive Disorders.</li>
-                <li><b>Understand</b> the differential diagnosis for Major and Minor Neurocognitive Disorders, including Alzheimer’s Dementia.</li>
-                <li><b>Develop</b> strategies for early identification, assessment, and treatment planning for patients with Minor and Major Neurocognitive Disorders due to Alzheimer’s Dementia.</li>
-                <li><b>Master</b> patient assessment techniques and diagnostic evaluation processes.</li>
-                <li><b>Diagnose</b> patients with mild cognitive impairment or mild Alzheimer’s dementia.</li>
-                <li><b>Facilitate</b> prompt treatment initiation for patients with MCI or early-stage Alzheimer’s dementia.</li>
-              </ol>
-            </div>
-            <div className="flex flex-col gap-4">
-              <h2 className="text-2xl">Accreditation and Credit Information</h2>
-              <p>
-                <ul className="list-disc ps-4">
-                  <li>
-                    <b>Accreditation:</b>
-                    <br /> UAB Medical Center is accredited by the ACCME to provide continuing medical education for physicians.</li>
-                  <li><b>Credit Designation:</b>
-                    <br /> This activity is designated for 2.00 AMA PRA Category 2 Credit™. The ANCC and AAPA accept certificates of participation for AMA PRA Category 2 Credit™.</li>
-                </ul>
-              </p>
-            </div>
-            <div className="flex flex-col gap-4">
-              <h2 className="text-2xl">Support and Financial Disclosures</h2>
-              <p>
-                <ul>
-                  <li>
-                    <b>
-                      Support Statement:
-                    </b>
-                    <br />
-                    This activity is supported by no educational grant.</li>
-                  <li>
-                    <b>Unlabeled and Investigational Usage:</b>
-                    <br /> No endorsement.</li>
-                </ul>
-              </p>
-            </div>
-            <div className="flex flex-col gap-4">
-              <h2 className="text-2xl">Activity Instructions</h2>
-              <p>
-                <strong>To Obtain Credit:</strong>
-                <ol className="list-decimal ps-8">
-                  <li><b>Review</b> the course materials.</li>
-                  <li><b>Complete</b> the post-test with a passing score.</li>
-                  <li><b>Submit</b> the evaluation form to receive a participation certificate.</li>
-                  <li>
-                    <b>Credit Validity:</b>
-                    <br />
-                    <ul className="list-disc ps-4">
-                      <li> Activity available until: TBD</li>
-                    </ul>
-                  </li>
-                </ol>
-              </p>
-            </div>
+                    switch (typeof part) {
+                      case "string":
+                        return handleStringArray(part);
+                      case "object":
+                        return handleObject(part);
+                      default:
+                        console.log(part);
+                        break;
+                    }
+
+                  })}
+                </div>
+              );
+            })}
           </TabsContent>
           <TabsContent value="curriculum">
             <div className="flex flex-col gap-5">
@@ -619,7 +653,9 @@ export default async function ProgramDetailPage({ params }: { params: { courseId
                     className="border-gradient-to-t gradient-abyss-sea flex gap-6 rounded-2xl bg-white p-8"
                   >
                     <Image
-                      src={"https://firebasestorage.googleapis.com/v0/b/embodyxr-7d310.appspot.com/o/65ddf3cdf19abaf5688af2f8_shutterstock_1933145801%20(1).jpg?alt=media&token=c2dd5bb3-f7f4-4e96-bd44-8520148526c9"}
+                      src={
+                        "https://firebasestorage.googleapis.com/v0/b/embodyxr-7d310.appspot.com/o/65ddf3cdf19abaf5688af2f8_shutterstock_1933145801%20(1).jpg?alt=media&token=c2dd5bb3-f7f4-4e96-bd44-8520148526c9"
+                      }
                       alt="instructor"
                       width={136}
                       height={136}
@@ -713,7 +749,7 @@ export default async function ProgramDetailPage({ params }: { params: { courseId
                             className={cn(
                               "size-5",
                               index > 4 &&
-                              "fill-none stroke-[#FD8E1F] stroke-[1.2px]"
+                                "fill-none stroke-[#FD8E1F] stroke-[1.2px]"
                             )}
                           />
                         ))}
@@ -737,7 +773,7 @@ export default async function ProgramDetailPage({ params }: { params: { courseId
                             className={cn(
                               "size-5",
                               index > 3 &&
-                              "fill-none stroke-[#FD8E1F] stroke-[1.2px]"
+                                "fill-none stroke-[#FD8E1F] stroke-[1.2px]"
                             )}
                           />
                         ))}
@@ -761,7 +797,7 @@ export default async function ProgramDetailPage({ params }: { params: { courseId
                             className={cn(
                               "size-5",
                               index > 2 &&
-                              "fill-none stroke-[#FD8E1F] stroke-[1.2px]"
+                                "fill-none stroke-[#FD8E1F] stroke-[1.2px]"
                             )}
                           />
                         ))}
@@ -785,7 +821,7 @@ export default async function ProgramDetailPage({ params }: { params: { courseId
                             className={cn(
                               "size-5",
                               index > 1 &&
-                              "fill-none stroke-[#FD8E1F] stroke-[1.2px]"
+                                "fill-none stroke-[#FD8E1F] stroke-[1.2px]"
                             )}
                           />
                         ))}
@@ -809,7 +845,7 @@ export default async function ProgramDetailPage({ params }: { params: { courseId
                             className={cn(
                               "size-5",
                               index > 0 &&
-                              "fill-none stroke-[#FD8E1F] stroke-[1.2px]"
+                                "fill-none stroke-[#FD8E1F] stroke-[1.2px]"
                             )}
                           />
                         ))}
@@ -872,13 +908,12 @@ export default async function ProgramDetailPage({ params }: { params: { courseId
           </TabsContent>
         </Tabs>
       </section>
-
       <aside className="rounded-2xl h-max border border-[#3B86A4] bg-white xl:w-4/12 w-full divide divide-y-2 divide-[#9ACBEC]">
-
         {/* Course Price and Offers */}
-        <div className="p-6 space-y-4">
+        <div className="space-y-4 p-6">
           <div className="flex items-center justify-between text-2xl">
-            <div>{program.program_info.price} Tokens
+            <div>
+              {program.program_info.price} Tokens
               {/* <del className="text-[#6E7485]">$26.00</del> */}
             </div>
             {/* <div className="text-[#21527C] text-sm bg-[#9ACBEC4D] bg-opacity-30 px-3 py-2">56% OFF</div> */}
@@ -890,71 +925,87 @@ export default async function ProgramDetailPage({ params }: { params: { courseId
         </div>
 
         {/* Course Details */}
-        <div className="p-6 space-y-4">
+        <div className="space-y-4 p-6">
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-2 text-sm">
               <ClockIcon />
               <span>Course Duration</span>
             </div>
-            <span className="text-[#6E7485] text-sm">15 Minutes</span>
+            <span className="text-sm text-[#6E7485]">15 Minutes</span>
           </div>
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-2 text-sm">
               <BaseLineMergeIcon />
               <span>Course Type</span>
             </div>
-            <span className="text-[#6E7485] text-sm">{activityName != "" ? "Activity" : "Program"}</span>
+            <span className="text-sm text-[#6E7485]">
+              {activityName != "" ? "Activity" : "Program"}
+            </span>
           </div>
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-2 text-sm">
               <CategoryLightIcon />
               <span>Course Category</span>
             </div>
-            <span className="text-[#6E7485] text-sm">Neurology</span>
+            <span className="text-sm text-[#6E7485]">Neurology</span>
           </div>
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-2 text-sm">
               <BarChartIcon />
               <span>Course Level</span>
             </div>
-            <span className="text-[#6E7485] text-sm">{program.program_info.courseDifficulty}</span>
+            <span className="text-sm text-[#6E7485]">
+              {program.program_info.courseDifficulty}
+            </span>
           </div>
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-2 text-sm">
               <UsersIcon />
               <span>Learners Enrolled</span>
             </div>
-            <span className="text-[#6E7485] text-sm">{Math.floor(Math.random() * 10000)}</span>
+            <span className="text-sm text-[#6E7485]">
+              {Math.floor(Math.random() * 10000)}
+            </span>
           </div>
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-2 text-sm">
               <LanguageIcon />
               <span>Language</span>
             </div>
-            <span className="text-[#6E7485] text-sm">Multilingual</span>
+            <span className="text-sm text-[#6E7485]">Multilingual</span>
           </div>
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-2 text-sm">
               <LanguageIcon />
               <span>Platform</span>
             </div>
-            <span className="text-[#6E7485] text-sm">3D Interactive (VR,PC)</span>
+            <span className="text-sm text-[#6E7485]">
+              3D Interactive (VR,PC)
+            </span>
           </div>
         </div>
 
         {/* Enroll Section */}
 
-
         {/* Check if the user is enrolled in the course */}
         {!enrollmentStatus ? (
-          <div className="p-6 space-y-4 flex flex-col items-center">
+          <div className="flex flex-col items-center space-y-4 p-6">
             <DropdownMenu>
-              <DropdownMenuTrigger className="flex gap-4 rounded-lg bg-sea px-4 py-2.5 cursor-pointer text-white drop-shadow-md">
-                <svg width="20" height="21" viewBox="0 0 20 21" fill="white" xmlns="http://www.w3.org/2000/svg">
-                  <path d="M9.99 0.5C4.47 0.5 0 4.98 0 10.5C0 16.02 4.47 20.5 9.99 20.5C15.52 20.5 20 16.02 20 10.5C20 4.98 15.52 0.5 9.99 0.5ZM16.92 6.5H13.97C13.657 5.26146 13.1936 4.0659 12.59 2.94C14.4141 3.568 15.9512 4.83172 16.92 6.5ZM10 2.54C10.83 3.74 11.48 5.07 11.91 6.5H8.09C8.52 5.07 9.17 3.74 10 2.54ZM2.26 12.5C2.1 11.86 2 11.19 2 10.5C2 9.81 2.1 9.14 2.26 8.5H5.64C5.56 9.16 5.5 9.82 5.5 10.5C5.5 11.18 5.56 11.84 5.64 12.5H2.26ZM3.08 14.5H6.03C6.35 15.75 6.81 16.95 7.41 18.06C5.58397 17.4354 4.04583 16.1708 3.08 14.5ZM6.03 6.5H3.08C4.04583 4.82918 5.58397 3.56457 7.41 2.94C6.80643 4.0659 6.34298 5.26146 6.03 6.5ZM10 18.46C9.17 17.26 8.52 15.93 8.09 14.5H11.91C11.48 15.93 10.83 17.26 10 18.46ZM12.34 12.5H7.66C7.57 11.84 7.5 11.18 7.5 10.5C7.5 9.82 7.57 9.15 7.66 8.5H12.34C12.43 9.15 12.5 9.82 12.5 10.5C12.5 11.18 12.43 11.84 12.34 12.5ZM12.59 18.06C13.19 16.95 13.65 15.75 13.97 14.5H16.92C15.9512 16.1683 14.4141 17.432 12.59 18.06ZM14.36 12.5C14.44 11.84 14.5 11.18 14.5 10.5C14.5 9.82 14.44 9.16 14.36 8.5H17.74C17.9 9.14 18 9.81 18 10.5C18 11.19 17.9 11.86 17.74 12.5H14.36Z" fill="white" />
+              <DropdownMenuTrigger className="flex cursor-pointer gap-4 rounded-lg bg-sea px-4 py-2.5 text-white drop-shadow-md">
+                <svg
+                  width="20"
+                  height="21"
+                  viewBox="0 0 20 21"
+                  fill="white"
+                  xmlns="http://www.w3.org/2000/svg"
+                >
+                  <path
+                    d="M9.99 0.5C4.47 0.5 0 4.98 0 10.5C0 16.02 4.47 20.5 9.99 20.5C15.52 20.5 20 16.02 20 10.5C20 4.98 15.52 0.5 9.99 0.5ZM16.92 6.5H13.97C13.657 5.26146 13.1936 4.0659 12.59 2.94C14.4141 3.568 15.9512 4.83172 16.92 6.5ZM10 2.54C10.83 3.74 11.48 5.07 11.91 6.5H8.09C8.52 5.07 9.17 3.74 10 2.54ZM2.26 12.5C2.1 11.86 2 11.19 2 10.5C2 9.81 2.1 9.14 2.26 8.5H5.64C5.56 9.16 5.5 9.82 5.5 10.5C5.5 11.18 5.56 11.84 5.64 12.5H2.26ZM3.08 14.5H6.03C6.35 15.75 6.81 16.95 7.41 18.06C5.58397 17.4354 4.04583 16.1708 3.08 14.5ZM6.03 6.5H3.08C4.04583 4.82918 5.58397 3.56457 7.41 2.94C6.80643 4.0659 6.34298 5.26146 6.03 6.5ZM10 18.46C9.17 17.26 8.52 15.93 8.09 14.5H11.91C11.48 15.93 10.83 17.26 10 18.46ZM12.34 12.5H7.66C7.57 11.84 7.5 11.18 7.5 10.5C7.5 9.82 7.57 9.15 7.66 8.5H12.34C12.43 9.15 12.5 9.82 12.5 10.5C12.5 11.18 12.43 11.84 12.34 12.5ZM12.59 18.06C13.19 16.95 13.65 15.75 13.97 14.5H16.92C15.9512 16.1683 14.4141 17.432 12.59 18.06ZM14.36 12.5C14.44 11.84 14.5 11.18 14.5 10.5C14.5 9.82 14.44 9.16 14.36 8.5H17.74C17.9 9.14 18 9.81 18 10.5C18 11.19 17.9 11.86 17.74 12.5H14.36Z"
+                    fill="white"
+                  />
                 </svg>
                 <span>Select Language</span>
-                <ChevronIcon className="h-6 w-6 transition-transform group-data-[state=open]:rotate-180 stroke-white" />
+                <ChevronIcon className="h-6 w-6 stroke-white transition-transform group-data-[state=open]:rotate-180" />
               </DropdownMenuTrigger>
 
               <DropdownMenuContent className="font-midnight mt-2 w-36 rounded-lg border bg-white shadow-md">
@@ -974,19 +1025,22 @@ export default async function ProgramDetailPage({ params }: { params: { courseId
               </DropdownMenuContent>
             </DropdownMenu>
 
-            <form action={async () => {
-              "use server"
-              try {
-                await HandleEnroll(body, programAndActivityName)
-              } catch (error) {
-                console.log(error);
-              }
-            }} className="w-full">
-              <Button className="drop-shadow-mild bg-abyss py-3 w-full h-14 text-lg font-semibold rounded-2xl">
+            <form
+              action={async () => {
+                "use server";
+                try {
+                  await HandleEnroll(body, programAndActivityName);
+                } catch (error) {
+                  console.log(error);
+                }
+              }}
+              className="w-full"
+            >
+              <Button className="h-14 w-full rounded-2xl bg-abyss py-3 text-lg font-semibold drop-shadow-mild">
                 Sign up Now!
               </Button>
             </form>
-            <p className="rounded-full border border-stone-300 text-stone-800 font-semibold px-11 py-4">
+            <p className="rounded-full border border-stone-300 px-11 py-4 font-semibold text-stone-800">
               Gift Course
             </p>
             <p className="text-stone-700">
@@ -994,51 +1048,59 @@ export default async function ProgramDetailPage({ params }: { params: { courseId
               Sign In and You will be directed to payment section!
             </p>
           </div>
-        ) :
-          <div className="p-6 space-y-4 flex flex-col items-center">
+        ) : (
+          <div className="flex flex-col items-center space-y-4 p-6">
             <p>You are already enrolled!</p>
           </div>
-        }
+        )}
 
         {/* Course Includes */}
         <div className="space-y-3 p-6">
-          <h3 className="text-stone-900 mb-3 font-medium">This course includes:</h3>
+          <h3 className="mb-3 font-medium text-stone-900">
+            This course includes:
+          </h3>
 
-          <div className="text-[#3B86A4] flex space-x-2 items-center text-sm">
+          <div className="flex items-center space-x-2 text-sm text-[#3B86A4]">
             <NotepadIcon />
-            <span className="text-stone-700 font-normal">Multilingual course</span>
+            <span className="font-normal text-stone-700">
+              Multilingual course
+            </span>
           </div>
-          <div className="text-[#3B86A4] flex space-x-2 items-center text-sm">
+          <div className="flex items-center space-x-2 text-sm text-[#3B86A4]">
             <ClockIcon />
-            <span className="text-stone-700 font-normal">Lifetime access</span>
+            <span className="font-normal text-stone-700">Lifetime access</span>
           </div>
-          <div className="text-[#3B86A4] flex space-x-2 items-center text-sm">
+          <div className="flex items-center space-x-2 text-sm text-[#3B86A4]">
             <StackIcon />
-            <span className="text-stone-700 font-normal">100% online course</span>
+            <span className="font-normal text-stone-700">
+              100% online course
+            </span>
           </div>
         </div>
 
         {/* Share Course */}
         <div className="space-y-4 p-6">
-          <h3 className="text-stone-900 mb-3 font-medium">Share this course:</h3>
+          <h3 className="mb-3 font-medium text-stone-900">
+            Share this course:
+          </h3>
           {/* Course Share Buttons and ways */}
           <div className="flex space-x-2 flex-wrap sm:flex-nowrap gap-3 sm:gap-0">
             <Button className="bg-[#f5f7fa] rounded-2xl font-medium px-5 py-3.5 text-stone-700">
               <CopyIcon />
               <span>Copy link</span>
             </Button>
-            <Button className="bg-[#f5f7fa] rounded-2xl font-medium px-5 py-3.5 text-stone-700">
+            <Button className="rounded-2xl bg-[#f5f7fa] px-5 py-3.5 font-medium text-stone-700">
               <LinkedInIcon />
             </Button>
-            <Button className="bg-[#f5f7fa] rounded-2xl font-medium px-5 py-3.5 text-stone-700">
+            <Button className="rounded-2xl bg-[#f5f7fa] px-5 py-3.5 font-medium text-stone-700">
               <EnvelopeIcon />
             </Button>
-            <Button className="bg-[#f5f7fa] rounded-2xl font-medium px-5 py-3.5 text-stone-700">
+            <Button className="rounded-2xl bg-[#f5f7fa] px-5 py-3.5 font-medium text-stone-700">
               <WhatsappIcon />
             </Button>
           </div>
         </div>
       </aside>
-    </main >
+    </main>
   );
 }
