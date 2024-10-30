@@ -22,11 +22,15 @@ export default async function SignIn() {
   async function handleSign(formData: FormData) {
     "use server" // Reset status on each attempt
 
-    result = await signIn("credentials", {
+    signIn("credentials", {
       redirect: false,  // Disable redirect for handling response manually
       email: formData.get("email"),
       password: formData.get("password"),
-    });
+    }).then((res) => {
+      
+    }).catch((err) => {
+      const errorText = (err.cause.err.toString()).split(":")[2].trim()
+    })
   }
   
 
