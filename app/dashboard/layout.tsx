@@ -37,11 +37,11 @@ export default function DashboardLayout({
 
   return (
     <div className="min-h-dvh xl:flex xl:grid-cols-4">
-      <aside className="hidden grid-rows-[auto_fr] gap-12 bg-abyss px-6 py-12 xl:grid">
-        <Link href={"/"}>
+      <aside className="hidden gap-12 bg-abyss px-6 py-12 xl:inline-block relative">
+        <Link href={"/"} className="row-span-1">
           <Logo className="w-50 fill-fog" />
         </Link>
-        <div className="flex flex-col justify-between">
+        <div className="flex flex-col justify-between mt-16">
           <div className="flex flex-col gap-4">
             {[
               { Icon: House, text: "Home", path: "/" },
@@ -68,7 +68,7 @@ export default function DashboardLayout({
               <Link key={index} href={path}>
                 <button
                   data-active={pathname === path}
-                  className="inline-flex h-11 w-full items-center justify-start gap-3 rounded px-4 py-3 data-[active=true]:border-s-4 data-[active=true]:border-coral data-[active=true]:bg-sky"
+                  className="inline-flex h-11 w-full items-center justify-start gap-3 rounded px-2 py-3 data-[active=true]:border-s-4 data-[active=true]:border-coral data-[active=true]:bg-sky"
                 >
                   <Icon
                     size={20}
@@ -82,14 +82,14 @@ export default function DashboardLayout({
               </Link>
             ))}
           </div>
+        </div>
           <button
-            className="inline-flex h-11 items-center justify-start gap-3 rounded px-4 py-3"
+            className="inline-flex absolute bottom-5 h-11 items-center justify-start gap-3 rounded px-4 py-3 mt-20"
             onClick={handleLogout}
           >
             <LogoutCurve size={20} color="#fff" className="order-first" />
             <span className="order-last font-medium text-white">Logout</span>
           </button>
-        </div>
       </aside>
       {/* Drawer */}
       <div className="xl:hidden">

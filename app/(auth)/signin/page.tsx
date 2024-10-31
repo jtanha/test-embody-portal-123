@@ -1,52 +1,63 @@
+"use server";
 
-import Image from "next/image";
+import { auth, signIn } from "@/auth";
+import LoadingButton from "@/components/auth/SignInForm";
 import OAuth from "@/components/auth/OAuth";
 import Checkbox from "@/components/form/Checkbox";
 import Field from "@/components/form/Field";
 import HDivider from "@/components/HDivider";
 import ArrowIcon from "@/components/icons/ArrowIcon";
+import { Status } from "@/lib/Status";
 import neon_xray from "@/public/assets/auth/neon-xray.jpg";
-import { auth, signIn } from "@/auth";
+import Image from "next/image";
 import { redirect } from "next/navigation";
 
-export default async function SignIn() {
+interface SignInPageProps {
+  status?: Status;
+  loading?: boolean;
+}
 
-  // const authContext = useContext(AuthContext);
-  // const route = useRouter()
+export default async function SignIn({ status, loading }: SignInPageProps) {
+  status = Status.Default;
+  loading = false;
 
-  const session = await auth()
-  // console.log(session?.user.id);
+  const session = await auth();
 
-  let result;
-
-  async function handleSign(formData: FormData) {
-    "use server" // Reset status on each attempt
+  async function handleSign(formData: FormData, status: SignInPageProps, loading: SignInPageProps) {
+    "use server"; // Reset status on each attempt
+    loading = true;
 
     try {
-
-      const res = await signIn("credentials", {
-        redirect: false,  // Disable redirect for handling response manually
+      await signIn("credentials", {
+        redirect: false, // Disable redirect for handling response manually
         email: formData.get("email"),
         password: formData.get("password"),
-      })
-        
+      });
+
+      status = Status.Ok;
     } catch (err) {
-      const errorText = (err.cause.err.toString()).split(":")[2].trim()
-      console.log(errorText);
+      // Get Error
+      const errorText = err.cause?.err?.toString().split(":")[2].trim();
+      let errorMessage = errorText.slice(7, -2);
+      // Check Error Type
+      if (errorMessage == "auth/invalid-credential") {
+        status = Status.WrongPass;
+        redirect("/signin/error?status=wrongpass");
+      } else if (errorMessage == "auth/email-already-exists") {
+        status = Status.ExistEmail;
+      }
     }
   }
 
-
   if (session != null) {
-    if (session.user?.role == 'admin') {
-      redirect("/admin")
-    } else if (session.user?.role == 'user') {
-      redirect("/dashboard")
+    if (session.user?.role == "admin") {
+      redirect("/admin");
+    } else if (session.user?.role == "user") {
+      redirect("/dashboard");
     }
   }
 
   return (
-
     <div className="flex">
       <aside className="relative hidden h-full w-7/12 overflow-clip rounded-ee-2xl lg:block">
         <Image
@@ -66,9 +77,7 @@ export default async function SignIn() {
             Sign in to your account
           </h2>
 
-          <form action={handleSign}
-
-            className="flex flex-col gap-6">
+          <form action={handleSign} className="flex flex-col gap-6">
             {session?.user?.role}
             <div className="flex flex-col gap-4">
               {/* Email */}
@@ -95,16 +104,20 @@ export default async function SignIn() {
               <Checkbox id="termsOfService" name="termsOfService">
                 Remember me
               </Checkbox>
+              {/* <LoadingButton /> */}
               <button
                 type="submit"
                 className="flex h-12 items-center justify-center gap-3 self-end whitespace-nowrap rounded-2xl bg-coral px-6 font-semibold text-white drop-shadow-mild"
               >
+                {loading && (
+                  <div className="loader mr-2 h-4 w-4 animate-spin rounded-full border-t-2 border-white"></div>
+                )}
                 <span className="hidden sm:block">Sign In</span>
                 <ArrowIcon className="h-6 w-6" />
               </button>
             </div>
           </form>
-
+          
 
           <div className="flex flex-col gap-6">
             <HDivider>Sign in with</HDivider>
