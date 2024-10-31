@@ -68,7 +68,7 @@ export default function DashboardLayout({
               <Link key={index} href={path}>
                 <button
                   data-active={pathname === path}
-                  className="inline-flex h-11 w-full items-center justify-start gap-3 rounded px-4 py-3 data-[active=true]:border-s-4 data-[active=true]:border-coral data-[active=true]:bg-sky"
+                  className="inline-flex h-11 w-full items-center justify-start gap-3 rounded px-2 py-3 data-[active=true]:border-s-4 data-[active=true]:border-coral data-[active=true]:bg-sky"
                 >
                   <Icon
                     size={20}

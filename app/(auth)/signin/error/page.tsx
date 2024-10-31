@@ -36,7 +36,7 @@ export default function page() {
       {/* نمایش پیام هشدار به صورت سرور-رندر */}
 
       <div style={dialogStyle}>
-        <div style={dialogContentStyle}>
+        <div style={dialogContentStyle} className="w-1/3">
           <h1 className="mb-2 text-3xl">{errorType[status]}</h1>
           <hr />
           <p className="mt-2">please try again ...</p>

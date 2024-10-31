@@ -1,6 +1,7 @@
 "use server";
 
 import { auth, signIn } from "@/auth";
+import LoadingButton from "@/components/auth/SignInForm";
 import OAuth from "@/components/auth/OAuth";
 import Checkbox from "@/components/form/Checkbox";
 import Field from "@/components/form/Field";
@@ -13,18 +14,18 @@ import { redirect } from "next/navigation";
 
 interface SignInPageProps {
   status?: Status;
+  loading?: boolean;
 }
 
-export default async function SignIn({ status }: SignInPageProps) {
+export default async function SignIn({ status, loading }: SignInPageProps) {
   status = Status.Default;
+  loading = false;
 
   const session = await auth();
 
-  async function handleSign(
-    formData: FormData,
-    status: SignInPageProps
-  ) {
+  async function handleSign(formData: FormData, status: SignInPageProps, loading: SignInPageProps) {
     "use server"; // Reset status on each attempt
+    loading = true;
 
     try {
       await signIn("credentials", {
@@ -41,7 +42,7 @@ export default async function SignIn({ status }: SignInPageProps) {
       // Check Error Type
       if (errorMessage == "auth/invalid-credential") {
         status = Status.WrongPass;
-        redirect("/signin/error?status=wrongpass")
+        redirect("/signin/error?status=wrongpass");
       } else if (errorMessage == "auth/email-already-exists") {
         status = Status.ExistEmail;
       }
@@ -58,7 +59,6 @@ export default async function SignIn({ status }: SignInPageProps) {
 
   return (
     <div className="flex">
-
       <aside className="relative hidden h-full w-7/12 overflow-clip rounded-ee-2xl lg:block">
         <Image
           alt="Neon skeleton x-ray"
@@ -104,15 +104,20 @@ export default async function SignIn({ status }: SignInPageProps) {
               <Checkbox id="termsOfService" name="termsOfService">
                 Remember me
               </Checkbox>
+              {/* <LoadingButton /> */}
               <button
                 type="submit"
                 className="flex h-12 items-center justify-center gap-3 self-end whitespace-nowrap rounded-2xl bg-coral px-6 font-semibold text-white drop-shadow-mild"
               >
+                {loading && (
+                  <div className="loader mr-2 h-4 w-4 animate-spin rounded-full border-t-2 border-white"></div>
+                )}
                 <span className="hidden sm:block">Sign In</span>
                 <ArrowIcon className="h-6 w-6" />
               </button>
             </div>
           </form>
+          
 
           <div className="flex flex-col gap-6">
             <HDivider>Sign in with</HDivider>
