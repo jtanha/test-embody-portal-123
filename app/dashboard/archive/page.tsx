@@ -86,7 +86,7 @@ export default function DashboardPage() {
                   : `/dashboard/results/course/program~~${k.program}`
               }
             >
-              <CourseCard.Cover cover={neon_xray} alt="xray" />
+              <CourseCard.Cover cover={k.activity != undefined ? k.activityInfo.thumbnail : k.programInfo.thumbnail} alt="xray" />
               <div className="inline-flex gap-2.5">
                 <CourseCard.Tag>
                   {k.activity != undefined ? "ACTIVITY" : "PROGRAM"}

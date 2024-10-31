@@ -69,6 +69,8 @@ export default function DashboardPage() {
 
       if (coursesData != null) {
         setCourses(coursesData.enrollments.slice(0, 4));
+        console.log(coursesData.enrollments);
+        
         setCoursesCount(coursesData.enrollments.length);
       }
     };
@@ -147,7 +149,7 @@ export default function DashboardPage() {
                       : `/dashboard/results/course/program~~${k.program}`
                   }
                 >
-                  <CourseCard.Cover cover={neon_xray} alt="xray" />
+                  <CourseCard.Cover cover={k.activity != undefined ? k.activityInfo.thumbnail : k.programInfo.thumbnail} alt="xray" />
                   <div className="inline-flex gap-2.5">
                     <CourseCard.Tag>
                       {k.activity != undefined ? "ACTIVITY" : "PROGRAM"}

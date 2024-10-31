@@ -212,7 +212,7 @@ export default function ResultsPage() {
           <ul className="flex gap-4 overflow-x-scroll px-1 py-3">
             {courses?.map((k, index) => (
               <CourseCard as="li" key={index} className="w-72 shadow-md" link={k.activity != undefined ? `/dashboard/results/course/activity~~${k.activity}` : `/dashboard/results/course/program~~${k.program}`}>
-                <CourseCard.Cover cover={neon_xray} alt="xray" />
+                <CourseCard.Cover cover={k.activity != undefined ? k.activityInfo.thumbnail : k.programInfo.thumbnail} alt="xray" />
                 <div className="inline-flex gap-2.5">
                   <CourseCard.Tag>{k.activity != undefined ? "ACTIVITY" : "PROGRAM"}</CourseCard.Tag>
                 </div>

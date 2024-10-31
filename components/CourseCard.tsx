@@ -43,6 +43,8 @@ CourseCard.Cover = function Cover({
   cover: StaticImport | string;
   alt?: string;
 }) {
+  console.log(cover);
+  
   return (
     <div className="relative h-full max-h-52 min-h-28 w-full overflow-clip rounded-xl">
       <Image fill src={cover} alt={alt} className="object-cover" />

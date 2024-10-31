@@ -1,4 +1,5 @@
 import { Timestamp } from "firebase/firestore"
+import { ActivityInfoModel } from "./ActivityInfoModel";
 
 export interface ProgramModel {
     activities: string[],
@@ -15,18 +16,6 @@ export interface ProgramInfoModel {
     requirements: string
     thumbnail: string
 }
-
-export interface ActivityInfoModel {
-    activityName: string,
-    courseRequirements: string,
-    description: string,
-    difficultyLevel: string,
-    instructorName: string,
-    price: string
-    programName: string
-    targetAudience: string
-}
-
 
 export interface Enrollments {
     program: string;
