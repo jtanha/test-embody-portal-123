@@ -1,53 +1,64 @@
+"use server";
 
-import Image from "next/image";
+import { auth, signIn } from "@/auth";
 import OAuth from "@/components/auth/OAuth";
 import Checkbox from "@/components/form/Checkbox";
 import Field from "@/components/form/Field";
 import HDivider from "@/components/HDivider";
 import ArrowIcon from "@/components/icons/ArrowIcon";
+import { Status } from "@/lib/Status";
 import neon_xray from "@/public/assets/auth/neon-xray.jpg";
-import { auth, signIn } from "@/auth";
+import Image from "next/image";
 import { redirect } from "next/navigation";
 
-export default async function SignIn() {
+interface SignInPageProps {
+  status?: Status;
+}
 
-  // const authContext = useContext(AuthContext);
-  // const route = useRouter()
+export default async function SignIn({ status }: SignInPageProps) {
+  status = Status.Default;
 
-  const session = await auth()
-  // console.log(session?.user.id);
+  const session = await auth();
 
-  let result;
-
-  async function handleSign(formData: FormData) {
-    "use server" // Reset status on each attempt
+  async function handleSign(
+    formData: FormData,
+    status: SignInPageProps
+  ) {
+    "use server"; // Reset status on each attempt
 
     try {
-
-      const res = await signIn("credentials", {
-        redirect: false,  // Disable redirect for handling response manually
+      await signIn("credentials", {
+        redirect: false, // Disable redirect for handling response manually
         email: formData.get("email"),
         password: formData.get("password"),
-      })
-        
+      });
+
+      status = Status.Ok;
     } catch (err) {
-      const errorText = (err.cause.err.toString()).split(":")[2].trim()
-      console.log(errorText);
+      // Get Error
+      const errorText = err.cause?.err?.toString().split(":")[2].trim();
+      let errorMessage = errorText.slice(7, -2);
+      // Check Error Type
+      if (errorMessage == "auth/invalid-credential") {
+        status = Status.WrongPass;
+        redirect("/signin/error?status=wrongpass")
+      } else if (errorMessage == "auth/email-already-exists") {
+        status = Status.ExistEmail;
+      }
     }
   }
 
-
   if (session != null) {
-    if (session.user?.role == 'admin') {
-      redirect("/admin")
-    } else if (session.user?.role == 'user') {
-      redirect("/dashboard")
+    if (session.user?.role == "admin") {
+      redirect("/admin");
+    } else if (session.user?.role == "user") {
+      redirect("/dashboard");
     }
   }
 
   return (
-
     <div className="flex">
+
       <aside className="relative hidden h-full w-7/12 overflow-clip rounded-ee-2xl lg:block">
         <Image
           alt="Neon skeleton x-ray"
@@ -66,9 +77,7 @@ export default async function SignIn() {
             Sign in to your account
           </h2>
 
-          <form action={handleSign}
-
-            className="flex flex-col gap-6">
+          <form action={handleSign} className="flex flex-col gap-6">
             {session?.user?.role}
             <div className="flex flex-col gap-4">
               {/* Email */}
@@ -104,7 +113,6 @@ export default async function SignIn() {
               </button>
             </div>
           </form>
-
 
           <div className="flex flex-col gap-6">
             <HDivider>Sign in with</HDivider>
