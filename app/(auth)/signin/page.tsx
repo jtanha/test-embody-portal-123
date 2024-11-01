@@ -1,53 +1,43 @@
 "use server";
 
 import { auth, signIn } from "@/auth";
-import LoadingButton from "@/components/auth/SignInForm";
 import OAuth from "@/components/auth/OAuth";
 import Checkbox from "@/components/form/Checkbox";
 import Field from "@/components/form/Field";
 import HDivider from "@/components/HDivider";
 import ArrowIcon from "@/components/icons/ArrowIcon";
-import { Status } from "@/lib/Status";
 import neon_xray from "@/public/assets/auth/neon-xray.jpg";
 import Image from "next/image";
 import { redirect } from "next/navigation";
 
-interface SignInPageProps {
-  status?: Status;
-  loading?: boolean;
-}
+async function handleSign(formData: FormData) {
+  "use server"; // Reset status on each attempt
 
-export default async function SignIn({ status, loading }: SignInPageProps) {
-  status = Status.Default;
-  loading = false;
+  try {
+    await signIn("credentials", {
+      redirect: false, // Disable redirect for handling response manually
+      email: formData.get("email"),
+      password: formData.get("password"),
+    });
 
-  const session = await auth();
-
-  async function handleSign(formData: FormData, status: SignInPageProps, loading: SignInPageProps) {
-    "use server"; // Reset status on each attempt
-    loading = true;
-
-    try {
-      await signIn("credentials", {
-        redirect: false, // Disable redirect for handling response manually
-        email: formData.get("email"),
-        password: formData.get("password"),
-      });
-
-      status = Status.Ok;
-    } catch (err) {
-      // Get Error
-      const errorText = err.cause?.err?.toString().split(":")[2].trim();
-      let errorMessage = errorText.slice(7, -2);
-      // Check Error Type
-      if (errorMessage == "auth/invalid-credential") {
-        status = Status.WrongPass;
-        redirect("/signin/error?status=wrongpass");
-      } else if (errorMessage == "auth/email-already-exists") {
-        status = Status.ExistEmail;
-      }
+  } catch (err) {
+    // Get Error
+    const errorText = err.cause?.err?.toString().split(":")[2].trim();
+    let errorMessage = errorText.slice(7, -2);
+    // Check Error Type
+    if (errorMessage == "auth/invalid-credential") {
+      redirect("/signin/error?status=wrongpass");
+    } else if (errorMessage == "auth/email-already-exists") {
+      redirect("/signin/error?status=emailexists");
     }
   }
+}
+
+export default async function SignIn() {
+
+  let loading = false;
+
+  const session = await auth();
 
   if (session != null) {
     if (session.user?.role == "admin") {
