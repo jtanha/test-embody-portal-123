@@ -63,9 +63,9 @@ export const { handlers, signIn, signOut, auth } = NextAuth({
                         user = {
                             email: userData.email,
                             name: userData.name.first + " " + userData.name.last,
-                            id: userData.cmeId!,
+                            id: userData.uid,
                             role: userData.role,
-                            uid: userCred.user.uid,
+                            uid: userData.cmeId!,
                             image: userData.profile
                         }
 

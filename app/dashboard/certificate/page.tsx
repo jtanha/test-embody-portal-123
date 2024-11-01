@@ -71,7 +71,7 @@ export default function DashboardPage() {
 
   useEffect(() => {
     if (session != null) {
-      setUserId(session.data?.user.id as string)
+      setUserId(session.data?.user.uid as string)
     }
   }, [session]);
 

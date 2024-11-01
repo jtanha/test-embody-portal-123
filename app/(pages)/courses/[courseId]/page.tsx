@@ -149,7 +149,7 @@ export default async function ProgramDetailPage({
   const session = await auth();
 
   if (session != null) {
-    body.userId = session.user.id;
+    body.userId = session.user.uid;
   }
 
   const response = await customFetch(`/programs?programId=${programName}`);
