@@ -7,10 +7,11 @@ import Link from "next/link";
 import { useEffect, useState } from "react";
 import { customFetch } from "@/components/providers/customFetch";
 import { useSession } from "next-auth/react";
-import { ActivityInfoModel, ProgramInfoModel } from "@/components/models/ProgramModel";
+import { ProgramInfoModel } from "@/components/models/ProgramModel";
 import { ChartConfig, ChartContainer, ChartTooltip, ChartTooltipContent } from "@/components/Chart";
 import { Label, PolarRadiusAxis, RadialBar, RadialBarChart } from "recharts";
 import { ActivityResultModel } from "@/components/models/ActivityResultModel";
+import { ActivityInfoModel } from "@/components/models/ActivityInfoModel";
 
 
 interface ChartInterface {

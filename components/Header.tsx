@@ -156,7 +156,7 @@ export default function Header({ className }: HeaderProps) {
           {Object.entries(nav_links)
             .filter((i) => isLoggedIn || i[0] !== "live")
             .map(([key, { name, link }]) => (
-                <Link href={link}>
+                <Link key={key} href={link}>
                   {name}
                 </Link>
             ))}

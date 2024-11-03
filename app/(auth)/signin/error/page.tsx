@@ -1,6 +1,7 @@
 "use client";
 
 import { useSearchParams } from "next/navigation";
+import { Suspense } from "react";
 
 // استایل‌های ساده برای دیالوگ
 const dialogStyle = {
@@ -27,9 +28,7 @@ const errorType = {
   wrongpass: "Wrong Password!",
 };
 
-export default function page() {
-  const searchParams = useSearchParams();
-  const status = searchParams.get("status");
+export default function ErrorPage() {
 
   return (
     <div>
@@ -37,7 +36,9 @@ export default function page() {
 
       <div style={dialogStyle}>
         <div style={dialogContentStyle} className="w-1/3">
-          <h1 className="mb-2 text-3xl">{errorType[status]}</h1>
+          <Suspense>
+            <StatusComponent />
+          </Suspense>
           <hr />
           <p className="mt-2">please try again ...</p>
           <a href="/signin">
@@ -49,4 +50,11 @@ export default function page() {
       </div>
     </div>
   );
+}
+
+function StatusComponent() {
+  const searchParams = useSearchParams();
+  const status = searchParams.get("status");
+
+  return (<h1 className="mb-2 text-3xl">{errorType[status]}</h1>)
 }
