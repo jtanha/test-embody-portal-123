@@ -11,6 +11,7 @@ import {
   Notepad2,
   ProfileCircle,
 } from "iconsax-react";
+import { HomeIcon } from "lucide-react";
 import { signOut } from "next-auth/react";
 import Image from "next/image";
 import Link from "next/link";
@@ -31,33 +32,36 @@ export default function ADminDashboardLayout({
 
   const [isOpen, setIsOpen] = useState(false);
 
+  const NavLinks = [
+    { Icon: HomeIcon, text: "Home", path: "/" },
+    { Icon: Menu, text: "Dashboard", path: "/admin" },
+    { Icon: Note, text: "Results", path: "/admin/results" },
+    { Icon: Book1, text: "Courses", path: "/admin/courses" },
+    {
+      Icon: ProfileCircle,
+      text: "Users",
+      path: "/admin/users",
+    },
+    {
+      Icon: Notepad2,
+      text: "Support",
+      path: "/admin/support",
+    },
+    {
+      Icon: NewsIcon,
+      text: "News",
+      path: "/admin/news",
+      style: "fill-white",
+    },
+  ]
+
   return (
     <div className="min-h-dvh xl:grid xl:grid-cols-[auto_1fr]">
       <aside className="hidden grid-rows-[auto_1fr] gap-12 bg-abyss px-6 py-12 xl:grid">
         <Logo className="w-50 fill-fog" />
         <div className="flex flex-col justify-between">
           <div className="flex flex-col gap-4">
-            {[
-              { Icon: Menu, text: "Dashboard", path: "/admin" },
-              { Icon: Note, text: "Results", path: "/admin/results" },
-              { Icon: Book1, text: "Courses", path: "/admin/courses" },
-              {
-                Icon: ProfileCircle,
-                text: "Users",
-                path: "/admin/users",
-              },
-              {
-                Icon: Notepad2,
-                text: "Support",
-                path: "/admin/support",
-              },
-              {
-                Icon: NewsIcon,
-                text: "News",
-                path: "/admin/news",
-                style: "fill-white",
-              },
-            ].map(({ Icon, text, path, style = "" }, index) => (
+            {NavLinks.map(({ Icon, text, path, style = "" }, index) => (
               <Link key={index} href={path}>
                 <button
                   data-active={pathname === path}
@@ -88,9 +92,8 @@ export default function ADminDashboardLayout({
       <div className="xl:hidden">
         {/* Drawer */}
         <div
-          className={`fixed left-0 top-0 z-50 h-[100%] w-[60%] transform bg-[#21527C] text-white shadow-lg sm:w-[40%] xl:hidden ${
-            isOpen ? "translate-x-0" : "-translate-x-full"
-          } transition-transform duration-300 ease-in-out`}
+          className={`fixed left-0 top-0 z-50 h-[100%] w-[60%] transform bg-[#21527C] text-white shadow-lg sm:w-[40%] xl:hidden ${isOpen ? "translate-x-0" : "-translate-x-full"
+            } transition-transform duration-300 ease-in-out`}
         >
           <div className="w-full p-5 flex items-center gap-2">
             <Link href={"/"}>
@@ -154,27 +157,7 @@ export default function ADminDashboardLayout({
           </div>
           <div className="flex flex-col justify-between">
             <div className="flex flex-col gap-4">
-              {[
-                { Icon: Menu, text: "Dashboard", path: "/admin" },
-                { Icon: Note, text: "Results", path: "/admin/results" },
-                { Icon: Book1, text: "Courses", path: "/admin/courses" },
-                {
-                  Icon: ProfileCircle,
-                  text: "Users",
-                  path: "/admin/users",
-                },
-                {
-                  Icon: Notepad2,
-                  text: "Support",
-                  path: "/admin/support",
-                },
-                {
-                  Icon: NewsIcon,
-                  text: "News",
-                  path: "/admin/news",
-                  style: "fill-white",
-                },
-              ].map(({ Icon, text, path, style = "" }, index) => (
+              {NavLinks.map(({ Icon, text, path, style = "" }, index) => (
                 <Link key={index} href={path} className="mx-2">
                   <button
                     data-active={pathname === path}

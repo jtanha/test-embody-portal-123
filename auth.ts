@@ -69,15 +69,15 @@ export const { handlers, signIn, signOut, auth } = NextAuth({
                             image: userData.profile
                         }
 
-                        
+
                     } catch (error) {
                         const err = error as Error
                         throw new Error(err.message);
                     }
-                    
+
                     return user;
 
-                    
+
                 } else {
                     console.log('Validation failed:', validatedFields.error);
 
@@ -121,7 +121,13 @@ export const { handlers, signIn, signOut, auth } = NextAuth({
                     image: token.picture
                 }
             }
-        }
+        },
+
+        authorized: async ({ auth }) => {
+            // Logged in users are authenticated, otherwise redirect to login pagec
+            const e = (!!auth)
+            return e
+        },
     }
 
 })

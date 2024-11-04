@@ -188,7 +188,7 @@ export default function Header({ className }: HeaderProps) {
           </div>
         ) : (
           <Link href="/signup">
-            <Button className="gradient-sky-coral w-[88px] py-4 sm:h-[32px] xl:w-[107px]">
+            <Button className="gradient-sky-coral w-[88px] sm:h-[32px] md:h-fit py-4  xl:w-[107px]">
               Sign Up
             </Button>
           </Link>

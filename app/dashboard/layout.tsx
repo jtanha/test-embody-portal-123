@@ -27,13 +27,12 @@ export default function DashboardLayout({
   const pathname = usePathname();
   const route = useRouter();
 
-  const session = useSession();
-
   const handleLogout = async () => {
     await signOut({ redirectTo: "/signin" });
   };
 
   const [isOpen, setIsOpen] = useState(false);
+
 
   return (
     <div className="min-h-dvh xl:flex xl:grid-cols-4">
@@ -83,21 +82,20 @@ export default function DashboardLayout({
             ))}
           </div>
         </div>
-          <button
-            className="inline-flex absolute bottom-5 h-11 items-center justify-start gap-3 rounded px-4 py-3 mt-20"
-            onClick={handleLogout}
-          >
-            <LogoutCurve size={20} color="#fff" className="order-first" />
-            <span className="order-last font-medium text-white">Logout</span>
-          </button>
+        <button
+          className="inline-flex absolute bottom-5 h-11 items-center justify-start gap-3 rounded px-4 py-3 mt-20"
+          onClick={handleLogout}
+        >
+          <LogoutCurve size={20} color="#fff" className="order-first" />
+          <span className="order-last font-medium text-white">Logout</span>
+        </button>
       </aside>
       {/* Drawer */}
       <div className="xl:hidden">
         {/* Drawer */}
         <div
-          className={`fixed left-0 top-0 z-50 h-[100%] w-[60%] transform bg-[#21527C] text-white shadow-lg sm:w-[40%] xl:hidden ${
-            isOpen ? "translate-x-0" : "-translate-x-full"
-          } transition-transform duration-300 ease-in-out`}
+          className={`fixed left-0 top-0 z-50 h-[100%] w-[60%] transform bg-[#21527C] text-white shadow-lg sm:w-[40%] xl:hidden ${isOpen ? "translate-x-0" : "-translate-x-full"
+            } transition-transform duration-300 ease-in-out`}
         >
           <div className="w-full p-5 flex items-center gap-2">
             <Link href={"/"}>
@@ -236,4 +234,6 @@ export default function DashboardLayout({
       />
     </div>
   );
+
+
 }
