@@ -26,6 +26,7 @@ function CourseCard({
         <As
           className={cn(
             "flex h-fit w-full flex-col gap-2.5 rounded-2xl bg-white p-3 shadow-sm",
+            "overflow-hidden",
             className
           )}
         >

@@ -2,14 +2,38 @@
 
 import CourseCard from "@/components/CourseCard";
 import SearchIcon from "@/components/icons/SearchIcon";
+import { ProgramModel } from "@/components/models/ProgramModel";
+import { customFetch } from "@/components/providers/customFetch";
 import neon_xray from "@/public/assets/auth/neon-xray.jpg";
+import { useEffect, useState } from "react";
 
 export default function EvaluationPage() {
+
+    const [activities, setActivities] = useState<Array<string>>([])
+
+    useEffect(() => {
+        const getCourses = async () => {
+            const response = await customFetch("/programs/all");
+            const programs = response.programs as ProgramModel[];
+
+            let activities: Array<string> = [];
+
+            for(const program of programs)
+                if (program.activities != undefined) 
+                    for(const activity of program.activities)
+                        activities.push(activity);
+
+            setActivities(activities)            
+        }
+
+        getCourses();
+    }, [])
+
     return (
         <main className="flex h-dvh w-full flex-col gap-6 p-10">
 
             {/* Header Section */}
-            <section className="flex justify-between">
+            <section className="flex justify-between flex-col gap-4 sm:gap-0 sm:flex-row ">
                 <h1 className="text-3xl font-bold text-[#232323]">Evaluation Results</h1>
 
                 {/* Search Input */}
@@ -25,11 +49,11 @@ export default function EvaluationPage() {
 
             {/* Archive of activities */}
             <section>
-                <ul className="flex gap-6">
+                <div className="flex gap-6 w-full flex-wrap">
                     {
-                        [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12].map((i) => {
+                        activities.map((activity, index) => {
                             return (
-                                <CourseCard as="li" className="w-[18rem] shadow-md" link={"#"}>
+                                <CourseCard key={index} as="div" className="w-[18rem] shadow-md" link={"/admin/evaluation/" + activity}>
 
                                     <CourseCard.Cover cover={neon_xray} alt="xray" />
 
@@ -37,13 +61,13 @@ export default function EvaluationPage() {
                                         Activity
                                     </CourseCard.Tag>
                                     <CourseCard.Title className="text-lg font-medium">
-                                        This is A test name for this course
+                                        {activity}
                                     </CourseCard.Title>
                                 </CourseCard>
                             );
                         })
                     }
-                </ul>
+                </div>
             </section>
         </main>
     );

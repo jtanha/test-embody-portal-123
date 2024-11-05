@@ -127,8 +127,8 @@ export default function DashboardLayout({
                     y2="18.8918"
                     gradientUnits="userSpaceOnUse"
                   >
-                    <stop stop-color="#1F4E76" />
-                    <stop offset="1" stop-color="#153651" />
+                    <stop stopColor="#1F4E76" />
+                    <stop offset="1" stopColor="#153651" />
                   </linearGradient>
                   <linearGradient
                     id="paint1_linear_760_8830"
@@ -138,8 +138,8 @@ export default function DashboardLayout({
                     y2="20.7231"
                     gradientUnits="userSpaceOnUse"
                   >
-                    <stop stop-color="#3880A0" />
-                    <stop offset="1" stop-color="#22537D" />
+                    <stop stopColor="#3880A0" />
+                    <stop offset="1" stopColor="#22537D" />
                   </linearGradient>
                   <linearGradient
                     id="paint2_linear_760_8830"
@@ -149,8 +149,8 @@ export default function DashboardLayout({
                     y2="27.0951"
                     gradientUnits="userSpaceOnUse"
                   >
-                    <stop offset="4.47534e-07" stop-color="#E58D93" />
-                    <stop offset="1" stop-color="#B0B9D2" />
+                    <stop offset="4.47534e-07" stopColor="#E58D93" />
+                    <stop offset="1" stopColor="#B0B9D2" />
                   </linearGradient>
                 </defs>
               </svg>
