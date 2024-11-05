@@ -3,7 +3,7 @@
 import { useSearchParams } from "next/navigation";
 import { Suspense } from "react";
 
-// استایل‌های ساده برای دیالوگ
+// dialog styles
 const dialogStyle = {
   position: "fixed" as const,
   top: 0,
@@ -47,6 +47,7 @@ export default function ErrorPage() {
             </button>
           </a>
         </div>
+
       </div>
     </div>
   );

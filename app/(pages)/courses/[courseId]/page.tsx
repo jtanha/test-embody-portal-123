@@ -34,8 +34,8 @@ import {
   WhatsappIcon,
 } from "@/components/icons/SocialIcons";
 import StarIcon from "@/components/icons/StartIcon";
-import { ActivityInfoModel, PageSection } from "@/components/models/ActivityInfoModel";
-import { ProgramModel } from "@/components/models/ProgramModel";
+// import { ActivityInfoModel, PageSection } from "@/components/models/ActivityInfoModel";
+import { ProgramModel, ActivityInfoModel, PageSection } from "@/components/models/ProgramModel";
 import { Progress } from "@/components/Progress";
 import { customFetch } from "@/components/providers/customFetch";
 import avatar from "@/public/assets/avatars/jamal.png";
@@ -81,6 +81,7 @@ const handleListObject = (value: object) => {
         else
         {
           return <li key={index}>{handleObject(item)}</li>;
+
         }
       })}
     </ul>
@@ -294,6 +295,7 @@ export default async function ProgramDetailPage({
             {page.map((pageSection, index) => {
               return (
                 <div key={index} className="flex flex-col gap-4">
+
                   <h2 className="text-2xl">{pageSection.title}</h2>
                   {Object.values(pageSection.detail).map((part) => {
 

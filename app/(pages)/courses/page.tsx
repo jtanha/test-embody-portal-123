@@ -9,15 +9,16 @@ import { cn } from "@/lib/utils";
 import ChevronIcon from "@/components/icons/ChevronIcon";
 import SearchIcon from "@/components/icons/SearchIcon";
 import SettingsIcon from "@/components/icons/SettingsIcon";
-import { useState } from "react";
+import { useState, useEffect } from "react";
 
-export default async function Page() {
+export default function Page() {
   const [filtering, setFiltering] = useState(false);
   const [dropDown, setDropDown] = useState(false);
   const [sortBy, setSortBy] = useState("Popular");
   const [currentPage, setCurrentPage] = useState("01");
   const toggleFilter = () => setFiltering((isFiltering) => !isFiltering);
   const toggleDropDown = () => setDropDown((isDropped) => !isDropped);
+  const [programs, setPrograms] = useState<ProgramModel[]>([]);
   const [priceFilter, setPriceFilter] = useState({
     range: [0, 500],
     paid: true,
@@ -25,8 +26,21 @@ export default async function Page() {
   });
   let test = 0;
 
-  const response = await customFetch("/programs/all");
-  const programs = response.programs as ProgramModel[];
+  // const response = await customFetch("/programs/all");
+  // const programs = response.programs as ProgramModel[];
+
+  useEffect(() => {
+    const fetchPrograms = async () => {
+      try {
+        const response = await customFetch("/programs/all");
+        setPrograms(response.programs as ProgramModel[]);
+      } catch (error) {
+        console.error("Failed to fetch programs:", error);
+      }
+    };
+
+    fetchPrograms();
+  }, []); // Runs only once after the component mounts
 
   return (
     <main className="flex flex-col w-full gap-10 overflow-hidden px-4 py-12 md:px-8 md:py-11 lg:px-24 lg:py-14 xl:px-56 xl:py-16">
