@@ -11,7 +11,7 @@ import {
   Notepad2,
   ProfileCircle,
 } from "iconsax-react";
-import { HomeIcon } from "lucide-react";
+import { HomeIcon, NotebookIcon } from "lucide-react";
 import { signOut } from "next-auth/react";
 import Image from "next/image";
 import Link from "next/link";
@@ -37,6 +37,7 @@ export default function ADminDashboardLayout({
     { Icon: Menu, text: "Dashboard", path: "/admin" },
     { Icon: Note, text: "Results", path: "/admin/results" },
     { Icon: Book1, text: "Courses", path: "/admin/courses" },
+    { Icon: NotebookIcon, text: "evaluation", path: "/admin/evaluation" },
     {
       Icon: ProfileCircle,
       text: "Users",
