@@ -37,7 +37,7 @@ export default function ADminDashboardLayout({
     { Icon: Menu, text: "Dashboard", path: "/admin" },
     { Icon: Note, text: "Results", path: "/admin/results" },
     { Icon: Book1, text: "Courses", path: "/admin/courses" },
-    { Icon: NotebookIcon, text: "evaluation", path: "/admin/evaluation" },
+    { Icon: NotebookIcon, text: "Evaluations", path: "/admin/evaluation" },
     {
       Icon: ProfileCircle,
       text: "Users",
