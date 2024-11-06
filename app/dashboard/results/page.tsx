@@ -52,7 +52,7 @@ export default function ResultsPage() {
 
   useEffect(() => {
     const getCourses = async () => {
-      const coursesData = await customFetch("/user/enrollments", { userId: session.data?.user.id });
+      const coursesData = await customFetch("/user/enrollments", { userId: session.data?.user.uid });
       if (coursesData != null) {
         setCourses(coursesData.enrollments)
         setCoursesCount(coursesData.enrollments.length)
@@ -60,7 +60,7 @@ export default function ResultsPage() {
 
       // Activity and quiz data
       const chartDataArray: chartDataInterface[] = []
-      const activityResults = await customFetch("/user/activity-results", { userId: session.data?.user.id });
+      const activityResults = await customFetch("/user/activity-results", { userId: session.data?.user.uid });
       if (activityResults != undefined) {
         for (const activityResult of activityResults?.results) {
           const d = activityResult as ActivityResultModel

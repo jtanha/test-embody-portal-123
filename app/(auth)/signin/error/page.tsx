@@ -28,30 +28,34 @@ const errorType = {
   wrongpass: "Wrong Password!",
 };
 
-function ErrorContent() {
-  const searchParams = useSearchParams();
-  const status = searchParams.get("status");
+export default function ErrorPage() {
 
   return (
-    <div style={dialogStyle}>
-      <div style={dialogContentStyle} className="w-1/3">
-        <h1 className="mb-2 text-3xl">{errorType[status]}</h1>
-        <hr />
-        <p className="mt-2">Please try again ...</p>
-        <a href="/signin">
-          <button className="mt-5 rounded-xl bg-red-600 px-10 py-2 text-xl font-bold text-white">
-            Try Again
-          </button>
-        </a>
+    <div>
+      {/* نمایش پیام هشدار به صورت سرور-رندر */}
+
+      <div style={dialogStyle}>
+        <div style={dialogContentStyle} className="w-1/3">
+          <Suspense>
+            <StatusComponent />
+          </Suspense>
+          <hr />
+          <p className="mt-2">please try again ...</p>
+          <a href="/signin">
+            <button className="mt-5 rounded-xl bg-red-600 px-10 py-2 text-xl font-bold text-white">
+              Try Again
+            </button>
+          </a>
+        </div>
+
       </div>
     </div>
   );
 }
 
-export default function Error() {
-  return (
-    <Suspense fallback={<div>Loading...</div>}>
-      <ErrorContent />
-    </Suspense>
-  );
+function StatusComponent() {
+  const searchParams = useSearchParams();
+  const status = searchParams.get("status");
+
+  return (<h1 className="mb-2 text-3xl">{errorType[status]}</h1>)
 }

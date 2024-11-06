@@ -156,9 +156,9 @@ export default function Header({ className }: HeaderProps) {
           {Object.entries(nav_links)
             .filter((i) => isLoggedIn || i[0] !== "live")
             .map(([key, { name, link }]) => (
-              <li key={key}>
-                <Link href={link}>{name}</Link>
-              </li>
+                <Link key={key} href={link}>
+                  {name}
+                </Link>
             ))}
         </ul>
       </nav>
@@ -188,7 +188,7 @@ export default function Header({ className }: HeaderProps) {
           </div>
         ) : (
           <Link href="/signup">
-            <Button className="gradient-sky-coral w-[88px] py-4 sm:h-[32px] xl:w-[107px]">
+            <Button className="gradient-sky-coral w-[88px] sm:h-[32px] md:h-fit py-4  xl:w-[107px]">
               Sign Up
             </Button>
           </Link>

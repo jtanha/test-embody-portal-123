@@ -26,6 +26,7 @@ function CourseCard({
         <As
           className={cn(
             "flex h-fit w-full flex-col gap-2.5 rounded-2xl bg-white p-3 shadow-sm",
+            "overflow-hidden",
             className
           )}
         >
@@ -52,9 +53,9 @@ CourseCard.Cover = function Cover({
   );
 };
 
-CourseCard.Tag = function Tag({ children }: { children: React.ReactNode }) {
+CourseCard.Tag = function Tag({ children, className = "text-coral" }: { children: React.ReactNode, className?: ClassValue }) {
   return (
-    <button className="w-fit rounded-full bg-sea/30 px-3 py-1 text-xs font-medium uppercase text-coral">
+    <button className={"w-fit rounded-full bg-sea/30 px-3 py-1 text-xs font-medium uppercase " + className}>
       {children}
     </button>
   );

@@ -27,13 +27,12 @@ export default function DashboardLayout({
   const pathname = usePathname();
   const route = useRouter();
 
-  const session = useSession();
-
   const handleLogout = async () => {
     await signOut({ redirectTo: "/signin" });
   };
 
   const [isOpen, setIsOpen] = useState(false);
+
 
   return (
     <div className="min-h-dvh xl:flex xl:grid-cols-4">
@@ -83,21 +82,20 @@ export default function DashboardLayout({
             ))}
           </div>
         </div>
-          <button
-            className="inline-flex absolute bottom-5 h-11 items-center justify-start gap-3 rounded px-4 py-3 mt-20"
-            onClick={handleLogout}
-          >
-            <LogoutCurve size={20} color="#fff" className="order-first" />
-            <span className="order-last font-medium text-white">Logout</span>
-          </button>
+        <button
+          className="inline-flex absolute bottom-5 h-11 items-center justify-start gap-3 rounded px-4 py-3 mt-20"
+          onClick={handleLogout}
+        >
+          <LogoutCurve size={20} color="#fff" className="order-first" />
+          <span className="order-last font-medium text-white">Logout</span>
+        </button>
       </aside>
       {/* Drawer */}
       <div className="xl:hidden">
         {/* Drawer */}
         <div
-          className={`fixed left-0 top-0 z-50 h-[100%] w-[60%] transform bg-[#21527C] text-white shadow-lg sm:w-[40%] xl:hidden ${
-            isOpen ? "translate-x-0" : "-translate-x-full"
-          } transition-transform duration-300 ease-in-out`}
+          className={`fixed left-0 top-0 z-50 h-[100%] w-[60%] transform bg-[#21527C] text-white shadow-lg sm:w-[40%] xl:hidden ${isOpen ? "translate-x-0" : "-translate-x-full"
+            } transition-transform duration-300 ease-in-out`}
         >
           <div className="w-full p-5 flex items-center gap-2">
             <Link href={"/"}>
@@ -129,8 +127,8 @@ export default function DashboardLayout({
                     y2="18.8918"
                     gradientUnits="userSpaceOnUse"
                   >
-                    <stop stop-color="#1F4E76" />
-                    <stop offset="1" stop-color="#153651" />
+                    <stop stopColor="#1F4E76" />
+                    <stop offset="1" stopColor="#153651" />
                   </linearGradient>
                   <linearGradient
                     id="paint1_linear_760_8830"
@@ -140,8 +138,8 @@ export default function DashboardLayout({
                     y2="20.7231"
                     gradientUnits="userSpaceOnUse"
                   >
-                    <stop stop-color="#3880A0" />
-                    <stop offset="1" stop-color="#22537D" />
+                    <stop stopColor="#3880A0" />
+                    <stop offset="1" stopColor="#22537D" />
                   </linearGradient>
                   <linearGradient
                     id="paint2_linear_760_8830"
@@ -151,8 +149,8 @@ export default function DashboardLayout({
                     y2="27.0951"
                     gradientUnits="userSpaceOnUse"
                   >
-                    <stop offset="4.47534e-07" stop-color="#E58D93" />
-                    <stop offset="1" stop-color="#B0B9D2" />
+                    <stop offset="4.47534e-07" stopColor="#E58D93" />
+                    <stop offset="1" stopColor="#B0B9D2" />
                   </linearGradient>
                 </defs>
               </svg>
@@ -236,4 +234,6 @@ export default function DashboardLayout({
       />
     </div>
   );
+
+
 }
