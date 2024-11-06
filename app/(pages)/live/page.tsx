@@ -5,17 +5,16 @@ import Image from "next/image";
 
 import { ScrollArea } from "@/components/ui/scroll-area";
 import avatar from "@/public/assets/avatars/jamal.png";
-import live from "@/public/assets/live.jpg"
-import LiveVideo from "@/components/LiveVideo/LiveVideoPlayer";
+import LiveStreamPlayer from "@/components/LiveVideo/StartLiveStream";
 
 export default function LivePage() {
   return (
-    <main className="flex flex-col gap-4 px-4 py-12 md:gap-6 md:px-8 md:py-16 lg:flex-row mx-[8.5%]">
+    <main className="mx-[8.5%] flex flex-col gap-4 px-4 py-12 md:gap-6 md:px-8 md:py-16 lg:flex-row">
       {/* Video */}
       <section className="flex w-full flex-col gap-4 md:gap-6">
         {/* Video */}
         {/* <video src="/live.mp4" className="w-full" /> */}
-        <LiveVideo />
+        <LiveStreamPlayer  />
 
         {/* Details */}
         <section className="space-y-3.5 md:space-y-4.5">
@@ -99,7 +98,7 @@ export default function LivePage() {
       </section>
 
       {/* Chat */}
-      <section className="gradient-sky-coral h-[58%] border-gradient-to-t flex w-full flex-col rounded-2xl bg-white lg:max-w-xs">
+      <section className="gradient-sky-coral border-gradient-to-t flex h-[58%] w-full flex-col rounded-2xl bg-white lg:max-w-xs">
         {/* Header */}
         <div className="flex flex-col p-2.5 ps-4">
           <h3 className="text-base/4 font-bold">Live Chat Webinar</h3>
