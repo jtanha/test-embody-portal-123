@@ -105,7 +105,7 @@ export default function EvaluationActivityPage() {
                                 const pageNumber = index + 1
                                 if (currentPage == pageNumber) {
                                     return (
-                                        <PaginationItem>
+                                        <PaginationItem key={index}>
                                             <PaginationLink href="#" isActive>
                                                 {pageNumber}
                                             </PaginationLink>
@@ -114,7 +114,7 @@ export default function EvaluationActivityPage() {
                                 } else {
                                     return (
 
-                                        <PaginationItem>
+                                        <PaginationItem key={index}>
                                             <PaginationLink href="#">
                                                 {pageNumber}
                                             </PaginationLink>

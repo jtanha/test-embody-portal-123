@@ -4,7 +4,7 @@ import MuxPlayer from "@mux/mux-player-react";
 import { useState } from "react";
 
 function StartLiveStream() {
-  const [playbackId, setPlaybackId] = useState("8Fmbwx01wptpt6eJok9kB502Ey00r01AbS1GbgJSttxVUl4");
+  const [playbackId, setPlaybackId] = useState("ov4R8oqcI21HCR72fye02AEXhUTOnuR1F8ONYatuJHLk");
 
   const createStream = async () => {
     const response = await fetch("/api/stream", {

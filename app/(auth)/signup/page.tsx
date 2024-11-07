@@ -29,10 +29,11 @@ export default function SignUp() {
           {
             <form action={
               async (formData: FormData) => {
-                const isSignedUp = await anonymousSignup(formData);
-                if (isSignedUp) {
-                  router.push("/signin");
-                }
+                // const isSignedUp = 
+                await anonymousSignup(formData);
+                // if (isSignedUp) {
+                //   router.push("/signin");
+                // }
               }
             } className="flex flex-col gap-6 items-center">
               <div className="flex gap-8 w-[60dvw]">
