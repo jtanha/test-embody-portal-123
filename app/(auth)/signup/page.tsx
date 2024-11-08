@@ -8,10 +8,13 @@ import { useState } from "react";
 
 import { anonymousSignup } from "@/app/actions/auth";
 import SelectField from "@/components/form/SelectField";
-import { redirect, useRouter } from "next/navigation";
+import { useRouter } from "next/navigation";
 
 export default function SignUp() {
   const router = useRouter();
+  const [isPopupOpen, setIsPopupOpen] = useState(false);
+
+  const [status, setStatus] = useState(null);
 
   const [isLoading, setIsLoading] = useState(false);
   const [pass, setPass] = useState(null);
@@ -35,33 +38,52 @@ export default function SignUp() {
       career: formData.get("career"),
       state: formData.get("state"),
     };
-    
-    await setIsLoading(true);
-    if (pass == null || pass !== confirmPass) {
-      redirect("/signup/error?status=pass-not-match")
-    }
-    const isSignedUp: string = (await anonymousSignup(data1)).toString();
-    
-    if (isSignedUp == "true") {
-      router.push("/signin");
-    } else {
-      let errorMessage = isSignedUp.slice(24, -2);
-      
 
-      // Check Error Type
-      if (errorMessage == "auth/email-already-in-use") {
-        //  Error (auth/email-already-in-use).
-        redirect("/signup/error?status=email-already-in-use");
-      } else if (errorMessage == "auth/email-already-exists") {
-        redirect("/signup/error?status=emailexists");
-      } else{
-        redirect("/signup/error?status=any");
+    setIsLoading(true);
+    if (pass == null || pass !== confirmPass) {
+      setStatus("Password Not Match");
+      setIsPopupOpen(true);
+    } else {
+      const isSignedUp: string = (await anonymousSignup(data1)).toString();
+      
+      if (isSignedUp == "true") {
+        router.push("/signin");
+      } else {
+        let errorMessage = isSignedUp.slice(24, -2);
+        
+        // Check Error Type
+        if (errorMessage == "auth/email-already-in-use") {
+          //  Error (auth/email-already-in-use).
+          setStatus("Email Already in use");
+          setIsPopupOpen(true);
+        } else {
+          setStatus(errorMessage);
+          setIsPopupOpen(true);
+        }
       }
     }
+    setTimeout(() => {
+      setIsLoading(false); 
+    }, 2000);
   }
-
+  
   return (
     <div className="flex">
+      {/* popup code */}
+      {status !== null && isPopupOpen && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black bg-opacity-50">
+          <div className="rounded-lg bg-white p-6 text-center shadow-lg">
+            <h2 className="mb-4 text-2xl font-semibold">{status}!</h2>
+            <p className="mb-4">{status}</p>
+            <button
+              onClick={() => setIsPopupOpen(false)}
+              className="rounded bg-blue-500 px-4 py-2 text-white transition hover:bg-blue-700"
+            >
+              Please Try Again...
+            </button>
+          </div>
+        </div>
+      )}
       <main className="flex h-full w-full justify-center px-16 py-8">
         <div className="flex max-w-full flex-col items-center gap-10">
           <h2 className="hidden text-center font-alexandria text-4xl/[2.75rem] font-bold sm:block">

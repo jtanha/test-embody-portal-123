@@ -10,12 +10,52 @@ import {
   BarChart,
   CartesianGrid,
   Cell,
-  LabelList,
+  Legend,
   Pie,
   PieChart,
+  Tooltip,
   XAxis,
   YAxis,
 } from "recharts";
+
+const pie_data = [
+  { name: "MD/DO", value: 60 },
+  { name: "NP/PA", value: 25 },
+  { name: "PHD", value: 15 },
+];
+
+// Define custom colors for each segment
+const PIE_COLORS = ["#21527C", "#88BED9", "#A1D1E5"];
+
+const CustomTooltip = ({
+  active,
+  payload,
+}: {
+  active?: boolean;
+  payload?: any[];
+}) => {
+  if (active && payload && payload.length) {
+    const total = PracticeSettingData.reduce(
+      (acc, item) => acc + item.participated,
+      0
+    );
+    const value = payload[0].value;
+    const percentage = ((value / total) * 100).toFixed(2);
+
+    return (
+      <div
+        style={{
+          backgroundColor: "#E58C93",
+          padding: "5px 10px",
+          borderRadius: "5px",
+        }}
+      >
+        <span style={{ color: "#fff", fontWeight: "bold" }}>{percentage}%</span>
+      </div>
+    );
+  }
+  return null;
+};
 
 const chartData = [
   { week: "W4", participated: 186, finished: 100 },
@@ -26,12 +66,12 @@ const chartData = [
 
 // cartesian Date - PracticeSetting
 const PracticeSettingData = [
-  { week: "Private Practice", participated: 150 },
-  { week: "Hospital", participated: 50 },
-  { week: "Community", participated: 25 },
+  { week: "Private Practice", participated: 180 },
+  { week: "Hospital", participated: 150 },
+  { week: "Community", participated: 125 },
   { week: "Mng Care/Govt Agency", participated: 110 },
-  { week: "Academic", participated: 100 },
-  { week: "Other", participated: 180 },
+  { week: "Academic", participated: 80 },
+  { week: "Other", participated: 50 },
 ];
 
 // cartesian Date - Years In Practis
@@ -150,12 +190,16 @@ const renderCustomizedLabel = ({
 };
 
 export default function AdminResultsPage() {
+  const totalParticipants = PracticeSettingData.reduce(
+    (acc, item) => acc + item.participated,
+    0
+  );
   return (
-    <main className="flex max-h-dvh flex-col gap-6 overflow-y-scroll xm:px-16 px-5 py-8">
-      <div className="flex flex-wrap sm:flex-nowrap gap-4">
+    <main className="xm:px-16 flex max-h-dvh flex-col gap-6 overflow-y-scroll px-5 py-8">
+      <div className="flex flex-wrap gap-4 sm:flex-nowrap">
         <div className="flex w-full flex-col gap-6">
           {/* Stats */}
-          <section className="flex flex-wrap sm:flex-nowrap w-full gap-4.5">
+          <section className="flex w-full flex-wrap gap-4.5 sm:flex-nowrap">
             <div className="flex grow items-center gap-6 rounded-lg bg-sea px-8 py-5">
               <svg
                 width="42"
@@ -315,19 +359,48 @@ export default function AdminResultsPage() {
       <section className="flex flex-col gap-4.5 rounded-lg bg-white px-10 py-7">
         <div className="flex items-center justify-between">
           <h2 className="text-xl font-bold">Learner Demographics</h2>
-          {/* <div className="flex gap-4">
-            <div className="flex items-center gap-2">
-              <div className="gradient-midnight-abyss size-4 rounded-sm bg-gradient-to-t" />
-              <span className="text-xs font-semibold">Overall Course Sale</span>
-            </div>
-            <div className="flex items-center gap-2">
-              <div className="gradient-sea-sky size-4 rounded-sm bg-gradient-to-t" />
-              <span className="text-xs font-semibold">
-                Overall Course Visit
-              </span>
-            </div>
-          </div> */}
         </div>
+        {/* <div
+          style={{
+            display: "flex",
+            justifyContent: "center",
+            alignItems: "center",
+          }}
+        >
+          <PieChart width={400} height={300}>
+            <Pie
+              data={pie_data}
+              cx="50%"
+              cy="50%"
+              innerRadius={80} // Inner radius to create a doughnut effect
+              outerRadius={100} // Outer radius
+              labelLine = {true}
+              fill="#8884d8"
+              paddingAngle={0} // Ensures no space between the slices
+              dataKey="value"
+              stroke="#111111" // Stroke color between the slices
+              strokeWidth={3} // Stroke width between the slices
+              animationDuration={1000}
+              animationEasing="ease-out"
+            >
+              {pie_data.map((entry, index) => (
+                <Cell
+                  key={`cell-${index}`}
+                  fill={PIE_COLORS[index % PIE_COLORS.length]}
+                />
+              ))}
+            </Pie>
+            <Tooltip />
+            <Legend
+              iconType="diamond"
+              payload={pie_data.map((item, index) => ({
+                value: item.name,
+                type: "diamond",
+                color: PIE_COLORS[index % PIE_COLORS.length],
+              }))}
+            />
+          </PieChart>
+        </div> */}
         {/* <ChartContainer config={revenueConfig} className="max-h-64">
           <BarChart accessibilityLayer data={revenueData}>
             <ChartTooltip
@@ -417,20 +490,24 @@ export default function AdminResultsPage() {
                   labelLine={false}
                   label={renderCustomizedLabel}
                   outerRadius={80}
-                  fill="#8884d8"
+                  fill="#fff"
+                  paddingAngle={10}
+                  
+                  stroke="#111111"
+                  strokeWidth={5}
                   dataKey="value"
                 >
                   {DegreeData.map((entry, index) => (
                     <Cell
                       key={`cell-${index}`}
-                      fill={COLORS[index % COLORS.length]}
+                      
                     />
                   ))}
                 </Pie>
               </PieChart>
             </ChartContainer>
           </div>
-          <div className="grid basis-1/2 grid-cols-2 mt-10 sm:mt-0">
+          <div className="mt-10 grid basis-1/2 grid-cols-2 sm:mt-0">
             <div className="col-span-1 grid grid-rows-2">
               <div className="">
                 <p className="text-black">Speciality</p>
@@ -502,13 +579,18 @@ export default function AdminResultsPage() {
                 <p className="text-sm text-[#C5C0CE]">n=435</p>
               </div>
             </div>
-            <ChartContainer config={chartConfig} className="max-h-64 mx-5">
-              <BarChart accessibilityLayer data={PracticeSettingData} layout="vertical">
+            <ChartContainer config={chartConfig} className="mx-5 max-h-64">
+              <BarChart
+                width={500}
+                height={300}
+                data={PracticeSettingData}
+                layout="vertical"
+                barCategoryGap="20%"
+              >
                 <CartesianGrid
                   horizontal={false}
-                  strokeWidth={10}
-                  strokeDashoffset={3.27}
-                  strokeDasharray={7}
+                  stroke="#E2E8F0"
+                  strokeDasharray="7"
                   strokeLinecap="round"
                 />
                 <XAxis
@@ -525,19 +607,21 @@ export default function AdminResultsPage() {
                   tickLine={false}
                   axisLine={false}
                 />
-                <ChartTooltip
-                  cursor={false}
-                  content={<ChartTooltipContent hideLabel />}
+                <Tooltip
+                  cursor={{ fill: "transparent" }}
+                  content={<CustomTooltip />}
                 />
-                <Bar dataKey="participated" fill={"#0088FE"}>
-                  <LabelList
-                    dataKey="participated"
-                    position="insideRight"
-                    formatter={(value) =>
-                      `${((value / PracticeSettingData.reduce((acc, item) => acc + item.participated, 0)) * 100).toFixed(2)}%`
-                    }
-                    fill="#fff"
-                  />
+                <Bar
+                  dataKey="participated"
+                  radius={[11, 11, 11, 11]}
+                  barSize={20}
+                >
+                  {PracticeSettingData.map((entry, index) => (
+                    <Cell
+                      key={`cell-${index}`}
+                      fill={`rgba(33, 82, 124, ${1 - index * 0.15})`} // Reduce opacity for each bar
+                    />
+                  ))}
                 </Bar>
               </BarChart>
             </ChartContainer>
@@ -549,7 +633,7 @@ export default function AdminResultsPage() {
                 <p className="text-sm text-[#C5C0CE]">n=435</p>
               </div>
             </div>
-            <ChartContainer config={chartConfig} className="max-h-64 mx-5">
+            <ChartContainer config={chartConfig} className="mx-5 max-h-64">
               <BarChart accessibilityLayer data={YearsData} layout="vertical">
                 <CartesianGrid
                   horizontal={false}
@@ -572,19 +656,19 @@ export default function AdminResultsPage() {
                   tickLine={false}
                   axisLine={false}
                 />
-                <ChartTooltip
-                  cursor={false}
-                  content={<ChartTooltipContent hideLabel />}
-                />
-                <Bar dataKey="participated" fill="var(--color-participated)">
-                  <LabelList
-                    dataKey="participated"
-                    position="insideRight"
-                    formatter={(value) =>
-                      `${((value / YearsData.reduce((acc, item) => acc + item.participated, 0)) * 100).toFixed(2)}%`
-                    }
-                    fill="#fff"
-                  />
+                <Tooltip cursor={false} content={<CustomTooltip />} />
+
+                <Bar
+                  dataKey="participated"
+                  radius={[11, 11, 11, 11]}
+                  barSize={20}
+                >
+                  {YearsData.map((entry, index) => (
+                    <Cell
+                      key={`cell-${index}`}
+                      fill={`rgba(33, 82, 124, ${1 - index * 0.2})`} // Reduce opacity for each bar
+                    />
+                  ))}
                 </Bar>
               </BarChart>
             </ChartContainer>
@@ -651,7 +735,6 @@ export default function AdminResultsPage() {
             </defs>
           </BarChart>
         </ChartContainer>
-        
       </section>
       <div className="h-fit w-full bg-white"></div>
     </main>
