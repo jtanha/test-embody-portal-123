@@ -48,7 +48,7 @@ export class User {
   // Initializing values
   uid = "";
   static collectionName = "users";
-  role = Roles.admin;
+  role = Roles.user;
   name = {
     first: "",
     last: "",
