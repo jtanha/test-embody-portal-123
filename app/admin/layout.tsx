@@ -1,4 +1,5 @@
 "use client";
+
 import NewsIcon from "@/components/icons/NewsIcon";
 import Logo from "@/components/Logo";
 import { cn } from "@/lib/utils";

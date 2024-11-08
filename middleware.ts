@@ -2,7 +2,8 @@ import { auth } from "@/auth"
 
 export default auth((req) => {
     const path = req.nextUrl.pathname
-    const isDashPath = path.startsWith("/dashboard")
+    
+    const isDashPath = path.startsWith("/dash")
 
     const isAdminPath = path.startsWith("/admin")
 
