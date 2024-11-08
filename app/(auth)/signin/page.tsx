@@ -15,22 +15,29 @@ async function handleSign(formData: FormData) {
 
   try {
     await signIn("credentials", {
-      redirect: false, // Disable redirect for handling response manually
+      redirect: false,
       email: formData.get("email"),
       password: formData.get("password"),
     });
 
   } catch (err) {
+    console.log(err);
+
     // Get Error
     const errorText = err.cause?.err?.toString().split(":")[2].trim();
-    let errorMessage = errorText.slice(7, -2);
-    // Check Error Type
-    if (errorMessage == "auth/invalid-credential") {
-      redirect("/signin/error?status=wrongpass");
-    } else if (errorMessage == "auth/email-already-exists") {
-      redirect("/signin/error?status=emailexists");
+    if (errorText != undefined) {
+
+      let errorMessage = errorText.slice(7, -2);
+      // Check Error Type
+      if (errorMessage == "auth/invalid-credential") {
+        redirect("/signin/error?status=wrongpass");
+      } else if (errorMessage == "auth/email-already-exists") {
+        redirect("/signin/error?status=emailexists");
+      }
     }
   }
+
+  redirect("/signin");
 }
 
 export default async function SignIn() {
@@ -107,7 +114,7 @@ export default async function SignIn() {
               </button>
             </div>
           </form>
-          
+
 
           <div className="flex flex-col gap-6">
             <HDivider>Sign in with</HDivider>
