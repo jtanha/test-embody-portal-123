@@ -25,7 +25,8 @@
       "@/*": [
         "./*"
       ]
-    }
+    },
+    "target": "ES2017"
   },
   "exclude": [
     "node_modules"
@@ -35,5 +36,5 @@
     ".next/types/**/*.ts",
     "**/*.ts",
     "**/*.tsx"
-  ]
+, "services/createLiveStream.js", "app/api/getLiveStream.js", "components/LiveVideo/StartLiveStream.tsx"  ]
 }

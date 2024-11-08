@@ -1,41 +1,128 @@
-"use client"
+"use client";
 
-import Image from "next/image";
-
-import OAuth from "@/components/auth/OAuth";
 import Checkbox from "@/components/form/Checkbox";
 import Field from "@/components/form/Field";
-import HDivider from "@/components/HDivider";
 
 import ArrowIcon from "@/components/icons/ArrowIcon";
-import vr_man from "@/public/assets/auth/vr-man.jpg";
+import { useState } from "react";
 
 import { anonymousSignup } from "@/app/actions/auth";
-import { useRouter } from "next/navigation";
 import SelectField from "@/components/form/SelectField";
+import { useRouter } from "next/navigation";
 
 export default function SignUp() {
-
   const router = useRouter();
+  const [isPopupOpen, setIsPopupOpen] = useState(false);
+
+  const [status, setStatus] = useState(null);
+
+  const [isLoading, setIsLoading] = useState(false);
+  const [pass, setPass] = useState(null);
+  const [confirmPass, setConfirmPass] = useState(null);
+  const [npiLength, setNpiLength] = useState(0);
+  const [gyearLength, setGyearLength] = useState(0);
+
+  async function handleSignup(formData: FormData) {
+    const data1 = {
+      firstName: formData.get("firstName"),
+      lastName: formData.get("lastName"),
+      username: formData.get("username"),
+      email: formData.get("email"),
+      password: formData.get("password"),
+      confirmPassword: formData.get("confirmPassword"),
+      country: formData.get("country"),
+      city: formData.get("city"),
+      npi: formData.get("npi"),
+      graduationyear: formData.get("graduationyear"),
+      credentials: formData.get("credentials"),
+      practicesetting: formData.get("practicesetting"),
+      medicalspecialties: formData.get("medicalspecialties"),
+      career: formData.get("career"),
+      state: formData.get("state"),
+    };
+
+    setIsLoading(true);
+    if (pass == null || pass !== confirmPass) {
+      setStatus("Password Not Match");
+      setIsPopupOpen(true);
+    } else if (gyearLength !== 4) {
+      setStatus("Graduationyear Length most be 4");
+      setIsPopupOpen(true);
+    } else if (npiLength !== 10) {
+      setStatus("NPI Length most be 10");
+      setIsPopupOpen(true);
+    } else {
+      const isSignedUp: string = (await anonymousSignup(data1)).toString();
+
+      if (isSignedUp == "true") {
+        router.push("/signin");
+      } else {
+        let errorMessage = isSignedUp.slice(24, -2);
+
+        // Check Error Type
+        if (errorMessage == "auth/email-already-in-use") {
+          //  Error (auth/email-already-in-use).
+          setStatus("Email Already in use");
+          setIsPopupOpen(true);
+        } else {
+          setStatus(errorMessage);
+          setIsPopupOpen(true);
+        }
+      }
+    }
+    setTimeout(() => {
+      setIsLoading(false);
+    }, 2000);
+  }
+
+  const [gyear, setGyear] = useState(false);
+  const [npiShow, setNpiShow] = useState(false);
+
+  function npiHandler(length: number) {
+    setNpiLength(length);
+    if (length == 10) {
+      setNpiShow(false);
+    } else {
+      setNpiShow(true);
+    }
+  }
+  function gyearHandler(length: number) {
+    setGyearLength(length);
+    if (length == 4) {
+      setGyear(false);
+    } else {
+      setGyear(true);
+    }
+  }
 
   return (
     <div className="flex">
-
+      {/* popup code */}
+      {status !== null && isPopupOpen && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black bg-opacity-50">
+          <div className="rounded-lg bg-white p-6 text-center shadow-lg">
+            <h2 className="mb-4 text-2xl font-semibold">{status}!</h2>
+            <p className="mb-4">{status}</p>
+            <button
+              onClick={() => setIsPopupOpen(false)}
+              className="rounded bg-blue-500 px-4 py-2 text-white transition hover:bg-blue-700"
+            >
+              Please Try Again...
+            </button>
+          </div>
+        </div>
+      )}
       <main className="flex h-full w-full justify-center px-16 py-8">
-        <div className="flex max-w-full flex-col gap-10 items-center">
+        <div className="flex max-w-full flex-col items-center gap-10">
           <h2 className="hidden text-center font-alexandria text-4xl/[2.75rem] font-bold sm:block">
             Create your account
           </h2>
           {
-            <form action={
-              async (formData: FormData) => {
-                const isSignedUp = await anonymousSignup(formData);
-                if (isSignedUp) {
-                  router.push("/signin");
-                }
-              }
-            } className="flex flex-col gap-6 items-center">
-              <div className="flex gap-8 w-[60dvw]">
+            <form
+              action={handleSignup}
+              className="flex flex-col items-center gap-6"
+            >
+              <div className="flex w-[60dvw] gap-8">
                 <div className="flex flex-col gap-4">
                   {/* Full Name & */}
                   <div id="fullName" className="flex grow items-end gap-4">
@@ -82,6 +169,7 @@ export default function SignUp() {
                       name="password"
                       title="Password"
                       placeholder="Password"
+                      onChange={(e) => setPass(e.target.value)}
                     />
                     <Field
                       type="password"
@@ -89,6 +177,7 @@ export default function SignUp() {
                       name="confirmPassword"
                       title="Confirm Password"
                       placeholder="Confirm password"
+                      onChange={(e) => setConfirmPass(e.target.value)}
                     />
                   </div>
 
@@ -110,42 +199,78 @@ export default function SignUp() {
                     />
                   </div>
                 </div>
-                <div className="flex flex-col gap-4 w-[624px]">
+                <div className="flex w-[624px] flex-col gap-4">
                   <Field
-                    type="text"
+                    type="number"
                     id="npi"
                     name="npi"
                     title="NPI"
                     placeholder="4568795421"
+                    maxLength={10}
+                    minLength={10}
+                    onChange={(e) => {
+                      npiHandler(e.target.value.length);
+                    }}
                   />
+                  <p
+                    className={`text-xs font-bold text-red-600 ${npiShow ? "inline-block" : "hidden"}`}
+                  >
+                    npi length should be 10
+                  </p>
                   <div className="flex flex-col gap-4 md:flex-row">
                     <Field
-                      type="text"
+                      type="number"
                       id="graduationyear"
                       name="graduationyear"
                       title="Graduation Year"
                       placeholder="1995"
+                      maxLength={4}
+                      minLength={4}
+                      min={1900}
+                      onChange={(e) => {
+                        gyearHandler(e.target.value.length);
+                      }}
                     />
                     <SelectField
                       id="credentials"
                       name="credentials"
                       title="Credentials"
                       placeholder="Choose..."
-                      options={["MD", "DO", "PA", "NP", "PharmD", "PhD", "RN", "None", "Other"]} />
+                      options={[
+                        "MD",
+                        "DO",
+                        "PA",
+                        "NP",
+                        "PharmD",
+                        "PhD",
+                        "RN",
+                        "None",
+                        "Other",
+                      ]}
+                    />
                   </div>
+                  <p
+                    className={`text-xs font-bold text-red-600 ${gyear ? "block" : "hidden"}`}
+                  >
+                    graduationyear length should be 4
+                  </p>
+
                   <div className="flex flex-col gap-4 md:flex-row">
                     <SelectField
                       id="practicesetting"
                       name="practicesetting"
                       title="Practice Setting"
                       placeholder="Academic Full-Time"
-                      options={["Academic Full-Time",
+                      options={[
+                        "Academic Full-Time",
                         "Community Mental Health Care",
                         "Federal or Government Agency (e.g. VA, NIH)",
                         "Long term care facility",
                         "Manager Care facility",
                         "Private Practice or Office Based",
-                        "Other"]} />
+                        "Other",
+                      ]}
+                    />
                     <SelectField
                       id="medicalspecialties"
                       name="medicalspecialties"
@@ -178,8 +303,9 @@ export default function SignUp() {
                         "Psychology",
                         "Surgery",
                         "None",
-                        "Other"
-                      ]} />
+                        "Other",
+                      ]}
+                    />
                   </div>
                   <div className="flex flex-col gap-4 md:flex-row">
                     <SelectField
@@ -196,7 +322,8 @@ export default function SignUp() {
                         "Pharmaceutical/Industry",
                         "Practicing Clinician",
                         "Other Career",
-                      ]} />
+                      ]}
+                    />
                     <Field
                       type="text"
                       id="state"
@@ -207,23 +334,50 @@ export default function SignUp() {
                   </div>
                 </div>
               </div>
-              <div className="flex flex-col items-start gap-10 mt-10 sm:flex-row sm:items-center ">
+              <div className="mt-10 flex flex-col items-start gap-10 sm:flex-row sm:items-center">
                 <Checkbox id="termsOfService" name="termsOfService">
                   {"I Agree with all of your "}
-                  {/* TODO: Add Terms of Service Link */}
                   <span className="text-[#564FFD]">Terms & Conditions</span>
                 </Checkbox>
                 <button
                   type="submit"
-                  className="flex h-12 items-center justify-center gap-3 self-end whitespace-nowrap rounded-2xl bg-coral px-6 font-semibold text-white drop-shadow-mild"
+                  disabled={isLoading}
+                  className={`flex h-12 items-center justify-center gap-3 self-end whitespace-nowrap rounded-lg bg-coral px-4 py-2 font-semibold text-white drop-shadow-mild ${
+                    isLoading ? "bg-gray-400" : "hover:bg-blue-600"
+                  }`}
                 >
-                  <span className="hidden sm:block">Create Account</span>
-                  <ArrowIcon className="h-6 w-6" />
+                  {isLoading ? (
+                    <svg
+                      className="mx-auto h-5 w-5 animate-spin text-white"
+                      xmlns="http://www.w3.org/2000/svg"
+                      fill="none"
+                      viewBox="0 0 24 24"
+                    >
+                      <circle
+                        className="opacity-25"
+                        cx="12"
+                        cy="12"
+                        r="10"
+                        stroke="currentColor"
+                        strokeWidth="4"
+                      ></circle>
+                      <path
+                        className="opacity-75"
+                        fill="currentColor"
+                        d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.963 7.963 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"
+                      ></path>
+                    </svg>
+                  ) : (
+                    <>
+                      <span className="hidden sm:block">Create Account</span>
+                      <ArrowIcon className="h-6 w-6" />
+                    </>
+                  )}
                 </button>
               </div>
             </form>
           }
-          <div className="flex flex-col gap-6 w-min">
+          <div className="flex w-min flex-col gap-6">
             {/* <HDivider>Sign up with</HDivider>
             <OAuth /> */}
           </div>

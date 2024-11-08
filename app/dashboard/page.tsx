@@ -64,11 +64,13 @@ export default function DashboardPage() {
   useEffect(() => {
     const getCourses = async () => {
       const coursesData = await customFetch("/user/enrollments", {
-        userId: session.data?.user.id,
+        userId: session.data?.user.uid,
       });
 
       if (coursesData != null) {
         setCourses(coursesData.enrollments.slice(0, 4));
+        console.log(coursesData.enrollments);
+
         setCoursesCount(coursesData.enrollments.length);
       }
     };
@@ -113,7 +115,7 @@ export default function DashboardPage() {
               Hello{" "}
               {session.data?.user.name &&
                 session.data.user.name.split(" ")[0].slice(0, 1).toUpperCase() +
-                  session.data.user.name.split(" ")[0].slice(1)}{" "}
+                session.data.user.name.split(" ")[0].slice(1)}{" "}
               👋🏻
             </h1>
             <h2 className="text-xl text-[#85878d]">
@@ -147,16 +149,14 @@ export default function DashboardPage() {
                       : `/dashboard/results/course/program~~${k.program}`
                   }
                 >
-                  <CourseCard.Cover cover={neon_xray} alt="xray" />
+                  <CourseCard.Cover cover={k.activity != undefined ? k.activityInfo.thumbnail : k.programInfo.thumbnail} alt="xray" />
                   <div className="inline-flex gap-2.5">
                     <CourseCard.Tag>
                       {k.activity != undefined ? "ACTIVITY" : "PROGRAM"}
                     </CourseCard.Tag>
                   </div>
                   <CourseCard.Title>
-                    {k.activity != undefined
-                      ? k.program + " - Full Program"
-                      : k.activity + " - from " + k.program}
+                    {k.activity != undefined ? k.activity + " from " + k.program : k.program + " - Full Program"}
                   </CourseCard.Title>
                   <ProgressBar progress={30} />
                   <CourseCard.Footer

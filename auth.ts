@@ -48,13 +48,14 @@ export const { handlers, signIn, signOut, auth } = NextAuth({
             },
 
             authorize: async (credentials) => {
-                let user: User | null = null
+                try { 
+                    let user: User | null = null
 
-                const validatedFields = SigninFormSchema.safeParse(credentials)
+                    const validatedFields = SigninFormSchema.safeParse(credentials)
 
-                if (validatedFields.success) {
+                    if (validatedFields.success) {
 
-                    try {
+
                         // Login the user
                         const userCred = await signInWithEmailAndPassword(firebaseAuth, validatedFields.data.email, validatedFields.data.password);
 
@@ -63,36 +64,38 @@ export const { handlers, signIn, signOut, auth } = NextAuth({
                         user = {
                             email: userData.email,
                             name: userData.name.first + " " + userData.name.last,
-                            id: userData.cmeId!,
+                            id: userData.uid,
                             role: userData.role,
-                            uid: userCred.user.uid,
+                            uid: userData.cmeId!,
                             image: userData.profile
                         }
 
-                        
-                    } catch (error) {
-                        const err = error as Error
-                        throw new Error(err.message);
+
+
+
+                        return user;
+
+
+                    } else {
+                        console.log('Validation failed:', validatedFields.error);
+
                     }
-                    
-                    return user;
 
-                    
-                } else {
-                    console.log('Validation failed:', validatedFields.error);
 
+
+                    if (!user) {
+                        // No user found, so this is their first attempt to login
+                        // meaning this is also the place you could do registration
+                        throw new Error("User not found.")
+                    }
+
+                    // return user object with their profile data
+                    return user
+
+                } catch (error) {
+                    const err = error as Error
+                    throw new Error(err.message);
                 }
-
-
-
-                if (!user) {
-                    // No user found, so this is their first attempt to login
-                    // meaning this is also the place you could do registration
-                    throw new Error("User not found.")
-                }
-
-                // return user object with their profile data
-                return user
             },
 
         }),
@@ -121,7 +124,13 @@ export const { handlers, signIn, signOut, auth } = NextAuth({
                     image: token.picture
                 }
             }
-        }
+        },
+
+        authorized: async ({ auth }) => {
+            // Logged in users are authenticated, otherwise redirect to login pagec
+            const e = (!!auth)
+            return e
+        },
     }
 
 })

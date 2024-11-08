@@ -19,57 +19,21 @@ import neon_xray from "@/public/assets/auth/neon-xray.jpg";
 import { useSession } from "next-auth/react";
 import { useEffect, useState } from "react";
 
-export interface chartDataInterface {
-  title: string;
-  study: number;
-  test: number;
-}
-
 export default function DashboardPage() {
   const session = useSession();
   const [courses, setCourses] = useState<Enrollments[]>([]);
 
-  const [chartData, setChartData] = useState<chartDataInterface[]>([]);
-
   useEffect(() => {
     const getCourses = async () => {
-      const coursesData = await customFetch("/user/enrollments", {
-        userId: session.data?.user.id,
+      const coursesData = await customFetch("/user/finished-enrollments", {
+        userId: session.data?.user.uid,
       });
-      if (coursesData != null) {
-        setCourses(coursesData.enrollments);
-      }
-
-      // Activity and quiz data
-      const chartDataArray: chartDataInterface[] = [];
-      const activityResults = await customFetch("/user/activity-results", {
-        userId: session.data?.user.id,
-      });
-      if (activityResults != undefined) {
-        for (const activityResult of activityResults?.results) {
-          const d = activityResult as ActivityResultModel;
-
-          let timeSpentOnQuiz = 0;
-
-          const quizResultsArray = Object.values(d.quiz_result);
-          quizResultsArray.forEach((quizResult) => {
-            timeSpentOnQuiz += parseInt(quizResult.spentTime);
-          });
-
-          const dd: chartDataInterface = {
-            title: d.activity_name,
-            study: parseInt(d.activity_total_spent_time) / 60,
-            test: timeSpentOnQuiz / 60,
-          };
-
-          chartDataArray.push(dd);
-        }
-      }
-
-      setChartData(chartDataArray);
+      
+      setCourses(coursesData.enrollments);
     };
     getCourses();
   }, [session]);
+
   return (
     <main className="flex h-dvh w-full flex-col gap-6 p-10">
       <div className="flex flex-col items-start justify-between">
@@ -86,7 +50,7 @@ export default function DashboardPage() {
                   : `/dashboard/results/course/program~~${k.program}`
               }
             >
-              <CourseCard.Cover cover={neon_xray} alt="xray" />
+              <CourseCard.Cover cover={k.activity != undefined ? k.activityInfo.thumbnail : k.programInfo.thumbnail} alt="xray" />
               <div className="inline-flex gap-2.5">
                 <CourseCard.Tag>
                   {k.activity != undefined ? "ACTIVITY" : "PROGRAM"}

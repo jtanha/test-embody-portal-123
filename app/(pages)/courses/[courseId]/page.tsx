@@ -34,8 +34,8 @@ import {
   WhatsappIcon,
 } from "@/components/icons/SocialIcons";
 import StarIcon from "@/components/icons/StartIcon";
-import { ActivityInfoModel, PageSection } from "@/components/models/ActivityInfoModel";
-import { ProgramModel } from "@/components/models/ProgramModel";
+// import { ActivityInfoModel, PageSection } from "@/components/models/ActivityInfoModel";
+import { ProgramModel, ActivityInfoModel, PageSection } from "@/components/models/ProgramModel";
 import { Progress } from "@/components/Progress";
 import { customFetch } from "@/components/providers/customFetch";
 import avatar from "@/public/assets/avatars/jamal.png";
@@ -74,13 +74,14 @@ const handleStringArray = (value: string): JSX.Element => {
 const handleListObject = (value: object) => {
   return (
     <ul className="list-disc ps-4">
-      {Object.values(value).map((item) => {
+      {Object.values(value).map((item, index) => {
         if (typeof item === "string") {
-          return <li>{item}</li>;
+          return <li key={index}>{item}</li>;
         }
         else
         {
-          return <li>{handleObject(item)}</li>;
+          return <li key={index}>{handleObject(item)}</li>;
+
         }
       })}
     </ul>
@@ -149,7 +150,7 @@ export default async function ProgramDetailPage({
   const session = await auth();
 
   if (session != null) {
-    body.userId = session.user.id;
+    body.userId = session.user.uid;
   }
 
   const response = await customFetch(`/programs?programId=${programName}`);
@@ -291,9 +292,10 @@ export default async function ProgramDetailPage({
             </TabsTrigger>
           </TabsList>
           <TabsContent value="overview" className="flex flex-col gap-10">
-            {page.map((pageSection) => {
+            {page.map((pageSection, index) => {
               return (
-                <div className="flex flex-col gap-4">
+                <div key={index} className="flex flex-col gap-4">
+
                   <h2 className="text-2xl">{pageSection.title}</h2>
                   {Object.values(pageSection.detail).map((part) => {
 

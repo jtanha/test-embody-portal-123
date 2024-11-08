@@ -1,4 +1,5 @@
 "use client";
+
 import NewsIcon from "@/components/icons/NewsIcon";
 import Logo from "@/components/Logo";
 import { cn } from "@/lib/utils";
@@ -11,6 +12,7 @@ import {
   Notepad2,
   ProfileCircle,
 } from "iconsax-react";
+import { HomeIcon, NotebookIcon } from "lucide-react";
 import { signOut } from "next-auth/react";
 import Image from "next/image";
 import Link from "next/link";
@@ -31,33 +33,37 @@ export default function ADminDashboardLayout({
 
   const [isOpen, setIsOpen] = useState(false);
 
+  const NavLinks = [
+    { Icon: HomeIcon, text: "Home", path: "/" },
+    { Icon: Menu, text: "Dashboard", path: "/admin" },
+    { Icon: Note, text: "Results", path: "/admin/results" },
+    { Icon: Book1, text: "Courses", path: "/admin/courses" },
+    { Icon: NotebookIcon, text: "Evaluations", path: "/admin/evaluation" },
+    {
+      Icon: ProfileCircle,
+      text: "Users",
+      path: "/admin/users",
+    },
+    {
+      Icon: Notepad2,
+      text: "Support",
+      path: "/admin/support",
+    },
+    {
+      Icon: NewsIcon,
+      text: "News",
+      path: "/admin/news",
+      style: "fill-white",
+    },
+  ]
+
   return (
     <div className="min-h-dvh xl:grid xl:grid-cols-[auto_1fr]">
       <aside className="hidden grid-rows-[auto_1fr] gap-12 bg-abyss px-6 py-12 xl:grid">
         <Logo className="w-50 fill-fog" />
         <div className="flex flex-col justify-between">
           <div className="flex flex-col gap-4">
-            {[
-              { Icon: Menu, text: "Dashboard", path: "/admin" },
-              { Icon: Note, text: "Results", path: "/admin/results" },
-              { Icon: Book1, text: "Courses", path: "/admin/courses" },
-              {
-                Icon: ProfileCircle,
-                text: "Users",
-                path: "/admin/users",
-              },
-              {
-                Icon: Notepad2,
-                text: "Support",
-                path: "/admin/support",
-              },
-              {
-                Icon: NewsIcon,
-                text: "News",
-                path: "/admin/news",
-                style: "fill-white",
-              },
-            ].map(({ Icon, text, path, style = "" }, index) => (
+            {NavLinks.map(({ Icon, text, path, style = "" }, index) => (
               <Link key={index} href={path}>
                 <button
                   data-active={pathname === path}
@@ -88,9 +94,8 @@ export default function ADminDashboardLayout({
       <div className="xl:hidden">
         {/* Drawer */}
         <div
-          className={`fixed left-0 top-0 z-50 h-[100%] w-[60%] transform bg-[#21527C] text-white shadow-lg sm:w-[40%] xl:hidden ${
-            isOpen ? "translate-x-0" : "-translate-x-full"
-          } transition-transform duration-300 ease-in-out`}
+          className={`fixed left-0 top-0 z-50 h-[100%] w-[60%] transform bg-[#21527C] text-white shadow-lg sm:w-[40%] xl:hidden ${isOpen ? "translate-x-0" : "-translate-x-full"
+            } transition-transform duration-300 ease-in-out`}
         >
           <div className="w-full p-5 flex items-center gap-2">
             <Link href={"/"}>
@@ -122,8 +127,8 @@ export default function ADminDashboardLayout({
                     y2="18.8918"
                     gradientUnits="userSpaceOnUse"
                   >
-                    <stop stop-color="#1F4E76" />
-                    <stop offset="1" stop-color="#153651" />
+                    <stop stopColor="#1F4E76" />
+                    <stop offset="1" stopColor="#153651" />
                   </linearGradient>
                   <linearGradient
                     id="paint1_linear_760_8830"
@@ -133,8 +138,8 @@ export default function ADminDashboardLayout({
                     y2="20.7231"
                     gradientUnits="userSpaceOnUse"
                   >
-                    <stop stop-color="#3880A0" />
-                    <stop offset="1" stop-color="#22537D" />
+                    <stop stopColor="#3880A0" />
+                    <stop offset="1" stopColor="#22537D" />
                   </linearGradient>
                   <linearGradient
                     id="paint2_linear_760_8830"
@@ -144,8 +149,8 @@ export default function ADminDashboardLayout({
                     y2="27.0951"
                     gradientUnits="userSpaceOnUse"
                   >
-                    <stop offset="4.47534e-07" stop-color="#E58D93" />
-                    <stop offset="1" stop-color="#B0B9D2" />
+                    <stop offset="4.47534e-07" stopColor="#E58D93" />
+                    <stop offset="1" stopColor="#B0B9D2" />
                   </linearGradient>
                 </defs>
               </svg>
@@ -154,27 +159,7 @@ export default function ADminDashboardLayout({
           </div>
           <div className="flex flex-col justify-between">
             <div className="flex flex-col gap-4">
-              {[
-                { Icon: Menu, text: "Dashboard", path: "/admin" },
-                { Icon: Note, text: "Results", path: "/admin/results" },
-                { Icon: Book1, text: "Courses", path: "/admin/courses" },
-                {
-                  Icon: ProfileCircle,
-                  text: "Users",
-                  path: "/admin/users",
-                },
-                {
-                  Icon: Notepad2,
-                  text: "Support",
-                  path: "/admin/support",
-                },
-                {
-                  Icon: NewsIcon,
-                  text: "News",
-                  path: "/admin/news",
-                  style: "fill-white",
-                },
-              ].map(({ Icon, text, path, style = "" }, index) => (
+              {NavLinks.map(({ Icon, text, path, style = "" }, index) => (
                 <Link key={index} href={path} className="mx-2">
                   <button
                     data-active={pathname === path}
