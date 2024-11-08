@@ -3,6 +3,7 @@
 import { useSearchParams } from "next/navigation";
 import { Suspense } from "react";
 
+
 // dialog styles
 const dialogStyle = {
   position: "fixed" as const,
@@ -25,7 +26,9 @@ const dialogContentStyle = {
 };
 
 const errorType = {
-  wrongpass: "Wrong Password!",
+    "email-already-in-use": "email already in use",
+    "any" : "somethings went wrong",
+    "pass-not-match": "Password Not Match!"
 };
 
 export default function ErrorPage() {
@@ -41,7 +44,7 @@ export default function ErrorPage() {
           </Suspense>
           <hr />
           <p className="mt-2">please try again ...</p>
-          <a href="/signin">
+          <a href="/signup">
             <button className="mt-5 rounded-xl bg-red-600 px-10 py-2 text-xl font-bold text-white">
               Try Again
             </button>
