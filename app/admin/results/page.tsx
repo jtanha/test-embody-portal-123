@@ -525,7 +525,8 @@ export default function AdminResultsPage() {
                       stroke={PIE_COLORS[index % PIE_COLORS.length]}
                       radius={50}
                       aria-label=""
-                      cornerRadius={10}
+                      // @ts-ignore
+                      outerRadius={10}
                     />
                   ))}
                 </Pie>
@@ -589,8 +590,10 @@ export default function AdminResultsPage() {
                     <Cell
                       key={`cell-${index}`}
                       stroke={PIE_COLORS[index % PIE_COLORS.length]}
-                      cornerRadius={10}
+                      radius={50}
                       aria-label=""
+                      // @ts-ignore
+                      cornerRadius={10}
                     />
                   ))}
                 </Pie>
