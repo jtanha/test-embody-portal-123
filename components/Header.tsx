@@ -13,7 +13,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import React, { useEffect, useState } from "react";
-
+import userAvatar from "@/public/assets/avatars/user.png";
 import Button from "@/components/Button";
 import Logo from "@/components/Logo";
 
@@ -45,7 +45,10 @@ export default function Header({ className }: HeaderProps) {
 
   useEffect(() => {
     const pp = async () => {
-      setProfilePic(await FirebaseStorage.getImageUrl(session.data.user.image));
+      if (session.data.user.image === undefined) 
+        setProfilePic(userAvatar.src)
+      else
+        setProfilePic(await FirebaseStorage.getImageUrl(session.data.user.image));
     };
     if (session.status == "authenticated") {
       setLoggedIn(true);
