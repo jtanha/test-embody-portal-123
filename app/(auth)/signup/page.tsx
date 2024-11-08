@@ -19,6 +19,8 @@ export default function SignUp() {
   const [isLoading, setIsLoading] = useState(false);
   const [pass, setPass] = useState(null);
   const [confirmPass, setConfirmPass] = useState(null);
+  const [npiLength, setNpiLength] = useState(0);
+  const [gyearLength, setGyearLength] = useState(0);
 
   async function handleSignup(formData: FormData) {
     const data1 = {
@@ -43,14 +45,20 @@ export default function SignUp() {
     if (pass == null || pass !== confirmPass) {
       setStatus("Password Not Match");
       setIsPopupOpen(true);
+    } else if (gyearLength !== 4) {
+      setStatus("Graduationyear Length most be 4");
+      setIsPopupOpen(true);
+    } else if (npiLength !== 10) {
+      setStatus("NPI Length most be 10");
+      setIsPopupOpen(true);
     } else {
       const isSignedUp: string = (await anonymousSignup(data1)).toString();
-      
+
       if (isSignedUp == "true") {
         router.push("/signin");
       } else {
         let errorMessage = isSignedUp.slice(24, -2);
-        
+
         // Check Error Type
         if (errorMessage == "auth/email-already-in-use") {
           //  Error (auth/email-already-in-use).
@@ -63,10 +71,30 @@ export default function SignUp() {
       }
     }
     setTimeout(() => {
-      setIsLoading(false); 
+      setIsLoading(false);
     }, 2000);
   }
-  
+
+  const [gyear, setGyear] = useState(false);
+  const [npiShow, setNpiShow] = useState(false);
+
+  function npiHandler(length: number) {
+    setNpiLength(length);
+    if (length == 10) {
+      setNpiShow(false);
+    } else {
+      setNpiShow(true);
+    }
+  }
+  function gyearHandler(length: number) {
+    setGyearLength(length);
+    if (length == 4) {
+      setGyear(false);
+    } else {
+      setGyear(true);
+    }
+  }
+
   return (
     <div className="flex">
       {/* popup code */}
@@ -178,7 +206,17 @@ export default function SignUp() {
                     name="npi"
                     title="NPI"
                     placeholder="4568795421"
+                    maxLength={10}
+                    minLength={10}
+                    onChange={(e) => {
+                      npiHandler(e.target.value.length);
+                    }}
                   />
+                  <p
+                    className={`text-xs font-bold text-red-600 ${npiShow ? "inline-block" : "hidden"}`}
+                  >
+                    npi length should be 10
+                  </p>
                   <div className="flex flex-col gap-4 md:flex-row">
                     <Field
                       type="number"
@@ -188,6 +226,10 @@ export default function SignUp() {
                       placeholder="1995"
                       maxLength={4}
                       minLength={4}
+                      min={1900}
+                      onChange={(e) => {
+                        gyearHandler(e.target.value.length);
+                      }}
                     />
                     <SelectField
                       id="credentials"
@@ -207,6 +249,12 @@ export default function SignUp() {
                       ]}
                     />
                   </div>
+                  <p
+                    className={`text-xs font-bold text-red-600 ${gyear ? "block" : "hidden"}`}
+                  >
+                    graduationyear length should be 4
+                  </p>
+
                   <div className="flex flex-col gap-4 md:flex-row">
                     <SelectField
                       id="practicesetting"
