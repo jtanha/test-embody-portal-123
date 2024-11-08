@@ -3,6 +3,7 @@ import Image from "next/image";
 
 import clock from "@/public/assets/icons/clock.svg";
 import video_clip from "@/public/assets/icons/video-clip.svg";
+import Link from "next/link";
 
 type ProgramCardProps = {
   activities: string[],
@@ -22,7 +23,7 @@ export default function ProgramCard({
   program_info
 }: ProgramCardProps) {
   return (
-    <div className="group h-fit w-fit rounded-xl">
+    <Link href={"/courses/" + program_info.programName + "~" + activities[0]} className="group h-fit w-fit rounded-xl">
       <div className="relative sm:h-[270px] h-[110px] w-[300px] overflow-hidden">
         <Image src={"/assets/landing/heart.jpg"} alt={"title"} fill className="object-cover" />
       </div>
@@ -59,6 +60,6 @@ export default function ProgramCard({
           </button>
         </div>
       </div>
-    </div>
+    </Link>
   );
 }
