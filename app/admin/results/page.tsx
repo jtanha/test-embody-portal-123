@@ -10,7 +10,6 @@ import {
   BarChart,
   CartesianGrid,
   Cell,
-  Legend,
   Pie,
   PieChart,
   Tooltip,
@@ -25,7 +24,7 @@ const pie_data = [
 ];
 
 // Define custom colors for each segment
-const PIE_COLORS = ["#21527C", "#88BED9", "#A1D1E5"];
+const PIE_COLORS = ["#21527C", "#3B86A4", "#9ACBEC"];
 
 const CustomTooltip = ({
   active,
@@ -55,6 +54,30 @@ const CustomTooltip = ({
     );
   }
   return null;
+};
+
+const renderCustomizedLabel1 = ({ cx, cy, midAngle, outerRadius, percent, index }) => {
+  const RADIAN = Math.PI / 180;
+  const radius = outerRadius + 30; // Distance of label from the pie
+  const x = cx + radius * Math.cos(-midAngle * RADIAN);
+  const y = cy + radius * Math.sin(-midAngle * RADIAN);
+
+  return (
+    <g>
+      <line
+        x1={cx + (outerRadius + 10) * Math.cos(-midAngle * RADIAN)}
+        y1={cy + (outerRadius + 10) * Math.sin(-midAngle * RADIAN)}
+        x2={x}
+        y2={y}
+        stroke={PIE_COLORS[index % PIE_COLORS.length]}
+        strokeWidth={1}
+      />
+      <circle cx={x} cy={y} r={5} fill={PIE_COLORS[index % PIE_COLORS.length]} />
+      <text x={x + 10} y={y} fill="#333" fontSize={15} textAnchor="start" className="shadow-md bg-slate-400">
+        {`${(percent * 100).toFixed(0)}%`}
+      </text>
+    </g>
+  );
 };
 
 const chartData = [
@@ -104,15 +127,15 @@ const DegreeData = [
   { name: "Group A", value: 400 },
   { name: "Group B", value: 300 },
   { name: "Group C", value: 300 },
-  { name: "Group D", value: 200 },
-  { name: "Group D", value: 200 },
+  // { name: "Group D", value: 200 },
+  // { name: "Group D", value: 200 },
 ];
 // Speciality Data
 const SpecialityData = [
   { name: "Group A", value: 400 },
   { name: "Group B", value: 300 },
   { name: "Group C", value: 300 },
-  { name: "Group D", value: 200 },
+  // { name: "Group D", value: 200 },
 ];
 
 const COLORS = ["#0088FE", "#00C49F", "#FFBB28", "#FF8042", "#000000"];
@@ -453,25 +476,25 @@ export default function AdminResultsPage() {
               </div>
               <div className="flex flex-col gap-4 text-[#C5C0CE]">
                 <div className="flex items-center gap-2">
-                  <div className="size-4 rounded-sm bg-[#0088FE]" />
+                  <div className="size-4 rounded-sm bg-[#21527C]" />
                   <span className="text-xs font-semibold">MD/Do (45%)</span>
                 </div>
                 <div className="flex items-center gap-2">
-                  <div className="size-4 rounded-sm bg-[#00C49F]" />
+                  <div className="size-4 rounded-sm bg-[#3B86A4]" />
                   <span className="text-xs font-semibold">NP/PA (30%)</span>
                 </div>
                 <div className="flex items-center gap-2">
-                  <div className="size-4 rounded-sm bg-[#FFBB28]" />
+                  <div className="size-4 rounded-sm bg-[#9ACBEC]" />
                   <span className="text-xs font-semibold">RN/PharmD (25%)</span>
                 </div>
-                <div className="flex items-center gap-2">
+                {/* <div className="flex items-center gap-2">
                   <div className="size-4 rounded-sm bg-[#FF8042]" />
                   <span className="text-xs font-semibold">PhD (25%)</span>
                 </div>
                 <div className="flex items-center gap-2">
                   <div className="size-4 rounded-sm bg-[#000000]" />
                   <span className="text-xs font-semibold">Other HCP (25%)</span>
-                </div>
+                </div> */}
               </div>
             </div>
             <ChartContainer
@@ -488,19 +511,21 @@ export default function AdminResultsPage() {
                   cx="50%"
                   cy="50%"
                   labelLine={false}
-                  label={renderCustomizedLabel}
+                  label={renderCustomizedLabel1}
                   outerRadius={80}
                   fill="#fff"
-                  paddingAngle={10}
-                  
-                  stroke="#111111"
+                  innerRadius={2}
+                  paddingAngle={15}
                   strokeWidth={5}
                   dataKey="value"
                 >
                   {DegreeData.map((entry, index) => (
                     <Cell
                       key={`cell-${index}`}
-                      
+                      stroke={PIE_COLORS[index % PIE_COLORS.length]}
+                      radius={50}
+                      aria-label=""
+                      cornerRadius={10}
                     />
                   ))}
                 </Pie>
@@ -515,27 +540,27 @@ export default function AdminResultsPage() {
               </div>
               <div className="flex flex-col gap-4 text-[#C5C0CE]">
                 <div className="flex items-center gap-2">
-                  <div className="size-4 rounded-sm bg-[#0088FE]" />
+                  <div className="size-4 rounded-sm bg-[#21527C]" />
                   <span className="text-xs font-semibold">
                     Psychiatry (45%)
                   </span>
                 </div>
                 <div className="flex items-center gap-2">
-                  <div className="size-4 rounded-sm bg-[#00C49F]" />
+                  <div className="size-4 rounded-sm bg-[#3B86A4]" />
                   <span className="text-xs font-semibold">Neurology (30%)</span>
                 </div>
                 <div className="flex items-center gap-2">
-                  <div className="size-4 rounded-sm bg-[#FFBB28]" />
+                  <div className="size-4 rounded-sm bg-[#9ACBEC]" />
                   <span className="text-xs font-semibold">
                     Primary Care (25%)
                   </span>
                 </div>
-                <div className="flex items-center gap-2">
+                {/* <div className="flex items-center gap-2">
                   <div className="size-4 rounded-sm bg-[#FF8042]" />
                   <span className="text-xs font-semibold">
                     Other Speciality (25%)
                   </span>
-                </div>
+                </div> */}
               </div>
             </div>
             <ChartContainer
@@ -552,18 +577,24 @@ export default function AdminResultsPage() {
                   cx="50%"
                   cy="50%"
                   labelLine={false}
-                  label={renderCustomizedLabel}
+                  label={renderCustomizedLabel1}
                   outerRadius={80}
-                  fill="#8884d8"
+                  fill="#fff"
+                  innerRadius={2}
+                  paddingAngle={15}
+                  strokeWidth={5}
                   dataKey="value"
                 >
                   {SpecialityData.map((entry, index) => (
                     <Cell
                       key={`cell-${index}`}
-                      fill={COLORS[index % COLORS.length]}
+                      stroke={PIE_COLORS[index % PIE_COLORS.length]}
+                      cornerRadius={10}
+                      aria-label=""
                     />
                   ))}
                 </Pie>
+                <Tooltip />
               </PieChart>
             </ChartContainer>
           </div>
