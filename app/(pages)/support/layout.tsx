@@ -2,21 +2,48 @@
 
 import {
   Dialog,
-  DialogClose,
   DialogContent,
   DialogHeader,
   DialogTitle,
   DialogTrigger,
 } from "@/components/Dialog";
 import SearchIcon from "@/components/icons/SearchIcon";
+import { getOpenTickets, submitTicket } from "@/components/models/TicketModel";
+import User from "@/components/models/UserModel";
+import { useSession } from "next-auth/react";
+import { useEffect, useState } from "react";
 
 export default function AuthLayout({
   children,
 }: Readonly<{
   children: React.ReactNode;
 }>) {
+  const session = useSession();
+
+  const [isLoggedIn, setLoggedIn] = useState(false);
+  const [title, setTitle] = useState(null);
+  const [description, setDescription] = useState(null);
+  const [users, setUsers] = useState<User[] | undefined>(undefined);
+
+  useEffect(() => {
+    if (session.status == "authenticated") {
+      setLoggedIn(true);
+    } else {
+      setLoggedIn(false);
+    }
+  }, [session]);
+
+  const sentTicket = async () => {
+    const userId = session.data!.user.id as string;
+    console.log("out");
+    
+    if (title !== null && description !== null) {
+      ("use server");
+      await submitTicket(userId, title, description);
+    }
+  };
   return (
-    <main className="flex flex-col items-center gap-14 xl:px-40 pb-28 pt-18">
+    <main className="flex flex-col items-center gap-14 pb-28 pt-18 xl:px-40">
       {/* Heading */}
       <section className="flex w-fit flex-col items-center gap-5">
         {/* Header */}
@@ -97,36 +124,50 @@ export default function AuthLayout({
             </span>
           </DialogTrigger>
 
-          <DialogContent className="min-w-[850px] gap-9 bg-fog">
-            <DialogHeader className="h-fit justify-start gap-4 border-b-4 pb-2">
-              <DialogTitle className="text-start">
-                Ask Your Question
-              </DialogTitle>
-            </DialogHeader>
-            <form className="flex flex-col gap-6">
-              <label htmlFor="token-title" className="flex flex-col gap-4">
-                <span className="text-xl/6 font-semibold">Question Title</span>
-                <input
-                  type="text"
-                  id="token-title"
-                  className="rounded-2xl border border-sky px-5 py-2.5 text-sm/4 disabled:bg-white"
-                />
-              </label>
-              <label htmlFor="token-response" className="flex flex-col gap-4">
-                <span className="text-xl/6 font-semibold">
-                  Question Description
-                </span>
-                <textarea
-                  id="token-response"
-                  aria-multiline={true}
-                  className="min-h-80 rounded-2xl border border-sky bg-white p-6"
-                />
-              </label>
-              <DialogClose className="font-font-medium self-end rounded-full bg-abyss px-10 py-2.5 text-sm/6 text-fog shadow-lg">
-                Ask Question
-              </DialogClose>
-            </form>
-          </DialogContent>
+          {isLoggedIn ? (
+            <DialogContent className="min-w-[850px] gap-9 bg-fog">
+              <DialogHeader className="h-fit justify-start gap-4 border-b-4 pb-2">
+                <DialogTitle className="text-start">
+                  Ask Your Question
+                </DialogTitle>
+              </DialogHeader>
+              <div className="flex flex-col gap-6">
+                <label className="flex flex-col gap-4">
+                  <span className="text-xl/6 font-semibold">
+                    Question Title
+                  </span>
+                  <input
+                    type="text"
+                    id="token-title"
+                    className="rounded-2xl border border-sky px-5 py-2.5 text-sm/4 disabled:bg-white"
+                    onChange={(e) => setTitle(e.target.value)}
+                  />
+                </label>
+                <label className="flex flex-col gap-4">
+                  <span className="text-xl/6 font-semibold">
+                    Question Description
+                  </span>
+                  <textarea
+                    id="token-response"
+                    aria-multiline={true}
+                    className="min-h-80 rounded-2xl border border-sky bg-white p-6"
+                    onChange={(e) => setDescription(e.target.value)}
+                  />
+                </label>
+                <div className="font-font-medium self-end rounded-full bg-abyss px-10 py-2.5 text-sm/6 text-fog shadow-lg">
+                  <button onClick={sentTicket}>Ask Question</button>
+                </div>
+              </div>
+            </DialogContent>
+          ) : (
+            <DialogContent className="min-w-[850px] gap-9 bg-fog">
+              <DialogHeader className="h-fit justify-start gap-4 border-b-4 pb-2">
+                <DialogTitle className="text-start">
+                  For Send ticket to Support you should login first...
+                </DialogTitle>
+              </DialogHeader>
+            </DialogContent>
+          )}
         </Dialog>
       </section>
     </main>
