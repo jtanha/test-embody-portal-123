@@ -66,6 +66,11 @@ export class Ticket {
   async mergeWithDB(
     newData: Partial<TicketData> | {} | null = null
   ): Promise<void> {
+    
+    console.log("Merge -------------------------");
+    
+    console.log(newData);
+
     if (!newData) {
       newData = {
         user: this.user,
@@ -75,6 +80,7 @@ export class Ticket {
         adminResponse: this.adminResponse,
       };
     }
+
     try {
       await setDoc(this.docRef, newData, { merge: true });
     } catch (error) {
@@ -101,10 +107,10 @@ export class Ticket {
     this.state = State.response;
     this.adminResponse = response;
     try {
-      await this.mergeWithDB({
-        state: this.state,
-        adminResponse: this.adminResponse,
-      });
+        await this.mergeWithDB({
+          state: this.state,
+          adminResponse: this.adminResponse,
+        });
     } catch (error) {
       console.error("Error responding to ticket:", error);
     }
@@ -126,8 +132,12 @@ export class Ticket {
       ticket.title = data.title;
       ticket.description = data.description;
       ticket.adminResponse = data.adminResponse || null;
+      ticket.state = data.state
       tickets.push(ticket);
     });
+
+    console.log(tickets);
+    
 
     return tickets;
   }
@@ -172,8 +182,14 @@ export async function respondToTicket(
     .keys()
     .next().value;
   const ticket = new Ticket({ uid: ticketId, user: userId });
+  console.log("Before Respond to ticket: -------------------------");
   await ticket.setTicketData();
+  console.log("After Setting Data in Respond to ticket: -------------------------");
   await ticket.respondToTicket(response);
+  console.log("After Respond to ticket: -------------------------");
+  
+  console.log(ticket);
+  
 }
 
 export default Ticket;

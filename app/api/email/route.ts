@@ -5,6 +5,7 @@ export async function POST(req: NextRequest) {
   try {
     const body = await req.json();
     const { email, adminRes, ticketId } = body;
+    
     await respondToTicket(email, adminRes, ticketId);
     return new NextResponse("success!!!", {
       status: 200,
