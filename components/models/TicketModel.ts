@@ -39,7 +39,7 @@ export class Ticket {
   state: State = State.sent;
   adminResponse: string | null = null;
 
-  static queryLimit = 10;
+  static queryLimit = 10000;
   static Ref = collection(db, Ticket.collectionName);
 
   private docRef: DocumentReference;
@@ -66,8 +66,6 @@ export class Ticket {
   async mergeWithDB(
     newData: Partial<TicketData> | {} | null = null
   ): Promise<void> {
-    
-    console.log("Merge -------------------------");
     
     console.log(newData);
 
@@ -103,7 +101,7 @@ export class Ticket {
   }
 
   // Admin response to ticket
-  async respondToTicket(response: string) {
+  async respondToTicket(response: string, email: string) {
     this.state = State.response;
     this.adminResponse = response;
     try {
@@ -111,6 +109,7 @@ export class Ticket {
           state: this.state,
           adminResponse: this.adminResponse,
         });
+        // await sendEmailResponse(email, email, response, this.title);
     } catch (error) {
       console.error("Error responding to ticket:", error);
     }
@@ -135,10 +134,6 @@ export class Ticket {
       ticket.state = data.state
       tickets.push(ticket);
     });
-
-    console.log(tickets);
-    
-
     return tickets;
   }
 
@@ -182,14 +177,10 @@ export async function respondToTicket(
     .keys()
     .next().value;
   const ticket = new Ticket({ uid: ticketId, user: userId });
-  console.log("Before Respond to ticket: -------------------------");
   await ticket.setTicketData();
-  console.log("After Setting Data in Respond to ticket: -------------------------");
-  await ticket.respondToTicket(response);
-  console.log("After Respond to ticket: -------------------------");
-  
-  console.log(ticket);
-  
+  await ticket.respondToTicket(response, email);
 }
+
+
 
 export default Ticket;

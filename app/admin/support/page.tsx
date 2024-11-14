@@ -10,6 +10,12 @@ import {
 } from "@/components/Dialog";
 import ChevronIcon from "@/components/icons/ChevronIcon";
 import SearchIcon from "@/components/icons/SearchIcon";
+import { respondToTicket } from "@/components/models/TicketModel";
+import {
+  getTickets,
+  getTicketsWithQuery,
+} from "@/components/providers/getTickets";
+import { sendEmailResponse } from "@/components/providers/sendEmailResponse";
 import { cn } from "@/lib/utils";
 import {
   DropdownMenu,
@@ -18,9 +24,8 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@radix-ui/react-dropdown-menu";
+import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
-import MailtrapClient from "mailtrap";
-import { getTickets } from "@/components/providers/getTickets";
 
 export default function AdminSupportPage() {
   const [sortBy, setSortBy] = useState("Newest");
@@ -29,26 +34,66 @@ export default function AdminSupportPage() {
   const [response, setResponse] = useState(0);
   const [res, setRes] = useState(null);
   const [pending, setPending] = useState(0);
+  const [searchParam, setSearchParam] = useState(null);
+  const [currentPage, setCurrentPage] = useState(1);
+  const [totalPages, setTotalPages] = useState(0);
+  const itemsPerPage = 8;
+  const [pagingData, setPagingData] = useState([]);
 
   useEffect(() => {
     async function fetchTickets() {
       try {
         const tickets = await getTickets();
-        setTickets(tickets)
-        // setTickets(data);
+        setTickets(tickets);
       } catch (error) {
         console.error("Error fetching tickets:", error);
       }
     }
-
     fetchTickets();
   }, []);
 
   useEffect(() => {
-    if (tickets.length > 0) {
-      setTotal(tickets.length);
+    async function setSearchData() {
+      setPending(0);
+      setResponse(0);
+      setTotal(0);
+      setTickets([]);
+      try {
+        if (searchParam == null || searchParam == "") {
+          const tickets = await getTickets();
+          setTickets(tickets);
+        } else {
+          const tickets = await getTicketsWithQuery(searchParam);
+          setTickets(tickets);
+        }
+      } catch (error) {
+        console.log(error.message);
+      }
     }
-  }, [tickets]);
+    setSearchData();
+  }, [searchParam]);
+
+  const [totalPageArray, setTotalPageArray] = useState([]);
+
+  function setPages() {
+    const startIndex = (currentPage - 1) * itemsPerPage;
+    const endIndex = startIndex + itemsPerPage;
+    setPagingData(tickets.slice(startIndex, endIndex));
+  }
+
+  useEffect(() => {
+    if (tickets.length > 0) {
+      const calculatedTotal = tickets.length;
+      setTotal(calculatedTotal);
+      const pages = Math.ceil(calculatedTotal / itemsPerPage);
+      setTotalPages(pages);
+      const pageArray = Array.from({ length: pages }, (_, i) =>
+        (i + 1).toString()
+      );
+      setTotalPageArray(pageArray);
+      setPages();
+    }
+  }, [tickets, currentPage]);
 
   useEffect(() => {
     if (total > 0) {
@@ -62,24 +107,20 @@ export default function AdminSupportPage() {
     }
   }, [total]);
 
-  const sendResponse = async (ticket) => {
+  const router = useRouter();
 
+  const sendResponse = async (ticket) => {
     try {
-      await fetch("/api/email", {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-        },
-        body: JSON.stringify({
-          ...ticket,
-          adminRes: res
-        }),
-      });
+      await respondToTicket(ticket.email, res, ticket.ticketId);
+      await sendEmailResponse(ticket.name, ticket.email, res, ticket.subject);
+      router.refresh();
     } catch (error) {
       console.log(error.message);
     }
+  };
 
-
+  const handlePageChange = (pageNumber) => {
+    setCurrentPage(pageNumber);
   };
 
   return (
@@ -275,7 +316,8 @@ export default function AdminSupportPage() {
               <SearchIcon className="h-6 w-6 stroke-[#7E7E7E]" />
               <input
                 type="text"
-                placeholder="Search"
+                placeholder="Search subject"
+                onChange={(e) => setSearchParam(e.target.value)}
                 className="w-full bg-transparent text-base placeholder:text-[#8C94A3] focus:outline-none"
               />
             </div>
@@ -291,13 +333,21 @@ export default function AdminSupportPage() {
               <DropdownMenuContent className="font-midnight mt-2 w-36 rounded-lg border bg-white shadow-md">
                 <DropdownMenuItem
                   className="px-3 py-2"
-                  onSelect={() => setSortBy("Newest")}
+                  onSelect={() => {
+                    setSortBy("Newest");
+                    setSearchParam(tickets.reverse());
+                    setPages();
+                  }}
                 >
                   Newest
                 </DropdownMenuItem>
                 <DropdownMenuItem
                   className="px-3 py-2"
-                  onSelect={() => setSortBy("Oldest")}
+                  onSelect={() => {
+                    setSortBy("Oldest");
+                    setTickets(tickets.reverse());
+                    setPages();
+                  }}
                 >
                   Oldest
                 </DropdownMenuItem>
@@ -332,10 +382,8 @@ export default function AdminSupportPage() {
               </tr>
             </thead>
             <tbody className="divide-y-2">
-              {tickets.length > 0 &&
-                tickets.map((row, Y) => {
-                  console.log(row);
-                  
+              {pagingData.length > 0 &&
+                pagingData.map((row, Y) => {
                   return (
                     <tr key={Y} className="h-20 text-center">
                       <td>{row.name}</td>
@@ -348,7 +396,9 @@ export default function AdminSupportPage() {
                           data-responded={row.responded}
                           className="w-28 rounded-lg border border-[#F14747] bg-[#F14747]/30 px-3 py-1 data-[responded=true]:border-[#2FD74A] data-[responded=true]:bg-[#2FD74A]/30"
                         >
-                          {row.responded == "response" ? "Responded" : "Pending"}
+                          {row.responded == "response"
+                            ? "Responded"
+                            : "Pending"}
                         </button>
                       </td>
                       <td>
@@ -440,9 +490,7 @@ export default function AdminSupportPage() {
                               </label>
                               <DialogClose
                                 onClick={() => {
-                                  sendResponse(
-                                    row
-                                  );
+                                  sendResponse(row);
                                 }}
                                 className="font-font-medium self-center rounded-full bg-abyss px-10 py-2.5 text-sm/6 text-fog shadow-lg"
                               >
@@ -453,38 +501,45 @@ export default function AdminSupportPage() {
                         </Dialog>
                       </td>
                     </tr>
-                  )
+                  );
                 })}
             </tbody>
           </table>
         </div>
         <div className="flex items-center justify-between">
           <p className="text-sm font-medium text-[#B5B7C0]">
-            Showing data 1 to 8 of 256K entries
+            Showing data 1 to 8 of {total} entries
           </p>
 
           {/* Pagination */}
           <div className="flex items-center justify-center gap-3">
-            <button className="group flex size-6 items-center justify-center rounded-md hover:bg-sea/60 active:bg-sea active:text-fog">
+            <button
+              onClick={() => handlePageChange(currentPage - 1)}
+              className="group flex size-6 items-center justify-center rounded-md hover:bg-sea/60 active:bg-sea active:text-fog"
+            >
               <span className="font-poppins text-sm text-black">&lt;</span>
             </button>
 
             <div className="flex gap-3">
-              {["1", "2", "3"].map((page, index) => (
+              {totalPageArray.map((page, index) => (
                 <button
                   key={index}
                   className={cn(
                     "flex size-6 items-center justify-center rounded-md bg-transparent",
                     "text-center text-sm font-medium",
                     "hover:bg-sea/60 active:bg-sea active:text-fog",
-                    "1" == page && "bg-sea text-fog"
+                    currentPage == page && "bg-sea text-fog"
                   )}
+                  onClick={() => handlePageChange(page)}
                 >
                   {page}
                 </button>
               ))}
             </div>
-            <button className="group flex size-6 items-center justify-center rounded-md hover:bg-sea/60 active:bg-sea">
+            <button
+              onClick={() => handlePageChange(currentPage + 1)}
+              className="group flex size-6 items-center justify-center rounded-md hover:bg-sea/60 active:bg-sea"
+            >
               <span className="font-poppins text-sm text-black">&gt;&gt;</span>
             </button>
           </div>

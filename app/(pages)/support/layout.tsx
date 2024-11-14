@@ -2,6 +2,7 @@
 
 import {
   Dialog,
+  DialogClose,
   DialogContent,
   DialogHeader,
   DialogTitle,
@@ -35,7 +36,6 @@ export default function AuthLayout({
 
   const sentTicket = async () => {
     const userId = session.data!.user.id as string;
-    console.log("out");
     
     if (title !== null && description !== null) {
       ("use server");
@@ -154,9 +154,9 @@ export default function AuthLayout({
                     onChange={(e) => setDescription(e.target.value)}
                   />
                 </label>
-                <div className="font-font-medium self-end rounded-full bg-abyss px-10 py-2.5 text-sm/6 text-fog shadow-lg">
+                <DialogClose className="font-font-medium self-end rounded-full bg-abyss px-10 py-2.5 text-sm/6 text-fog shadow-lg">
                   <button onClick={sentTicket}>Ask Question</button>
-                </div>
+                </DialogClose>
               </div>
             </DialogContent>
           ) : (

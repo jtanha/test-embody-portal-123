@@ -36,7 +36,7 @@ export const customFetch = async (pathName: string, body?: Partial<{}>): Promise
       console.log(json);
 
     } catch (error) {
-      console.log(error);
+      console.log(error.message);
     }
   }
 

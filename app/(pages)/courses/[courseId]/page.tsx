@@ -35,37 +35,24 @@ import {
 } from "@/components/icons/SocialIcons";
 import StarIcon from "@/components/icons/StartIcon";
 // import { ActivityInfoModel, PageSection } from "@/components/models/ActivityInfoModel";
-import { ProgramModel, ActivityInfoModel, PageSection } from "@/components/models/ProgramModel";
+import {
+  ActivityInfoModel,
+  PageSection,
+  ProgramModel,
+} from "@/components/models/ProgramModel";
 import { Progress } from "@/components/Progress";
 import { customFetch } from "@/components/providers/customFetch";
 import avatar from "@/public/assets/avatars/jamal.png";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@radix-ui/react-tabs";
-import { redirect } from "next/navigation";
 import React from "react";
 import { cn } from "../../../../lib/utils";
+import { redirect } from "next/navigation";
 
 export interface UserParticipate {
   userId?: string;
   programName: string | null;
   activityName?: string;
 }
-
-const HandleEnroll = async (
-  body: UserParticipate,
-  programAndActivityName: string
-) => {
-  "use server";
-  if (
-    body.userId != undefined &&
-    body.programName != undefined &&
-    body.activityName != undefined
-  ) {
-    await customFetch("/participate", body);
-    redirect("/courses/" + programAndActivityName);
-  } else {
-    console.log("Something was undefined!");
-  }
-};
 
 const handleStringArray = (value: string): JSX.Element => {
   return <p>{value}</p>;
@@ -77,27 +64,30 @@ const handleListObject = (value: object) => {
       {Object.values(value).map((item, index) => {
         if (typeof item === "string") {
           return <li key={index}>{item}</li>;
-        }
-        else
-        {
+        } else {
           return <li key={index}>{handleObject(item)}</li>;
-
         }
       })}
     </ul>
   );
 };
 
-const handleKeyValueList = (value:object) => {
-
+const handleKeyValueList = (value: object) => {
   let elements: JSX.Element[] = [];
 
   for (const [valueKey, valueValue] of Object.entries(value)) {
-      elements.push(<li><strong>{valueKey}: </strong>{valueValue}</li>)
+    elements.push(
+      <li>
+        <strong>{valueKey}: </strong>
+        {valueValue}
+      </li>
+    );
   }
 
-  return <ul className="list-disc ps-4">{elements.map((element) => element)}</ul>
-}
+  return (
+    <ul className="list-disc ps-4">{elements.map((element) => element)}</ul>
+  );
+};
 
 const handleObject = (object: Object) => {
   const obj = Object.entries(object);
@@ -112,10 +102,8 @@ const handleObject = (object: Object) => {
 
   if (Array.isArray(value)) {
     elements.push(handleListObject(value));
-  }
-  else
-  {
-    elements.push(handleKeyValueList(value))
+  } else {
+    elements.push(handleKeyValueList(value));
   }
 
   return <React.Fragment>{elements.map((element) => element)}</React.Fragment>;
@@ -147,9 +135,29 @@ export default async function ProgramDetailPage({
     programName: programName,
   };
 
-  const session = await auth();
+  const HandleEnroll = async (
+    body: UserParticipate,
+    programAndActivityName: string
+  ) => {
+    "use server";
 
+    if (
+      body.userId != undefined &&
+      body.programName != undefined &&
+      body.activityName != undefined
+    ) {
+      await customFetch("/participate", body);
+      redirect("/courses/" + programAndActivityName);
+      
+    } else {
+      console.log("Something was undefined!");
+    }
+  };
+
+  const session = await auth();
   if (session != null) {
+    console.log(session);
+
     body.userId = session.user.uid;
   }
 
@@ -165,16 +173,16 @@ export default async function ProgramDetailPage({
     const activityInfoData = await customFetch(
       "/activities?activityName=" + activityName
     );
-    const acInfo = activityInfoData.activity as ActivityInfoModel
+    const acInfo = activityInfoData.activity as ActivityInfoModel;
     page = Object.values(acInfo.page);
     shortDesc = acInfo.description;
-    thumbnail = acInfo.thumbnail
+    thumbnail = acInfo.thumbnail;
 
     // console.log(page)
   } else {
     body.activityName = "All";
-    shortDesc = program.program_info.description
-    thumbnail = program.program_info.thumbnail
+    shortDesc = program.program_info.description;
+    thumbnail = program.program_info.thumbnail;
   }
 
   // Check if is enrolled
@@ -197,26 +205,27 @@ export default async function ProgramDetailPage({
     );
   }
 
-
   return (
-    <main className="flex flex-wrap sm:flex-nowrap xl:gap-6 px-5 sm:px-10 xl:px-40 py-16 overflow-hidden">
-      <section className="flex flex-col gap-10 xl:w-8/12 w-full ">
-        <div className="flex flex-col sm:gap-10 gap-5">
-          <h1 className="sm:text-3xl text-xl font-semibold">
+    <main className="flex flex-wrap overflow-hidden px-5 py-16 sm:flex-nowrap sm:px-10 xl:gap-6 xl:px-40">
+      <section className="flex w-full flex-col gap-10 xl:w-8/12">
+        <div className="flex flex-col gap-5 sm:gap-10">
+          <h1 className="text-xl font-semibold sm:text-3xl">
             {activityName != "" ? activityName : programName}
           </h1>
-          <p className="sm:text-xl/8 text-md text-[#4E5566]">
-          Evaluation, Diagnosis, and Treatment of Alzheimer’s Dementia (Major Neurocognitive Disorder Due to Alzheimer’s Disease) and Minor Neurocognitive Disorder
+          <p className="text-md text-[#4E5566] sm:text-xl/8">
+            Evaluation, Diagnosis, and Treatment of Alzheimer’s Dementia (Major
+            Neurocognitive Disorder Due to Alzheimer’s Disease) and Minor
+            Neurocognitive Disorder
             {shortDesc}
           </p>
-          <div className="flex flex-wrap sx:flex-nowrap items-center justify-between">
-            <div className="flex sm:gap-3 gap-x-10">
+          <div className="sx:flex-nowrap flex flex-wrap items-center justify-between">
+            <div className="flex gap-x-10 sm:gap-3">
               {/* Avatars */}
               <div className="flex -space-x-6">
                 <Image
                   src={avatar}
                   alt="jamal"
-                  width={50}  
+                  width={50}
                   height={50}
                   className="rounded-full object-cover ring-2 ring-white"
                 />
@@ -229,7 +238,7 @@ export default async function ProgramDetailPage({
                 />
               </div>
               <div className="space-y-1">
-                <span className="h-[22px] sm:text-sm text-xs text-[#6E7485]">
+                <span className="h-[22px] text-xs text-[#6E7485] sm:text-sm">
                   Created by:
                 </span>
                 <p className="h-[22px] font-medium">
@@ -237,7 +246,7 @@ export default async function ProgramDetailPage({
                 </p>
               </div>
             </div>
-            <div className="flex items-center gap-2 sm:mt-0 mt-5">
+            <div className="mt-5 flex items-center gap-2 sm:mt-0">
               <div className="flex">
                 {[1, 2, 3, 4, 5].map((_, index) => (
                   <StarIcon key={index} className="size-6" />
@@ -255,9 +264,7 @@ export default async function ProgramDetailPage({
         </div>
         <div className="border-gradient-to-t gradient-abyss-sea w-ful relative h-fit overflow-clip rounded-2xl">
           <Image
-            src={
-              thumbnail
-            }
+            src={thumbnail}
             width={1039}
             height={700}
             alt="course"
@@ -295,10 +302,8 @@ export default async function ProgramDetailPage({
             {page.map((pageSection, index) => {
               return (
                 <div key={index} className="flex flex-col gap-4">
-
                   <h2 className="text-2xl">{pageSection.title}</h2>
                   {Object.values(pageSection.detail).map((part) => {
-
                     switch (typeof part) {
                       case "string":
                         return handleStringArray(part);
@@ -308,7 +313,6 @@ export default async function ProgramDetailPage({
                         console.log(part);
                         break;
                     }
-
                   })}
                 </div>
               );
@@ -910,7 +914,7 @@ export default async function ProgramDetailPage({
           </TabsContent>
         </Tabs>
       </section>
-      <aside className="rounded-2xl h-max border border-[#3B86A4] bg-white xl:w-4/12 w-full divide divide-y-2 divide-[#9ACBEC]">
+      <aside className="divide h-max w-full divide-y-2 divide-[#9ACBEC] rounded-2xl border border-[#3B86A4] bg-white xl:w-4/12">
         {/* Course Price and Offers */}
         <div className="space-y-4 p-6">
           <div className="flex items-center justify-between text-2xl">
@@ -1000,7 +1004,7 @@ export default async function ProgramDetailPage({
                   viewBox="0 0 20 21"
                   fill="white"
                   xmlns="http://www.w3.org/2000/svg"
-                >
+                  >
                   <path
                     d="M9.99 0.5C4.47 0.5 0 4.98 0 10.5C0 16.02 4.47 20.5 9.99 20.5C15.52 20.5 20 16.02 20 10.5C20 4.98 15.52 0.5 9.99 0.5ZM16.92 6.5H13.97C13.657 5.26146 13.1936 4.0659 12.59 2.94C14.4141 3.568 15.9512 4.83172 16.92 6.5ZM10 2.54C10.83 3.74 11.48 5.07 11.91 6.5H8.09C8.52 5.07 9.17 3.74 10 2.54ZM2.26 12.5C2.1 11.86 2 11.19 2 10.5C2 9.81 2.1 9.14 2.26 8.5H5.64C5.56 9.16 5.5 9.82 5.5 10.5C5.5 11.18 5.56 11.84 5.64 12.5H2.26ZM3.08 14.5H6.03C6.35 15.75 6.81 16.95 7.41 18.06C5.58397 17.4354 4.04583 16.1708 3.08 14.5ZM6.03 6.5H3.08C4.04583 4.82918 5.58397 3.56457 7.41 2.94C6.80643 4.0659 6.34298 5.26146 6.03 6.5ZM10 18.46C9.17 17.26 8.52 15.93 8.09 14.5H11.91C11.48 15.93 10.83 17.26 10 18.46ZM12.34 12.5H7.66C7.57 11.84 7.5 11.18 7.5 10.5C7.5 9.82 7.57 9.15 7.66 8.5H12.34C12.43 9.15 12.5 9.82 12.5 10.5C12.5 11.18 12.43 11.84 12.34 12.5ZM12.59 18.06C13.19 16.95 13.65 15.75 13.97 14.5H16.92C15.9512 16.1683 14.4141 17.432 12.59 18.06ZM14.36 12.5C14.44 11.84 14.5 11.18 14.5 10.5C14.5 9.82 14.44 9.16 14.36 8.5H17.74C17.9 9.14 18 9.81 18 10.5C18 11.19 17.9 11.86 17.74 12.5H14.36Z"
                     fill="white"
@@ -1038,9 +1042,11 @@ export default async function ProgramDetailPage({
               }}
               className="w-full"
             >
+              
               <Button className="h-14 w-full rounded-2xl bg-abyss py-3 text-lg font-semibold drop-shadow-mild">
                 Sign up Now!
               </Button>
+              
             </form>
             <p className="rounded-full border border-stone-300 px-11 py-4 font-semibold text-stone-800">
               Gift Course
@@ -1086,8 +1092,8 @@ export default async function ProgramDetailPage({
             Share this course:
           </h3>
           {/* Course Share Buttons and ways */}
-          <div className="flex space-x-2 flex-wrap sm:flex-nowrap gap-3 sm:gap-0">
-            <Button className="bg-[#f5f7fa] rounded-2xl font-medium px-5 py-3.5 text-stone-700">
+          <div className="flex flex-wrap gap-3 space-x-2 sm:flex-nowrap sm:gap-0">
+            <Button className="rounded-2xl bg-[#f5f7fa] px-5 py-3.5 font-medium text-stone-700">
               <CopyIcon />
               <span>Copy link</span>
             </Button>
