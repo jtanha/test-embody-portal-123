@@ -2,49 +2,25 @@
 
 import News from "@/components/models/NewsModel";
 import { FirebaseStorage } from "@/components/providers/FirebaseStorage";
-import dynamic from "next/dynamic";
+import { Editor } from "@tinymce/tinymce-react";
 import React, { useState } from "react";
-// import "react-quill-new/dist/quill.snow.css"; // Import the Quill editor CSS
-// import ReactQuill from "react-quill-new"
-import ReactQuill from 'react-quill-new';
-import 'react-quill-new/dist/quill.snow.css';
-
-// Dynamically import ReactQuill to avoid SSR issues
-// const ReactQuill = dynamic(() => import("react-quill-new"), { ssr: false });
-
-const modules = {
-  toolbar: [
-    [{ header: [1, 2, 3, false] }],
-    ["bold", "italic", "underline", "strike"], // Text styling
-    [{ list: "ordered" }, { list: "bullet" }],
-    [{ align: [] }],
-    [{ color: [] }, { background: [] }],
-    ["link", "image"],
-    ["clean"],
-  ],
-  clipboard: { matchVisual: false },
-};
-
-const formats = [
-  "header",
-  "bold",
-  "italic",
-  "underline",
-  "strike",
-  "list",
-  "bullet",
-  "align",
-  "color",
-  "background",
-  "link",
-  "image",
-];
 
 export default function EditNewsPage() {
-  const [editorData, setEditorData] = useState<string | null>('');
+  const [editorData, setEditorData] = useState<string | null>("");
   const [title, setTitle] = useState<string | null>(null);
   const [photo, setPhoto] = useState<File | null>(null);
   const inputRef = React.useRef<HTMLInputElement>(null);
+  const [content, setContent] = useState("");
+
+
+  const handleUpdate = (value, editor) => {
+    // let len = editor.getContent({ format: 'text' }).length;
+    console.log(value);
+    // setEditorData(editor.getContent({ format: 'text' }));
+    // if (len > 0) {
+    //   setEditorData(value);
+    // }
+  };
 
   const handleFileInput = (files: FileList | null) => {
     if (files && files[0]) {
@@ -70,7 +46,9 @@ export default function EditNewsPage() {
     news.title = title;
     news.post = editorData;
     news.thumbnail = imageUrl;
-
+    console.log(editorData);
+    
+    
     news.create();
   };
 
@@ -150,17 +128,90 @@ export default function EditNewsPage() {
 
           {/* Description */}
           {/* <label className="flex flex-col gap-4" htmlFor="news-description"> */}
-            <span className="text-xl font-semibold">News Description</span>
-            <div className="border-gradient-to-t gradient-sea-sky overflow-clip rounded-2xl">
-              <ReactQuill
-                theme="snow"
-                value={editorData}
-                onChange={setEditorData}
-                // modules={modules}
-                // formats={formats}
-                placeholder="Write something amazing..."
-              />
-            </div>
+          <span className="text-xl font-semibold">News Description</span>
+          <div className="border-gradient-to-t gradient-sea-sky overflow-clip rounded-2xl">
+            <Editor
+              apiKey="xvlbk6rkrztptv7h9x5ose6450aoeu92rxpplmfu0lc4m3t2"
+              value={content}
+              onEditorChange={handleUpdate}
+              init={{
+                plugins: [
+                  // Core editing features
+                  "anchor",
+                  "autolink",
+                  "charmap",
+                  "codesample",
+                  "emoticons",
+                  "image",
+                  "link",
+                  "lists",
+                  "media",
+                  "searchreplace",
+                  "table",
+                  "visualblocks",
+                  "wordcount",
+                  // Your account includes a free trial of TinyMCE premium features
+                  // Try the most popular premium features until Nov 28, 2024:
+                  "checklist",
+                  "mediaembed",
+                  "casechange",
+                  "export",
+                  "formatpainter",
+                  "pageembed",
+                  "a11ychecker",
+                  "tinymcespellchecker",
+                  "permanentpen",
+                  "powerpaste",
+                  "advtable",
+                  "advcode",
+                  "editimage",
+                  "advtemplate",
+                  "ai",
+                  "mentions",
+                  "tinycomments",
+                  "tableofcontents",
+                  "footnotes",
+                  "mergetags",
+                  "autocorrect",
+                  "typography",
+                  "inlinecss",
+                  "markdown",
+                  // Early access to document converters
+                  "importword",
+                  "exportword",
+                  "exportpdf",
+                ],
+                toolbar:
+                  "undo redo | blocks fontfamily fontsize | bold italic underline strikethrough | link image media table mergetags | addcomment showcomments | spellcheckdialog a11ycheck typography | align lineheight | checklist numlist bullist indent outdent | emoticons charmap | removeformat",
+                tinycomments_mode: "embedded",
+                tinycomments_author: "Author name",
+                mergetags_list: [
+                  { value: "First.Name", title: "First Name" },
+                  { value: "Email", title: "Email" },
+                ],
+                ai_request: (request, respondWith) =>
+                  respondWith.string(() =>
+                    Promise.reject("See docs to implement AI Assistant")
+                  ),
+                exportpdf_converter_options: {
+                  format: "Letter",
+                  margin_top: "1in",
+                  margin_right: "1in",
+                  margin_bottom: "1in",
+                  margin_left: "1in",
+                },
+                exportword_converter_options: { document: { size: "Letter" } },
+                importword_converter_options: {
+                  formatting: {
+                    styles: "inline",
+                    resets: "inline",
+                    defaults: "inline",
+                  },
+                },
+              }}
+              initialValue="Welcome to TinyMCE!"
+            />
+          </div>
           {/* </label> */}
 
           {/* Submit */}
