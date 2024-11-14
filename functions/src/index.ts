@@ -111,3 +111,48 @@ export const sendWelcomeEmailOnSignUp = onDocumentCreated(
       })
       .then(console.log, console.error);
   });
+
+
+  
+  export const sendSupportEmail = onDocumentCreated(
+    "/email",
+    async (doc) => {
+      const TOKEN = "bd5d9e6837742c057e4ab8157c653864";
+  
+      const firstName = await doc.data?.data().name.first;
+      const recieverEmail = await doc.data?.data().email;
+      const text = await doc.data?.data().text;
+      const subject = await doc.data?.data().subject;
+  
+      const client = new MailtrapClient({
+        token: TOKEN,
+      });
+  
+      const sender = {
+        email: "info@embodyxr.com",
+        name: "EmbodyXR.ai",
+      };
+      const recipients = [
+        {
+          email: recieverEmail,
+        },
+      ];
+  
+      client
+        .send({
+          from: sender,
+          to: recipients,
+          text,
+          subject,
+          template_uuid: "e1cbb31c-eb00-4d0e-bbc6-7923f8418dfb",
+          template_variables: {
+            "company_info_name": "EmbodyXR",
+            "name": firstName,
+            "company_info_address": "118 Bay Lane Centerville, MA 02632, USA",
+            "company_info_city": "Boston",
+            "company_info_zip_code": "Test_Company_info_zip_code",
+            "company_info_country": "USA",
+          },
+        })
+        .then(console.log, console.error);
+    });

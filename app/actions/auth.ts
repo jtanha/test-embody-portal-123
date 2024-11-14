@@ -20,7 +20,7 @@ export async function anonymousSignup(data: any) {
     //   confirmPassword: formData.get("confirmPassword"),
     //   country: formData.get("country"),
     //   city: formData.get("city"),
-    //   npi: formData.get("npi"),
+    //   npi: formzData.get("npi"),
     //   graduationyear: formData.get("graduationyear"),
     //   credentials: formData.get("credentials"),
     //   practicesetting: formData.get("practicesetting"),

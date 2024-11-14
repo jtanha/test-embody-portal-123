@@ -63,7 +63,9 @@ export class Ticket {
   }
 
   // Merging data with Firestore
-  async mergeWithDB(newData: Partial<TicketData> | {} | null = null): Promise<void> {
+  async mergeWithDB(
+    newData: Partial<TicketData> | {} | null = null
+  ): Promise<void> {
     if (!newData) {
       newData = {
         user: this.user,
@@ -73,11 +75,11 @@ export class Ticket {
         adminResponse: this.adminResponse,
       };
     }
-
     try {
       await setDoc(this.docRef, newData, { merge: true });
     } catch (error) {
       console.error("Error merging document: ", error);
+      return error.message;
     }
   }
 
@@ -98,7 +100,6 @@ export class Ticket {
   async respondToTicket(response: string) {
     this.state = State.response;
     this.adminResponse = response;
-
     try {
       await this.mergeWithDB({
         state: this.state,
@@ -121,6 +122,7 @@ export class Ticket {
         uid: doc.id,
         user: data.user,
       });
+      ticket.user = data.user;
       ticket.title = data.title;
       ticket.description = data.description;
       ticket.adminResponse = data.adminResponse || null;
@@ -138,19 +140,22 @@ export class Ticket {
 // Functions for user and admin actions
 
 // User creates a ticket
-export async function submitTicket(userId: string, title: string, description: string) {
-    // Generate a new unique document reference with a unique ID
-    const ticketDocRef = doc(collection(db, Ticket.collectionName));
-    const ticket = new Ticket({ uid: ticketDocRef.id, user: userId });
-    
-    // Set title and description
-    ticket.title = title;
-    ticket.description = description;
-    
-  
-    // Create the ticket document in Firestore
-    await ticket.create();
-  }
+export async function submitTicket(
+  userId: string,
+  title: string,
+  description: string
+) {
+  // Generate a new unique document reference with a unique ID
+  const ticketDocRef = doc(collection(db, Ticket.collectionName));
+  const ticket = new Ticket({ uid: ticketDocRef.id, user: userId });
+
+  // Set title and description
+  ticket.title = title;
+  ticket.description = description;
+
+  // Create the ticket document in Firestore
+  await ticket.create();
+}
 
 // Admin fetches open tickets
 export async function getOpenTickets() {
@@ -158,8 +163,15 @@ export async function getOpenTickets() {
 }
 
 // Admin responds to a ticket
-export async function respondToTicket(ticketId: string, response: string) {
-  const ticket = new Ticket({ uid: ticketId, user: null });
+export async function respondToTicket(
+  email: string,
+  response: string,
+  ticketId: string
+) {
+  const userId = (await User.query(where("email", "==", email)))
+    .keys()
+    .next().value;
+  const ticket = new Ticket({ uid: ticketId, user: userId });
   await ticket.setTicketData();
   await ticket.respondToTicket(response);
 }

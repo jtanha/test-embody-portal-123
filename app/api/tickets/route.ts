@@ -5,7 +5,6 @@ import { getTickets } from "@/components/providers/getTickets";
 export async function GET() {
   try {
     const tickets = await getTickets();
-    console.log("--------------------------------------------------->>>>>");
     
     return NextResponse.json(tickets);
   } catch (error) {

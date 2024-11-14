@@ -19,10 +19,15 @@ import {
   DropdownMenuTrigger,
 } from "@radix-ui/react-dropdown-menu";
 import { useEffect, useState } from "react";
+import MailtrapClient from "mailtrap";
 
 export default function AdminSupportPage() {
   const [sortBy, setSortBy] = useState("Newest");
   const [tickets, setTickets] = useState([]);
+  const [total, setTotal] = useState(0);
+  const [response, setResponse] = useState(0);
+  const [res, setRes] = useState(null);
+  const [pending, setPending] = useState(0);
   useEffect(() => {
     async function fetchTickets() {
       try {
@@ -37,6 +42,47 @@ export default function AdminSupportPage() {
 
     fetchTickets();
   }, []);
+
+  useEffect(() => {
+    if (tickets.length > 0) {
+      setTotal(tickets.length);
+    }
+  }, [tickets]);
+
+  useEffect(() => {
+    if (total > 0) {
+      tickets.forEach((ticket) => {
+        if (ticket.responded == "response") {
+          setResponse((prevResponse) => prevResponse + 1);
+        } else if (ticket.responded == "sent") {
+          setPending((prevPending) => prevPending + 1);
+        }
+      });
+    }
+  }, [total]);
+
+  const sendResponse = async (ticket) => {
+    // const response = 
+    console.log(ticket);
+    
+    try {
+      await fetch("/api/email", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json", // Set the Content-Type to application/json
+        },
+        body: JSON.stringify({
+          ...ticket, 
+          adminRes: res
+        }), // Stringify the data to send it as JSON
+      });
+    } catch (error) {
+      console.log(error.message);
+    }
+    
+    // if (!response.ok) throw new Error("Failed to send email");
+    // const data = await response.json();
+  };
 
   return (
     <main className="flex max-h-dvh w-full flex-col gap-6 overflow-scroll px-4 pb-8 pt-6 md:p-8 lg:p-10">
@@ -86,7 +132,7 @@ export default function AdminSupportPage() {
             </svg>
             <div className="gap-1.5">
               <h3 className="text-[#ACACAC]">Total Tickets</h3>
-              <strong className="text-4xl font-semibold">5,423</strong>
+              <strong className="text-4xl font-semibold">{total}</strong>
               <div className="flex items-center gap-2.5">
                 <svg
                   width="20"
@@ -152,7 +198,7 @@ export default function AdminSupportPage() {
 
             <div className="gap-1.5">
               <h3 className="text-[#ACACAC]">Total Responses</h3>
-              <strong className="text-4xl font-semibold">1,893</strong>
+              <strong className="text-4xl font-semibold">{response}</strong>
               <div className="flex items-center gap-2.5">
                 <svg
                   width="20"
@@ -216,7 +262,7 @@ export default function AdminSupportPage() {
             </svg>
             <div className="gap-1.5">
               <h3 className="text-[#ACACAC]">Pending Now</h3>
-              <strong className="text-4xl font-semibold">189</strong>
+              <strong className="text-4xl font-semibold">{pending}</strong>
             </div>
           </div>
         </div>
@@ -387,10 +433,18 @@ export default function AdminSupportPage() {
                               <textarea
                                 id="token-response"
                                 aria-multiline={true}
+                                onChange={(e) => setRes(e.target.value)}
                                 className="min-h-80 rounded-2xl border border-sky bg-white p-6"
                               />
                             </label>
-                            <DialogClose className="font-font-medium self-center rounded-full bg-abyss px-10 py-2.5 text-sm/6 text-fog shadow-lg">
+                            <DialogClose
+                              onClick={() => {
+                                sendResponse(
+                                  row
+                                );
+                              }}
+                              className="font-font-medium self-center rounded-full bg-abyss px-10 py-2.5 text-sm/6 text-fog shadow-lg"
+                            >
                               Respond
                             </DialogClose>
                           </form>
