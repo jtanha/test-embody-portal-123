@@ -32,13 +32,13 @@ export default function EditNewsPage() {
     // Upload the news thumbnail
     await FirebaseStorage.upload(photo, storageRef);
     const imageUrl = await FirebaseStorage.getImageUrl(storageRef);
-
+    
     const news = new News();
     news.title = title;
     news.post = value;
     news.thumbnail = imageUrl;
 
-    news.create();
+    await news.create();
   };
 
   return (

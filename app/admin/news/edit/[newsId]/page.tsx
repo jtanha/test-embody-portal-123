@@ -5,7 +5,7 @@ import { FirebaseStorage } from "@/components/providers/FirebaseStorage";
 import { Editor } from "@tinymce/tinymce-react";
 import { where } from "firebase/firestore";
 import { useEffect, useState } from "react";
-import { useSearchParams } from 'next/navigation';
+import { useParams } from 'next/navigation';
 
 export default function EditNewsPage() {
   const [value, setValue] = useState("");
@@ -13,13 +13,15 @@ export default function EditNewsPage() {
   const [news, setNews] = useState(null);
 
   // get id from url
-  const searchParams = useSearchParams();
-  const newsId = searchParams.get('newsId');
+  const params = useParams<{ tag: string; newsId: string }>();
 
   useEffect(()=>{
     async function getNews() {
-      const newsData = await News.query(where("id", "==", newsId));
+      console.log(params.newsId);
+      const newsData = await News.query(where("id", "==", params.newsId.toString()));
       setNews(newsData);
+      console.log(newsData);
+      
     }
     getNews();
   }, [])
