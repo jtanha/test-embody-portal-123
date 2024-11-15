@@ -10,17 +10,8 @@ export default function EditNewsPage() {
   const [title, setTitle] = useState<string | null>(null);
   const [photo, setPhoto] = useState<File | null>(null);
   const inputRef = React.useRef<HTMLInputElement>(null);
-  const [content, setContent] = useState("");
-
-
-  const handleUpdate = (value, editor) => {
-    // let len = editor.getContent({ format: 'text' }).length;
-    console.log(value);
-    // setEditorData(editor.getContent({ format: 'text' }));
-    // if (len > 0) {
-    //   setEditorData(value);
-    // }
-  };
+  const [value, setValue] = useState("");
+  const [text, setText] = useState("");
 
   const handleFileInput = (files: FileList | null) => {
     if (files && files[0]) {
@@ -31,7 +22,7 @@ export default function EditNewsPage() {
   const handleFormSubmit = async (e: any) => {
     e.preventDefault();
 
-    if (!editorData || !title || !photo) {
+    if (!value || !title || !photo) {
       return;
     }
 
@@ -44,11 +35,9 @@ export default function EditNewsPage() {
 
     const news = new News();
     news.title = title;
-    news.post = editorData;
+    news.post = value;
     news.thumbnail = imageUrl;
-    console.log(editorData);
-    
-    
+
     news.create();
   };
 
@@ -130,10 +119,17 @@ export default function EditNewsPage() {
           {/* <label className="flex flex-col gap-4" htmlFor="news-description"> */}
           <span className="text-xl font-semibold">News Description</span>
           <div className="border-gradient-to-t gradient-sea-sky overflow-clip rounded-2xl">
+            {/* Editor */}
             <Editor
               apiKey="xvlbk6rkrztptv7h9x5ose6450aoeu92rxpplmfu0lc4m3t2"
-              value={content}
-              onEditorChange={handleUpdate}
+              value={value}
+              onInit={(evt, editor) => {
+                setText(editor.getContent({ format: "text" }));
+              }}
+              onEditorChange={(newValue, editor) => {
+                setValue(newValue);
+                setText(editor.getContent({ format: "text" }));
+              }}
               init={{
                 plugins: [
                   // Core editing features
@@ -209,7 +205,7 @@ export default function EditNewsPage() {
                   },
                 },
               }}
-              initialValue="Welcome to TinyMCE!"
+              initialValue="Welcome to EmbodyXR News!"
             />
           </div>
           {/* </label> */}

@@ -2,11 +2,24 @@
 
 import CourseCard from "@/components/CourseCard";
 import SearchIcon from "@/components/icons/SearchIcon";
+import News from "@/components/models/NewsModel";
 import neon_xray from "@/public/assets/auth/neon-xray.jpg";
 import { ArrowLeft2, ArrowRight2 } from "iconsax-react";
 import Link from "next/link";
+import { useEffect, useState } from "react";
 
 export default function NewsPage() {
+  const [news, setNews] = useState(null);
+
+  useEffect(() => {
+    async function getNews() {
+      const newsData = (await News.query()).values();
+      setNews(newsData);
+      console.log(newsData);
+    }
+
+    getNews();
+  }, [])
   return (
     <div className="flex h-screen w-full flex-col gap-6 px-10 pt-18">
       <div className="flex flex-wrap sm:flex-nowrap justify-between">
@@ -52,13 +65,13 @@ export default function NewsPage() {
         </div>
       </div>
       <ul className="grid grid-cols-[repeat(auto-fill,minmax(264px,1fr))] gap-4 overflow-scroll">
-        {[1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12].map((k, index) => (
-          <CourseCard key={index} as="li" className="" link={""}>
+        {news !== null && news.forEach((news1) => (
+          <CourseCard key={news1.id} as="li" className="" link={news1.thumbnail}>
             <CourseCard.Cover cover={neon_xray} alt="xray" />
             <CourseCard.Title className="text-sm">
-              Beginner&#39;s Guide to becoming a professional frontend developer
+              {news1.title}
             </CourseCard.Title>
-            <Link href={`/admin/news/edit/${index}`}>
+            <Link href={`/admin/news/edit/${news1.id}`}>
               <button className="flex w-fit items-center gap-2 self-center rounded-lg border border-sea p-2.5 pe-8">
                 <svg
                   width="21"

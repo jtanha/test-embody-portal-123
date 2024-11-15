@@ -1,24 +1,36 @@
 "use client";
 
-import { CKEditor } from "@ckeditor/ckeditor5-react";
-import {
-  Alignment,
-  Bold,
-  ClassicEditor,
-  Essentials,
-  Italic,
-  List,
-  Paragraph,
-  Underline,
-} from "ckeditor5";
+import News from "@/components/models/NewsModel";
+import { FirebaseStorage } from "@/components/providers/FirebaseStorage";
+import { Editor } from "@tinymce/tinymce-react";
+import { where } from "firebase/firestore";
+import { useEffect, useState } from "react";
+import { useSearchParams } from 'next/navigation';
 
 export default function EditNewsPage() {
+  const [value, setValue] = useState("");
+  const [text, setText] = useState("");
+  const [news, setNews] = useState(null);
+
+  // get id from url
+  const searchParams = useSearchParams();
+  const newsId = searchParams.get('newsId');
+
+  useEffect(()=>{
+    async function getNews() {
+      const newsData = await News.query(where("id", "==", newsId));
+      setNews(newsData);
+    }
+    getNews();
+  }, [])
   return (
     <main className="flex h-screen w-full flex-col items-center gap-6 sm:px-40 px-5 pt-4">
       {/* Cover */}
       <div className="flex h-fit w-fit flex-col gap-6 bg-gray-100 p-8">
         <div className="group relative">
-          <div className="h-50 w-50 bg-coral" />
+          {
+            news !== null ? (<img src={news.thumbnail} alt={news.title} className="h-50 w-50" />) : (<div className="h-50 w-50 bg-coral" />)
+          }
           <button className="invisible absolute bottom-0 flex h-12 w-full items-center justify-center gap-2 bg-black/50 p-3 group-hover:visible">
             <svg
               fill="none"
@@ -58,7 +70,7 @@ export default function EditNewsPage() {
       <div className="flex w-full flex-col divide-y-2 rounded-2xl bg-white">
         {/* Title */}
         <div className="flex items-center justify-between px-8 py-4">
-          <h2 className="font-poppins text-xl font-semibold">Add News</h2>
+          <h2 className="font-poppins text-xl font-semibold">Edit News</h2>
         </div>
         {/* Forms */}
         <form className="flex flex-col gap-6 px-8 pb-9 pt-4">
@@ -71,6 +83,7 @@ export default function EditNewsPage() {
                 type="text"
                 placeholder="Please write the question title ..."
                 className="grow text-base/4 focus:outline-none"
+                value={news !== null ? news.title : ""}
               />
             </div>
           </label>
@@ -78,32 +91,93 @@ export default function EditNewsPage() {
           <label className="flex flex-col gap-4" htmlFor="news-description">
             <span className="text-xl font-semibold">News Description</span>
             <div className="border-gradient-to-t gradient-sea-sky overflow-clip rounded-2xl">
-              <CKEditor
-                id="news-description"
-                editor={ClassicEditor}
-                config={{
-                  toolbar: [
-                    "bold",
-                    "italic",
-                    "underline",
-                    "alignment:left",
-                    "alignment:center",
-                    "alignment:right",
-                    "alignment:justify",
-                    "bulletedList",
-                    "numberedList",
-                  ],
-                  plugins: [
-                    Bold,
-                    Italic,
-                    List,
-                    Alignment,
-                    Essentials,
-                    Paragraph,
-                    Underline,
-                  ],
-                }}
-              />
+            <Editor
+              apiKey="xvlbk6rkrztptv7h9x5ose6450aoeu92rxpplmfu0lc4m3t2"
+              value={value}
+              onInit={(evt, editor) => {
+                setText(editor.getContent({ format: "text" }));
+              }}
+              onEditorChange={(newValue, editor) => {
+                setValue(newValue);
+                setText(editor.getContent({ format: "text" }));
+              }}
+              init={{
+                plugins: [
+                  // Core editing features
+                  "anchor",
+                  "autolink",
+                  "charmap",
+                  "codesample",
+                  "emoticons",
+                  "image",
+                  "link",
+                  "lists",
+                  "media",
+                  "searchreplace",
+                  "table",
+                  "visualblocks",
+                  "wordcount",
+                  // Your account includes a free trial of TinyMCE premium features
+                  // Try the most popular premium features until Nov 28, 2024:
+                  "checklist",
+                  "mediaembed",
+                  "casechange",
+                  "export",
+                  "formatpainter",
+                  "pageembed",
+                  "a11ychecker",
+                  "tinymcespellchecker",
+                  "permanentpen",
+                  "powerpaste",
+                  "advtable",
+                  "advcode",
+                  "editimage",
+                  "advtemplate",
+                  "ai",
+                  "mentions",
+                  "tinycomments",
+                  "tableofcontents",
+                  "footnotes",
+                  "mergetags",
+                  "autocorrect",
+                  "typography",
+                  "inlinecss",
+                  "markdown",
+                  // Early access to document converters
+                  "importword",
+                  "exportword",
+                  "exportpdf",
+                ],
+                toolbar:
+                  "undo redo | blocks fontfamily fontsize | bold italic underline strikethrough | link image media table mergetags | addcomment showcomments | spellcheckdialog a11ycheck typography | align lineheight | checklist numlist bullist indent outdent | emoticons charmap | removeformat",
+                tinycomments_mode: "embedded",
+                tinycomments_author: "Author name",
+                mergetags_list: [
+                  { value: "First.Name", title: "First Name" },
+                  { value: "Email", title: "Email" },
+                ],
+                ai_request: (request, respondWith) =>
+                  respondWith.string(() =>
+                    Promise.reject("See docs to implement AI Assistant")
+                  ),
+                exportpdf_converter_options: {
+                  format: "Letter",
+                  margin_top: "1in",
+                  margin_right: "1in",
+                  margin_bottom: "1in",
+                  margin_left: "1in",
+                },
+                exportword_converter_options: { document: { size: "Letter" } },
+                importword_converter_options: {
+                  formatting: {
+                    styles: "inline",
+                    resets: "inline",
+                    defaults: "inline",
+                  },
+                },
+              }}
+              initialValue= {news !== null ? news.post : "Welcome to EmbodyXR News!"}
+            />
             </div>
           </label>
           {/* Submit */}
