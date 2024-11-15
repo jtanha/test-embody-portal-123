@@ -1,5 +1,6 @@
 "use client";
 
+import { Dialog, DialogContent, DialogHeader } from "@/components/Dialog";
 import News from "@/components/models/NewsModel";
 import { FirebaseStorage } from "@/components/providers/FirebaseStorage";
 import { Editor } from "@tinymce/tinymce-react";
@@ -12,6 +13,7 @@ export default function EditNewsPage() {
   const inputRef = React.useRef<HTMLInputElement>(null);
   const [value, setValue] = useState("");
   const [text, setText] = useState("");
+  const [isCreated, setIsCreated] = useState(false);
 
   const handleFileInput = (files: FileList | null) => {
     if (files && files[0]) {
@@ -32,21 +34,46 @@ export default function EditNewsPage() {
     // Upload the news thumbnail
     await FirebaseStorage.upload(photo, storageRef);
     const imageUrl = await FirebaseStorage.getImageUrl(storageRef);
-    
+
     const news = new News();
     news.title = title;
     news.post = value;
     news.thumbnail = imageUrl;
 
     await news.create();
+    setIsCreated(true);
   };
 
   return (
     <main className="flex h-screen w-full flex-col items-center gap-6 px-5 pt-4 sm:px-40">
+      <Dialog open={isCreated}>
+        <DialogContent className="min-w-[850px] gap-9 bg-fog">
+          <DialogHeader className="h-fit justify-center gap-4 border-b-4 pb-2">
+            <h1 className="text-center text-xl font-semibold">News Added!</h1>
+          </DialogHeader>
+          <button
+            onClick={() => {
+              setIsCreated(false);
+            }}
+            className="m-auto w-1/3 rounded-md bg-blue-800 py-3 text-white"
+          >
+            Close
+          </button>
+        </DialogContent>
+      </Dialog>
+
       {/* Cover */}
       <div className="flex h-fit w-fit flex-col gap-6 bg-gray-100 p-8">
         <div className="group relative">
-          <div className="h-50 w-50 bg-coral" />
+          {photo !== null ? (
+            <img
+              src={URL.createObjectURL(photo)} // Use URL.createObjectURL to preview the image
+              alt="Selected preview"
+              className="h-50 w-50 rounded object-cover"
+            />
+          ) : (
+            <div className="h-50 w-50 bg-coral" />
+          )}
           <input
             type="file"
             ref={inputRef}

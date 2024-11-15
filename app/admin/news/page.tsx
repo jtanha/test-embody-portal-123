@@ -10,7 +10,7 @@ import Link from "next/link";
 import { useEffect, useState } from "react";
 
 export default function NewsPage() {
-  const [news, setNews] = useState<Map<string, News>>(null);
+  const [news, setNews] = useState(null);
 
   useEffect(() => {
     async function getNews() {

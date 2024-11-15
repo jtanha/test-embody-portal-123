@@ -18,10 +18,13 @@ export default function EditNewsPage() {
   useEffect(()=>{
     async function getNews() {
       console.log(params.newsId);
-      const newsData = await News.query(where("id", "==", params.newsId.toString()));
-      setNews(newsData);
-      console.log(newsData);
-      
+      const newsData = await News.query();
+      newsData.forEach(newItem => {
+        if (newItem.id == params.newsId) {
+          setNews(newItem);
+        }
+      })
+      console.log(news);
     }
     getNews();
   }, [])

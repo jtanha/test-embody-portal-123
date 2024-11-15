@@ -1,6 +1,6 @@
 import { db } from "@/firebase";
 import {
-    addDoc,
+  addDoc,
   collection,
   doc,
   DocumentReference,
@@ -14,18 +14,21 @@ import {
 
 // Define an interface for the user data structure
 export interface NewsData {
+  id: string;
   thumbnail: string | null;
   title: string | null;
   post: string | null;
+  isDeleted: boolean;
 }
 
-export class News {
+export class News implements NewsData {
   // Initializing values
   id = "";
   static collectionName = "news";
   title: null | string = null;
   thumbnail: null | string = null;
   post: null | string = null;
+  isDeleted: boolean = false;
 
   // Data Needed for the Class to interact with firestore
   private docRef: any | DocumentReference;
@@ -77,7 +80,7 @@ export class News {
 
   async create() {
     try {
-      if (!this.title || !this.post || !this.thumbnail) {
+      if (!this.title ||  !this.post ||  !this.thumbnail) {
         throw new Error("Missing required fields: title, post, or thumbnail");
       }
 
@@ -85,10 +88,12 @@ export class News {
         title: this.title,
         post: this.post,
         thumbnail: this.thumbnail,
+        isDeleted: false
       };
-    this.docRef = await addDoc(News.Ref, data);
-    this.id = this.docRef.id;
-    await setDoc(this.docRef, data);
+
+      this.docRef = await addDoc(News.Ref, data);
+      this.id = this.docRef.id;
+      return await setDoc(this.docRef, data);
     } catch (error) {
       console.error("Error creating news:", error);
       return error.message;
@@ -104,24 +109,35 @@ export class News {
 
   static async query(
     ...args: QueryFieldFilterConstraint[]
-  ): Promise<Map<string, News>> {
-    let q = query(News.Ref, ...args, where("isDeleted", "==", false));
-
-    const querySnapShots = await getDocs(q);
-
-    const newsMap = new Map<string, News>();
-
-    querySnapShots.forEach((doc) => {
-      const data = doc.data() as NewsData;
-      const news = new News(doc.id);
-      news.thumbnail = data.thumbnail;
-      news.title = data.title;
-      news.post = data.post;
-      newsMap.set(news.id, news);
-    });
-
-    return newsMap;
+  ): Promise<News[]> {
+    try {
+      // Construct the query with additional constraints
+      let q = query(News.Ref, ...args, where("isDeleted", "==", false));
+  
+      // Execute the query
+      const querySnapShots = await getDocs(q);
+  
+      // Create an array to store the news items
+      const newsList: News[] = [];
+  
+      // Process each document snapshot
+      querySnapShots.forEach((doc) => {
+        const data = doc.data() as NewsData;
+        const news = new News(doc.id); // Set the ID from the document
+        news.thumbnail = data.thumbnail;
+        news.title = data.title;
+        news.post = data.post;
+        news.isDeleted = data.isDeleted;
+        newsList.push(news);
+      });
+  
+      return newsList;
+    } catch (error) {
+      console.error("Error querying news:", error);
+      return [];
+    }
   }
+  
 
   async delete(): Promise<boolean> {
     try {
