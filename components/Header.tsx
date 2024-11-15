@@ -45,7 +45,7 @@ export default function Header({ className }: HeaderProps) {
 
   useEffect(() => {
     const pp = async () => {
-      if (session.data.user.image === undefined) 
+      if (session.data.user.image === undefined || session.data.user.image === null) 
         setProfilePic(userAvatar.src)
       else
         setProfilePic(await FirebaseStorage.getImageUrl(session.data.user.image));
