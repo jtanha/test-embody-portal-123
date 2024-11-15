@@ -1,6 +1,6 @@
 import { db } from "@/firebase";
 import {
-    addDoc,
+  addDoc,
   collection,
   doc,
   DocumentReference,
@@ -17,15 +17,17 @@ export interface NewsData {
   thumbnail: string | null;
   title: string | null;
   post: string | null;
+  isDeleted: boolean;
 }
 
-export class News {
+export class News implements NewsData {
   // Initializing values
   id = "";
   static collectionName = "news";
   title: null | string = null;
   thumbnail: null | string = null;
   post: null | string = null;
+  isDeleted: boolean = false;
 
   // Data Needed for the Class to interact with firestore
   private docRef: any | DocumentReference;
@@ -85,14 +87,12 @@ export class News {
         title: this.title,
         post: this.post,
         thumbnail: this.thumbnail,
+        isDeleted: false
       };
-    this.docRef = await addDoc(News.Ref, data);
-    this.id = this.docRef.id;
-    console.log(this.id);
-    return await setDoc(this.docRef, data);
-    //   console.log(this.docRef);
 
-      return this;
+      this.docRef = await addDoc(News.Ref, data);
+      this.id = this.docRef.id;
+      return await setDoc(this.docRef, data);
     } catch (error) {
       console.error("Error creating news:", error);
       return error.message;

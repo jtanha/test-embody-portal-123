@@ -3,17 +3,18 @@
 import CourseCard from "@/components/CourseCard";
 import SearchIcon from "@/components/icons/SearchIcon";
 import News from "@/components/models/NewsModel";
+import { FirebaseStorage } from "@/components/providers/FirebaseStorage";
 import neon_xray from "@/public/assets/auth/neon-xray.jpg";
 import { ArrowLeft2, ArrowRight2 } from "iconsax-react";
 import Link from "next/link";
 import { useEffect, useState } from "react";
 
 export default function NewsPage() {
-  const [news, setNews] = useState(null);
+  const [news, setNews] = useState<Map<string, News>>(null);
 
   useEffect(() => {
     async function getNews() {
-      const newsData = (await News.query()).values();
+      const newsData = await News.query();
       setNews(newsData);
       console.log(newsData);
     }
@@ -64,41 +65,46 @@ export default function NewsPage() {
           </div>
         </div>
       </div>
-      <ul className="grid grid-cols-[repeat(auto-fill,minmax(264px,1fr))] gap-4 overflow-scroll">
-        {news !== null && news.forEach((news1) => (
-          <CourseCard key={news1.id} as="li" className="" link={news1.thumbnail}>
-            <CourseCard.Cover cover={neon_xray} alt="xray" />
-            <CourseCard.Title className="text-sm">
-              {news1.title}
-            </CourseCard.Title>
-            <Link href={`/admin/news/edit/${news1.id}`}>
-              <button className="flex w-fit items-center gap-2 self-center rounded-lg border border-sea p-2.5 pe-8">
-                <svg
-                  width="21"
-                  height="20"
-                  viewBox="0 0 21 20"
-                  className="fill-none stroke-sea"
-                  xmlns="http://www.w3.org/2000/svg"
-                >
-                  <path
-                    d="M10.5 2.5H4.66667C4.22464 2.5 3.80072 2.67559 3.48816 2.98816C3.17559 3.30072 3 3.72464 3 4.16667V15.8333C3 16.2754 3.17559 16.6993 3.48816 17.0118C3.80072 17.3244 4.22464 17.5 4.66667 17.5H16.3333C16.7754 17.5 17.1993 17.3244 17.5118 17.0118C17.8244 16.6993 18 16.2754 18 15.8333V10"
-                    strokeWidth="1.66667"
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                  />
-                  <path
-                    d="M15.8125 2.18769C16.144 1.85617 16.5937 1.66992 17.0625 1.66992C17.5313 1.66992 17.981 1.85617 18.3125 2.18769C18.644 2.51921 18.8303 2.96885 18.8303 3.43769C18.8303 3.90653 18.644 4.35617 18.3125 4.68769L10.8017 12.1994C10.6038 12.3971 10.3593 12.5418 10.0908 12.6202L7.69666 13.3202C7.62496 13.3411 7.54895 13.3424 7.47659 13.3238C7.40423 13.3053 7.33819 13.2676 7.28537 13.2148C7.23255 13.162 7.1949 13.096 7.17637 13.0236C7.15783 12.9512 7.15908 12.8752 7.18 12.8035L7.88 10.4094C7.95877 10.1411 8.10378 9.8969 8.30166 9.69936L15.8125 2.18769Z"
-                    strokeWidth="1.66667"
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                  />
-                </svg>
-                <span className="uppercase text-sea">Edit</span>
-              </button>
-            </Link>
-          </CourseCard>
-        ))}
-      </ul>
+      {/* <ul className="grid grid-cols-[repeat(auto-fill,minmax(264px,1fr))] gap-4 overflow-scroll"> */}
+        {news?.values().map((newsItem) => {
+          console.log("sss");
+          
+          return (
+            <span>s</span>
+            // <CourseCard key={newsItem.id} as="li" className="" link={`/admin/news/edit/${newsItem.id}`}>
+            //   <CourseCard.Cover cover={await FirebaseStorage.getImageUrl(newsItem.thumbnail)} alt="xray" />
+            //   <CourseCard.Title className="text-sm">
+            //     {newsItem.title}
+            //   </CourseCard.Title>
+            //   <Link href={`/admin/news/edit/${newsItem.id}`}>
+            //     <button className="flex w-fit items-center gap-2 self-center rounded-lg border border-sea p-2.5 pe-8">
+            //       <svg
+            //         width="21"
+            //         height="20"
+            //         viewBox="0 0 21 20"
+            //         className="fill-none stroke-sea"
+            //         xmlns="http://www.w3.org/2000/svg"
+            //       >
+            //         <path
+            //           d="M10.5 2.5H4.66667C4.22464 2.5 3.80072 2.67559 3.48816 2.98816C3.17559 3.30072 3 3.72464 3 4.16667V15.8333C3 16.2754 3.17559 16.6993 3.48816 17.0118C3.80072 17.3244 4.22464 17.5 4.66667 17.5H16.3333C16.7754 17.5 17.1993 17.3244 17.5118 17.0118C17.8244 16.6993 18 16.2754 18 15.8333V10"
+            //           strokeWidth="1.66667"
+            //           strokeLinecap="round"
+            //           strokeLinejoin="round"
+            //         />
+            //         <path
+            //           d="M15.8125 2.18769C16.144 1.85617 16.5937 1.66992 17.0625 1.66992C17.5313 1.66992 17.981 1.85617 18.3125 2.18769C18.644 2.51921 18.8303 2.96885 18.8303 3.43769C18.8303 3.90653 18.644 4.35617 18.3125 4.68769L10.8017 12.1994C10.6038 12.3971 10.3593 12.5418 10.0908 12.6202L7.69666 13.3202C7.62496 13.3411 7.54895 13.3424 7.47659 13.3238C7.40423 13.3053 7.33819 13.2676 7.28537 13.2148C7.23255 13.162 7.1949 13.096 7.17637 13.0236C7.15783 12.9512 7.15908 12.8752 7.18 12.8035L7.88 10.4094C7.95877 10.1411 8.10378 9.8969 8.30166 9.69936L15.8125 2.18769Z"
+            //           strokeWidth="1.66667"
+            //           strokeLinecap="round"
+            //           strokeLinejoin="round"
+            //         />
+            //       </svg>
+            //       <span className="uppercase text-sea">Edit</span>
+            //     </button>
+            //   </Link>
+            // </CourseCard>
+          )
+        })}
+      {/* </ul> */}
     </div>
   );
 }
