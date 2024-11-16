@@ -354,15 +354,15 @@ export default function AdminSupportPage() {
                 <DropdownMenuSeparator className="h-px bg-[#E9ECEF]" />
                 <DropdownMenuItem
                   className="px-3 py-2"
-                  onSelect={() => setSortBy("Program")}
+                  onSelect={() => setSortBy("Pending")}
                 >
-                  Program
+                  Pending
                 </DropdownMenuItem>
                 <DropdownMenuItem
                   className="px-3 py-2"
-                  onSelect={() => setSortBy("Activity")}
+                  onSelect={() => setSortBy("Responded")}
                 >
-                  Activity
+                  Responded
                 </DropdownMenuItem>
               </DropdownMenuContent>
             </DropdownMenu>

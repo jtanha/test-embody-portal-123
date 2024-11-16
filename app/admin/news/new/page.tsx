@@ -15,18 +15,18 @@ export default function EditNewsPage() {
   const [text, setText] = useState("");
   const [isCreated, setIsCreated] = useState(false);
 
+  // Handle photo upload
   const handleFileInput = (files: FileList | null) => {
     if (files && files[0]) {
       setPhoto(files[0]);
     }
   };
 
+  // Form submission handler
   const handleFormSubmit = async (e: any) => {
     e.preventDefault();
 
-    if (!value || !title || !photo) {
-      return;
-    }
+    if (!value || !title || !photo) return;
 
     const photoTitle = title.replaceAll(" ", "_");
     const storageRef = `news/${photoTitle}.${photo.type.split("/")[1]}`;
@@ -46,15 +46,14 @@ export default function EditNewsPage() {
 
   return (
     <main className="flex h-screen w-full flex-col items-center gap-6 px-5 pt-4 sm:px-40">
+      {/* Success Dialog */}
       <Dialog open={isCreated}>
         <DialogContent className="min-w-[850px] gap-9 bg-fog">
           <DialogHeader className="h-fit justify-center gap-4 border-b-4 pb-2">
             <h1 className="text-center text-xl font-semibold">News Added!</h1>
           </DialogHeader>
           <button
-            onClick={() => {
-              setIsCreated(false);
-            }}
+            onClick={() => setIsCreated(false)}
             className="m-auto w-1/3 rounded-md bg-blue-800 py-3 text-white"
           >
             Close
@@ -62,12 +61,12 @@ export default function EditNewsPage() {
         </DialogContent>
       </Dialog>
 
-      {/* Cover */}
+      {/* Cover Section */}
       <div className="flex h-fit w-fit flex-col gap-6 bg-gray-100 p-8">
         <div className="group relative">
-          {photo !== null ? (
+          {photo ? (
             <img
-              src={URL.createObjectURL(photo)} // Use URL.createObjectURL to preview the image
+              src={URL.createObjectURL(photo)} // Preview the image
               alt="Selected preview"
               className="h-50 w-50 rounded object-cover"
             />
@@ -84,11 +83,7 @@ export default function EditNewsPage() {
             onClick={() => inputRef.current?.click()}
             className="invisible absolute bottom-0 flex h-12 w-full items-center justify-center gap-2 bg-black/50 p-3 group-hover:visible"
           >
-            <svg
-              fill="none"
-              viewBox="0 0 24 24"
-              className="h-6 w-6 stroke-white"
-            >
+            <svg fill="none" viewBox="0 0 24 24" className="h-6 w-6 stroke-white">
               <path
                 d="M8.0625 7.68647L12 3.75L15.9375 7.68647"
                 strokeWidth="1.5"
@@ -108,9 +103,7 @@ export default function EditNewsPage() {
                 strokeLinejoin="round"
               />
             </svg>
-            <span className="text-sm/5 font-medium text-white">
-              Upload Photo
-            </span>
+            <span className="text-sm/5 font-medium text-white">Upload Photo</span>
           </button>
         </div>
         <p className="max-w-50 text-wrap text-center text-xs">
@@ -118,7 +111,7 @@ export default function EditNewsPage() {
         </p>
       </div>
 
-      {/* Forms */}
+      {/* Form Section */}
       <div className="flex w-full flex-col divide-y-2 rounded-2xl bg-white">
         <div className="flex items-center justify-between px-8 py-4">
           <h2 className="font-poppins text-xl font-semibold">Add News</h2>
@@ -128,25 +121,23 @@ export default function EditNewsPage() {
           className="flex flex-col gap-6 px-8 pb-9 pt-4"
           onSubmit={handleFormSubmit}
         >
-          {/* Title */}
+          {/* Title Input */}
           <label className="flex flex-col gap-4" htmlFor="news-title">
             <span className="text-xl font-semibold">News Title</span>
             <div className="flex grow items-center gap-2 rounded-lg border border-gray-100 px-5 py-2.5">
               <input
                 id="news-title"
                 type="text"
-                placeholder="Please write the question title ..."
+                placeholder="Please write the news title ..."
                 className="grow text-base focus:outline-none"
                 onChange={(e) => setTitle(e.target.value)}
               />
             </div>
           </label>
 
-          {/* Description */}
-          {/* <label className="flex flex-col gap-4" htmlFor="news-description"> */}
+          {/* Description Input (TinyMCE Editor) */}
           <span className="text-xl font-semibold">News Description</span>
           <div className="border-gradient-to-t gradient-sea-sky overflow-clip rounded-2xl">
-            {/* Editor */}
             <Editor
               apiKey="xvlbk6rkrztptv7h9x5ose6450aoeu92rxpplmfu0lc4m3t2"
               value={value}
@@ -159,7 +150,6 @@ export default function EditNewsPage() {
               }}
               init={{
                 plugins: [
-                  // Core editing features
                   "anchor",
                   "autolink",
                   "charmap",
@@ -173,8 +163,6 @@ export default function EditNewsPage() {
                   "table",
                   "visualblocks",
                   "wordcount",
-                  // Your account includes a free trial of TinyMCE premium features
-                  // Try the most popular premium features until Nov 28, 2024:
                   "checklist",
                   "mediaembed",
                   "casechange",
@@ -199,7 +187,6 @@ export default function EditNewsPage() {
                   "typography",
                   "inlinecss",
                   "markdown",
-                  // Early access to document converters
                   "importword",
                   "exportword",
                   "exportpdf",
@@ -235,9 +222,8 @@ export default function EditNewsPage() {
               initialValue="Welcome to EmbodyXR News!"
             />
           </div>
-          {/* </label> */}
 
-          {/* Submit */}
+          {/* Submit Button */}
           <button className="rounded-full bg-abyss px-10 py-2.5 font-bold text-white drop-shadow-mild">
             Add News
           </button>

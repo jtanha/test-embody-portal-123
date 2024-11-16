@@ -1,41 +1,45 @@
 "use client";
 
+import { useEffect, useState } from "react";
+import { useParams } from "next/navigation";
 import News from "@/components/models/NewsModel";
 import { FirebaseStorage } from "@/components/providers/FirebaseStorage";
 import { Editor } from "@tinymce/tinymce-react";
-import { where } from "firebase/firestore";
-import { useEffect, useState } from "react";
-import { useParams } from 'next/navigation';
 
 export default function EditNewsPage() {
   const [value, setValue] = useState("");
   const [text, setText] = useState("");
-  const [news, setNews] = useState(null);
+  const [news, setNews] = useState<News | null>(null);
 
-  // get id from url
+  // Get id from URL
   const params = useParams<{ tag: string; newsId: string }>();
 
-  useEffect(()=>{
+  // Fetch the news data on mount
+  useEffect(() => {
     async function getNews() {
-      console.log(params.newsId);
       const newsData = await News.query();
-      newsData.forEach(newItem => {
-        if (newItem.id == params.newsId) {
-          setNews(newItem);
-        }
-      })
-      console.log(news);
+      const currentNews = newsData.find(item => item.id === params.newsId);
+      if (currentNews) {
+        setNews(currentNews);
+      }
     }
     getNews();
-  }, [])
+  }, [params.newsId]);
+
   return (
-    <main className="flex h-screen w-full flex-col items-center gap-6 sm:px-40 px-5 pt-4">
+    <main className="flex h-screen w-full flex-col items-center gap-6 px-5 pt-4 sm:px-40">
       {/* Cover */}
       <div className="flex h-fit w-fit flex-col gap-6 bg-gray-100 p-8">
         <div className="group relative">
-          {
-            news !== null ? (<img src={news.thumbnail} alt={news.title} className="h-50 w-50" />) : (<div className="h-50 w-50 bg-coral" />)
-          }
+          {news ? (
+            <img
+              src={news.thumbnail}
+              alt={news.title}
+              className="h-50 w-50 object-cover"
+            />
+          ) : (
+            <div className="h-50 w-50 bg-coral" />
+          )}
           <button className="invisible absolute bottom-0 flex h-12 w-full items-center justify-center gap-2 bg-black/50 p-3 group-hover:visible">
             <svg
               fill="none"
@@ -62,129 +66,107 @@ export default function EditNewsPage() {
                 strokeLinejoin="round"
               />
             </svg>
-            <span className="text-sm/5 font-medium text-white">
-              Upload Photo
-            </span>
+            <span className="text-sm font-medium text-white">Upload Photo</span>
           </button>
         </div>
-        <p className="max-w-50 text-wrap text-center text-xs">
-          Image size should be under 1MB and image ration needs to be 1:1
+        <p className="text-center text-xs">
+          Image size should be under 1MB and image ratio needs to be 1:1
         </p>
       </div>
+
       {/* Forms */}
       <div className="flex w-full flex-col divide-y-2 rounded-2xl bg-white">
-        {/* Title */}
         <div className="flex items-center justify-between px-8 py-4">
-          <h2 className="font-poppins text-xl font-semibold">Edit News</h2>
+          <h2 className="text-xl font-semibold">Edit News</h2>
         </div>
-        {/* Forms */}
+
         <form className="flex flex-col gap-6 px-8 pb-9 pt-4">
           {/* Title */}
-          <label className="flex flex-col gap-4" htmlFor="news-title">
+          <label htmlFor="news-title" className="flex flex-col gap-4">
             <span className="text-xl font-semibold">News Title</span>
-            <div className="flex grow items-center gap-2 rounded-lg border border-gray-100 px-5 py-2.5 has-[:focus]:border-abyss">
-              <input
-                id="news-title"
-                type="text"
-                placeholder="Please write the question title ..."
-                className="grow text-base/4 focus:outline-none"
-                value={news !== null ? news.title : ""}
+            <input
+              id="news-title"
+              type="text"
+              placeholder="Please write the news title ..."
+              className="px-5 py-2.5 rounded-lg border border-gray-100 focus:outline-none"
+              value={news?.title || ""}
+              onChange={(e) => {
+                if (news) setNews({ ...news, title: e.target.value });
+              }}
+            />
+          </label>
+
+          {/* Description */}
+          <label htmlFor="news-description" className="flex flex-col gap-4">
+            <span className="text-xl font-semibold">News Description</span>
+            <div className="border-gradient-to-t gradient-sea-sky overflow-clip rounded-2xl">
+              <Editor
+                apiKey="xvlbk6rkrztptv7h9x5ose6450aoeu92rxpplmfu0lc4m3t2"
+                value={value}
+                onInit={(evt, editor) => {
+                  setText(editor.getContent({ format: "text" }));
+                }}
+                onEditorChange={(newValue, editor) => {
+                  setValue(newValue);
+                  setText(editor.getContent({ format: "text" }));
+                }}
+                init={{
+                  plugins: [
+                    "anchor",
+                    "autolink",
+                    "charmap",
+                    "codesample",
+                    "emoticons",
+                    "image",
+                    "link",
+                    "lists",
+                    "media",
+                    "searchreplace",
+                    "table",
+                    "visualblocks",
+                    "wordcount",
+                    "checklist",
+                    "mediaembed",
+                    "casechange",
+                    "export",
+                    "formatpainter",
+                    "pageembed",
+                    "a11ychecker",
+                    "tinymcespellchecker",
+                    "permanentpen",
+                    "powerpaste",
+                    "advtable",
+                    "advcode",
+                    "editimage",
+                    "advtemplate",
+                    "ai",
+                    "mentions",
+                    "tinycomments",
+                    "tableofcontents",
+                    "footnotes",
+                    "mergetags",
+                    "autocorrect",
+                    "typography",
+                    "inlinecss",
+                    "markdown",
+                    "importword",
+                    "exportword",
+                    "exportpdf",
+                  ],
+                  toolbar:
+                    "undo redo | blocks fontfamily fontsize | bold italic underline strikethrough | link image media table mergetags | addcomment showcomments | spellcheckdialog a11ycheck typography | align lineheight | checklist numlist bullist indent outdent | emoticons charmap | removeformat",
+                  tinycomments_mode: "embedded",
+                  tinycomments_author: "Author name",
+                  mergetags_list: [
+                    { value: "First.Name", title: "First Name" },
+                    { value: "Email", title: "Email" },
+                  ],
+                }}
+                initialValue={news?.post || "Welcome to EmbodyXR News!"}
               />
             </div>
           </label>
-          {/* Description */}
-          <label className="flex flex-col gap-4" htmlFor="news-description">
-            <span className="text-xl font-semibold">News Description</span>
-            <div className="border-gradient-to-t gradient-sea-sky overflow-clip rounded-2xl">
-            <Editor
-              apiKey="xvlbk6rkrztptv7h9x5ose6450aoeu92rxpplmfu0lc4m3t2"
-              value={value}
-              onInit={(evt, editor) => {
-                setText(editor.getContent({ format: "text" }));
-              }}
-              onEditorChange={(newValue, editor) => {
-                setValue(newValue);
-                setText(editor.getContent({ format: "text" }));
-              }}
-              init={{
-                plugins: [
-                  // Core editing features
-                  "anchor",
-                  "autolink",
-                  "charmap",
-                  "codesample",
-                  "emoticons",
-                  "image",
-                  "link",
-                  "lists",
-                  "media",
-                  "searchreplace",
-                  "table",
-                  "visualblocks",
-                  "wordcount",
-                  // Your account includes a free trial of TinyMCE premium features
-                  // Try the most popular premium features until Nov 28, 2024:
-                  "checklist",
-                  "mediaembed",
-                  "casechange",
-                  "export",
-                  "formatpainter",
-                  "pageembed",
-                  "a11ychecker",
-                  "tinymcespellchecker",
-                  "permanentpen",
-                  "powerpaste",
-                  "advtable",
-                  "advcode",
-                  "editimage",
-                  "advtemplate",
-                  "ai",
-                  "mentions",
-                  "tinycomments",
-                  "tableofcontents",
-                  "footnotes",
-                  "mergetags",
-                  "autocorrect",
-                  "typography",
-                  "inlinecss",
-                  "markdown",
-                  // Early access to document converters
-                  "importword",
-                  "exportword",
-                  "exportpdf",
-                ],
-                toolbar:
-                  "undo redo | blocks fontfamily fontsize | bold italic underline strikethrough | link image media table mergetags | addcomment showcomments | spellcheckdialog a11ycheck typography | align lineheight | checklist numlist bullist indent outdent | emoticons charmap | removeformat",
-                tinycomments_mode: "embedded",
-                tinycomments_author: "Author name",
-                mergetags_list: [
-                  { value: "First.Name", title: "First Name" },
-                  { value: "Email", title: "Email" },
-                ],
-                ai_request: (request, respondWith) =>
-                  respondWith.string(() =>
-                    Promise.reject("See docs to implement AI Assistant")
-                  ),
-                exportpdf_converter_options: {
-                  format: "Letter",
-                  margin_top: "1in",
-                  margin_right: "1in",
-                  margin_bottom: "1in",
-                  margin_left: "1in",
-                },
-                exportword_converter_options: { document: { size: "Letter" } },
-                importword_converter_options: {
-                  formatting: {
-                    styles: "inline",
-                    resets: "inline",
-                    defaults: "inline",
-                  },
-                },
-              }}
-              initialValue= {news !== null ? news.post : "Welcome to EmbodyXR News!"}
-            />
-            </div>
-          </label>
+
           {/* Submit */}
           <button className="rounded-full bg-abyss px-10 py-2.5 font-bold text-white drop-shadow-mild">
             Save News
