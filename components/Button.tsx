@@ -12,6 +12,7 @@ export default function Button({
   className,
   secondary = false,
   children,
+  ...props
 }: ButtonProps) {
   return (
     <button
@@ -24,6 +25,7 @@ export default function Button({
           : "bg-gradient-to-t text-fog before:hidden",
         className
       )}
+      {...props}
     >
       {children}
     </button>

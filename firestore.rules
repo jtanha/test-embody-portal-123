@@ -40,10 +40,17 @@ service cloud.firestore {
     
     // Only allow admins to add users
     match /apikeys/current {
-    
     	// Allow users with the role admin to do anything with the users collection
       allow read, write, create, delete: if true;
-      
+    }
+
+     
+    match /tickets/{ticketId}{
+    	allow read, write, create, delete: if true;
+    }
+
+    match /news/{newsId}{
+      allow read, write, create, delete: if true;
     }
   }
 }

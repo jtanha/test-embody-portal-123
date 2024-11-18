@@ -19,7 +19,8 @@ import {
     PaginationPrevious,
 } from "@/components/ui/pagination"
 import { ArrowLeft } from "lucide-react";
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import { customFetch } from "@/components/providers/customFetch";
 
 const invoices = [
     {
@@ -44,11 +45,33 @@ const invoices = [
     },
 ]
 
+interface evalQuestionResponseModel {
+    question: string,
+    options: {
+        option: string;
+        percentage: number
+    }[]
+}
 
-export default function EvaluationActivityPage() {
+export default function EvaluationActivityPage({
+    params,
+}: {
+    params: { activityName: string };
+}) {
 
+    const [evalQuestionResponses, setEvalQuestionResponses] = useState<evalQuestionResponseModel[]>([])
     const [numberOfPages, setNumberOfPages] = useState(3)
     const [currentPage, setCurrentPage] = useState(1)
+
+    useEffect(() => {
+        const setData = async () => {
+            const evalQuestionResponses = (await customFetch("/evaluation/activity", { activityName: params.activityName })).response as evalQuestionResponseModel[];
+            setEvalQuestionResponses(evalQuestionResponses);
+            setNumberOfPages(evalQuestionResponses.length)
+        }
+
+        setData();
+    }, [])
 
     return (
         <main className="bg-white shadow-lg m-8 rounded-xl px-8 py-12 space-y-8">
@@ -61,11 +84,11 @@ export default function EvaluationActivityPage() {
                     <button>
                         <ArrowLeft className="text-black size-8" />
                     </button>
-                    <h1 className="text-5xl">Activity Name</h1>
+                    <h1 className="text-5xl">{params.activityName}</h1>
                 </div>
 
                 {/* Question Number */}
-                <span className="text-3xl font-inter font-medium text-abyss">Question 1/5</span>
+                <span className="text-3xl font-inter font-medium text-abyss">Question {currentPage}/{numberOfPages}</span>
 
             </section>
 
@@ -73,7 +96,7 @@ export default function EvaluationActivityPage() {
             <section className="space-y-2 ps-12">
                 <span className="text-abyss text-2xl font-semibold">Question:</span>
                 <h2 className=" text-xl text-midnight font-semibold">
-                    How well did the course content meet your expectations?
+                    {evalQuestionResponses[currentPage - 1]?.question}
                 </h2>
             </section>
 
@@ -87,10 +110,10 @@ export default function EvaluationActivityPage() {
                         </TableRow>
                     </TableHeader>
                     <TableBody>
-                        {invoices.map((invoice) => (
-                            <TableRow key={invoice.Answer}>
-                                <TableCell className=" font-normal text-sm font-inter">{invoice.Answer}</TableCell>
-                                <TableCell className="text-right"><span className="bg-abyss py-1 px-6 rounded-lg border-2 text-white font-bold border-sky">{invoice.paymentStatus}%</span></TableCell>
+                        {evalQuestionResponses[currentPage - 1]?.options.map((evalQuestionResponse) => (
+                            <TableRow key={evalQuestionResponse.option}>
+                                <TableCell className=" font-normal text-sm font-inter">{evalQuestionResponse.option}</TableCell>
+                                <TableCell className="text-right"><span className="bg-abyss py-1 px-6 rounded-lg border-2 text-white font-bold border-sky">{evalQuestionResponse.percentage}%</span></TableCell>
                             </TableRow>
                         ))}
                     </TableBody>
@@ -114,7 +137,7 @@ export default function EvaluationActivityPage() {
                                 } else {
                                     return (
 
-                                        <PaginationItem key={index}>
+                                        <PaginationItem key={index} onClick={() => setCurrentPage(pageNumber)}>
                                             <PaginationLink href="#">
                                                 {pageNumber}
                                             </PaginationLink>

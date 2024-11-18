@@ -10,6 +10,12 @@ import {
 } from "@/components/Dialog";
 import ChevronIcon from "@/components/icons/ChevronIcon";
 import SearchIcon from "@/components/icons/SearchIcon";
+import { respondToTicket } from "@/components/models/TicketModel";
+import {
+  getTickets,
+  getTicketsWithQuery,
+} from "@/components/providers/getTickets";
+import { sendEmailResponse } from "@/components/providers/sendEmailResponse";
 import { cn } from "@/lib/utils";
 import {
   DropdownMenu,
@@ -18,10 +24,104 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@radix-ui/react-dropdown-menu";
-import { useState } from "react";
+import { useRouter } from "next/navigation";
+import { useEffect, useState } from "react";
 
 export default function AdminSupportPage() {
   const [sortBy, setSortBy] = useState("Newest");
+  const [tickets, setTickets] = useState([]);
+  const [total, setTotal] = useState(0);
+  const [response, setResponse] = useState(0);
+  const [res, setRes] = useState(null);
+  const [pending, setPending] = useState(0);
+  const [searchParam, setSearchParam] = useState(null);
+  const [currentPage, setCurrentPage] = useState(1);
+  const [totalPages, setTotalPages] = useState(0);
+  const itemsPerPage = 8;
+  const [pagingData, setPagingData] = useState([]);
+
+  useEffect(() => {
+    async function fetchTickets() {
+      try {
+        const tickets = await getTickets();
+        setTickets(tickets);
+      } catch (error) {
+        console.error("Error fetching tickets:", error);
+      }
+    }
+    fetchTickets();
+  }, []);
+
+  useEffect(() => {
+    async function setSearchData() {
+      setPending(0);
+      setResponse(0);
+      setTotal(0);
+      setTickets([]);
+      try {
+        if (searchParam == null || searchParam == "") {
+          const tickets = await getTickets();
+          setTickets(tickets);
+        } else {
+          const tickets = await getTicketsWithQuery(searchParam);
+          setTickets(tickets);
+        }
+      } catch (error) {
+        console.log(error.message);
+      }
+    }
+    setSearchData();
+  }, [searchParam]);
+
+  const [totalPageArray, setTotalPageArray] = useState([]);
+
+  function setPages() {
+    const startIndex = (currentPage - 1) * itemsPerPage;
+    const endIndex = startIndex + itemsPerPage;
+    setPagingData(tickets.slice(startIndex, endIndex));
+  }
+
+  useEffect(() => {
+    if (tickets.length > 0) {
+      const calculatedTotal = tickets.length;
+      setTotal(calculatedTotal);
+      const pages = Math.ceil(calculatedTotal / itemsPerPage);
+      setTotalPages(pages);
+      const pageArray = Array.from({ length: pages }, (_, i) =>
+        (i + 1).toString()
+      );
+      setTotalPageArray(pageArray);
+      setPages();
+    }
+  }, [tickets, currentPage]);
+
+  useEffect(() => {
+    if (total > 0) {
+      tickets.forEach((ticket) => {
+        if (ticket.responded == "response") {
+          setResponse((prevResponse) => prevResponse + 1);
+        } else if (ticket.responded == "sent") {
+          setPending((prevPending) => prevPending + 1);
+        }
+      });
+    }
+  }, [total]);
+
+  const router = useRouter();
+
+  const sendResponse = async (ticket) => {
+    try {
+      await respondToTicket(ticket.email, res, ticket.ticketId);
+      await sendEmailResponse(ticket.name, ticket.email, res, ticket.subject);
+      router.refresh();
+    } catch (error) {
+      console.log(error.message);
+    }
+  };
+
+  const handlePageChange = (pageNumber) => {
+    setCurrentPage(pageNumber);
+  };
 
   return (
     <main className="flex max-h-dvh w-full flex-col gap-6 overflow-scroll px-4 pb-8 pt-6 md:p-8 lg:p-10">
@@ -71,7 +171,7 @@ export default function AdminSupportPage() {
             </svg>
             <div className="gap-1.5">
               <h3 className="text-[#ACACAC]">Total Tickets</h3>
-              <strong className="text-4xl font-semibold">5,423</strong>
+              <strong className="text-4xl font-semibold">{total}</strong>
               <div className="flex items-center gap-2.5">
                 <svg
                   width="20"
@@ -137,7 +237,7 @@ export default function AdminSupportPage() {
 
             <div className="gap-1.5">
               <h3 className="text-[#ACACAC]">Total Responses</h3>
-              <strong className="text-4xl font-semibold">1,893</strong>
+              <strong className="text-4xl font-semibold">{response}</strong>
               <div className="flex items-center gap-2.5">
                 <svg
                   width="20"
@@ -201,22 +301,23 @@ export default function AdminSupportPage() {
             </svg>
             <div className="gap-1.5">
               <h3 className="text-[#ACACAC]">Pending Now</h3>
-              <strong className="text-4xl font-semibold">189</strong>
+              <strong className="text-4xl font-semibold">{pending}</strong>
             </div>
           </div>
         </div>
       </section>
       <section className="flex w-full flex-col gap-11 rounded-3xl bg-white px-11 py-12 shadow-sm">
-        <div className="flex flex-wrap gap-y-5 sm:flex-nowrap sm:gap-y-0 items-center justify-between">
+        <div className="flex flex-wrap items-center justify-between gap-y-5 sm:flex-nowrap sm:gap-y-0">
           <h1 className="font-alexandria text-2xl font-bold text-abyss">
             All Tokens
           </h1>
-          <div className="flex flex-wrap gap-y-5 sm:flex-nowrap sm:gap-y-0 items-center gap-16">
+          <div className="flex flex-wrap items-center gap-16 gap-y-5 sm:flex-nowrap sm:gap-y-0">
             <div className="flex h-[38px] items-center gap-2 rounded-xl border border-[#E7E7E7] bg-fog p-2">
               <SearchIcon className="h-6 w-6 stroke-[#7E7E7E]" />
               <input
                 type="text"
-                placeholder="Search"
+                placeholder="Search subject"
+                onChange={(e) => setSearchParam(e.target.value)}
                 className="w-full bg-transparent text-base placeholder:text-[#8C94A3] focus:outline-none"
               />
             </div>
@@ -232,13 +333,21 @@ export default function AdminSupportPage() {
               <DropdownMenuContent className="font-midnight mt-2 w-36 rounded-lg border bg-white shadow-md">
                 <DropdownMenuItem
                   className="px-3 py-2"
-                  onSelect={() => setSortBy("Newest")}
+                  onSelect={() => {
+                    setSortBy("Newest");
+                    setSearchParam(tickets.reverse());
+                    setPages();
+                  }}
                 >
                   Newest
                 </DropdownMenuItem>
                 <DropdownMenuItem
                   className="px-3 py-2"
-                  onSelect={() => setSortBy("Oldest")}
+                  onSelect={() => {
+                    setSortBy("Oldest");
+                    setTickets(tickets.reverse());
+                    setPages();
+                  }}
                 >
                   Oldest
                 </DropdownMenuItem>
@@ -273,172 +382,164 @@ export default function AdminSupportPage() {
               </tr>
             </thead>
             <tbody className="divide-y-2">
-              {[
-                {
-                  name: "Jane Copper",
-                  username: "arman_vp",
-                  subject: "Account issues",
-                  email: "jane@microsoft.com",
-                  responded: true,
-                  description: "can't login to my account!",
-                },
-                {
-                  name: "Floyd Miles",
-                  username: "_jackiche",
-                  subject: "Payments",
-                  email: "floyd@yahoo.com",
-                  responded: false,
-                  description:
-                    "I have pied for a course but its not in my profile",
-                },
-                {
-                  name: "Ronald Richards",
-                  username: "CardioKing",
-                  subject: "Course Enrollment",
-                  email: "ronald@adobe.com",
-                  responded: false,
-                  description: "cannot enroll",
-                },
-              ].map((row, Y) => (
-                <tr key={Y} className="h-20 text-center">
-                  <td>{row.name}</td>
-                  <td>{row.username}</td>
-                  <td>{row.subject}</td>
-                  <td>{row.email}</td>
-                  <td>
-                    <button
-                      disabled
-                      data-responded={row.responded}
-                      className="w-28 rounded-lg border border-[#F14747] bg-[#F14747]/30 px-3 py-1 data-[responded=true]:border-[#2FD74A] data-[responded=true]:bg-[#2FD74A]/30"
-                    >
-                      {row.responded ? "Responded" : "Pending"}
-                    </button>
-                  </td>
-                  <td>
-                    <Dialog>
-                      <DialogTrigger className="font-font-medium h-10 w-28 rounded-lg bg-coral px-3 py-1 text-sm/6 text-fog shadow-lg">
-                        Preview
-                      </DialogTrigger>
-                      <DialogContent className="sm:min-w-[850px] min-w-[300px] gap-9 bg-fog p-8">
-                        <DialogHeader className="h-fit justify-start gap-4 border-b-4 pb-2">
-                          <DialogTitle className="text-start">
-                            Support Token
-                          </DialogTitle>
-                        </DialogHeader>
-                        <form className="flex flex-col gap-6">
-                          <label
-                            htmlFor="token-title"
-                            className="flex flex-col gap-4"
-                          >
-                            <span className="text-xl/6 font-semibold">
-                              Question Title
-                            </span>
-                            <input
-                              type="text"
-                              id="token-title"
-                              disabled
-                              className="rounded-2xl border border-sky px-5 py-2.5 text-sm/4 disabled:bg-white"
-                              value={row.subject}
-                            />
-                          </label>
-                          <label
-                            htmlFor="token-response"
-                            className="flex flex-col gap-4"
-                          >
-                            <span className="text-xl/6 font-semibold">
-                              Question Description
-                            </span>
-                            <textarea
-                              id="token-response"
-                              aria-multiline={true}
-                              disabled
-                              value={row.description}
-                              className="min-h-80 rounded-2xl border border-sky bg-white p-6"
-                            />
-                          </label>
-                        </form>
-                      </DialogContent>
-                    </Dialog>
-                  </td>
-                  <td>
-                    <Dialog>
-                      <DialogTrigger className="font-font-medium h-10 w-28 rounded-lg bg-abyss px-3 py-1 text-sm/6 text-fog shadow-lg">
-                        Respond
-                      </DialogTrigger>
-                      <DialogContent className="sm:min-w-[850px] min-w-[300px] gap-9 bg-fog p-8">
-                        <DialogHeader className="h-fit justify-start gap-4 border-b-4 pb-2">
-                          <DialogTitle className="text-start">
-                            Support Token
-                          </DialogTitle>
-                        </DialogHeader>
-                        <form className="flex flex-col gap-6">
-                          <label
-                            htmlFor="token-title"
-                            className="flex flex-col gap-4"
-                          >
-                            <span className="text-xl/6 font-semibold">
-                              Question Title
-                            </span>
-                            <input
-                              type="text"
-                              id="token-title"
-                              disabled
-                              className="rounded-2xl border border-sky px-5 py-2.5 text-sm/4 disabled:bg-white"
-                              value={row.subject}
-                            />
-                          </label>
-                          <label
-                            htmlFor="token-response"
-                            className="flex flex-col gap-4"
-                          >
-                            <span className="text-xl/6 font-semibold">
-                              Response
-                            </span>
-                            <textarea
-                              id="token-response"
-                              aria-multiline={true}
-                              className="min-h-80 rounded-2xl border border-sky bg-white p-6"
-                            />
-                          </label>
-                          <DialogClose className="font-font-medium self-center rounded-full bg-abyss px-10 py-2.5 text-sm/6 text-fog shadow-lg">
+              {pagingData.length > 0 &&
+                pagingData.map((row, Y) => {
+                  return (
+                    <tr key={Y} className="h-20 text-center">
+                      <td>{row.name}</td>
+                      <td>{row.username}</td>
+                      <td>{row.subject}</td>
+                      <td>{row.email}</td>
+                      <td>
+                        <button
+                          disabled
+                          data-responded={row.responded}
+                          className="w-28 rounded-lg border border-[#F14747] bg-[#F14747]/30 px-3 py-1 data-[responded=true]:border-[#2FD74A] data-[responded=true]:bg-[#2FD74A]/30"
+                        >
+                          {row.responded == "response"
+                            ? "Responded"
+                            : "Pending"}
+                        </button>
+                      </td>
+                      <td>
+                        <Dialog>
+                          <DialogTrigger className="font-font-medium h-10 w-28 rounded-lg bg-coral px-3 py-1 text-sm/6 text-fog shadow-lg">
+                            Preview
+                          </DialogTrigger>
+                          <DialogContent className="min-w-[300px] gap-9 bg-fog p-8 sm:min-w-[850px]">
+                            <DialogHeader className="h-fit justify-start gap-4 border-b-4 pb-2">
+                              <DialogTitle className="text-start">
+                                Support Token
+                              </DialogTitle>
+                            </DialogHeader>
+                            <form className="flex flex-col gap-6">
+                              <label
+                                htmlFor="token-title"
+                                className="flex flex-col gap-4"
+                              >
+                                <span className="text-xl/6 font-semibold">
+                                  Question Title
+                                </span>
+                                <input
+                                  type="text"
+                                  id="token-title"
+                                  disabled
+                                  className="rounded-2xl border border-sky px-5 py-2.5 text-sm/4 disabled:bg-white"
+                                  value={row.subject}
+                                />
+                              </label>
+                              <label
+                                htmlFor="token-response"
+                                className="flex flex-col gap-4"
+                              >
+                                <span className="text-xl/6 font-semibold">
+                                  Question Description
+                                </span>
+                                <textarea
+                                  id="token-response"
+                                  aria-multiline={true}
+                                  disabled
+                                  value={row.description}
+                                  className="min-h-80 rounded-2xl border border-sky bg-white p-6"
+                                />
+                              </label>
+                            </form>
+                          </DialogContent>
+                        </Dialog>
+                      </td>
+                      <td>
+                        <Dialog>
+                          <DialogTrigger className="font-font-medium h-10 w-28 rounded-lg bg-abyss px-3 py-1 text-sm/6 text-fog shadow-lg">
                             Respond
-                          </DialogClose>
-                        </form>
-                      </DialogContent>
-                    </Dialog>
-                  </td>
-                </tr>
-              ))}
+                          </DialogTrigger>
+                          <DialogContent className="min-w-[300px] gap-9 bg-fog p-8 sm:min-w-[850px]">
+                            <DialogHeader className="h-fit justify-start gap-4 border-b-4 pb-2">
+                              <DialogTitle className="text-start">
+                                Support Token
+                              </DialogTitle>
+                            </DialogHeader>
+                            <form className="flex flex-col gap-6">
+                              <label
+                                htmlFor="token-title"
+                                className="flex flex-col gap-4"
+                              >
+                                <span className="text-xl/6 font-semibold">
+                                  Question Title
+                                </span>
+                                <input
+                                  type="text"
+                                  id="token-title"
+                                  disabled
+                                  className="rounded-2xl border border-sky px-5 py-2.5 text-sm/4 disabled:bg-white"
+                                  value={row.subject}
+                                />
+                              </label>
+                              <label
+                                htmlFor="token-response"
+                                className="flex flex-col gap-4"
+                              >
+                                <span className="text-xl/6 font-semibold">
+                                  Response
+                                </span>
+                                <textarea
+                                  id="token-response"
+                                  aria-multiline={true}
+                                  onChange={(e) => setRes(e.target.value)}
+                                  className="min-h-80 rounded-2xl border border-sky bg-white p-6"
+                                />
+                              </label>
+                              <DialogClose
+                                onClick={() => {
+                                  sendResponse(row);
+                                }}
+                                className="font-font-medium self-center rounded-full bg-abyss px-10 py-2.5 text-sm/6 text-fog shadow-lg"
+                              >
+                                Respond
+                              </DialogClose>
+                            </form>
+                          </DialogContent>
+                        </Dialog>
+                      </td>
+                    </tr>
+                  );
+                })}
             </tbody>
           </table>
         </div>
         <div className="flex items-center justify-between">
           <p className="text-sm font-medium text-[#B5B7C0]">
-            Showing data 1 to 8 of 256K entries
+            Showing data 1 to 8 of {total} entries
           </p>
 
           {/* Pagination */}
           <div className="flex items-center justify-center gap-3">
-            <button className="group flex size-6 items-center justify-center rounded-md hover:bg-sea/60 active:bg-sea active:text-fog">
+            <button
+              onClick={() => handlePageChange(currentPage - 1)}
+              className="group flex size-6 items-center justify-center rounded-md hover:bg-sea/60 active:bg-sea active:text-fog"
+            >
               <span className="font-poppins text-sm text-black">&lt;</span>
             </button>
 
             <div className="flex gap-3">
-              {["1", "2", "3"].map((page, index) => (
+              {totalPageArray.map((page, index) => (
                 <button
                   key={index}
                   className={cn(
                     "flex size-6 items-center justify-center rounded-md bg-transparent",
                     "text-center text-sm font-medium",
                     "hover:bg-sea/60 active:bg-sea active:text-fog",
-                    "1" == page && "bg-sea text-fog"
+                    currentPage == page && "bg-sea text-fog"
                   )}
+                  onClick={() => handlePageChange(page)}
                 >
                   {page}
                 </button>
               ))}
             </div>
-            <button className="group flex size-6 items-center justify-center rounded-md hover:bg-sea/60 active:bg-sea">
+            <button
+              onClick={() => handlePageChange(currentPage + 1)}
+              className="group flex size-6 items-center justify-center rounded-md hover:bg-sea/60 active:bg-sea"
+            >
               <span className="font-poppins text-sm text-black">&gt;&gt;</span>
             </button>
           </div>
