@@ -4,6 +4,7 @@ import { Dialog, DialogContent, DialogHeader } from "@/components/Dialog";
 import News from "@/components/models/NewsModel";
 import { FirebaseStorage } from "@/components/providers/FirebaseStorage";
 import { Editor } from "@tinymce/tinymce-react";
+import { useSession } from "next-auth/react";
 import React, { useState } from "react";
 
 export default function EditNewsPage() {
@@ -14,6 +15,9 @@ export default function EditNewsPage() {
   const [value, setValue] = useState("");
   const [text, setText] = useState("");
   const [isCreated, setIsCreated] = useState(false);
+  const [isLoading, setIsLoading] = useState(false);
+
+  const session = useSession();
 
   // Handle photo upload
   const handleFileInput = (files: FileList | null) => {
@@ -25,8 +29,12 @@ export default function EditNewsPage() {
   // Form submission handler
   const handleFormSubmit = async (e: any) => {
     e.preventDefault();
+    setIsLoading(true);
 
-    if (!value || !title || !photo) return;
+    if (!value || !title || !photo){
+      setIsLoading(false);
+      return;
+    } 
 
     const photoTitle = title.replaceAll(" ", "_");
     const storageRef = `news/${photoTitle}.${photo.type.split("/")[1]}`;
@@ -39,9 +47,11 @@ export default function EditNewsPage() {
     news.title = title;
     news.post = value;
     news.thumbnail = imageUrl;
+    news.author = session.data?.user.name;
 
     await news.create();
     setIsCreated(true);
+    setIsLoading(false);
   };
 
   return (
@@ -224,8 +234,38 @@ export default function EditNewsPage() {
           </div>
 
           {/* Submit Button */}
-          <button className="rounded-full bg-abyss px-10 py-2.5 font-bold text-white drop-shadow-mild">
-            Add News
+          <button
+            className={`rounded-full bg-abyss px-10 py-2.5 font-bold text-white drop-shadow-mild ${
+              isLoading ? "bg-gray-400 flex justify-center" : ""
+            }`}
+          >
+            {isLoading ? (
+              <>
+                <svg
+                  className="mr-3 h-5 w-5 animate-spin text-white"
+                  xmlns="http://www.w3.org/2000/svg"
+                  fill="none"
+                  viewBox="0 0 24 24"
+                >
+                  <circle
+                    className="opacity-25"
+                    cx="12"
+                    cy="12"
+                    r="10"
+                    stroke="currentColor"
+                    strokeWidth="4"
+                  ></circle>
+                  <path
+                    className="opacity-75"
+                    fill="currentColor"
+                    d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"
+                  ></path>
+                </svg>
+                Loading...
+              </>
+            ) : (
+              "Add News"
+            )}
           </button>
         </form>
       </div>

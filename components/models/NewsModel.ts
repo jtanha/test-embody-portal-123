@@ -6,9 +6,12 @@ import {
   DocumentReference,
   getDoc,
   getDocs,
+  limit,
+  orderBy,
   query,
   QueryFieldFilterConstraint,
   setDoc,
+  Timestamp,
   where,
 } from "firebase/firestore";
 
@@ -19,6 +22,8 @@ export interface NewsData {
   title: string | null;
   post: string | null;
   isDeleted: boolean;
+  dateTime: Date; // Added dateTime field
+  author: string | null; // Added author field
 }
 
 export class News implements NewsData {
@@ -29,6 +34,8 @@ export class News implements NewsData {
   thumbnail: null | string = null;
   post: null | string = null;
   isDeleted: boolean = false;
+  dateTime: Date; // Added dateTime field
+  author: string | null; // Added author field
 
   // Data Needed for the Class to interact with firestore
   private docRef: any | DocumentReference;
@@ -49,6 +56,8 @@ export class News implements NewsData {
       this.post = news.post;
       this.thumbnail = news.thumbnail;
       this.title = news.title;
+      this.dateTime = news.dateTime instanceof Timestamp ? news.dateTime.toDate() : null; // Update to set dateTime
+      this.author = news.author; // Set author field
     }
   }
 
@@ -64,8 +73,6 @@ export class News implements NewsData {
         thumbnail: this.thumbnail,
         post: this.post,
       };
-
-      merge = false;
     }
 
     setDoc(this.docRef, newData, { merge: merge })
@@ -80,7 +87,7 @@ export class News implements NewsData {
 
   async create() {
     try {
-      if (!this.title ||  !this.post ||  !this.thumbnail) {
+      if (!this.title || !this.post || !this.thumbnail) {
         throw new Error("Missing required fields: title, post, or thumbnail");
       }
 
@@ -88,7 +95,9 @@ export class News implements NewsData {
         title: this.title,
         post: this.post,
         thumbnail: this.thumbnail,
-        isDeleted: false
+        isDeleted: false,
+        dateTime: new Date(), // Set the creation time to current date and time
+        author: this.author, // Set author field
       };
 
       this.docRef = await addDoc(News.Ref, data);
@@ -107,19 +116,18 @@ export class News implements NewsData {
     return this;
   }
 
-  static async query(
-    ...args: QueryFieldFilterConstraint[]
-  ): Promise<News[]> {
+  static async query(...args: QueryFieldFilterConstraint[]): Promise<News[]> {
     try {
       // Construct the query with additional constraints
       let q = query(News.Ref, ...args, where("isDeleted", "==", false));
-  
+      // q = query(q, orderBy("dateTime", "desc"));
+
       // Execute the query
       const querySnapShots = await getDocs(q);
-  
+
       // Create an array to store the news items
       const newsList: News[] = [];
-  
+
       // Process each document snapshot
       querySnapShots.forEach((doc) => {
         const data = doc.data() as NewsData;
@@ -128,16 +136,49 @@ export class News implements NewsData {
         news.title = data.title;
         news.post = data.post;
         news.isDeleted = data.isDeleted;
+        news.dateTime = data.dateTime instanceof Timestamp ? data.dateTime.toDate() : null;
+        news.author = data.author, // Set author field
         newsList.push(news);
       });
-  
+
       return newsList;
     } catch (error) {
       console.error("Error querying news:", error);
       return [];
     }
   }
-  
+
+  static async queryLatest(...args: QueryFieldFilterConstraint[]): Promise<News | any> {
+    try {
+      
+      // Construct the query with additional constraints
+      let q = query(News.Ref, orderBy("dateTime", "desc"), limit(1));
+      
+      // Execute the query
+      const querySnapShots = await getDocs(q);
+      
+      // Create an array to store the news items
+      const newsList: News[] = [];
+
+      // Process each document snapshot
+      querySnapShots.forEach((doc) => {
+        const data = doc.data() as NewsData;
+        const news = new News(doc.id); // Set the ID from the document
+        news.thumbnail = data.thumbnail;
+        news.title = data.title;
+        news.post = data.post;
+        news.isDeleted = data.isDeleted;
+        news.dateTime = data.dateTime instanceof Timestamp ? data.dateTime.toDate() : null;
+        news.author = data.author, // Set author field
+        newsList.push(news);
+      });
+
+      return newsList;
+    } catch (error) {
+      console.error("Error querying news:", error);
+      return [];
+    }
+  }
 
   async delete(): Promise<boolean> {
     try {
