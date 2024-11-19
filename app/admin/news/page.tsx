@@ -1,6 +1,7 @@
 "use client";
 
 import CourseCard from "@/components/CourseCard";
+import { Dialog, DialogContent, DialogHeader } from "@/components/Dialog";
 import SearchIcon from "@/components/icons/SearchIcon";
 import News from "@/components/models/NewsModel";
 import { ArrowLeft2, ArrowRight2 } from "iconsax-react";
@@ -47,8 +48,32 @@ export default function NewsPage() {
     }
   };
 
+  const [isDeleted, setIsDeleted] = useState(false);
+
+  const DeleteHandler: any = async (id: string) => {
+    const news = new News(id);
+    await news.delete();
+    setIsDeleted(true);
+  };
+
   return (
     <div className="flex h-screen flex-col gap-6 px-10 pt-18">
+      <Dialog open={isDeleted}>
+        <DialogContent className="min-w-[850px] gap-9 bg-fog">
+          <DialogHeader className="h-fit justify-center gap-4 border-b-4 pb-2">
+            <h1 className="text-center text-xl font-semibold">News Deleted!</h1>
+          </DialogHeader>
+          <button
+            onClick={() => {
+              setIsDeleted(false);
+              window.location.reload();
+            }}
+            className="m-auto w-1/3 rounded-md bg-blue-800 py-3 text-white"
+          >
+            Close
+          </button>
+        </DialogContent>
+      </Dialog>
       <div className="flex justify-between">
         <Header />
         <SearchAndPagination
@@ -60,7 +85,7 @@ export default function NewsPage() {
           handleNextPage={handleNextPage}
         />
       </div>
-      <NewsList news={currentNews} />
+      <NewsList news={currentNews} DeleteItem={(id) => DeleteHandler(id)} />
     </div>
   );
 }
@@ -181,10 +206,22 @@ const NewIcon = () => (
 );
 
 // News List Component
-const NewsList = ({ news }: { news: News[] | null }) => (
+const NewsList = ({
+  news,
+  DeleteItem,
+}: {
+  news: News[] | null;
+  DeleteItem: any;
+}) => (
   <ul className="grid grid-cols-[repeat(auto-fill,minmax(264px,1fr))] gap-4 overflow-y-auto">
     {news?.length ? (
-      news.map((newsItem) => <NewsItem key={newsItem.id} newsItem={newsItem} />)
+      news.map((newsItem) => (
+        <NewsItem
+          key={newsItem.id}
+          newsItem={newsItem}
+          DeleteHandler={(id) => DeleteItem(id)}
+        />
+      ))
     ) : (
       <li>No news available</li>
     )}
@@ -192,16 +229,31 @@ const NewsList = ({ news }: { news: News[] | null }) => (
 );
 
 // News Item Component
-const NewsItem = ({ newsItem }: { newsItem: News }) => (
-  <CourseCard as="li" className="" link={`/admin/news/edit/${newsItem.id}`}>
+const NewsItem = ({
+  newsItem,
+  DeleteHandler,
+}: {
+  newsItem: News;
+  DeleteHandler: any;
+}) => (
+  <CourseCard as="li" className="" link={``}>
     <CourseCard.Cover cover={newsItem.thumbnail} alt="xray" />
     <CourseCard.Title className="text-sm">{newsItem.title}</CourseCard.Title>
-    <Link href={`/admin/news/edit/${newsItem.id}`}>
-      <button className="flex w-fit items-center gap-2 self-center rounded-lg border border-sea p-2.5 pe-8">
-        <EditIcon />
-        <span className="uppercase text-sea">Edit</span>
+    <div className="flex gap-x-2">
+      <Link href={`/admin/news/edit/${newsItem.id}`}>
+        <button className="flex w-fit items-center gap-2 self-center rounded-lg border border-sea p-2.5 pe-8">
+          <EditIcon />
+          <span className="uppercase text-sea">Edit</span>
+        </button>
+      </Link>
+      <button
+        onClick={() => DeleteHandler(newsItem.id)}
+        className="flex w-fit items-center gap-2 self-center rounded-lg border border-sea p-2.5 pe-8"
+      >
+        <DeleteIcon />
+        <span className="uppercase text-sea">Delete</span>
       </button>
-    </Link>
+    </div>
   </CourseCard>
 );
 
@@ -226,5 +278,20 @@ const EditIcon = () => (
       strokeLinecap="round"
       strokeLinejoin="round"
     />
+  </svg>
+);
+
+// Delete Icon Component (SVG for "Edit" button)
+const DeleteIcon = () => (
+  <svg
+    xmlns="http://www.w3.org/2000/svg"
+    x="0px"
+    y="0px"
+    width="21"
+    height="21"
+    viewBox="0 0 24 24"
+    className="stroke-sea"
+  >
+    <path d="M 10 2 L 9 3 L 3 3 L 3 5 L 4.109375 5 L 5.8925781 20.255859 L 5.8925781 20.263672 C 6.023602 21.250335 6.8803207 22 7.875 22 L 16.123047 22 C 17.117726 22 17.974445 21.250322 18.105469 20.263672 L 18.107422 20.255859 L 19.890625 5 L 21 5 L 21 3 L 15 3 L 14 2 L 10 2 z M 6.125 5 L 17.875 5 L 16.123047 20 L 7.875 20 L 6.125 5 z"></path>
   </svg>
 );
