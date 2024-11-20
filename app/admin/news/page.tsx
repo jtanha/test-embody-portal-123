@@ -174,9 +174,7 @@ const PaginationButton = ({
     className="flex h-6 w-6 items-center justify-center rounded-full border border-[#9E9E9E]"
     onClick={onClick}
     disabled={
-      direction === "left" &&
-      onClick.name === "handlePreviousPage" &&
-      onClick.name === "handleNextPage"
+      direction === "left" 
     }
   >
     {direction === "left" ? (
