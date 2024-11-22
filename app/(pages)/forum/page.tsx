@@ -207,7 +207,7 @@ export default function ForumPage() {
   };
 
   return (
-    <div className="flex flex-wrap gap-18 px-5 pb-28 pt-18 sm:px-10 xl:flex-nowrap xl:px-40">
+    <div className="flex flex-wrap xl:flex-nowrap gap-5 px-5 pb-28 pt-18 sm:px-10 xl:px-40">
       {/* Create Successfully Dialog*/}
       <Dialog open={isCreated}>
         <DialogContent className="min-w-[850px] gap-9 bg-fog">
@@ -227,7 +227,7 @@ export default function ForumPage() {
           </button>
         </DialogContent>
       </Dialog>
-      <main className="flex grow basis-full flex-col gap-4">
+      <main className="flex sm:basis-2/3 xl:basis-3/4 basis-full flex-col gap-4">
         {/* Search */}
         <div className="flex gap-2.5 rounded-full border border-sea bg-white px-5 py-2.5">
           <SearchIcon className="h-8 w-8" />
@@ -249,7 +249,7 @@ export default function ForumPage() {
                   className="border-gradient-to-t gradient-sea-sky flex flex-col gap-6 rounded-xl bg-white px-6 py-4"
                 >
                   {/* Title */}
-                  <h2 className="font-alexandria text-2xl/7 font-bold">
+                  <h2 className="font-alexandria sm:text-2xl/7 text-lg font-bold">
                     {item.title}
                   </h2>
                   {/* Status */}
@@ -258,10 +258,10 @@ export default function ForumPage() {
                       <Image
                         src={item.profile || userAvatar}
                         alt={item.name}
-                        className="h-14 w-14 rounded-full"
+                        className="sm:h-14 sm:w-14 h-7 w-7 rounded-full"
                       />
                       <div>
-                        <strong className="text-xl/6 font-semibold">
+                        <strong className="sm:text-xl/6 text-lg font-semibold">
                           {item.name}
                         </strong>
                         <p className="text-sm/4 text-[#7A757D]">
@@ -269,7 +269,7 @@ export default function ForumPage() {
                         </p>
                       </div>
                     </div>
-                    <span className="text-[#7A757D]">
+                    <span className="text-[#7A757D] sm:text-base text-sm">
                       {moment(item.dateTime).fromNow()}
                     </span>
                   </div>
@@ -339,12 +339,9 @@ export default function ForumPage() {
           </button>
         </div>
       </main>
-      <aside className="hidden flex-col gap-4 xl:flex">
+      <aside className="sm:basis-1/4 basis-full flex-col gap-y-10 sm:gap-4 xl:flex">
         {/* Ask */}
-        {/* <button className="rounded-full bg-abyss px-10 py-2.5 font-bold text-white drop-shadow-mild">
-          Ask Your Question
-        </button> */}
-        <Dialog>
+        <Dialog >
           <DialogTrigger className="flex h-fit w-full justify-center gap-4 rounded-2xl bg-abyss px-5 py-6">
             <span className="text-base font-bold text-white">
               Send a ticket
@@ -487,7 +484,7 @@ export default function ForumPage() {
         </Dialog>
 
         {/* Filters */}
-        <aside className="flex h-fit w-fit basis-1/4 items-start justify-center gap-4 rounded-xl border border-midnight bg-white sm:p-4">
+        <aside className="flex mt-5 xl:mt-0 h-fit w-full basis-1/4 items-start justify-center gap-4 rounded-xl border border-midnight bg-white sm:p-4">
           <div className="w-fit flex-col gap-6 px-2 xl:flex">
             <h3 className="font-semibold">Filtered by:</h3>
             <form className="flex flex-col gap-2.5">
