@@ -55,7 +55,7 @@ const chartConfig = {
 // interface smallCoursesType { icon: JSX.Element, object: string, progress: number }
 
 export default function DashboardPage() {
-  const session = useSession();
+  let session = useSession();
   const [courses, setCourses] = useState<Enrollments[]>([]);
   const [coursesCount, setCoursesCount] = useState(0);
   const [coursesCompleted, setCoursesCompleted] = useState(0);
@@ -75,7 +75,8 @@ export default function DashboardPage() {
       }
     };
     getCourses();
-  }, [session]);
+
+  }, [session, session.data]);
 
   const [windowsLink, setWindowsLink] = useState<string>("#");
   const [macLink, setMacLink] = useState<string>("#");
@@ -114,8 +115,7 @@ export default function DashboardPage() {
             <h1 className="font-alexandria text-4xl font-bold">
               Hello{" "}
               {session.data?.user.name &&
-                session.data.user.name.split(" ")[0].slice(0, 1).toUpperCase() +
-                session.data.user.name.split(" ")[0].slice(1)}{" "}
+                session.data?.user.name.split(" ")[0].slice(0, 1).toUpperCase() + session.data?.user.name.split(" ")[0].slice(1)}
               👋🏻
             </h1>
             <h2 className="text-xl text-[#85878d]">

@@ -344,7 +344,7 @@ export default function ForumPage() {
         <Dialog >
           <DialogTrigger className="flex h-fit w-full justify-center gap-4 rounded-2xl bg-abyss px-5 py-6">
             <span className="text-base font-bold text-white">
-              Send a ticket
+              Ask a question
             </span>
             <svg
               fill="none"
