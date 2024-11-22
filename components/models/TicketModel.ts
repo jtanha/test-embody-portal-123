@@ -10,6 +10,7 @@ import {
   where,
   DocumentReference,
   QueryFieldFilterConstraint,
+  orderBy,
 } from "firebase/firestore";
 import User from "./UserModel";
 
@@ -39,7 +40,6 @@ export class Ticket {
   adminResponse: string | null = null;
 
   static collectionName = "tickets";
-  static queryLimit = 10000;
   static Ref = collection(db, Ticket.collectionName);
 
   private docRef: DocumentReference;
@@ -123,7 +123,7 @@ export class Ticket {
 
   // Query tickets with specific filters
   static async query(...args: QueryFieldFilterConstraint[]): Promise<Ticket[]> {
-    const q = query(Ticket.Ref, ...args, limit(Ticket.queryLimit));
+    const q = query(Ticket.Ref, ...args);
     const querySnapShots = await getDocs(q);
 
     const tickets: Ticket[] = [];
