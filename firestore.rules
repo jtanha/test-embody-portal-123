@@ -49,6 +49,11 @@ service cloud.firestore {
     	allow read, write, create, delete: if true;
     }
 
+
+    match /forums/{forumId} {
+      allow write, read, create, delete: if true;
+    }
+
     match /news/{newsId}{
       allow read, write, create, delete: if true;
     }

@@ -59,3 +59,4 @@ function StatusComponent() {
 
   return (<h1 className="mb-2 text-3xl">{errorType[status]}</h1>)
 }
+
