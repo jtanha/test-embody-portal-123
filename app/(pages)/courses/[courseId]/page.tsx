@@ -119,10 +119,10 @@ export default async function ProgramDetailPage({
   const programAndActivityName = params.courseId;
 
   if (programAndActivityName && programAndActivityName.match("~")) {
-    programName = programAndActivityName.split("~")[0].toLowerCase();
-    activityName = programAndActivityName.split("~")[1].toLowerCase();
+    programName = programAndActivityName.split("~")[0];
+    activityName = programAndActivityName.split("~")[1];
   } else if (programAndActivityName) {
-    programName = programAndActivityName.toLowerCase();
+    programName = programAndActivityName;
   }
 
   let body: UserParticipate = {
@@ -144,9 +144,16 @@ export default async function ProgramDetailPage({
     // Set the activity name for when the user wants to enroll in some activity
     body.activityName = activityName;
 
+    console.log("------------------");
+    
+    console.log(activityName);
+    
     const activityInfoData = await customFetch(
       "/activities?activityName=" + activityName
     );
+
+    console.log(activityInfoData);
+    
     const acInfo = activityInfoData.activity as ActivityInfoModel;
     page = Object.values(acInfo.page);
     shortDesc = acInfo.description;
