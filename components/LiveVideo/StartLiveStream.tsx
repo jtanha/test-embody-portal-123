@@ -1,18 +1,15 @@
 // components/StartLiveStream.js
 
 import MuxPlayer from "@mux/mux-player-react";
-import { useState } from "react";
 
 function StartLiveStream({playId}) {
-  const [playbackId, setPlaybackId] = useState(playId);
-
   return (
     <div>
       {/* <button onClick={createStream}>Start Live Stream</button> */}
-      {playbackId && (
+      {playId && (
         <MuxPlayer
           streamType="live"
-          playbackId={playbackId}
+          playbackId={playId}
           metadataVideoTitle="Placeholder (optional)"
           metadataViewerUserId="Placeholder (optional)"
           primaryColor="#FFFFFF"
