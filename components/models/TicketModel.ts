@@ -10,6 +10,8 @@ import {
   where,
   DocumentReference,
   QueryFieldFilterConstraint,
+  Timestamp,
+  orderBy,
 } from "firebase/firestore";
 import User from "./UserModel";
 
@@ -27,16 +29,18 @@ export interface TicketData {
   user: string | null;
   state: State;
   adminResponse?: string | null;
+  createdAt: Timestamp
 }
 
 // Ticket Class
-export class Ticket {
+export class Ticket implements TicketData {
   uid: string;
   title: string | null = null;
   description: string | null = null;
   user: string | null = null;
   state: State = State.Sent;
   adminResponse: string | null = null;
+  createdAt: Timestamp;
 
   static collectionName = "tickets";
   static queryLimit = 10000;
@@ -95,6 +99,7 @@ export class Ticket {
       description: this.description,
       state: this.state,
       adminResponse: this.adminResponse,
+      createdAt: Timestamp.now(),
     };
 
     try {
@@ -123,7 +128,7 @@ export class Ticket {
 
   // Query tickets with specific filters
   static async query(...args: QueryFieldFilterConstraint[]): Promise<Ticket[]> {
-    const q = query(Ticket.Ref, ...args, limit(Ticket.queryLimit));
+    const q = query(Ticket.Ref, ...args, limit(Ticket.queryLimit), orderBy("createdAt", "desc"));
     const querySnapShots = await getDocs(q);
 
     const tickets: Ticket[] = [];

@@ -21,21 +21,22 @@ export default function QuizResultsPage({ params }: { params: { quizId: string }
 
     const setQuizez = async () => {
 
-
       let link = "";
       let body = {};
 
       if (courseType == "activity") {
         body = {
-          userId: session.data?.user.id,
+          userId: session.data?.user.uid,
           testType: testType,
           activityName: courseName,
         }
+        console.log(body);
+        
         link = "/user/activity-test-and-results"
       }
       else {
         body = {
-          userId: session.data?.user.id,
+          userId: session.data?.user.uid,
           testType: testType,
           programName: courseName,
         }
