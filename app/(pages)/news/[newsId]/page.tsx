@@ -119,7 +119,7 @@ const MoreNewsSection = ({ news }) => (
     <h2 className="alexandria text-2xl font-bold">More News</h2>
     <ul className="divide-y-2 divide-[#E6E9EE]">
       {news.map((item, index) => (
-        <Link href={"/news/" + item.id}>
+        <Link href={"/news/" + item.id} key={index}>
           <MoreNewsItem key={index} news={item} />
         </Link>
       ))}

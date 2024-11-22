@@ -3,40 +3,70 @@
 import HDivider from "@/components/HDivider";
 import Image from "next/image";
 
+import LiveStreamPlayer from "@/components/LiveVideo/StartLiveStream";
+import { customFetch } from "@/components/providers/customFetch";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import avatar from "@/public/assets/avatars/jamal.png";
-import LiveStreamPlayer from "@/components/LiveVideo/StartLiveStream";
+import { useEffect, useState } from "react";
 
 export default function LivePage() {
+  const [playbackId, setPlaybackId] = useState("");
+  const [data, setData] = useState({
+    playbackId: "",
+    creator: {
+      firstName: "",
+      lastName: "",
+      profile: "",
+    },
+    title: "",
+    description: "",
+  });
+
+  const createStream = async () => {
+    const response = await customFetch("/livestream", {
+      activityName: "biomarkers_betaamyloid_plaques",
+    })
+      .then((res) => {
+        setData(res.json().livestream);
+        console.log(res);
+      })
+      .catch((err) => console.log(err.message));
+    // const data: any = await response.json();
+  };
+
+  useEffect(() => {
+    createStream();
+  }, []);
+
   return (
     <main className="mx-[8.5%] flex flex-col gap-4 px-4 py-12 md:gap-6 md:px-8 md:py-16 lg:flex-row">
       {/* Video */}
       <section className="flex w-full flex-col gap-4 md:gap-6">
         {/* Video */}
         {/* <video src="/live.mp4" className="w-full" /> */}
-        <LiveStreamPlayer  />
+        <LiveStreamPlayer playId={data.playbackId} />
 
         {/* Details */}
         <section className="space-y-3.5 md:space-y-4.5">
           <div className="flex flex-col gap-2 md:gap-6">
             <h1 className="font-alexandria text-base/6 font-bold md:text-xl/8 lg:text-2xl">
-              {"Advanced Cardiology: Live Interactive Sessions on Heart Health"}
+              {data.title || "Live Stream Not Found"}
             </h1>
             {/* Person */}
             <div className="flex justify-between gap-4">
               {/* Persona */}
               <div className="flex gap-3">
                 <Image
-                  src={avatar}
+                  src={data.creator.profile || avatar}
                   alt="avatar"
                   className="size-10 rounded-full"
                 />
                 <div className="space-y-px">
                   <strong className="text-sm font-bold text-abyss">
-                    Dr. Emily Rodriguez
+                    {data.creator.firstName + " " + data.creator.lastName}
                   </strong>
                   <p className="text-xs text-zinc-900/90">
-                    Lead Cardiologist and Clinical Professor
+                    Teacher
                   </p>
                 </div>
               </div>
@@ -84,21 +114,14 @@ export default function LivePage() {
           <div className="flex flex-col items-start gap-2 lg:gap-4">
             <h2 className="text-base/5 font-bold">About Course</h2>
             <p className="text-xs/6 text-zinc-900/60 lg:text-base/8">
-              Join us for an immersive live course in Advanced Cardiology, where
-              leading experts will guide you through the latest advancements in
-              heart health. This interactive program covers critical topics in
-              cardiovascular medicine, offering hands-on experience and
-              real-time feedback to enhance your understanding and skills. Ideal
-              for cardiologists, medical students, residents, and nurses, this
-              course will provide you with the knowledge and tools needed to
-              excel in the field of cardiology.
+              {data.description}
             </p>
           </div>
         </section>
       </section>
 
       {/* Chat */}
-      <section className="gradient-sky-coral border-gradient-to-t flex h-[58%] w-full flex-col rounded-2xl bg-white lg:max-w-xs">
+      <section className="gradient-sky-coral border-gradient-to-t hidden h-[58%] w-full flex-col rounded-2xl bg-white lg:max-w-xs">
         {/* Header */}
         <div className="flex flex-col p-2.5 ps-4">
           <h3 className="text-base/4 font-bold">Live Chat Webinar</h3>

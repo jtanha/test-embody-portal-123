@@ -8,7 +8,6 @@ import { useSession } from "next-auth/react";
 import React, { useState } from "react";
 
 export default function EditNewsPage() {
-  const [editorData, setEditorData] = useState<string | null>("");
   const [title, setTitle] = useState<string | null>(null);
   const [photo, setPhoto] = useState<File | null>(null);
   const inputRef = React.useRef<HTMLInputElement>(null);

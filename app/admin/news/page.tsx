@@ -106,7 +106,7 @@ const Header = () => (
 );
 
 // Search and Pagination Component
-const SearchAndPagination = ({
+const  SearchAndPagination = ({
   searchQuery,
   setSearchQuery,
   currentPage,

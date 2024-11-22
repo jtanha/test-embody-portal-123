@@ -115,7 +115,7 @@ const TicketSection = ({
   <section className="flex w-full flex-col items-center gap-12">
     <div className="flex flex-col items-center gap-2.5">
       <h2 className="text-center font-alexandria text-[1.625rem]/[2.75rem] font-semibold">
-        Still have questions? We&#39;re here to help!
+        Still have questions? Were here to help!
       </h2>
       <p className="max-w-[555px] text-center text-lg/8 font-medium">
         Chat with our support team by clicking the chat button on the right. We're here to assist you!
