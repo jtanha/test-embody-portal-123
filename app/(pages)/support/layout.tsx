@@ -118,7 +118,7 @@ const TicketSection = ({
         Still have questions? Were here to help!
       </h2>
       <p className="max-w-[555px] text-center text-lg/8 font-medium">
-        Chat with our support team by clicking the chat button on the right. We're here to assist you!
+        Chat with our support team by clicking the chat button on the right. We are here to assist you!
       </p>
     </div>
 

@@ -2,20 +2,14 @@
 
 import News from "@/components/models/NewsModel";
 import DOMPurify from "dompurify";
+import moment from "moment";
 import Link from "next/link";
 import { useEffect, useState } from "react";
 
 // Utility function to format date
-const formatDate = (date) => {
-  const options = {
-    day: "2-digit",
-    month: "short",
-    year: "numeric",
-    hour: "numeric",
-    minute: "2-digit",
-    hour12: true,
-  };
-  return new Intl.DateTimeFormat("en-US", options).format(new Date(date));
+// Utility function to format date using moment
+const formatDate = (date: string | Date): string => {
+  return moment(date).format('MMM DD, YYYY, hh:mm A');
 };
 
 export default function NewsPage() {
