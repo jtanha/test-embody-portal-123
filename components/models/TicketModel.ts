@@ -43,7 +43,6 @@ export class Ticket implements TicketData {
   createdAt: Timestamp;
 
   static collectionName = "tickets";
-  static queryLimit = 10000;
   static Ref = collection(db, Ticket.collectionName);
 
   private docRef: DocumentReference;
@@ -128,7 +127,7 @@ export class Ticket implements TicketData {
 
   // Query tickets with specific filters
   static async query(...args: QueryFieldFilterConstraint[]): Promise<Ticket[]> {
-    const q = query(Ticket.Ref, ...args, limit(Ticket.queryLimit), orderBy("createdAt", "desc"));
+    const q = query(Ticket.Ref, ...args, orderBy("createdAt", "desc"));
     const querySnapShots = await getDocs(q);
 
     const tickets: Ticket[] = [];

@@ -81,7 +81,7 @@ export default function NewsPage() {
 }
 
 const LatestNewsArticle = ({ news }) => (
-  <article className="flex h-fit flex-col gap-6 rounded-md bg-white p-5 pb-8">
+  <article className="flex w-full h-fit flex-col gap-6 rounded-md bg-white p-5 pb-8">
     {/* Header */}
     <div className="flex flex-col gap-4">
       <h1 className="text-bold font-alexandria text-2xl">{news.title}</h1>
