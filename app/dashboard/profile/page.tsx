@@ -1,17 +1,12 @@
 /* eslint-disable @next/next/no-img-element */
 "use client";
 
-import Field from "@/components/form/Field";
-import SelectField from "@/components/form/SelectField";
 import EyeIcon from "@/components/icons/EyeIcon";
 import User from "@/components/models/UserModel";
-import { AuthContext } from "@/components/providers/AuthProvider";
 import { FirebaseStorage } from "@/components/providers/FirebaseStorage";
 import { createRandomString } from "@/components/providers/randomString";
-import { auth } from "@/firebase";
 import { useSession } from "next-auth/react";
-import Image from "next/image";
-import { useContext, useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 
 function CountedField({
   id,
@@ -153,12 +148,6 @@ export default function ProfilePage() {
     setProfileData();
   }, [session.status])
 
-  // Change Password
-  const [currentPassword, setCurrentPassword] = useState<null | string>(null);
-  const [newPassword, setNewPassword] = useState<null | string>(null);
-  const [confirmNewPassword, setConfirmNewPassword] = useState<null | string>(null);
-
-
   const handleFileInput = (files: FileList | null) => {
     if (files instanceof FileList && files[0] != null) {
       setPhoto(files[0])
@@ -199,7 +188,6 @@ export default function ProfilePage() {
     user.medicalspecialties = medicalspecialties;
 
     console.log(user);
-
 
     const savedUser = await user.mergeWithDB()
 
@@ -534,11 +522,10 @@ export default function ProfilePage() {
         </button>
       </section>
       {/* Change password */}
-      <section className="flex mt-10 sm:mt-0 flex-col gap-6 rounded-lg bg-white px-8 py-4">
+      {/* <section className="flex mt-10 sm:mt-0 flex-col gap-6 rounded-lg bg-white px-8 py-4">
         <h2 className="font-alexandria text-2xl font-semibold">
           Change Password
         </h2>
-        {/* Inputs */}
         <div className="flex flex-col gap-4">
           <PasswordField
             id="password"
@@ -559,7 +546,7 @@ export default function ProfilePage() {
         <button className="h-12 w-fit rounded-lg bg-abyss px-6 font-semibold text-white">
           Save Changes
         </button>
-      </section>
+      </section> */}
     </div>
   );
 }
