@@ -86,8 +86,6 @@ function PasswordField({
 
 export default function ProfilePage() {
 
-  const authContext = useContext(AuthContext)
-
   // Get the session
   const session = useSession()
 
@@ -115,15 +113,16 @@ export default function ProfilePage() {
   useEffect(() => {
     const setProfileData = async () => {
       try {
-        if (session != null) {
-          console.log(session);
+        if (session.data != null) {
 
-          const userId = session.data?.user.uid as string;
+          const userId = session.data?.user.id as string;
           const email = session.data?.user.email as string
 
           let user = new User({ uid: userId, email: email });
 
           user = await user.getInstance();
+          console.log(user);
+          
 
           setFirstName(user.name.first);
           setLastName(user.name.last);
@@ -131,7 +130,7 @@ export default function ProfilePage() {
           setPhoneNumber(user.phoneNumber);
           setTitle(user.title);
           if (user.profile) {
-            setProfilePic(await FirebaseStorage.getImageUrl(user.profile));
+            setProfilePic(user.profile);
           }
           setNPI(user.npi);
           setGraduationYear(user.graduationyear);
@@ -152,7 +151,7 @@ export default function ProfilePage() {
     }
 
     setProfileData();
-  }, [session, authContext])
+  }, [session.status])
 
   // Change Password
   const [currentPassword, setCurrentPassword] = useState<null | string>(null);
@@ -169,18 +168,21 @@ export default function ProfilePage() {
   const handleFormSubmit = async (e: any) => {
     e.preventDefault();
 
-    if (firstName == null || lastName == null || username == null || phoneNumber == null || title == null || photo == null || session == null) {
-      return;
+    // Set the default profile pic to the current one
+    let imageUrl = profilePic
+
+    if (photo != null) {
+      // Upload the news thumbnail
+      const storageRef = "users/profiles/" + createRandomString(12) + "." + photo.type.split("/")[1];
+      await FirebaseStorage.upload(photo, storageRef);
+      imageUrl = await FirebaseStorage.getImageUrl(storageRef)
+
+      // Update the session with the new profile
+      session.update({ user: { image: imageUrl } })
     }
 
-    // Upload the news thumbnail
-    const storageRef = "users/profiles/" + createRandomString(12) + "." + photo.type.split("/")[1];
-    await FirebaseStorage.upload(photo, storageRef);
-    const imageUrl = await FirebaseStorage.getImageUrl(storageRef)
-
-    const userId = session.data!.user.uid as string;
-    let user = new User({ uid: userId, email: null });
-    user = await user.getInstance();
+    const userId = session.data!.user.id as string;
+    const user = await (new User({ uid: userId, email: null })).getInstance();
 
     user.username = username;
     user.phoneNumber = phoneNumber;
@@ -195,15 +197,13 @@ export default function ProfilePage() {
     user.credentials = credentials;
     user.practicesetting = practicesetting;
     user.medicalspecialties = medicalspecialties;
-    
+
+    console.log(user);
+
 
     const savedUser = await user.mergeWithDB()
 
-    session.update({ user: { image: user.profile } })
     console.log("ok");
-
-
-
   }
 
 
@@ -245,17 +245,7 @@ export default function ProfilePage() {
                   </div>
                 </div>
               </label>
-              {/* last name Field */}
-              <div className="flex w-5/12 sm:w-full h-12 sm:grow items-center gap-2 rounded-lg border border-gray-100 px-4.5 has-[:focus]:border-abyss">
-                    <input
-                      id="last-name"
-                      type="text"
-                      placeholder="Last name"
-                      className="grow text-base/6 focus:outline-none"
-                      onChange={(e) => setLastName(e.target.value)}
-                      value={lastName as any}
-                    />
-                  </div>
+
               {/* Username */}
               <label className="flex flex-wrap flex-col gap-1.5" htmlFor="username">
                 <span className="text-sm/6">Username</span>
@@ -328,6 +318,7 @@ export default function ProfilePage() {
                       onChange={(e) => setCredentials(e.target.value)}
                       value={credentials}
                     >
+                      {credentials ?? <option disabled selected value={undefined}> -- select an option -- </option>}
                       {["MD", "DO", "PA", "NP", "PharmD", "PhD", "RN", "None", "Other"].map((option) => (
                         <option key={option} value={option}>{option}</option>
                       ))}
@@ -347,6 +338,9 @@ export default function ProfilePage() {
                       onChange={(e) => setPracticeSetting(e.target.value)}
                       value={practicesetting}
                     >
+                      {
+                        practicesetting ?? <option disabled selected value={undefined}> -- select an option -- </option>
+                      }
                       {["Academic Full-Time",
                         "Community Mental Health Care",
                         "Federal or Government Agency (e.g. VA, NIH)",
@@ -369,6 +363,7 @@ export default function ProfilePage() {
                       onChange={(e) => setMedicalSpecialties(e.target.value)}
                       value={medicalspecialties}
                     >
+                      {medicalspecialties ?? <option disabled selected value={undefined}> -- select an option -- </option>}
                       {
                         [
                           "Cardiology",
@@ -416,6 +411,7 @@ export default function ProfilePage() {
                       onChange={(e) => setCareer(e.target.value)}
                       value={career}
                     >
+                      {career ?? <option disabled selected value={undefined}> -- select an option -- </option>}
                       {[
                         "Social Worker",
                         "Journalist",
@@ -451,7 +447,7 @@ export default function ProfilePage() {
                   <label htmlFor="country" className="text-sm/6">Country</label>
                   <div className="flex w-1/3 sm:w-full items-center gap-2 rounded-lg border border-gray-100 px-4.5 has-[:focus]:border-abyss">
                     <input
-                      type="text" 
+                      type="text"
                       className="grow text-base/6 focus:outline-none h-12"
                       id="country"
                       name="country"
