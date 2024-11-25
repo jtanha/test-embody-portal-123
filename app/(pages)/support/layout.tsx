@@ -9,17 +9,22 @@ import {
   DialogTrigger,
 } from "@/components/Dialog";
 import SearchIcon from "@/components/icons/SearchIcon";
-import { getOpenTickets, submitTicket } from "@/components/models/TicketModel";
+import { submitTicket } from "@/components/models/TicketModel";
 import { useSession } from "next-auth/react";
 import { useEffect, useState } from "react";
 
 // Define the AuthLayout component
-export default function AuthLayout({ children }: { children: React.ReactNode }) {
+export default function AuthLayout({
+  children,
+}: {
+  children: React.ReactNode;
+}) {
   const session = useSession();
 
   const [isLoggedIn, setIsLoggedIn] = useState(false);
   const [title, setTitle] = useState<string | null>(null);
   const [description, setDescription] = useState<string | null>(null);
+  const [isCreated, setIsCreated] = useState(false);
 
   useEffect(() => {
     setIsLoggedIn(session.status === "authenticated");
@@ -30,11 +35,26 @@ export default function AuthLayout({ children }: { children: React.ReactNode }) 
     if (title && description) {
       const userId = session.data!.user.id as string;
       await submitTicket(userId, title, description);
+      setIsCreated(true);
     }
   };
 
   return (
     <main className="flex flex-col items-center gap-14 pb-28 pt-18 xl:px-40">
+      {/* Success Dialog */}
+      <Dialog open={isCreated}>
+        <DialogContent className="min-w-[850px] gap-9 bg-fog">
+          <DialogHeader className="h-fit justify-center gap-4 border-b-4 pb-2">
+            <h1 className="text-center text-xl font-semibold">Your Ticket Sent!</h1>
+          </DialogHeader>
+          <button
+            onClick={() => setIsCreated(false)}
+            className="m-auto w-1/3 rounded-md bg-blue-800 py-3 text-white"
+          >
+            OK
+          </button>
+        </DialogContent>
+      </Dialog>
       {/* Heading Section */}
       <section className="flex w-fit flex-col items-center gap-5">
         <Header />
@@ -91,10 +111,14 @@ const Suggestions = () => (
     <span className="text-base font-semibold text-abyss">Suggestions:</span>
     <ul className="flex gap-3.5">
       <li>
-        <span className="text-base font-semibold underline">How to Join Live Session?</span>
+        <span className="text-base font-semibold underline">
+          How to Join Live Session?
+        </span>
       </li>
       <li>
-        <span className="text-base font-semibold underline">Why is my website slow?</span>
+        <span className="text-base font-semibold underline">
+          Why is my website slow?
+        </span>
       </li>
     </ul>
   </div>
@@ -118,7 +142,8 @@ const TicketSection = ({
         Still have questions? Were here to help!
       </h2>
       <p className="max-w-[555px] text-center text-lg/8 font-medium">
-        Chat with our support team by clicking the chat button on the right. We are here to assist you!
+        Chat with our support team by clicking the chat button on the right. We
+        are here to assist you!
       </p>
     </div>
 
@@ -148,7 +173,10 @@ const TicketSection = ({
             <DialogTitle className="text-start">Ask Your Question</DialogTitle>
           </DialogHeader>
           <div className="flex flex-col gap-6">
-            <TicketInput label="Question Title" onChange={(e) => setTitle(e.target.value)} />
+            <TicketInput
+              label="Question Title"
+              onChange={(e) => setTitle(e.target.value)}
+            />
             <TicketInput
               label="Question Description"
               isTextArea
@@ -180,7 +208,9 @@ const TicketInput = ({
 }: {
   label: string;
   isTextArea?: boolean;
-  onChange: (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => void;
+  onChange: (
+    e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>
+  ) => void;
 }) => (
   <label className="flex flex-col gap-4">
     <span className="text-xl/6 font-semibold">{label}</span>
