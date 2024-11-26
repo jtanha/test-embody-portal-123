@@ -41,6 +41,24 @@ export default function AdminSupportPage() {
   const [pagingData, setPagingData] = useState([]);
 
   useEffect(() => {
+    if (sortBy == "Responded") {
+      setPagingData([]);
+      tickets.forEach(ticket => {
+        if (ticket.responded == "response") {
+          setPagingData([...pagingData, ticket]);
+        }
+      });
+    } else if (sortBy == "Pending") {
+      setPagingData([]);
+      tickets.forEach(ticket => {
+        if (ticket.responded == "sent") {
+          setPagingData([...pagingData, ticket]);
+        }
+      });
+    }
+  }, [sortBy]);
+
+  useEffect(() => {
     async function fetchTickets() {
       try {
         const tickets = await getTickets();
@@ -354,7 +372,9 @@ export default function AdminSupportPage() {
                 <DropdownMenuSeparator className="h-px bg-[#E9ECEF]" />
                 <DropdownMenuItem
                   className="px-3 py-2"
-                  onSelect={() => setSortBy("Pending")}
+                  onSelect={() => {
+                    setSortBy("Pending");
+                  }}
                 >
                   Pending
                 </DropdownMenuItem>

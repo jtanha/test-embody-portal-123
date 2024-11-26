@@ -1,4 +1,4 @@
-"use server";
+"use client";
 
 import ChevronIcon from "@/components/icons/ChevronIcon";
 import SearchIcon from "@/components/icons/SearchIcon";
@@ -12,6 +12,7 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@radix-ui/react-dropdown-menu";
+import { useState } from "react";
 
 export default async function QuizResultsPage() {
   const response = await customFetch("/programs/all");
@@ -229,31 +230,77 @@ function AdminCoursesOveralSection({ programs, activitiesCount }: props) {
   );
 }
 
-async function AdminCoursesTableSection({ programs, activitiesCount }: props) {
+function AdminCoursesTableSection({ programs }: props) {
+  const [currentPage, setCurrentPage] = useState(1);
+  const [entriesPerPage] = useState(8);
+  const [searchQuery, setSearchQuery] = useState("");
+
+  const filteredPrograms = programs?.filter((program) =>
+    program.program_info.programName
+      .toLowerCase()
+      .includes(searchQuery.toLowerCase())
+  );
+
+  const totalEntries = filteredPrograms.length;
+  const totalPages = Math.ceil(totalEntries / entriesPerPage);
+
+  const handlePageChange = (page: number) => {
+    if (page > 0 && page <= totalPages) {
+      setCurrentPage(page);
+    }
+  };
+
+  const indexOfLastEntry = currentPage * entriesPerPage;
+  const indexOfFirstEntry = indexOfLastEntry - entriesPerPage;
+  const currentEntries = filteredPrograms.slice(
+    indexOfFirstEntry,
+    indexOfLastEntry
+  );
+
   return (
     <section className="flex w-full flex-col gap-11 rounded-3xl bg-white px-11 py-12 shadow-sm">
-      <div className="flex flex-wrap sm:flex-nowrap items-center justify-between">
+      <div className="flex flex-wrap items-center justify-between sm:flex-nowrap">
         <h1 className="font-alexandria text-2xl font-bold text-abyss">
           All Courses
         </h1>
-        <div className="flex flex-wrap sm:flex-nowrap items-center sm:gap-16 gap-y-3 sm:gap-y-0">
+        <div className="flex flex-wrap items-center gap-y-3 sm:flex-nowrap sm:gap-16 sm:gap-y-0">
           <div className="flex h-[38px] items-center gap-2 rounded-xl border border-[#E7E7E7] bg-fog p-2">
             <SearchIcon className="h-6 w-6 stroke-[#7E7E7E]" />
             <input
-              type="text"
-              placeholder="Search"
-              className="w-full bg-transparent text-base placeholder:text-[#8C94A3] focus:outline-none"
-            />
+                type="text"
+                value={searchQuery}
+                onChange={(e) => setSearchQuery(e.target.value)}
+                placeholder="Search"
+                className="w-full bg-transparent text-base placeholder:text-[#8C94A3] focus:outline-none"
+              />
           </div>
-          <AdminCoursesDropdownMenu />
+          <DropdownMenu>
+            <DropdownMenuTrigger className="flex gap-4 rounded-lg bg-fog px-4 py-2.5">
+              <p className="text-[#7E7E7E]">
+                Sort by :{" "}
+                <span className="font-semibold text-midnight">Newest</span>
+              </p>
+              <ChevronIcon className="h-6 w-6 transition-transform group-data-[state=open]:rotate-180" />
+            </DropdownMenuTrigger>
+
+            <DropdownMenuContent className="font-midnight mt-2 w-36 rounded-lg border bg-white shadow-md">
+              <DropdownMenuItem className="px-3 py-2">Newest</DropdownMenuItem>
+              <DropdownMenuItem className="px-3 py-2">Oldest</DropdownMenuItem>
+              <DropdownMenuSeparator className="h-px bg-[#E9ECEF]" />
+              <DropdownMenuItem className="px-3 py-2">Program</DropdownMenuItem>
+              <DropdownMenuItem className="px-3 py-2">
+                Activity
+              </DropdownMenuItem>
+            </DropdownMenuContent>
+          </DropdownMenu>
         </div>
       </div>
       <div className="overflow-x-scroll">
-        <table className="w-full divide-y-">
+        <table className="w-full divide-y-2">
           <thead>
             <tr className="[&>th]:font-semibold [&>th]:text-[#757575]">
               <th>Course Name</th>
-              <th>Course Audiance</th>
+              <th>Course Audience</th>
               <th>Course Level</th>
               <th>Course Price</th>
               <th>Attendees</th>
@@ -261,7 +308,7 @@ async function AdminCoursesTableSection({ programs, activitiesCount }: props) {
             </tr>
           </thead>
           <tbody className="divide-y-2">
-            {programs.map((row, Y) => (
+            {currentEntries.map((row, Y) => (
               <tr key={Y} className="h-20 text-center">
                 <td>{row.program_info.programName}</td>
                 <td>{row.program_info.audiance}</td>
@@ -283,56 +330,47 @@ async function AdminCoursesTableSection({ programs, activitiesCount }: props) {
       </div>
       <div className="flex items-center justify-between">
         <p className="text-sm font-medium text-[#B5B7C0]">
-          Showing data 1 to 8 of 256K entries
+          Showing data {indexOfFirstEntry + 1} to{" "}
+          {Math.min(indexOfLastEntry, totalEntries)} of {totalEntries} entries
         </p>
 
         {/* Pagination */}
         <div className="flex items-center justify-center gap-3">
-          <button className="group flex size-6 items-center justify-center rounded-md hover:bg-sea/60 active:bg-sea active:text-fog">
+          <button
+            onClick={() => handlePageChange(currentPage - 1)}
+            disabled={currentPage === 1}
+            className="group flex size-6 items-center justify-center rounded-md hover:bg-sea/60 active:bg-sea active:text-fog"
+          >
             <span className="font-poppins text-sm text-black">&lt;</span>
           </button>
 
           <div className="flex gap-3">
-            {["1", "2", "3"].map((page, index) => (
-              <button
-                key={index}
-                className={cn(
-                  "flex size-6 items-center justify-center rounded-md bg-transparent",
-                  "text-center text-sm font-medium",
-                  "hover:bg-sea/60 active:bg-sea active:text-fog",
-                  "1" == page && "bg-sea text-fog"
-                )}
-              >
-                {page}
-              </button>
-            ))}
+            {Array.from({ length: totalPages }, (_, index) => index + 1).map(
+              (page) => (
+                <button
+                  key={page}
+                  onClick={() => handlePageChange(page)}
+                  className={cn(
+                    "flex size-6 items-center justify-center rounded-md bg-transparent",
+                    "text-center text-sm font-medium",
+                    "hover:bg-sea/60 active:bg-sea active:text-fog",
+                    currentPage === page && "bg-sea text-fog"
+                  )}
+                >
+                  {page}
+                </button>
+              )
+            )}
           </div>
-          <button className="group flex size-6 items-center justify-center rounded-md hover:bg-sea/60 active:bg-sea">
+          <button
+            onClick={() => handlePageChange(currentPage + 1)}
+            disabled={currentPage === totalPages}
+            className="group flex size-6 items-center justify-center rounded-md hover:bg-sea/60 active:bg-sea"
+          >
             <span className="font-poppins text-sm text-black">&gt;&gt;</span>
           </button>
         </div>
       </div>
     </section>
-  );
-}
-
-function AdminCoursesDropdownMenu() {
-  return (
-    <DropdownMenu>
-      <DropdownMenuTrigger className="flex gap-4 rounded-lg bg-fog px-4 py-2.5">
-        <p className="text-[#7E7E7E]">
-          Sort by : <span className="font-semibold text-midnight">Newest</span>
-        </p>
-        <ChevronIcon className="h-6 w-6 transition-transform group-data-[state=open]:rotate-180" />
-      </DropdownMenuTrigger>
-
-      <DropdownMenuContent className="font-midnight mt-2 w-36 rounded-lg border bg-white shadow-md">
-        <DropdownMenuItem className="px-3 py-2">Newest</DropdownMenuItem>
-        <DropdownMenuItem className="px-3 py-2">Oldest</DropdownMenuItem>
-        <DropdownMenuSeparator className="h-px bg-[#E9ECEF]" />
-        <DropdownMenuItem className="px-3 py-2">Program</DropdownMenuItem>
-        <DropdownMenuItem className="px-3 py-2">Activity</DropdownMenuItem>
-      </DropdownMenuContent>
-    </DropdownMenu>
   );
 }
