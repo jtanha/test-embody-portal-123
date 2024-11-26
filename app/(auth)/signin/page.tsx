@@ -1,5 +1,6 @@
-"use server";
+"use client";
 
+import { SignInResponseModel } from "@/app/api/login/route";
 import { auth, signIn } from "@/auth";
 import OAuth from "@/components/auth/OAuth";
 import Checkbox from "@/components/form/Checkbox";
@@ -7,52 +8,48 @@ import Field from "@/components/form/Field";
 import HDivider from "@/components/HDivider";
 import ArrowIcon from "@/components/icons/ArrowIcon";
 import neon_xray from "@/public/assets/auth/neon-xray.jpg";
+import axios from "axios";
 import Image from "next/image";
 import { redirect } from "next/navigation";
 
-async function handleSign(formData: FormData) {
-  "use server"; // Reset status on each attempt
 
-  try {
-    await signIn("credentials", {
-      redirect: false,
+export default function SignIn() {
+
+  async function handleSign(formData: FormData) {
+
+    const body =
+    {
       email: formData.get("email"),
-      password: formData.get("password"),
-    });
+      password: formData.get("password")
+    }
 
-  } catch (err) {
-    console.log(err);
+    const loginResponse = (await axios.post("/api/login", { body })).data as SignInResponseModel;
 
-    // Get Error
-    const errorText = err.cause?.err?.toString().split(":")[2].trim();
-    if (errorText != undefined) {
+    switch (loginResponse.status) {
 
-      let errorMessage = errorText.slice(7, -2);
-      // Check Error Type
-      if (errorMessage == "auth/invalid-credential") {
-        redirect("/signin/error?status=wrongpass");
-      } else if (errorMessage == "auth/email-already-exists") {
-        redirect("/signin/error?status=emailexists");
-      }
+      // Successful authentication
+      case 0:
+        break;
+
+      // Invalid credentials
+      case 1:
+        break;
+
+      // Email Already exists
+      case 2:
+        break;
+
+      // Invalid Inputs
+      case 3:
+        break;
+
+      default:
+        break;
     }
   }
 
-  redirect("/signin");
-}
-
-export default async function SignIn() {
 
   let loading = false;
-
-  const session = await auth();
-
-  if (session != null) {
-    if (session.user?.role == "admin") {
-      redirect("/admin");
-    } else if (session.user?.role == "user") {
-      redirect("/dashboard");
-    }
-  }
 
   return (
     <div className="flex">
@@ -75,7 +72,6 @@ export default async function SignIn() {
           </h2>
 
           <form action={handleSign} className="flex flex-col gap-6">
-            {session?.user?.role}
             <div className="flex flex-col gap-4">
               {/* Email */}
               <Field

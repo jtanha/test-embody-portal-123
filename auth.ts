@@ -70,23 +70,16 @@ export const { handlers, signIn, signOut, auth } = NextAuth({
                             image: userData.profile
                         }
 
-
-
-
                         return user;
 
 
-                    } else {
-                        console.log('Validation failed:', validatedFields.error);
-
                     }
-
 
 
                     if (!user) {
                         // No user found, so this is their first attempt to login
                         // meaning this is also the place you could do registration
-                        throw new Error("User not found.")
+                        throw new Error("Local: Inputs not in check with rules.")
                     }
 
                     // return user object with their profile data

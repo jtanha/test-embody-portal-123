@@ -116,8 +116,6 @@ export default function ProfilePage() {
           let user = new User({ uid: userId, email: email });
 
           user = await user.getInstance();
-          console.log(user);
-          
 
           setFirstName(user.name.first);
           setLastName(user.name.last);
@@ -137,9 +135,6 @@ export default function ProfilePage() {
           setCountry(user.country);
           setCity(user.city);
         }
-
-
-
       } catch (error) {
         throw error;
       }

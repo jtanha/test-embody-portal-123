@@ -72,7 +72,6 @@ export default function QuizResultsPage({ params }: { params: { quizId: string }
           <h1 className="font-alexandria text-[2.875rem] font-medium my-2 mx-4">Quizzes</h1>
           <table className="w-full">
             <tr className="[&>th]:font-semibold [&>th]:text-[#757575]">
-
                 <th>Questions</th>
                 <th>Time Spent</th>
                 <th>Your Answer</th>
