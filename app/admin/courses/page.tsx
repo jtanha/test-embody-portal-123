@@ -1,10 +1,11 @@
 "use client";
 
+import { useEffect, useState } from "react";
+import Field from "@/components/form/Field";
 import ChevronIcon from "@/components/icons/ChevronIcon";
 import SearchIcon from "@/components/icons/SearchIcon";
 import { ProgramModel } from "@/components/models/ProgramModel";
 import { customFetch } from "@/components/providers/customFetch";
-import { cn } from "@/lib/utils";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -12,11 +13,44 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@radix-ui/react-dropdown-menu";
-import { useState } from "react";
+import { cn } from "@/lib/utils";
 
-export default async function QuizResultsPage() {
-  const response = await customFetch("/programs/all");
-  const programs = response.programs as ProgramModel[];
+export default function QuizResultsPage() {
+  const [programs, setPrograms] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState(null);
+
+  useEffect(() => {
+    async function fetchData() {
+      try {
+        const response = await customFetch("/programs/all");
+        if (response && response.programs) {
+          setPrograms(response.programs);
+        } else {
+          throw new Error("Unexpected response structure");
+        }
+      } catch (error) {
+        console.error("Error fetching programs:", error);
+        setError(error);
+      } finally {
+        setLoading(false);
+      }
+    }
+
+    fetchData();
+  }, []);
+
+  if (loading) {
+    return <div>Loading...</div>;
+  }
+
+  if (error) {
+    return <div>Error occurred: {error.message}</div>;
+  }
+
+  if (!programs.length) {
+    return <div>No programs available</div>;
+  }
 
   const activitiesCount = programs.reduce(
     (sum, program) =>
@@ -26,19 +60,158 @@ export default async function QuizResultsPage() {
 
   return (
     <main className="flex max-h-dvh w-full flex-col gap-6 overflow-scroll px-4 pb-8 pt-6 md:p-8 lg:p-10">
-      <AdminCoursesOveralSection
-        programs={programs}
-        activitiesCount={activitiesCount}
-      />
-      <AdminCoursesTableSection
-        programs={programs}
-        activitiesCount={activitiesCount}
-      />
+      <AdminCoursesOveralSection programs={programs} activitiesCount={activitiesCount} />
+      <AdminCoursesTableSection programs={programs} activitiesCount={activitiesCount} />
     </main>
   );
 }
 
-type props = { programs: ProgramModel[]; activitiesCount: number };
+type Props = { programs: ProgramModel[]; activitiesCount: number };
+
+function AdminCoursesTableSection({ programs }: Props) {
+  const [currentPage, setCurrentPage] = useState(1);
+  const [entriesPerPage] = useState(8);
+  const [searchQuery, setSearchQuery] = useState("");
+  const [sortBy, setSortBy] = useState("Newest");
+
+  const filteredPrograms = programs.filter((program) =>
+    program.program_info.programName
+      .toLowerCase()
+      .includes(searchQuery.toLowerCase())
+  );
+
+  const totalEntries = filteredPrograms.length;
+  const totalPages = Math.ceil(totalEntries / entriesPerPage);
+
+  const handlePageChange = (page: number) => {
+    if (page > 0 && page <= totalPages) {
+      setCurrentPage(page);
+    }
+  };
+
+  const indexOfLastEntry = currentPage * entriesPerPage;
+  const indexOfFirstEntry = indexOfLastEntry - entriesPerPage;
+  const currentEntries = filteredPrograms.slice(
+    indexOfFirstEntry,
+    indexOfLastEntry
+  );
+
+  return (
+    <section className="flex w-full flex-col gap-11 rounded-3xl bg-white px-11 py-12 shadow-sm">
+      <div className="flex flex-wrap items-center justify-between sm:flex-nowrap">
+        <h1 className="font-alexandria text-2xl font-bold text-abyss">
+          All Courses
+        </h1>
+        <div className="flex flex-wrap items-center gap-y-3 sm:flex-nowrap sm:gap-16 sm:gap-y-0">
+          <div className="flex h-[38px] items-center gap-2 rounded-xl border border-[#E7E7E7] bg-fog p-2">
+            <SearchIcon className="h-6 w-6 stroke-[#7E7E7E]" />
+            <input
+              type="text"
+              value={searchQuery}
+              onChange={(e) => setSearchQuery(e.target.value)}
+              placeholder="Search"
+              className="w-full bg-transparent text-base placeholder:text-[#8C94A3] focus:outline-none"
+            />
+          </div>
+          <DropdownMenu>
+            <DropdownMenuTrigger className="flex gap-4 rounded-lg bg-fog px-4 py-2.5">
+              <p className="text-[#7E7E7E]">
+                Sort by :{" "}
+                <span className="font-semibold text-midnight">Newest</span>
+              </p>
+              <ChevronIcon className="h-6 w-6 transition-transform group-data-[state=open]:rotate-180" />
+            </DropdownMenuTrigger>
+            <DropdownMenuContent className="font-midnight mt-2 w-36 rounded-lg border bg-white shadow-md">
+              <DropdownMenuItem className="px-3 py-2">Newest</DropdownMenuItem>
+              <DropdownMenuItem className="px-3 py-2">Oldest</DropdownMenuItem>
+              <DropdownMenuSeparator className="h-px bg-[#E9ECEF]" />
+              <DropdownMenuItem className="px-3 py-2">Program</DropdownMenuItem>
+              <DropdownMenuItem className="px-3 py-2">
+                Activity
+              </DropdownMenuItem>
+            </DropdownMenuContent>
+          </DropdownMenu>
+        </div>
+      </div>
+      <div className="overflow-x-scroll">
+        <table className="w-full divide-y-2">
+          <thead>
+            <tr className="[&>th]:font-semibold [&>th]:text-[#757575]">
+              <th>Course Name</th>
+              <th>Course Audience</th>
+              <th>Course Level</th>
+              <th>Course Price</th>
+              <th>Attendees</th>
+              <th>Status</th>
+            </tr>
+          </thead>
+          <tbody className="divide-y-2">
+            {currentEntries.map((row, Y) => (
+              <tr key={Y} className="h-20 text-center">
+                <td>{row.program_info.programName}</td>
+                <td>{row.program_info.audiance}</td>
+                <td>{row.program_info.courseDifficulty}</td>
+                <td>{row.program_info.price}</td>
+                <td>{Math.floor(Math.random() * 1000)}</td>
+                <td className="flex justify-center">
+                  <div
+                    data-active={Math.floor(Math.random() * 2) === 1}
+                    className="my-6 w-fit rounded-lg border border-[#F14747] bg-[#F14747]/30 px-3 py-1 data-[active=true]:border-[#2FD74A] data-[active=true]:bg-[#2FD74A]/30"
+                  >
+                    {Math.floor(Math.random() * 2) === 1 ? "Active" : "Expired"}
+                  </div>
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+      <div className="flex items-center justify-between">
+        <p className="text-sm font-medium text-[#B5B7C0]">
+          Showing data {indexOfFirstEntry + 1} to{" "}
+          {Math.min(indexOfLastEntry, totalEntries)} of {totalEntries} entries
+        </p>
+
+        <div className="flex items-center justify-center gap-3">
+          <button
+            onClick={() => handlePageChange(currentPage - 1)}
+            disabled={currentPage === 1}
+            className="group flex size-6 items-center justify-center rounded-md hover:bg-sea/60 active:bg-sea active:text-fog"
+          >
+            <span className="font-poppins text-sm text-black">&lt;</span>
+          </button>
+
+          <div className="flex gap-3">
+          {Array.from({ length: totalPages }, (_, index) => index + 1).map(
+              (page) => (
+                <button
+                  key={page}
+                  onClick={() => handlePageChange(page)}
+                  className={cn(
+                    "flex size-6 items-center justify-center rounded-md bg-transparent",
+                    "text-center text-sm font-medium",
+                    "hover:bg-sea/60 active:bg-sea active:text-fog",
+                    currentPage === page && "bg-sea text-fog"
+                  )}
+                >
+                  {page}
+                </button>
+              )
+            )}
+          </div>
+          <button
+            onClick={() => handlePageChange(currentPage + 1)}
+            disabled={currentPage === totalPages}
+            className="group flex size-6 items-center justify-center rounded-md hover:bg-sea/60 active:bg-sea"
+          >
+            <span className="font-poppins text-sm text-black">&gt;&gt;</span>
+          </button>
+        </div>
+      </div>
+    </section>
+  );
+}
+
 
 function AdminCoursesOveralSection({ programs, activitiesCount }: props) {
   return (
@@ -224,151 +397,6 @@ function AdminCoursesOveralSection({ programs, activitiesCount }: props) {
               {Math.floor(Math.random() * programs.length)}
             </strong>
           </div>
-        </div>
-      </div>
-    </section>
-  );
-}
-
-function AdminCoursesTableSection({ programs }: props) {
-  const [currentPage, setCurrentPage] = useState(1);
-  const [entriesPerPage] = useState(8);
-  const [searchQuery, setSearchQuery] = useState("");
-
-  const filteredPrograms = programs?.filter((program) =>
-    program.program_info.programName
-      .toLowerCase()
-      .includes(searchQuery.toLowerCase())
-  );
-
-  const totalEntries = filteredPrograms.length;
-  const totalPages = Math.ceil(totalEntries / entriesPerPage);
-
-  const handlePageChange = (page: number) => {
-    if (page > 0 && page <= totalPages) {
-      setCurrentPage(page);
-    }
-  };
-
-  const indexOfLastEntry = currentPage * entriesPerPage;
-  const indexOfFirstEntry = indexOfLastEntry - entriesPerPage;
-  const currentEntries = filteredPrograms.slice(
-    indexOfFirstEntry,
-    indexOfLastEntry
-  );
-
-  return (
-    <section className="flex w-full flex-col gap-11 rounded-3xl bg-white px-11 py-12 shadow-sm">
-      <div className="flex flex-wrap items-center justify-between sm:flex-nowrap">
-        <h1 className="font-alexandria text-2xl font-bold text-abyss">
-          All Courses
-        </h1>
-        <div className="flex flex-wrap items-center gap-y-3 sm:flex-nowrap sm:gap-16 sm:gap-y-0">
-          <div className="flex h-[38px] items-center gap-2 rounded-xl border border-[#E7E7E7] bg-fog p-2">
-            <SearchIcon className="h-6 w-6 stroke-[#7E7E7E]" />
-            <input
-                type="text"
-                value={searchQuery}
-                onChange={(e) => setSearchQuery(e.target.value)}
-                placeholder="Search"
-                className="w-full bg-transparent text-base placeholder:text-[#8C94A3] focus:outline-none"
-              />
-          </div>
-          <DropdownMenu>
-            <DropdownMenuTrigger className="flex gap-4 rounded-lg bg-fog px-4 py-2.5">
-              <p className="text-[#7E7E7E]">
-                Sort by :{" "}
-                <span className="font-semibold text-midnight">Newest</span>
-              </p>
-              <ChevronIcon className="h-6 w-6 transition-transform group-data-[state=open]:rotate-180" />
-            </DropdownMenuTrigger>
-
-            <DropdownMenuContent className="font-midnight mt-2 w-36 rounded-lg border bg-white shadow-md">
-              <DropdownMenuItem className="px-3 py-2">Newest</DropdownMenuItem>
-              <DropdownMenuItem className="px-3 py-2">Oldest</DropdownMenuItem>
-              <DropdownMenuSeparator className="h-px bg-[#E9ECEF]" />
-              <DropdownMenuItem className="px-3 py-2">Program</DropdownMenuItem>
-              <DropdownMenuItem className="px-3 py-2">
-                Activity
-              </DropdownMenuItem>
-            </DropdownMenuContent>
-          </DropdownMenu>
-        </div>
-      </div>
-      <div className="overflow-x-scroll">
-        <table className="w-full divide-y-2">
-          <thead>
-            <tr className="[&>th]:font-semibold [&>th]:text-[#757575]">
-              <th>Course Name</th>
-              <th>Course Audience</th>
-              <th>Course Level</th>
-              <th>Course Price</th>
-              <th>Attendees</th>
-              <th>Status</th>
-            </tr>
-          </thead>
-          <tbody className="divide-y-2">
-            {currentEntries.map((row, Y) => (
-              <tr key={Y} className="h-20 text-center">
-                <td>{row.program_info.programName}</td>
-                <td>{row.program_info.audiance}</td>
-                <td>{row.program_info.courseDifficulty}</td>
-                <td>{row.program_info.price}</td>
-                <td>{Math.floor(Math.random() * 1000)}</td>
-                <td className="flex justify-center">
-                  <div
-                    data-active={Math.floor(Math.random() * 2) == 1}
-                    className="my-6 w-fit rounded-lg border border-[#F14747] bg-[#F14747]/30 px-3 py-1 data-[active=true]:border-[#2FD74A] data-[active=true]:bg-[#2FD74A]/30"
-                  >
-                    {Math.floor(Math.random() * 2) == 1 ? "Active" : "Expired"}
-                  </div>
-                </td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
-      </div>
-      <div className="flex items-center justify-between">
-        <p className="text-sm font-medium text-[#B5B7C0]">
-          Showing data {indexOfFirstEntry + 1} to{" "}
-          {Math.min(indexOfLastEntry, totalEntries)} of {totalEntries} entries
-        </p>
-
-        {/* Pagination */}
-        <div className="flex items-center justify-center gap-3">
-          <button
-            onClick={() => handlePageChange(currentPage - 1)}
-            disabled={currentPage === 1}
-            className="group flex size-6 items-center justify-center rounded-md hover:bg-sea/60 active:bg-sea active:text-fog"
-          >
-            <span className="font-poppins text-sm text-black">&lt;</span>
-          </button>
-
-          <div className="flex gap-3">
-            {Array.from({ length: totalPages }, (_, index) => index + 1).map(
-              (page) => (
-                <button
-                  key={page}
-                  onClick={() => handlePageChange(page)}
-                  className={cn(
-                    "flex size-6 items-center justify-center rounded-md bg-transparent",
-                    "text-center text-sm font-medium",
-                    "hover:bg-sea/60 active:bg-sea active:text-fog",
-                    currentPage === page && "bg-sea text-fog"
-                  )}
-                >
-                  {page}
-                </button>
-              )
-            )}
-          </div>
-          <button
-            onClick={() => handlePageChange(currentPage + 1)}
-            disabled={currentPage === totalPages}
-            className="group flex size-6 items-center justify-center rounded-md hover:bg-sea/60 active:bg-sea"
-          >
-            <span className="font-poppins text-sm text-black">&gt;&gt;</span>
-          </button>
         </div>
       </div>
     </section>
