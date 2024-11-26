@@ -529,8 +529,6 @@ export default function ProfilePage() {
                   <div className="flex w-1/3 items-center gap-2 rounded-lg border border-gray-100 px-4.5 has-[:focus]:border-abyss sm:w-full">
                     <input
                       type="text"
-                      className="grow text-base/6 focus:outline-none h-12"
-
                       className="h-12 grow text-base/6 focus:outline-none"
                       id="country"
                       name="country"
