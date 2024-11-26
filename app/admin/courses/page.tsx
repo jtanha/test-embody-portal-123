@@ -213,7 +213,7 @@ function AdminCoursesTableSection({ programs }: Props) {
 }
 
 
-function AdminCoursesOveralSection({ programs, activitiesCount }: props) {
+function AdminCoursesOveralSection({ programs, activitiesCount }: Props) {
   return (
     <section className="self-center rounded-3xl bg-white px-12 py-8 shadow-md">
       <div className="flex flex-wrap gap-y-5 sm:flex-nowrap sm:gap-12">
