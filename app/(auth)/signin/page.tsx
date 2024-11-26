@@ -28,80 +28,75 @@ export default function SignIn() {
   async function handleSign(e) {
     e.preventDefault();
     setIsLoading(true);
-    try {
-      if (!email || !password) {
-        setDialog({
-          type: "error",
-          message: "Please Fill Email And Password",
-        });
-        setIsLoading(false);
-        return;
-      }
-
-      const body = {
-        email: email,
-        password: password,
-      };
-
-      const loginResponse = (await axios.post("/api/login", { body }))
-        .data as SignInResponseModel;
-      console.log(loginResponse);
-
-      if (loginResponse.status == 0) {
-        setIsLoading(false);
-        session && session.data.user.role == "admin"
-          ? router.push("/admin")
-          : router.push("/dashboard");
-      } else {
-        switch (loginResponse.status) {
-          // Success login
-          case 0:
-            break;
-          // Invalid credentials
-          case 1:
-            setDialog({
-              type: "error",
-              message: "Email Or Password Incorrect",
-            });
-            setIsLoading(false);
-            break;
-
-          // Email Already exists
-          case 2:
-            setDialog({
-              type: "error",
-              message: "Email Already exists",
-            });
-            setIsLoading(false);
-            break;
-
-          // Invalid Inputs
-          case 3:
-            setDialog({
-              type: "error",
-              message: "Invalid Inputs",
-            });
-            setIsLoading(false);
-            break;
-
-          default:
-            setDialog({
-              type: "error",
-              message: "Unknown Error",
-            });
-            setIsLoading(false);
-            break;
-        }
-      }
-    } catch (error) {
-      console.log(error);
-
+    if (!email || !password) {
       setDialog({
         type: "error",
-        message: "An error occurred while Signing in.",
+        message: "Please Fill Email And Password",
       });
       setIsLoading(false);
+      return;
     }
+
+    const body = {
+      email: email,
+      password: password,
+    };
+
+    const loginResponse = (await axios.post("/api/login", { body }))
+      .data as SignInResponseModel;
+
+    // Update the session
+    let sess = await session.update();
+    console.log(sess);
+    
+    // Set the loading to false
+    setIsLoading(false);
+
+    switch (loginResponse.status) {
+      // Success login
+      case 0:
+        if (sess.user.role == "admin")
+          router.push("/admin");
+        else
+          router.push("/dashboard");
+
+        break;
+      // Invalid credentials
+      case 1:
+        setDialog({
+          type: "error",
+          message: "Email Or Password Incorrect",
+        });
+        setIsLoading(false);
+        break;
+
+      // Email Already exists
+      case 2:
+        setDialog({
+          type: "error",
+          message: "Email Already exists",
+        });
+        setIsLoading(false);
+        break;
+
+      // Invalid Inputs
+      case 3:
+        setDialog({
+          type: "error",
+          message: "Invalid Inputs",
+        });
+        setIsLoading(false);
+        break;
+
+      default:
+        setDialog({
+          type: "error",
+          message: "Unknown Error",
+        });
+        setIsLoading(false);
+        break;
+    }
+
   }
 
   return (
@@ -184,9 +179,8 @@ export default function SignIn() {
               {/* Submit Button */}
               <button
                 onClick={handleSign}
-                className={`flex h-12 items-center justify-center gap-3 self-end whitespace-nowrap rounded-2xl bg-coral px-6 font-semibold text-white drop-shadow-mild ${
-                  isLoading ? "flex justify-center bg-gray-400" : ""
-                }`}
+                className={`flex h-12 items-center justify-center gap-3 self-end whitespace-nowrap rounded-2xl bg-coral px-6 font-semibold text-white drop-shadow-mild ${isLoading ? "flex justify-center bg-gray-400" : ""
+                  }`}
               >
                 {isLoading ? (
                   <>
