@@ -1,16 +1,13 @@
 /* eslint-disable @next/next/no-img-element */
 "use client";
 
-import Field from "@/components/form/Field";
-import SelectField from "@/components/form/SelectField";
+import { Dialog, DialogContent, DialogHeader } from "@/components/Dialog";
 import EyeIcon from "@/components/icons/EyeIcon";
 import User from "@/components/models/UserModel";
 import { FirebaseStorage } from "@/components/providers/FirebaseStorage";
 import { createRandomString } from "@/components/providers/randomString";
-import { auth } from "@/firebase";
 import { useSession } from "next-auth/react";
-import Image from "next/image";
-import { useContext, useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 
 function CountedField({
   id,
@@ -22,14 +19,14 @@ function CountedField({
   id: string;
   title: string;
   max: number;
-  onChange: (e: any) => void,
-  value: string,
+  onChange: (e: any) => void;
+  value: string;
 }) {
   const [count, setCount] = useState(0);
   return (
     <label className="flex flex-col gap-1.5" htmlFor="title">
       <span className="text-sm/6">{title}</span>
-      <div className="flex w-1/3 sm:w-full h-12 items-center gap-2 rounded-lg border border-gray-100 px-4.5 has-[:focus]:border-abyss">
+      <div className="flex h-12 w-1/3 items-center gap-2 rounded-lg border border-gray-100 px-4.5 has-[:focus]:border-abyss sm:w-full">
         <input
           id={id}
           type="text"
@@ -37,7 +34,7 @@ function CountedField({
           defaultValue={""}
           onChange={(e) => {
             onChange(e);
-            setCount(e.target.value.length)
+            setCount(e.target.value.length);
           }}
           placeholder="Your tittle, profession or small biography"
           className="grow text-base/6 focus:outline-none"
@@ -84,9 +81,8 @@ function PasswordField({
 }
 
 export default function ProfilePage() {
-
   // Get the session
-  const session = useSession()
+  const session = useSession();
 
   // Input
   const inputRef = useRef<HTMLInputElement>(null);
@@ -103,19 +99,26 @@ export default function ProfilePage() {
   const [graduationyear, setGraduationYear] = useState<null | string>(null);
   const [credentials, setCredentials] = useState<null | string>(null);
   const [practicesetting, setPracticeSetting] = useState<null | string>(null);
-  const [medicalspecialties, setMedicalSpecialties] = useState<null | string>(null);
+  const [medicalspecialties, setMedicalSpecialties] = useState<null | string>(
+    null
+  );
   const [career, setCareer] = useState<null | string>(null);
   const [state, setState] = useState<null | string>(null);
   const [country, setCountry] = useState<null | string>(null);
   const [city, setCity] = useState<null | string>(null);
 
+  const [dialog, setDialog] = useState<{
+    type: "success" | "error";
+    message: string;
+  } | null>(null);
+  const [isLoading, setIsLoading] = useState(false);
+
   useEffect(() => {
     const setProfileData = async () => {
       try {
         if (session.data != null) {
-
           const userId = session.data?.user.id as string;
-          const email = session.data?.user.email as string
+          const email = session.data?.user.email as string;
 
           let user = new User({ uid: userId, email: email });
 
@@ -139,81 +142,103 @@ export default function ProfilePage() {
           setCountry(user.country);
           setCity(user.city);
         }
-
-
-
       } catch (error) {
         throw error;
       }
-    }
+    };
 
     setProfileData();
-  }, [session.status])
+  }, [session.status]);
 
   // Change Password
   const [currentPassword, setCurrentPassword] = useState<null | string>(null);
   const [newPassword, setNewPassword] = useState<null | string>(null);
-  const [confirmNewPassword, setConfirmNewPassword] = useState<null | string>(null);
-
+  const [confirmNewPassword, setConfirmNewPassword] = useState<null | string>(
+    null
+  );
 
   const handleFileInput = (files: FileList | null) => {
     if (files instanceof FileList && files[0] != null) {
-      setPhoto(files[0])
+      setPhoto(files[0]);
     }
-  }
+  };
 
   const handleFormSubmit = async (e: any) => {
     e.preventDefault();
-
-
+    setIsLoading(true);
+    try {
       // Set the default profile pic to the current one
-      let imageUrl = profilePic
+      let imageUrl = profilePic;
 
       if (photo != null) {
         // Upload the news thumbnail
-        const storageRef = "users/profiles/" + createRandomString(12) + "." + photo.type.split("/")[1];
+        const storageRef =
+          "users/profiles/" +
+          createRandomString(12) +
+          "." +
+          photo.type.split("/")[1];
         await FirebaseStorage.upload(photo, storageRef);
-        imageUrl = await FirebaseStorage.getImageUrl(storageRef)
+        imageUrl = await FirebaseStorage.getImageUrl(storageRef);
 
         // Update the session with the new profile
-        session.update({ user: { image: imageUrl } })
+        session.update({ user: { image: imageUrl } });
       }
 
-    const userId = session.data!.user.uid as string;
-    let user = new User({ uid: userId, email: null });
-    user = await user.getInstance();
+      const userId = session.data!.user.uid as string;
+      let user = new User({ uid: userId, email: null });
+      user = await user.getInstance();
 
-    user.username = username;
-    user.phoneNumber = phoneNumber;
-    user.title = title;
-    user.profile = imageUrl
-    user.career = career;
-    user.country = country;
-    user.city = city;
-    user.state = state;
-    user.npi = npi;
-    user.graduationyear = graduationyear;
-    user.credentials = credentials;
-    user.practicesetting = practicesetting;
-    user.medicalspecialties = medicalspecialties;
-    
+      user.username = username;
+      user.phoneNumber = phoneNumber;
+      user.title = title;
+      user.profile = imageUrl;
+      user.career = career;
+      user.country = country;
+      user.city = city;
+      user.state = state;
+      user.npi = npi;
+      user.graduationyear = graduationyear;
+      user.credentials = credentials;
+      user.practicesetting = practicesetting;
+      user.medicalspecialties = medicalspecialties;
 
-    const savedUser = await user.mergeWithDB()
+      await user.mergeWithDB();
 
-    session.update({ user: { image: user.profile } })
-    console.log("ok");
-
-
-
-  }
-
-
+      session.update({ user: { image: user.profile } });
+      setDialog({ type: "success", message: "Profile Updated!" });
+      setIsLoading(false);
+    } catch (error) {
+      setDialog({
+        type: "error",
+        message: "An error occurred while updating Profile.",
+      });
+      setIsLoading(false);
+    }
+  };
 
   return (
-    <div className="sm:flex h-full flex-wrap sm:flex-col gap-6 p-10 overflow-hidden">
+    <div className="h-full flex-wrap gap-6 overflow-hidden p-10 sm:flex sm:flex-col">
+      {/* Dialog for Success/Error */}
+      {dialog && (
+        <Dialog open={true}>
+          <DialogContent className="min-w-[850px] gap-9 bg-fog">
+            <DialogHeader className="h-fit justify-center gap-4 border-b-4 pb-2">
+              <h1 className="text-center text-xl font-semibold">
+                {dialog.message}
+              </h1>
+            </DialogHeader>
+            <button
+              onClick={() => setDialog(null)}
+              className="m-auto w-1/3 rounded-md bg-blue-800 py-3 text-white"
+            >
+              Close
+            </button>
+          </DialogContent>
+        </Dialog>
+      )}
       {/* Account settings */}
-      <section className="flex flex-col gap-6 rounded-lg bg-white sm:px-10 px-5 py-6">
-        <section className="flex flex-wrap sm:flex-nowrap gap-10">
+      <section className="flex flex-col gap-6 rounded-lg bg-white px-5 py-6 sm:px-10">
+        <section className="flex flex-wrap gap-10 sm:flex-nowrap">
           {/* Settings */}
           <div className="flex grow flex-col gap-6">
             <h2 className="font-alexandria text-2xl font-semibold">
@@ -224,7 +249,7 @@ export default function ProfilePage() {
               <label className="flex flex-col gap-1.5" htmlFor="full-name">
                 <span className="text-sm/6">Full name</span>
                 <div className="flex flex-wrap gap-8" id="full-name">
-                  <div className="sm:flex sm:h-12 sm:grow sm:items-center gap-2 rounded-lg border border-gray-100 px-4.5 has-[:focus]:border-abyss">
+                  <div className="gap-2 rounded-lg border border-gray-100 px-4.5 has-[:focus]:border-abyss sm:flex sm:h-12 sm:grow sm:items-center">
                     <input
                       id="first-name"
                       type="text"
@@ -234,7 +259,7 @@ export default function ProfilePage() {
                       value={firstName as any}
                     />
                   </div>
-                  <div className="sm:flex hidden h-12 sm:grow items-center gap-2 rounded-lg border border-gray-100 px-4.5 has-[:focus]:border-abyss">
+                  <div className="hidden h-12 items-center gap-2 rounded-lg border border-gray-100 px-4.5 has-[:focus]:border-abyss sm:flex sm:grow">
                     <input
                       id="last-name"
                       type="text"
@@ -247,20 +272,23 @@ export default function ProfilePage() {
                 </div>
               </label>
               {/* last name Field */}
-              <div className="flex w-5/12 sm:w-full h-12 sm:grow items-center gap-2 rounded-lg border border-gray-100 px-4.5 has-[:focus]:border-abyss">
-                    <input
-                      id="last-name"
-                      type="text"
-                      placeholder="Last name"
-                      className="grow text-base/6 focus:outline-none"
-                      onChange={(e) => setLastName(e.target.value)}
-                      value={lastName as any}
-                    />
-                  </div>
+              <div className="flex h-12 w-5/12 items-center gap-2 rounded-lg border border-gray-100 px-4.5 has-[:focus]:border-abyss sm:w-full sm:grow">
+                <input
+                  id="last-name"
+                  type="text"
+                  placeholder="Last name"
+                  className="grow text-base/6 focus:outline-none"
+                  onChange={(e) => setLastName(e.target.value)}
+                  value={lastName as any}
+                />
+              </div>
               {/* Username */}
-              <label className="flex flex-wrap flex-col gap-1.5" htmlFor="username">
+              <label
+                className="flex flex-col flex-wrap gap-1.5"
+                htmlFor="username"
+              >
                 <span className="text-sm/6">Username</span>
-                <div className="flex w-1/3 sm:w-full h-12 items-center gap-2 rounded-lg border border-gray-100 px-4.5 has-[:focus]:border-abyss">
+                <div className="flex h-12 w-1/3 items-center gap-2 rounded-lg border border-gray-100 px-4.5 has-[:focus]:border-abyss sm:w-full">
                   <input
                     id="username"
                     type="text"
@@ -274,22 +302,30 @@ export default function ProfilePage() {
               {/* Phone number */}
               <label className="flex flex-col gap-1.5" htmlFor="phone-number">
                 <span className="text-sm/6">Phone Number</span>
-                <div className="flex w-1/3 sm:w-full h-12 items-center gap-2 rounded-lg border border-gray-100 px-4.5 has-[:focus]:border-abyss">
+                <div className="flex h-12 w-1/3 items-center gap-2 rounded-lg border border-gray-100 px-4.5 has-[:focus]:border-abyss sm:w-full">
                   <input
                     id="phone-number"
                     type="text"
                     placeholder="Your phone number"
-                    className="sm:grow text-base/6 focus:outline-none"
+                    className="text-base/6 focus:outline-none sm:grow"
                     onChange={(e) => setPhoneNumber(e.target.value)}
                     value={phoneNumber as any}
                   />
                 </div>
               </label>
               {/* Title */}
-              <CountedField id="title" title="Title" max={50} onChange={(e) => { setTitle(e.target.value); }} value={(title as string)} />
+              <CountedField
+                id="title"
+                title="Title"
+                max={50}
+                onChange={(e) => {
+                  setTitle(e.target.value);
+                }}
+                value={title as string}
+              />
               <label className="flex flex-col gap-1.5" htmlFor="phone-number">
                 <span className="text-sm/6">NPI</span>
-                <div className="flex w-1/3 sm:w-full h-12 items-center gap-2 rounded-lg border border-gray-100 px-4.5 has-[:focus]:border-abyss">
+                <div className="flex h-12 w-1/3 items-center gap-2 rounded-lg border border-gray-100 px-4.5 has-[:focus]:border-abyss sm:w-full">
                   <input
                     className="grow text-base/6 focus:outline-none"
                     type="text"
@@ -303,13 +339,14 @@ export default function ProfilePage() {
               </label>
 
               <div className="flex flex-col gap-4 md:flex-row">
-                <div className="flex flex-col gap-1.5 w-[624px]">
-
-                  <label htmlFor="graduationyear" className="text-sm/6">Graduation Year</label>
-                  <div className="flex w-1/3 sm:w-full items-center gap-2 rounded-lg border border-gray-100 px-4.5 has-[:focus]:border-abyss">
+                <div className="flex w-[624px] flex-col gap-1.5">
+                  <label htmlFor="graduationyear" className="text-sm/6">
+                    Graduation Year
+                  </label>
+                  <div className="flex w-1/3 items-center gap-2 rounded-lg border border-gray-100 px-4.5 has-[:focus]:border-abyss sm:w-full">
                     <input
                       type="text"
-                      className="grow text-base/6 focus:outline-none h-12"
+                      className="h-12 grow text-base/6 focus:outline-none"
                       id="graduationyear"
                       name="graduationyear"
                       placeholder="1995"
@@ -318,20 +355,38 @@ export default function ProfilePage() {
                     />
                   </div>
                 </div>
-                <div className="flex flex-col gap-1.5 w-[624px]">
-
-                  <label htmlFor="credentials" className="text-sm/6">Credentials</label>
-                  <div className="flex w-1/3 sm:w-full items-center gap-2 rounded-lg border border-gray-100 px-4.5 has-[:focus]:border-abyss">
+                <div className="flex w-[624px] flex-col gap-1.5">
+                  <label htmlFor="credentials" className="text-sm/6">
+                    Credentials
+                  </label>
+                  <div className="flex w-1/3 items-center gap-2 rounded-lg border border-gray-100 px-4.5 has-[:focus]:border-abyss sm:w-full">
                     <select
-                      className="grow text-base/6 focus:outline-none h-12"
+                      className="h-12 grow text-base/6 focus:outline-none"
                       id="credentials"
                       name="credentials"
                       onChange={(e) => setCredentials(e.target.value)}
                       value={credentials}
                     >
-                      {credentials ?? <option disabled selected value={undefined}> -- select an option -- </option>}
-                      {["MD", "DO", "PA", "NP", "PharmD", "PhD", "RN", "None", "Other"].map((option) => (
-                        <option key={option} value={option}>{option}</option>
+                      {credentials ?? (
+                        <option disabled selected value={undefined}>
+                          {" "}
+                          -- select an option --{" "}
+                        </option>
+                      )}
+                      {[
+                        "MD",
+                        "DO",
+                        "PA",
+                        "NP",
+                        "PharmD",
+                        "PhD",
+                        "RN",
+                        "None",
+                        "Other",
+                      ].map((option) => (
+                        <option key={option} value={option}>
+                          {option}
+                        </option>
                       ))}
                     </select>
                   </div>
@@ -339,90 +394,114 @@ export default function ProfilePage() {
               </div>
 
               <div className="flex flex-col gap-4 md:flex-row">
-                <div className="flex flex-col gap-1.5 w-[624px]">
-                  <label htmlFor="practicesetting" className="text-sm/6">Practice Setting</label>
-                  <div className="flex w-1/3 sm:w-full items-center gap-2 rounded-lg border border-gray-100 px-4.5 has-[:focus]:border-abyss">
+                <div className="flex w-[624px] flex-col gap-1.5">
+                  <label htmlFor="practicesetting" className="text-sm/6">
+                    Practice Setting
+                  </label>
+                  <div className="flex w-1/3 items-center gap-2 rounded-lg border border-gray-100 px-4.5 has-[:focus]:border-abyss sm:w-full">
                     <select
-                      className="grow text-base/6 focus:outline-none h-12"
+                      className="h-12 grow text-base/6 focus:outline-none"
                       id="practicesetting"
                       name="practicesetting"
                       onChange={(e) => setPracticeSetting(e.target.value)}
                       value={practicesetting}
                     >
-                      {
-                        practicesetting ?? <option disabled selected value={undefined}> -- select an option -- </option>
-                      }
-                      {["Academic Full-Time",
+                      {practicesetting ?? (
+                        <option disabled selected value={undefined}>
+                          {" "}
+                          -- select an option --{" "}
+                        </option>
+                      )}
+                      {[
+                        "Academic Full-Time",
                         "Community Mental Health Care",
                         "Federal or Government Agency (e.g. VA, NIH)",
                         "Long term care facility",
                         "Manager Care facility",
                         "Private Practice or Office Based",
-                        "Other"].map((option) => (
-                          <option key={option} value={option}>{option}</option>
-                        ))}
+                        "Other",
+                      ].map((option) => (
+                        <option key={option} value={option}>
+                          {option}
+                        </option>
+                      ))}
                     </select>
                   </div>
                 </div>
-                <div className="flex flex-col gap-1.5 w-[624px]">
-                  <label htmlFor="medicalspecialties" className="text-sm/6">Medical Specialties</label>
-                  <div className="flex w-1/3 sm:w-full items-center gap-2 rounded-lg border border-gray-100 px-4.5 has-[:focus]:border-abyss">
+                <div className="flex w-[624px] flex-col gap-1.5">
+                  <label htmlFor="medicalspecialties" className="text-sm/6">
+                    Medical Specialties
+                  </label>
+                  <div className="flex w-1/3 items-center gap-2 rounded-lg border border-gray-100 px-4.5 has-[:focus]:border-abyss sm:w-full">
                     <select
-                      className="grow text-base/6 focus:outline-none h-12"
+                      className="h-12 grow text-base/6 focus:outline-none"
                       id="medicalspecialties"
                       name="medicalspecialties"
                       onChange={(e) => setMedicalSpecialties(e.target.value)}
                       value={medicalspecialties}
                     >
-                      {medicalspecialties ?? <option disabled selected value={undefined}> -- select an option -- </option>}
-                      {
-                        [
-                          "Cardiology",
-                          "Clinical Neuropsychology",
-                          "Counseling - Addiction",
-                          "Counseling - Mental Health",
-                          "Developmental Therapy",
-                          "Emergency Medicine",
-                          "Endocrinology",
-                          "Internal Medicine",
-                          "Naturopath",
-                          "Nephrology",
-                          "Neurology",
-                          "Neuropsychiatry",
-                          "Neuropsychology",
-                          "Nursing",
-                          "Obstetrics/Gynecology",
-                          "Oncology",
-                          "Pediatrics",
-                          "Pharmacy",
-                          "Primary Care/Family Practice",
-                          "Psychiatry",
-                          "Psychiatry - Addiction",
-                          "Psychiatry - Child/Adolescent",
-                          "Psychiatry - Geriatric",
-                          "Psychology",
-                          "Surgery",
-                          "None",
-                          "Other"
-                        ].map((option) => (
-                          <option key={option} value={option}>{option}</option>
-                        ))}
+                      {medicalspecialties ?? (
+                        <option disabled selected value={undefined}>
+                          {" "}
+                          -- select an option --{" "}
+                        </option>
+                      )}
+                      {[
+                        "Cardiology",
+                        "Clinical Neuropsychology",
+                        "Counseling - Addiction",
+                        "Counseling - Mental Health",
+                        "Developmental Therapy",
+                        "Emergency Medicine",
+                        "Endocrinology",
+                        "Internal Medicine",
+                        "Naturopath",
+                        "Nephrology",
+                        "Neurology",
+                        "Neuropsychiatry",
+                        "Neuropsychology",
+                        "Nursing",
+                        "Obstetrics/Gynecology",
+                        "Oncology",
+                        "Pediatrics",
+                        "Pharmacy",
+                        "Primary Care/Family Practice",
+                        "Psychiatry",
+                        "Psychiatry - Addiction",
+                        "Psychiatry - Child/Adolescent",
+                        "Psychiatry - Geriatric",
+                        "Psychology",
+                        "Surgery",
+                        "None",
+                        "Other",
+                      ].map((option) => (
+                        <option key={option} value={option}>
+                          {option}
+                        </option>
+                      ))}
                     </select>
                   </div>
                 </div>
               </div>
               <div className="flex flex-col gap-4 md:flex-row">
-                <div className="flex flex-col gap-1.5 w-[624px]">
-                  <label htmlFor="career" className="text-sm/6">Career</label>
-                  <div className="flex w-1/3 sm:w-full items-center gap-2 rounded-lg border border-gray-100 px-4.5 has-[:focus]:border-abyss">
+                <div className="flex w-[624px] flex-col gap-1.5">
+                  <label htmlFor="career" className="text-sm/6">
+                    Career
+                  </label>
+                  <div className="flex w-1/3 items-center gap-2 rounded-lg border border-gray-100 px-4.5 has-[:focus]:border-abyss sm:w-full">
                     <select
-                      className="grow text-base/6 focus:outline-none h-12"
+                      className="h-12 grow text-base/6 focus:outline-none"
                       id="career"
                       name="career"
                       onChange={(e) => setCareer(e.target.value)}
                       value={career}
                     >
-                      {career ?? <option disabled selected value={undefined}> -- select an option -- </option>}
+                      {career ?? (
+                        <option disabled selected value={undefined}>
+                          {" "}
+                          -- select an option --{" "}
+                        </option>
+                      )}
                       {[
                         "Social Worker",
                         "Journalist",
@@ -431,19 +510,23 @@ export default function ProfilePage() {
                         "Student - Other",
                         "Pharmaceutical/Industry",
                         "Practicing Clinician",
-                        "Other Career"
+                        "Other Career",
                       ].map((option) => (
-                        <option key={option} value={option}>{option}</option>
+                        <option key={option} value={option}>
+                          {option}
+                        </option>
                       ))}
                     </select>
                   </div>
                 </div>
-                <div className="flex flex-col gap-1.5 w-[624px]">
-                  <label htmlFor="state" className="text-sm/6">State</label>
-                  <div className="flex w-1/3 sm:w-full items-center gap-2 rounded-lg border border-gray-100 px-4.5 has-[:focus]:border-abyss">
+                <div className="flex w-[624px] flex-col gap-1.5">
+                  <label htmlFor="state" className="text-sm/6">
+                    State
+                  </label>
+                  <div className="flex w-1/3 items-center gap-2 rounded-lg border border-gray-100 px-4.5 has-[:focus]:border-abyss sm:w-full">
                     <input
                       type="text"
-                      className="grow text-base/6 focus:outline-none h-12"
+                      className="h-12 grow text-base/6 focus:outline-none"
                       id="state"
                       name="state"
                       placeholder="New York"
@@ -454,12 +537,14 @@ export default function ProfilePage() {
                 </div>
               </div>
               <div className="flex flex-col gap-4 md:flex-row">
-                <div className="flex flex-col gap-1.5 w-[624px]">
-                  <label htmlFor="country" className="text-sm/6">Country</label>
-                  <div className="flex w-1/3 sm:w-full items-center gap-2 rounded-lg border border-gray-100 px-4.5 has-[:focus]:border-abyss">
+                <div className="flex w-[624px] flex-col gap-1.5">
+                  <label htmlFor="country" className="text-sm/6">
+                    Country
+                  </label>
+                  <div className="flex w-1/3 items-center gap-2 rounded-lg border border-gray-100 px-4.5 has-[:focus]:border-abyss sm:w-full">
                     <input
-                      type="text" 
-                      className="grow text-base/6 focus:outline-none h-12"
+                      type="text"
+                      className="h-12 grow text-base/6 focus:outline-none"
                       id="country"
                       name="country"
                       placeholder="United States"
@@ -469,12 +554,14 @@ export default function ProfilePage() {
                   </div>
                 </div>
 
-                <div className="flex flex-col gap-1.5 w-[624px]">
-                  <label htmlFor="city" className="text-sm/6">City</label>
-                  <div className="flex w-1/3 sm:w-full items-center gap-2 rounded-lg border border-gray-100 px-4.5 has-[:focus]:border-abyss">
+                <div className="flex w-[624px] flex-col gap-1.5">
+                  <label htmlFor="city" className="text-sm/6">
+                    City
+                  </label>
+                  <div className="flex w-1/3 items-center gap-2 rounded-lg border border-gray-100 px-4.5 has-[:focus]:border-abyss sm:w-full">
                     <input
                       type="text"
-                      className="grow text-base/6 focus:outline-none h-12"
+                      className="h-12 grow text-base/6 focus:outline-none"
                       id="city"
                       name="city"
                       placeholder="New york"
@@ -488,22 +575,26 @@ export default function ProfilePage() {
           </div>
           {/* Avatar */}
           <div className="flex h-fit flex-col gap-6 bg-gray-100 p-8">
-            <div className="group relative w-50 min-w-16 min-h-16">
-              {profilePic && (<img src={profilePic} className="" alt={""} />)}
+            <div className="group relative min-h-16 w-50 min-w-16">
+              {profilePic && <img src={profilePic} className="" alt={""} />}
               <div className="bg-coral" />
               <button
-                onClick={
-                  () => {
-                    if (inputRef.current != null) {
-                      console.log(inputRef.current);
-                      inputRef.current.click();
-                    }
+                onClick={() => {
+                  if (inputRef.current != null) {
+                    console.log(inputRef.current);
+                    inputRef.current.click();
                   }
-                }
-                className="invisible absolute bottom-0 flex h-12 w-full items-center justify-center gap-2 bg-black/50 p-3 group-hover:visible">
-                <input type="file" ref={inputRef} className="hidden" onChange={(e) => {
-                  handleFileInput(e.target.files);
-                }} />
+                }}
+                className="invisible absolute bottom-0 flex h-12 w-full items-center justify-center gap-2 bg-black/50 p-3 group-hover:visible"
+              >
+                <input
+                  type="file"
+                  ref={inputRef}
+                  className="hidden"
+                  onChange={(e) => {
+                    handleFileInput(e.target.files);
+                  }}
+                />
                 <svg
                   fill="none"
                   viewBox="0 0 24 24"
@@ -543,7 +634,37 @@ export default function ProfilePage() {
         {/* Submit Button */}
         <button
           onClick={handleFormSubmit}
-          className={`rounded-md w-fit bg-abyss px-10 py-2.5 font-bold text-white drop-shadow-mild `}        >
+          className={`w-fit rounded-md bg-abyss px-10 py-2.5 font-bold text-white drop-shadow-mild ${
+            isLoading ? "flex justify-center bg-gray-400" : ""
+          }`}
+        >
+          {isLoading ? (
+            <>
+              <svg
+                className="mr-3 h-5 w-5 animate-spin text-white"
+                xmlns="http://www.w3.org/2000/svg"
+                fill="none"
+                viewBox="0 0 24 24"
+              >
+                <circle
+                  className="opacity-25"
+                  cx="12"
+                  cy="12"
+                  r="10"
+                  stroke="currentColor"
+                  strokeWidth="4"
+                ></circle>
+                <path
+                  className="opacity-75"
+                  fill="currentColor"
+                  d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"
+                ></path>
+              </svg>
+              Saving...
+            </>
+          ) : (
+            "Save Changes"
+          )}
         </button>
       </section>
       {/* Change password */}
