@@ -55,7 +55,7 @@ export default async function FeaturedPrograms({
         ))}
       </div>
       <div className="overflow-x-scroll w-full">
-        <div className="flex w-[300] grid-flow-col gap-x-1 sm:h-[1092px] sm:w-full sm:gap-8">
+        <div className="flex w-[300] gap-x-1 justify-center sm:h-[1092px] sm:w-full sm:gap-8">
           {Array(1)
             .fill(programs)
             .flat()

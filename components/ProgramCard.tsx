@@ -23,7 +23,7 @@ export default function ProgramCard({
   program_info
 }: ProgramCardProps) {
   return (
-    <Link href={"/courses/" + program_info.programName + "~" + activities[0]} className="group h-fit w-fit rounded-xl">
+    <Link href={"/courses/" + program_info.programName + "~" + activities[0]} className="group h-fit w-fit rounded-xl overflow-hidden">
       <div className="relative sm:h-[270px] h-[110px] w-[300px] overflow-hidden">
         <Image src={"/assets/landing/heart.jpg"} alt={"title"} fill className="object-cover" />
       </div>
