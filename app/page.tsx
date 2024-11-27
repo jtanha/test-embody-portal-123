@@ -29,19 +29,33 @@ import opexLogo from "@/public/assets/landing/opxelogo.jpg";
 import uabLogo from "@/public/assets/landing/uablogo.jpg";
 import video from "@/public/assets/landing/Video.png";
 import CommunityInvite from "../components/landing/CommunityInvite";
+import { ProgramModel } from "@/components/models/ProgramModel";
+import { customFetch } from "@/components/providers/customFetch";
 
-export default function Home() {
+export default async function Home() {
+
+  const response = await customFetch("/programs/all");
+  const programs = response.programs as ProgramModel[];
+  
+  const activitiesCount = programs.reduce(
+    (sum, program) =>
+      sum + (program.activities == undefined ? 0 : program.activities.length),
+    0
+  );
+
+
+
   return (
     <>
       <div className="flex min-h-[100dvh] flex-col">
         <Header className="mx-5 mt-8 sm:mx-40" />
-        <main className="grow overflow-clip xl:px-40 sm:px-10">
+        <main className="grow overflow-clip sm:px-10 xl:px-40">
           {/* Hero */}
           <section
             role="banner"
-            className="stack relative h-fit text-abyss sm:mb-[113px] sm:mx-24"
+            className="stack relative h-fit text-abyss sm:mx-24 sm:mb-[113px]"
           >
-            <div className="mt-20 w-full p-5 xl:hidden sm:mr-10 sm:pr-60 ">
+            <div className="mt-20 w-full p-5 sm:mr-10 sm:pr-60 xl:hidden">
               <h1 className="text-2xl font-bold text-[#21527C] xl:hidden">
                 Where Virtual Reality{" "}
                 <span className="block text-[#232323]">
@@ -64,7 +78,7 @@ export default function Home() {
                 </Button>
               </div>
             </div>
-            <div className="relative mt-[179px] xl:flex hidden w-fit flex-col">
+            <div className="relative mt-[179px] hidden w-fit flex-col xl:flex">
               <Image
                 className="hidden xl:inline-block"
                 height={250}
@@ -140,7 +154,7 @@ export default function Home() {
               />
             </div>
           </section>
-          <SiteStats className=" sm:mt-60 xl:mt-0 mx-5 xl:-mx-32" />
+          <SiteStats className="mx-5 sm:mt-60 xl:-mx-32 xl:mt-0" programsCount={programs.length} activitiesCount={activitiesCount} learnersCount={0} />
 
           {/* Introduction Video */}
           <section className="mt-10 flex flex-col items-center sm:mt-[136px] sm:gap-11">
@@ -164,10 +178,13 @@ export default function Home() {
           {/* Feature Word in different language */}
           <LanguageBanner className="relative inset-x-0 -mx-40 mt-5 sm:mt-36" />
 
-          <h1 className="my-5 font-extrabold text-2xl text-center text-[#21527C] sm:hidden">Why You Should Choose <span className="text-[#E58C93]">Embody.</span></h1>
+          <h1 className="my-5 text-center text-2xl font-extrabold text-[#21527C] sm:hidden">
+            Why You Should Choose{" "}
+            <span className="text-[#E58C93]">Embody.</span>
+          </h1>
           {/* Why Embody */}
-          <section className="mt-5 flex flex-col xl:flex-nowrap flex-wrap sm:gap-12 sm:mt-28 xl:mt-52">
-            <div className="flex sm:flex-nowrap flex-wrap gap-y-5 justify-center sm:gap-10 xl:gap-28">
+          <section className="mt-5 flex flex-col flex-wrap sm:mt-28 sm:gap-12 xl:mt-52 xl:flex-nowrap">
+            <div className="flex flex-wrap justify-center gap-y-5 sm:flex-nowrap sm:gap-10 xl:gap-28">
               {[
                 [
                   headset,
@@ -196,10 +213,10 @@ export default function Home() {
           </section>
 
           {/* Featured programs */}
-          <FeaturedPrograms className="sm:mt-[200px] mt-10" />
+          <FeaturedPrograms className="mt-10 sm:mt-[200px]" programs={programs} />
 
           {/* Testimonies */}
-          <Testimony className="sm:-mt-[400px] mt-10 w-full justify-center" />
+          <Testimony className="mt-10 w-full justify-center sm:-mt-[400px]" />
 
           {/* Community */}
           <CommunityInvite className="mb-[109px] sm:mt-40" />

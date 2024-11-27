@@ -156,3 +156,17 @@ export const sendWelcomeEmailOnSignUp = onDocumentCreated(
         })
         .then(console.log, console.error);
     });
+
+    export const getUsersCount = onRequest(
+      {cors: true}, async (request: Request, response: Response) => {
+        if (request.method != "POST") {
+          throw new Error("Only POST requests are allowed");
+        }
+
+      const userSnapshot = await getFirestore().collection("users").get()
+
+        response.json({
+          message: "Success",
+          size: userSnapshot.size
+        });
+    });
