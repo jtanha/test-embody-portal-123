@@ -84,13 +84,9 @@ function AdminCoursesTableSection({ programs }: Props) {
     )
     .sort((a, b) => {
       if (sortBy === "Newest") {
-        // return moment(b.created_at).diff(moment(a.created_at)); // Difference in milliseconds, newest first
+        return moment(b?.dateTime).diff(moment(a?.dateTime)); // Difference in milliseconds, newest first
       } else if (sortBy === "Oldest") {
-        // return moment(a.created_at).diff(moment(b.created_at)); // Difference in milliseconds, oldest first
-      } else if (sortBy === "Program") {
-        // return a.program_info.programName.localeCompare(b.program_info.programName);
-      } else if (sortBy === "Activity") {
-        // return activitiesB - activitiesA;
+        return moment(a?.dateTime).diff(moment(b?.dateTime)); // Difference in milliseconds, oldest first
       }
       return 0;
     });
@@ -115,9 +111,6 @@ function AdminCoursesTableSection({ programs }: Props) {
     indexOfFirstEntry,
     indexOfLastEntry
   );
-
-  console.log(currentEntries);
-  
 
   return (
     <section className="flex w-full flex-col gap-11 rounded-3xl bg-white px-11 py-12 shadow-sm">
@@ -157,7 +150,7 @@ function AdminCoursesTableSection({ programs }: Props) {
               >
                 Oldest
               </DropdownMenuItem>
-              <DropdownMenuSeparator className="h-px bg-[#E9ECEF]" />
+              {/* <DropdownMenuSeparator className="h-px bg-[#E9ECEF]" />
               <DropdownMenuItem
                 className="px-3 py-2"
                 onSelect={() => handleSortChange("Program")}
@@ -169,7 +162,7 @@ function AdminCoursesTableSection({ programs }: Props) {
                 onSelect={() => handleSortChange("Activity")}
               >
                 Activity
-              </DropdownMenuItem>
+              </DropdownMenuItem> */}
             </DropdownMenuContent>
           </DropdownMenu>
         </div>

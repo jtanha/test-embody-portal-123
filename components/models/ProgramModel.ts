@@ -2,6 +2,8 @@ import { Timestamp } from "firebase/firestore"
 // import { ActivityInfoModel } from "./ActivityInfoModel";
 
 export interface ProgramModel {
+    dateTime: MomentInput
+    dateTime(dateTime: any): unknown
     activities: string[],
     program_info: ProgramInfoModel
 }

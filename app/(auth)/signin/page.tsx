@@ -47,7 +47,6 @@ export default function SignIn() {
 
     // Update the session
     let sess = await session.update();
-    console.log(sess);
     
     // Set the loading to false
     setIsLoading(false);
@@ -165,18 +164,6 @@ export default function SignIn() {
               <Checkbox id="termsOfService" name="termsOfService">
                 Remember me
               </Checkbox>
-              {/* <LoadingButton /> */}
-              {/* <button
-                type="submit"
-                className="flex h-12 items-center justify-center gap-3 self-end whitespace-nowrap rounded-2xl bg-coral px-6 font-semibold text-white drop-shadow-mild"
-              >
-                {loading && (
-                  <div className="loader mr-2 h-4 w-4 animate-spin rounded-full border-t-2 border-white"></div>
-                )}
-                <span className="hidden sm:block">Sign In</span>
-                <ArrowIcon className="h-6 w-6" />
-              </button> */}
-              {/* Submit Button */}
               <button
                 onClick={handleSign}
                 className={`flex h-12 items-center justify-center gap-3 self-end whitespace-nowrap rounded-2xl bg-coral px-6 font-semibold text-white drop-shadow-mild ${isLoading ? "flex justify-center bg-gray-400" : ""

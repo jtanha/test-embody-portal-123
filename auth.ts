@@ -5,6 +5,9 @@ import UserModel, { Roles } from "./components/models/UserModel"
 import { browserLocalPersistence, setPersistence, signInWithEmailAndPassword } from "firebase/auth"
 import { auth as firebaseAuth } from "./firebase"
 import { JWT } from "next-auth/jwt"
+import GoogleProvider from "next-auth/providers/google";
+import FacebookProvider from "next-auth/providers/facebook";
+import AppleProvider from "next-auth/providers/apple";
 
 declare module "next-auth" {
 
@@ -38,7 +41,18 @@ export const { handlers, signIn, signOut, auth } = NextAuth({
     },
     trustHost: true,
     providers: [
-
+        GoogleProvider({
+            clientId: process.env.GOOGLE_CLIENT_ID!,
+            clientSecret: process.env.GOOGLE_CLIENT_SECRET!,
+        }),
+        FacebookProvider({
+            clientId: process.env.FACEBOOK_CLIENT_ID!,
+            clientSecret: process.env.FACEBOOK_CLIENT_SECRET!,
+        }),
+        AppleProvider({
+            clientId: process.env.APPLE_CLIENT_ID!,
+            clientSecret: process.env.APPLE_CLIENT_SECRET!,
+        }),
         Credentials({
             // You can specify which fields should be submitted, by adding keys to the `credentials` object.
             // e.g. domain, username, password, 2FA token, etc.

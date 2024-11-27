@@ -8,51 +8,53 @@ import FacebookIcon from "@/components/icons/FacebookIcon";
 import GoogleIcon from "@/components/icons/GoogleIcon";
 import { AuthContext } from "../providers/AuthProvider";
 import { useRouter } from "next/navigation";
+import { signIn } from "next-auth/react";
 
 type OAuthProps = React.HTMLAttributes<HTMLDivElement>;
 
 
 
 export default function OAuth({ className }: OAuthProps) {
+  const router = useRouter();
 
-  // const signupWithGoogle = async () => {
-  //   const res = await signInWithGoogle()
+  const signupWithGoogle = async () => {
+    const res = await signIn("google");
 
-  //   if (res) {
-  //     router.push("/dashboard");
-  //   }
+    if (res) {
+      router.push("/dashboard");
+    }
 
-  //   return;
-  // };
+    return;
+  };
 
-  // const signupWithFacebook = async () => {
-  //   const res = await signInWithFacebook()
+  const signupWithFacebook = async () => {
+    const res = await signIn("facebook")
 
-  //   if (res) {
-  //     router.push("/dashboard");
-  //   }
+    if (res) {
+      router.push("/dashboard");
+    }
 
-  //   return;
-  // }
+    return;
+  }
 
-  // const signupWithApple = async () => {
-  //   const res = await signInWithApple()
+  const signupWithApple = async () => {
+    const res = await signIn("apple")
 
-  //   if (res) {
-  //     router.push("/dashboard");
-  //   }
+    if (res) {
+      router.push("/dashboard");
+    }
 
-  //   return;
-  // }
+    return;
+  }
 
   const OAUTH_LINKS: {
     Icon: (props: any) => React.ReactElement;
     name: string;
     fun: () => void | Promise<void>;
   }[] = [
-      { Icon: GoogleIcon, name: "Google", fun: ()=>{} },
-      { Icon: FacebookIcon, name: "Facebook", fun: ()=>{} },
-      { Icon: AppleIcon, name: "Apple", fun: ()=>{} },
+      { Icon: GoogleIcon, name: "Google", fun: signupWithGoogle },
+      { Icon: FacebookIcon, name: "Facebook", fun: signupWithFacebook },
+      { Icon: AppleIcon, name: "Apple", fun: signupWithApple },
     ];
 
   return (

@@ -111,7 +111,7 @@ export default function QuizResultsPage() {
             </div>
             <div className="gap-1.5">
               <h3 className="text-[#ACACAC]">Active Users</h3>
-              <strong className="text-4xl font-semibold">1,893</strong>
+              <strong className="text-4xl font-semibold">{users ? users.length : 0}</strong>
               <div className="flex items-center gap-2.5">
                 <svg
                   width="20"
@@ -143,7 +143,7 @@ export default function QuizResultsPage() {
             </div>
             <div className="gap-1.5">
               <h3 className="text-[#ACACAC]">Active Now</h3>
-              <strong className="text-4xl font-semibold">189</strong>
+              <strong className="text-4xl font-semibold">0</strong>
             </div>
           </div>
         </div>
@@ -218,8 +218,13 @@ export default function QuizResultsPage() {
                 <DropdownMenuItem
                   className="px-3 py-2"
                   onSelect={() => {
-                    setSortBy("Newest");
-                    
+                    if (sortBy == "Newest") {
+                      // setSortBy("Newest");
+                    }
+                    else {
+                      setSortBy("Newest");
+                      setUsers(users.reverse()); 
+                    }
                   }}
                 >
                   Newest
@@ -227,13 +232,15 @@ export default function QuizResultsPage() {
                 <DropdownMenuItem
                   className="px-3 py-2"
                   onSelect={() => {
-                    setSortBy("Oldest");
-                    
+                    if (sortBy !== "Oldest") {
+                      setSortBy("Oldest");
+                      setUsers(users.reverse());
+                    }
                   }}
                 >
                   Oldest
                 </DropdownMenuItem>
-                <DropdownMenuSeparator className="h-px bg-[#E9ECEF]" />
+                {/* <DropdownMenuSeparator className="h-px bg-[#E9ECEF]" />
                 <DropdownMenuItem
                   className="px-3 py-2"
                   onSelect={() => {
@@ -247,7 +254,7 @@ export default function QuizResultsPage() {
                   onSelect={() => setSortBy("Program")}
                 >
                   Program
-                </DropdownMenuItem>
+                </DropdownMenuItem> */}
               </DropdownMenuContent>
             </DropdownMenu>
           </div>
