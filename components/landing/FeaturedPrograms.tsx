@@ -6,7 +6,7 @@ import ProgramCard from "@/components/ProgramCard";
 import { ProgramModel } from "../models/ProgramModel";
 import { customFetch } from "../providers/customFetch";
 
-type FeaturedProgramsProps = React.HTMLAttributes<HTMLElement>;
+type FeaturedProgramsProps = {className: React.HTMLAttributes<HTMLElement>['className'], programs: ProgramModel[]};
 
 const TAB_BUTTONS = [
   { name: "Recent", translate: "translate-x-[0%]" },
@@ -16,11 +16,9 @@ const TAB_BUTTONS = [
 
 export default async function FeaturedPrograms({
   className,
+  programs
 }: FeaturedProgramsProps) {
   const selected = TAB_BUTTONS[0];
-
-  const response = await customFetch("/programs/all");
-  const programs = response.programs as ProgramModel[];
 
   return (
     <section
