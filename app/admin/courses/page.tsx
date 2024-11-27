@@ -84,15 +84,13 @@ function AdminCoursesTableSection({ programs }: Props) {
     )
     .sort((a, b) => {
       if (sortBy === "Newest") {
-        return moment(b.created_at).diff(moment(a.created_at)); // Difference in milliseconds, newest first
+        // return moment(b.created_at).diff(moment(a.created_at)); // Difference in milliseconds, newest first
       } else if (sortBy === "Oldest") {
-        return moment(a.created_at).diff(moment(b.created_at)); // Difference in milliseconds, oldest first
+        // return moment(a.created_at).diff(moment(b.created_at)); // Difference in milliseconds, oldest first
       } else if (sortBy === "Program") {
-        return a.program_info.programName.localeCompare(b.program_info.programName);
+        // return a.program_info.programName.localeCompare(b.program_info.programName);
       } else if (sortBy === "Activity") {
-        const activitiesA = a.activities ? a.activities.length : 0;
-        const activitiesB = b.activities ? b.activities.length : 0;
-        return activitiesB - activitiesA;
+        // return activitiesB - activitiesA;
       }
       return 0;
     });
@@ -256,8 +254,7 @@ function AdminCoursesTableSection({ programs }: Props) {
 }
 
 
-
-function AdminCoursesOveralSection({ programs, activitiesCount }: props) {
+function AdminCoursesOveralSection({ programs, activitiesCount }: Props) {
   return (
     <section className="self-center rounded-3xl bg-white px-12 py-8 shadow-md">
       <div className="flex flex-wrap gap-y-5 sm:flex-nowrap sm:gap-12">
