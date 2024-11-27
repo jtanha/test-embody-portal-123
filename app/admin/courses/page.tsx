@@ -1,11 +1,10 @@
 "use client";
 
-import { useEffect, useState } from "react";
-import Field from "@/components/form/Field";
 import ChevronIcon from "@/components/icons/ChevronIcon";
 import SearchIcon from "@/components/icons/SearchIcon";
 import { ProgramModel } from "@/components/models/ProgramModel";
 import { customFetch } from "@/components/providers/customFetch";
+import { cn } from "@/lib/utils";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -13,8 +12,7 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@radix-ui/react-dropdown-menu";
-import { cn } from "@/lib/utils";
-import moment from "moment";
+import { useEffect, useState } from "react";
 
 export default function QuizResultsPage() {
   const [programs, setPrograms] = useState([]);
@@ -41,17 +39,17 @@ export default function QuizResultsPage() {
     fetchData();
   }, []);
 
-  if (loading) {
-    return <div>Loading...</div>;
-  }
+  // if (loading) {
+  //   return <div>Loading...</div>;
+  // }
 
-  if (error) {
-    return <div>Error occurred: {error.message}</div>;
-  }
+  // if (error) {
+  //   return <div>Error occurred: {error.message}</div>;
+  // }
 
-  if (!programs.length) {
-    return <div>No programs available</div>;
-  }
+  // if (!programs.length) {
+  //   return <div>No programs available</div>;
+  // }
 
   const activitiesCount = programs.reduce(
     (sum, program) =>
@@ -61,8 +59,14 @@ export default function QuizResultsPage() {
 
   return (
     <main className="flex max-h-dvh w-full flex-col gap-6 overflow-scroll px-4 pb-8 pt-6 md:p-8 lg:p-10">
-      <AdminCoursesOveralSection programs={programs} activitiesCount={activitiesCount} />
-      <AdminCoursesTableSection programs={programs} activitiesCount={activitiesCount} />
+      <AdminCoursesOveralSection
+        programs={programs}
+        activitiesCount={activitiesCount}
+      />
+      <AdminCoursesTableSection
+        programs={programs}
+        activitiesCount={activitiesCount}
+      />
     </main>
   );
 }
@@ -75,21 +79,11 @@ function AdminCoursesTableSection({ programs }: Props) {
   const [searchQuery, setSearchQuery] = useState("");
   const [sortBy, setSortBy] = useState("Newest");
 
-  // Filtering and sorting programs based on user selection
-  const filteredPrograms = programs
-    .filter((program) =>
-      program.program_info.programName
-        .toLowerCase()
-        .includes(searchQuery.toLowerCase())
-    )
-    .sort((a, b) => {
-      if (sortBy === "Newest") {
-        return moment(b?.dateTime).diff(moment(a?.dateTime)); // Difference in milliseconds, newest first
-      } else if (sortBy === "Oldest") {
-        return moment(a?.dateTime).diff(moment(b?.dateTime)); // Difference in milliseconds, oldest first
-      }
-      return 0;
-    });
+  const filteredPrograms = programs?.filter((program) =>
+    program.program_info.programName
+      .toLowerCase()
+      .includes(searchQuery.toLowerCase())
+  );
 
   const totalEntries = filteredPrograms.length;
   const totalPages = Math.ceil(totalEntries / entriesPerPage);
@@ -100,14 +94,9 @@ function AdminCoursesTableSection({ programs }: Props) {
     }
   };
 
-  const handleSortChange = (newSortBy: string) => {
-    setSortBy(newSortBy);
-    setCurrentPage(1); // Reset to the first page when sort order changes
-  };
-
   const indexOfLastEntry = currentPage * entriesPerPage;
   const indexOfFirstEntry = indexOfLastEntry - entriesPerPage;
-  const currentEntries = filteredPrograms.slice(
+  let currentEntries = filteredPrograms.slice(
     indexOfFirstEntry,
     indexOfLastEntry
   );
@@ -133,34 +122,38 @@ function AdminCoursesTableSection({ programs }: Props) {
             <DropdownMenuTrigger className="flex gap-4 rounded-lg bg-fog px-4 py-2.5">
               <p className="text-[#7E7E7E]">
                 Sort by :{" "}
-                <span className="font-semibold text-midnight">{sortBy}</span>
+                <span className="font-semibold text-midnight">Newest</span>
               </p>
               <ChevronIcon className="h-6 w-6 transition-transform group-data-[state=open]:rotate-180" />
             </DropdownMenuTrigger>
+
             <DropdownMenuContent className="font-midnight mt-2 w-36 rounded-lg border bg-white shadow-md">
               <DropdownMenuItem
                 className="px-3 py-2"
-                onSelect={() => handleSortChange("Newest")}
+                onSelect={() => {
+                  if (sortBy == "Newest") {
+                  } else {
+                    setSortBy("Newest");
+                    currentEntries = currentEntries.reverse();
+                  }
+                }}
               >
                 Newest
               </DropdownMenuItem>
               <DropdownMenuItem
                 className="px-3 py-2"
-                onSelect={() => handleSortChange("Oldest")}
+                onSelect={() => {
+                  if (sortBy !== "Oldest") {
+                    setSortBy("Oldest");
+                    currentEntries = currentEntries.reverse();
+                  }
+                }}
               >
                 Oldest
               </DropdownMenuItem>
-              {/* <DropdownMenuSeparator className="h-px bg-[#E9ECEF]" />
-              <DropdownMenuItem
-                className="px-3 py-2"
-                onSelect={() => handleSortChange("Program")}
-              >
-                Program
-              </DropdownMenuItem>
-              <DropdownMenuItem
-                className="px-3 py-2"
-                onSelect={() => handleSortChange("Activity")}
-              >
+              <DropdownMenuSeparator className="h-px bg-[#E9ECEF]" />
+              {/* <DropdownMenuItem className="px-3 py-2">Program</DropdownMenuItem>
+              <DropdownMenuItem className="px-3 py-2">
                 Activity
               </DropdownMenuItem> */}
             </DropdownMenuContent>
@@ -180,8 +173,8 @@ function AdminCoursesTableSection({ programs }: Props) {
             </tr>
           </thead>
           <tbody className="divide-y-2">
-            {currentEntries.map((row, index) => (
-              <tr key={index} className="h-20 text-center">
+            {currentEntries.map((row, Y) => (
+              <tr key={Y} className="h-20 text-center">
                 <td>{row.program_info.programName}</td>
                 <td>{row.program_info.audiance}</td>
                 <td>{row.program_info.courseDifficulty}</td>
@@ -189,10 +182,10 @@ function AdminCoursesTableSection({ programs }: Props) {
                 <td>{Math.floor(Math.random() * 1000)}</td>
                 <td className="flex justify-center">
                   <div
-                    data-active={Math.floor(Math.random() * 2) === 1}
+                    data-active={Math.floor(Math.random() * 2) == 1}
                     className="my-6 w-fit rounded-lg border border-[#F14747] bg-[#F14747]/30 px-3 py-1 data-[active=true]:border-[#2FD74A] data-[active=true]:bg-[#2FD74A]/30"
                   >
-                    {Math.floor(Math.random() * 2) === 1 ? "Active" : "Expired"}
+                    {Math.floor(Math.random() * 2) == 1 ? "Active" : "Expired"}
                   </div>
                 </td>
               </tr>
@@ -206,6 +199,7 @@ function AdminCoursesTableSection({ programs }: Props) {
           {Math.min(indexOfLastEntry, totalEntries)} of {totalEntries} entries
         </p>
 
+        {/* Pagination */}
         <div className="flex items-center justify-center gap-3">
           <button
             onClick={() => handlePageChange(currentPage - 1)}
@@ -245,7 +239,6 @@ function AdminCoursesTableSection({ programs }: Props) {
     </section>
   );
 }
-
 
 function AdminCoursesOveralSection({ programs, activitiesCount }: Props) {
   return (
