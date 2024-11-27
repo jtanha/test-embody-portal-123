@@ -64,6 +64,7 @@ export default function Header({ className }: HeaderProps) {
 
   const pathname = usePathname();
   const [isOpen, setIsOpen] = useState(false);
+  
   return (
     <header
       className={cn(
@@ -159,7 +160,7 @@ export default function Header({ className }: HeaderProps) {
           {Object.entries(nav_links)
             .filter((i) => isLoggedIn || i[0] !== "live")
             .map(([key, { name, link }]) => (
-                <Link key={key} href={link}>
+                <Link key={key} href={link} className={`${pathname == link ? "text-blue-800" : ""}`}>
                   {name}
                 </Link>
             ))}
