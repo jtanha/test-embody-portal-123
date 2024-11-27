@@ -68,11 +68,10 @@ export default function QuizResultsPage({ params }: { params: { quizId: string }
   else
     return (
       <main className="flex max-h-dvh w-full flex-col gap-6 px-4 pb-8 pt-6 md:p-8 lg:flex-row lg:flex-wrap lg:p-10">
-        <section className="size-full bg-white p-5 shadow-sm">
+        <section className="size-full bg-white p-5 shadow-sm overflow-y-scroll">
           <h1 className="font-alexandria text-[2.875rem] font-medium my-2 mx-4">Quizzes</h1>
           <table className="w-full">
             <tr className="[&>th]:font-semibold [&>th]:text-[#757575]">
-
                 <th>Questions</th>
                 <th>Time Spent</th>
                 <th>Your Answer</th>

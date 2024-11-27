@@ -526,7 +526,7 @@ export default function AdminResultsPage() {
                       radius={50}
                       aria-label=""
                       // @ts-ignore
-                      outerRadius={10}
+                      cornerRadius={10}
                     />
                   ))}
                 </Pie>

@@ -2,15 +2,23 @@ import AnimatedCounter from "@/components/AnimatedCounter";
 import { cn } from "@/lib/utils";
 import React from "react";
 
-const statistics: Record<string, { value: number; suffix: string }> = {
-  courses: { value: 100, suffix: "Programs" },
-  mentors: { value: 144, suffix: "Faculty Members" },
-  students: { value: 5_910, suffix: "Learners" },
+
+
+type SiteStatsProps = {
+  className: React.HTMLAttributes<HTMLElement>["className"];
+  programsCount: number;
+  activitiesCount: number;
+  learnersCount: number;
 };
 
-type SiteStatsProps = React.HTMLAttributes<HTMLElement>;
+export default function SiteStats({ className, programsCount, activitiesCount, learnersCount }: SiteStatsProps) {
 
-export default function SiteStats({ className }: SiteStatsProps) {
+  const statistics: Record<string, { value: number; suffix: string }> = {
+    courses: { value: programsCount, suffix: "Programs" },
+    mentors: { value: activitiesCount, suffix: "Activities" },
+    students: { value: 5_910, suffix: "Learners" },
+  };
+
   return (
     <section className={cn("rounded-full bg-abyss lg:px-16 px-40 lg:py-13 py-5", className)}>
       <ul className="flex w-full justify-center">

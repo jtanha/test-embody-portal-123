@@ -421,7 +421,7 @@ export default function ForumPage() {
                         </g>
                       </svg>
                     )}
-                    <span>{likeCount || 0}</span>
+                    {/* <span>{likeCount || 0}</span> */}
                     <span>Likes</span>
                   </div>
                 </div>
