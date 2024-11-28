@@ -31,6 +31,7 @@ export default function QuizResultsPage() {
   const [entriesPerPage] = useState(8);
   const [searchQuery, setSearchQuery] = useState<string>("");
   const [sortBy, setSortBy] = useState("Newest");
+  const [loading, setLoading] = useState(true);
 
   // Filter news based on search query
   const filteredUsers = users?.filter((user) =>
@@ -41,6 +42,7 @@ export default function QuizResultsPage() {
     const usersInDatabase = async () => {
       const usersDb = await User.query();
       setUsers(usersDb.values().toArray());
+      setLoading(false);
     };
 
     usersInDatabase();
@@ -61,6 +63,71 @@ export default function QuizResultsPage() {
     indexOfFirstEntry,
     indexOfLastEntry
   );
+
+  if (loading) {
+    return (
+      <div className="flex h-screen items-center justify-center">
+        <div className="w-32">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+            <circle
+              fill="#21527C"
+              stroke="#21527C"
+              stroke-width="15"
+              r="15"
+              cx="40"
+              cy="65"
+            >
+              <animate
+                attributeName="cy"
+                calcMode="spline"
+                dur="1"
+                values="65;135;65;"
+                keySplines=".5 0 .5 1;.5 0 .5 1"
+                repeatCount="indefinite"
+                begin="-.4"
+              ></animate>
+            </circle>
+            <circle
+              fill="#21527C"
+              stroke="#21527C"
+              stroke-width="15"
+              r="15"
+              cx="100"
+              cy="65"
+            >
+              <animate
+                attributeName="cy"
+                calcMode="spline"
+                dur="1"
+                values="65;135;65;"
+                keySplines=".5 0 .5 1;.5 0 .5 1"
+                repeatCount="indefinite"
+                begin="-.2"
+              ></animate>
+            </circle>
+            <circle
+              fill="#21527C"
+              stroke="#21527C"
+              stroke-width="15"
+              r="15"
+              cx="160"
+              cy="65"
+            >
+              <animate
+                attributeName="cy"
+                calcMode="spline"
+                dur="1"
+                values="65;135;65;"
+                keySplines=".5 0 .5 1;.5 0 .5 1"
+                repeatCount="indefinite"
+                begin="0"
+              ></animate>
+            </circle>
+          </svg>
+        </div>
+      </div>
+    );
+  }
 
   return (
     <main className="flex max-h-dvh w-full flex-col gap-6 overflow-scroll px-4 pb-8 pt-6 md:p-8 lg:p-10">
