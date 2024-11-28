@@ -45,7 +45,9 @@ export default function AuthLayout({
       <Dialog open={isCreated}>
         <DialogContent className="min-w-[850px] gap-9 bg-fog">
           <DialogHeader className="h-fit justify-center gap-4 border-b-4 pb-2">
-            <h1 className="text-center text-xl font-semibold">Your Ticket Sent!</h1>
+            <h1 className="text-center text-xl font-semibold">
+              Your Ticket Sent!
+            </h1>
           </DialogHeader>
           <button
             onClick={() => setIsCreated(false)}
@@ -81,7 +83,7 @@ const Header = () => (
     <h1 className="text-center font-alexandria text-4xl/[3.25rem] font-bold">
       Support Center
     </h1>
-    <p className="max-w-[555px] text-center text-base/7">
+    <p className="max-w-[555px] px-4 text-center text-base/7">
       Browse through our frequently asked questions, tutorials, and other
       self-help resources to find the answers you need.
     </p>
@@ -90,8 +92,8 @@ const Header = () => (
 
 // Search Section Component
 const SearchSection = () => (
-  <div className="flex w-[653px]">
-    <div className="flex w-full gap-5 rounded-s-2xl bg-white py-4.5 pe-2 ps-6">
+  <div className="flex w-full px-4 md:w-[653px]">
+    <div className="flex w-full items-center gap-5 rounded-s-full bg-white pe-2 ps-6 md:rounded-s-2xl md:py-4.5">
       <SearchIcon className="h-6 w-6" />
       <input
         type="text"
@@ -99,7 +101,7 @@ const SearchSection = () => (
         placeholder="Search"
       />
     </div>
-    <button className="h-full w-fit rounded-e-2xl bg-abyss px-7 py-2.5 text-lg font-semibold text-fog">
+    <button className="h-full w-fit rounded-e-full bg-abyss px-7 py-2.5 text-lg font-semibold text-fog md:rounded-e-2xl">
       Search
     </button>
   </div>
@@ -107,16 +109,18 @@ const SearchSection = () => (
 
 // Suggestions Section Component
 const Suggestions = () => (
-  <div className="flex h-fit w-fit gap-3.5">
-    <span className="text-base font-semibold text-abyss">Suggestions:</span>
+  <div className="flex h-fit w-fit gap-3.5 px-4">
+    <span className="text-sm font-semibold text-abyss md:text-base">
+      Suggestions:
+    </span>
     <ul className="flex gap-3.5">
       <li>
-        <span className="text-base font-semibold underline">
+        <span className="text-sm font-semibold underline md:text-base">
           How to Join Live Session?
         </span>
       </li>
       <li>
-        <span className="text-base font-semibold underline">
+        <span className="text-sm font-semibold underline md:text-base">
           Why is my website slow?
         </span>
       </li>
