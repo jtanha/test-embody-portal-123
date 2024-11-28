@@ -16,7 +16,7 @@ export default function SiteStats({ className, programsCount, activitiesCount, l
   const statistics: Record<string, { value: number; suffix: string }> = {
     courses: { value: programsCount, suffix: "Programs" },
     mentors: { value: activitiesCount, suffix: "Activities" },
-    students: { value: 5_910, suffix: "Learners" },
+    students: { value: learnersCount, suffix: "Learners" },
   };
 
   return (

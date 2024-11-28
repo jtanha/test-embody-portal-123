@@ -31,19 +31,20 @@ import video from "@/public/assets/landing/Video.png";
 import CommunityInvite from "../components/landing/CommunityInvite";
 import { ProgramModel } from "@/components/models/ProgramModel";
 import { customFetch } from "@/components/providers/customFetch";
+import axios from "axios";
 
 export default async function Home() {
 
   const response = await customFetch("/programs/all");
   const programs = response.programs as ProgramModel[];
+
+  const urserCountResponse = await axios.get("https://getuserscount-sibk5zhata-uc.a.run.app")
   
   const activitiesCount = programs.reduce(
     (sum, program) =>
       sum + (program.activities == undefined ? 0 : program.activities.length),
     0
   );
-
-
 
   return (
     <>
@@ -154,7 +155,7 @@ export default async function Home() {
               />
             </div>
           </section>
-          <SiteStats className="mx-5 sm:mt-60 xl:-mx-32 xl:mt-0" programsCount={programs.length} activitiesCount={activitiesCount} learnersCount={0} />
+          <SiteStats className="mx-5 sm:mt-60 xl:-mx-32 xl:mt-0" programsCount={programs.length} activitiesCount={activitiesCount} learnersCount={urserCountResponse.data.size} />
 
           {/* Introduction Video */}
           <section className="mt-10 flex flex-col items-center sm:mt-[136px] sm:gap-11">

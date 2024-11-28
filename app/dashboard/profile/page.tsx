@@ -150,12 +150,6 @@ export default function ProfilePage() {
     setProfileData();
   }, [session.status]);
 
-  // Change Password
-  const [currentPassword, setCurrentPassword] = useState<null | string>(null);
-  const [newPassword, setNewPassword] = useState<null | string>(null);
-  const [confirmNewPassword, setConfirmNewPassword] = useState<null | string>(
-    null
-  );
 
   const handleFileInput = (files: FileList | null) => {
     if (files instanceof FileList && files[0] != null) {
@@ -271,17 +265,7 @@ export default function ProfilePage() {
                   </div>
                 </div>
               </label>
-              {/* last name Field */}
-              <div className="flex h-12 w-5/12 items-center gap-2 rounded-lg border border-gray-100 px-4.5 has-[:focus]:border-abyss sm:w-full sm:grow">
-                <input
-                  id="last-name"
-                  type="text"
-                  placeholder="Last name"
-                  className="grow text-base/6 focus:outline-none"
-                  onChange={(e) => setLastName(e.target.value)}
-                  value={lastName as any}
-                />
-              </div>
+
               {/* Username */}
               <label
                 className="flex flex-col flex-wrap gap-1.5"
@@ -634,9 +618,8 @@ export default function ProfilePage() {
         {/* Submit Button */}
         <button
           onClick={handleFormSubmit}
-          className={`w-fit rounded-md bg-abyss px-10 py-2.5 font-bold text-white drop-shadow-mild ${
-            isLoading ? "flex justify-center bg-gray-400" : ""
-          }`}
+          className={`w-fit rounded-md bg-abyss px-10 py-2.5 font-bold text-white drop-shadow-mild ${isLoading ? "flex justify-center bg-gray-400" : ""
+            }`}
         >
           {isLoading ? (
             <>
