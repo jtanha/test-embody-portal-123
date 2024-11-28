@@ -82,7 +82,7 @@ export default function Footer({ className }: FooterProps) {
               className="w-10/12 lg:w-auto"
             />
           </Link>
-          <p className="max-w-80 text-base text-fog md:text-lg lg:text-xl/6">
+          <p className="max-w-80 text-lg text-fog lg:text-xl/6">
             EmbodyXR revolutionizes healthcare education and training with
             immersive VR and simulation programs, peer-reviewed for clinical
             accuracy and aligned with INACSL® guidelines.
