@@ -11,6 +11,7 @@ import Video_Png from "@/public/assets/live/Video.png";
 import { useEffect, useState } from "react";
 
 export default function LivePage() {
+  const [loading, setLoading] = useState(true);
   const [data, setData] = useState({
     playbackId: "",
     creator: {
@@ -27,12 +28,80 @@ export default function LivePage() {
       .then((res) => {
         setData(res.livestream);
       })
-      .catch((err) => console.log(err.message));
+      .catch((err) => console.log(err.message))
+      .finally(() => {
+        setLoading(false);
+      });
   };
 
   useEffect(() => {
     createStream();
   }, []);
+
+  if (loading) {
+    return (
+      <div className="flex h-screen items-center justify-center">
+        <div className="w-32">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+            <circle
+              fill="#21527C"
+              stroke="#21527C"
+              stroke-width="15"
+              r="15"
+              cx="40"
+              cy="65"
+            >
+              <animate
+                attributeName="cy"
+                calcMode="spline"
+                dur="1"
+                values="65;135;65;"
+                keySplines=".5 0 .5 1;.5 0 .5 1"
+                repeatCount="indefinite"
+                begin="-.4"
+              ></animate>
+            </circle>
+            <circle
+              fill="#21527C"
+              stroke="#21527C"
+              stroke-width="15"
+              r="15"
+              cx="100"
+              cy="65"
+            >
+              <animate
+                attributeName="cy"
+                calcMode="spline"
+                dur="1"
+                values="65;135;65;"
+                keySplines=".5 0 .5 1;.5 0 .5 1"
+                repeatCount="indefinite"
+                begin="-.2"
+              ></animate>
+            </circle>
+            <circle
+              fill="#21527C"
+              stroke="#21527C"
+              stroke-width="15"
+              r="15"
+              cx="160"
+              cy="65"
+            >
+              <animate
+                attributeName="cy"
+                calcMode="spline"
+                dur="1"
+                values="65;135;65;"
+                keySplines=".5 0 .5 1;.5 0 .5 1"
+                repeatCount="indefinite"
+                begin="0"
+              ></animate>
+            </circle>
+          </svg>
+        </div>
+      </div>
+    );
+  }
 
   return (
     <main className="mx-[8.5%] flex flex-col gap-4 px-4 py-12 md:gap-6 md:px-8 md:py-16 lg:flex-row">
@@ -122,10 +191,10 @@ export default function LivePage() {
               alt="Live Program"
               className="h-auto w-full"
             />
-            <h1 className="absolute text-2xl font-bold bottom-20  z-10 bg-opacity-50 p-4 text-[#5194AF]">
+            <h1 className="absolute bottom-20 z-10 bg-opacity-50 p-4 text-2xl font-bold text-[#5194AF]">
               Oops! There’s nothing live at the moment.
             </h1>
-            <h1 className="absolute text-2xl font-bold bottom-5  z-10 bg-opacity-50 p-4 text-white">
+            <h1 className="absolute bottom-5 z-10 bg-opacity-50 p-4 text-2xl font-bold text-white">
               Don’t worry—new sessions are coming soon!
             </h1>
           </div>

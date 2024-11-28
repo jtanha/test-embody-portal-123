@@ -11,10 +11,7 @@ import {
 import ChevronIcon from "@/components/icons/ChevronIcon";
 import SearchIcon from "@/components/icons/SearchIcon";
 import { respondToTicket } from "@/components/models/TicketModel";
-import {
-  getTickets,
-  getTicketsWithQuery,
-} from "@/components/providers/getTickets";
+import { getTickets } from "@/components/providers/getTickets";
 import { sendEmailResponse } from "@/components/providers/sendEmailResponse";
 import { cn } from "@/lib/utils";
 import {
@@ -24,45 +21,33 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@radix-ui/react-dropdown-menu";
+import moment from "moment";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 
 export default function AdminSupportPage() {
+  const [totalPageArray, setTotalPageArray] = useState([]);
   const [sortBy, setSortBy] = useState("Newest");
   const [tickets, setTickets] = useState([]);
   const [total, setTotal] = useState(0);
   const [response, setResponse] = useState(0);
   const [res, setRes] = useState(null);
   const [pending, setPending] = useState(0);
-  const [searchParam, setSearchParam] = useState(null);
+  const [searchParam, setSearchParam] = useState("");
   const [currentPage, setCurrentPage] = useState(1);
   const [totalPages, setTotalPages] = useState(0);
   const itemsPerPage = 8;
   const [pagingData, setPagingData] = useState([]);
-
-  useEffect(() => {
-    if (sortBy == "Responded") {
-      setPagingData([]);
-      tickets.forEach(ticket => {
-        if (ticket.responded == "response") {
-          setPagingData([...pagingData, ticket]);
-        }
-      });
-    } else if (sortBy == "Pending") {
-      setPagingData([]);
-      tickets.forEach(ticket => {
-        if (ticket.responded == "sent") {
-          setPagingData([...pagingData, ticket]);
-        }
-      });
-    }
-  }, [sortBy]);
+  const [filteredTickets, setFilteredTickets] = useState([]);
+  const [loading, setLoading] = useState(true);
 
   useEffect(() => {
     async function fetchTickets() {
       try {
         const tickets = await getTickets();
         setTickets(tickets);
+        setFilteredTickets(tickets);
+        setLoading(false);
       } catch (error) {
         console.error("Error fetching tickets:", error);
       }
@@ -71,59 +56,75 @@ export default function AdminSupportPage() {
   }, []);
 
   useEffect(() => {
-    async function setSearchData() {
-      setPending(0);
-      setResponse(0);
-      setTotal(0);
-      setTickets([]);
-      try {
-        if (searchParam == null || searchParam == "") {
-          const tickets = await getTickets();
-          setTickets(tickets);
-        } else {
-          const tickets = await getTicketsWithQuery(searchParam);
-          setTickets(tickets);
-        }
-      } catch (error) {
-        console.log(error.message);
+    function setSearchData() {
+      let updatedTickets = [...tickets];
+
+      // Apply search filter
+      if (searchParam) {
+        updatedTickets = updatedTickets.filter((ticket) =>
+          ticket.subject.toLowerCase().includes(searchParam.toLowerCase())
+        );
       }
+
+      // Apply sorting
+      if (sortBy === "Oldest") {
+        updatedTickets = updatedTickets.sort(
+          (a, b) => moment(a.dateTime).valueOf() - moment(b.dateTime).valueOf()
+        );
+      } else if (sortBy === "Newest") {
+        updatedTickets = updatedTickets.sort(
+          (a, b) => moment(b.dateTime).valueOf() - moment(a.dateTime).valueOf()
+        );
+      } else if (sortBy === "Pending") {
+        updatedTickets = updatedTickets.filter(
+          (ticket) => ticket.responded === "sent"
+        );
+      } else if (sortBy === "Responded") {
+        updatedTickets = updatedTickets.filter(
+          (ticket) => ticket.responded === "response"
+        );
+      }
+
+      setFilteredTickets(updatedTickets);
+      setTotal(updatedTickets.length);
+      setCurrentPage(1);
     }
     setSearchData();
-  }, [searchParam]);
-
-  const [totalPageArray, setTotalPageArray] = useState([]);
-
-  function setPages() {
-    const startIndex = (currentPage - 1) * itemsPerPage;
-    const endIndex = startIndex + itemsPerPage;
-    setPagingData(tickets.slice(startIndex, endIndex));
-  }
+  }, [searchParam, sortBy, tickets]);
 
   useEffect(() => {
-    if (tickets.length > 0) {
-      const calculatedTotal = tickets.length;
-      setTotal(calculatedTotal);
-      const pages = Math.ceil(calculatedTotal / itemsPerPage);
+    if (filteredTickets.length > 0) {
+      const pages = Math.ceil(filteredTickets.length / itemsPerPage);
       setTotalPages(pages);
       const pageArray = Array.from({ length: pages }, (_, i) =>
         (i + 1).toString()
       );
       setTotalPageArray(pageArray);
       setPages();
+    } else {
+      setPagingData([]);
+      setTotalPages(0);
+      setTotalPageArray([]);
     }
-  }, [tickets, currentPage]);
+  }, [filteredTickets, currentPage]);
+
+  function setPages() {
+    const startIndex = (currentPage - 1) * itemsPerPage;
+    const endIndex = startIndex + itemsPerPage;
+    setPagingData(filteredTickets.slice(startIndex, endIndex));
+  }
 
   useEffect(() => {
-    if (total > 0) {
-      tickets.forEach((ticket) => {
-        if (ticket.responded == "response") {
-          setResponse((prevResponse) => prevResponse + 1);
-        } else if (ticket.responded == "sent") {
-          setPending((prevPending) => prevPending + 1);
-        }
-      });
+    if (filteredTickets.length > 0) {
+      setResponse(
+        filteredTickets.filter((ticket) => ticket.responded === "response")
+          .length
+      );
+      setPending(
+        filteredTickets.filter((ticket) => ticket.responded === "sent").length
+      );
     }
-  }, [total]);
+  }, [filteredTickets]);
 
   const router = useRouter();
 
@@ -140,6 +141,71 @@ export default function AdminSupportPage() {
   const handlePageChange = (pageNumber) => {
     setCurrentPage(pageNumber);
   };
+
+  if (loading) {
+    return (
+      <div className="flex h-screen items-center justify-center">
+        <div className="w-32">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+            <circle
+              fill="#21527C"
+              stroke="#21527C"
+              stroke-width="15"
+              r="15"
+              cx="40"
+              cy="65"
+            >
+              <animate
+                attributeName="cy"
+                calcMode="spline"
+                dur="1"
+                values="65;135;65;"
+                keySplines=".5 0 .5 1;.5 0 .5 1"
+                repeatCount="indefinite"
+                begin="-.4"
+              ></animate>
+            </circle>
+            <circle
+              fill="#21527C"
+              stroke="#21527C"
+              stroke-width="15"
+              r="15"
+              cx="100"
+              cy="65"
+            >
+              <animate
+                attributeName="cy"
+                calcMode="spline"
+                dur="1"
+                values="65;135;65;"
+                keySplines=".5 0 .5 1;.5 0 .5 1"
+                repeatCount="indefinite"
+                begin="-.2"
+              ></animate>
+            </circle>
+            <circle
+              fill="#21527C"
+              stroke="#21527C"
+              stroke-width="15"
+              r="15"
+              cx="160"
+              cy="65"
+            >
+              <animate
+                attributeName="cy"
+                calcMode="spline"
+                dur="1"
+                values="65;135;65;"
+                keySplines=".5 0 .5 1;.5 0 .5 1"
+                repeatCount="indefinite"
+                begin="0"
+              ></animate>
+            </circle>
+          </svg>
+        </div>
+      </div>
+    );
+  }
 
   return (
     <main className="flex max-h-dvh w-full flex-col gap-6 overflow-scroll px-4 pb-8 pt-6 md:p-8 lg:p-10">
@@ -353,8 +419,6 @@ export default function AdminSupportPage() {
                   className="px-3 py-2"
                   onSelect={() => {
                     setSortBy("Newest");
-                    setSearchParam(tickets.reverse());
-                    setPages();
                   }}
                 >
                   Newest
@@ -363,8 +427,6 @@ export default function AdminSupportPage() {
                   className="px-3 py-2"
                   onSelect={() => {
                     setSortBy("Oldest");
-                    setTickets(tickets.reverse());
-                    setPages();
                   }}
                 >
                   Oldest
@@ -536,6 +598,7 @@ export default function AdminSupportPage() {
             <button
               onClick={() => handlePageChange(currentPage - 1)}
               className="group flex size-6 items-center justify-center rounded-md hover:bg-sea/60 active:bg-sea active:text-fog"
+              disabled={currentPage === 1}
             >
               <span className="font-poppins text-sm text-black">&lt;</span>
             </button>
@@ -550,7 +613,7 @@ export default function AdminSupportPage() {
                     "hover:bg-sea/60 active:bg-sea active:text-fog",
                     currentPage == page && "bg-sea text-fog"
                   )}
-                  onClick={() => handlePageChange(page)}
+                  onClick={() => handlePageChange(Number(page))}
                 >
                   {page}
                 </button>
@@ -559,6 +622,7 @@ export default function AdminSupportPage() {
             <button
               onClick={() => handlePageChange(currentPage + 1)}
               className="group flex size-6 items-center justify-center rounded-md hover:bg-sea/60 active:bg-sea"
+              disabled={currentPage === totalPages}
             >
               <span className="font-poppins text-sm text-black">&gt;&gt;</span>
             </button>

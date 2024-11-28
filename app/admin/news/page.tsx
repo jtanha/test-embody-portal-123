@@ -13,11 +13,13 @@ export default function NewsPage() {
   const [searchQuery, setSearchQuery] = useState<string>("");
   const [currentPage, setCurrentPage] = useState<number>(1);
   const [itemsPerPage] = useState<number>(8); // Set the number of items per page
+  const [loading, setLoading] = useState(true);
 
   useEffect(() => {
     async function fetchNews() {
       const newsData = await News.query();
       setNews(newsData);
+      setLoading(false);
     }
     fetchNews();
   }, []);
@@ -55,6 +57,71 @@ export default function NewsPage() {
     await news.delete();
     setIsDeleted(true);
   };
+
+  if (loading) {
+    return (
+      <div className="flex h-screen items-center justify-center">
+        <div className="w-32">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+            <circle
+              fill="#21527C"
+              stroke="#21527C"
+              stroke-width="15"
+              r="15"
+              cx="40"
+              cy="65"
+            >
+              <animate
+                attributeName="cy"
+                calcMode="spline"
+                dur="1"
+                values="65;135;65;"
+                keySplines=".5 0 .5 1;.5 0 .5 1"
+                repeatCount="indefinite"
+                begin="-.4"
+              ></animate>
+            </circle>
+            <circle
+              fill="#21527C"
+              stroke="#21527C"
+              stroke-width="15"
+              r="15"
+              cx="100"
+              cy="65"
+            >
+              <animate
+                attributeName="cy"
+                calcMode="spline"
+                dur="1"
+                values="65;135;65;"
+                keySplines=".5 0 .5 1;.5 0 .5 1"
+                repeatCount="indefinite"
+                begin="-.2"
+              ></animate>
+            </circle>
+            <circle
+              fill="#21527C"
+              stroke="#21527C"
+              stroke-width="15"
+              r="15"
+              cx="160"
+              cy="65"
+            >
+              <animate
+                attributeName="cy"
+                calcMode="spline"
+                dur="1"
+                values="65;135;65;"
+                keySplines=".5 0 .5 1;.5 0 .5 1"
+                repeatCount="indefinite"
+                begin="0"
+              ></animate>
+            </circle>
+          </svg>
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div className="flex h-screen flex-col gap-6 px-10 pt-18">
@@ -106,7 +173,7 @@ const Header = () => (
 );
 
 // Search and Pagination Component
-const  SearchAndPagination = ({
+const SearchAndPagination = ({
   searchQuery,
   setSearchQuery,
   currentPage,
@@ -173,9 +240,7 @@ const PaginationButton = ({
   <button
     className="flex h-6 w-6 items-center justify-center rounded-full border border-[#9E9E9E]"
     onClick={onClick}
-    disabled={
-      direction === "left" 
-    }
+    disabled={direction === "left"}
   >
     {direction === "left" ? (
       <ArrowLeft2 size={12} />

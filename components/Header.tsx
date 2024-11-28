@@ -1,6 +1,9 @@
 "use client";
 
+import Button from "@/components/Button";
+import Logo from "@/components/Logo";
 import { cn } from "@/lib/utils";
+import userAvatar from "@/public/assets/avatars/user.png";
 import {
   Book1,
   House,
@@ -13,9 +16,6 @@ import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import React, { useEffect, useState } from "react";
-import userAvatar from "@/public/assets/avatars/user.png";
-import Button from "@/components/Button";
-import Logo from "@/components/Logo";
 
 import { signOut, useSession } from "next-auth/react";
 import { FirebaseStorage } from "./providers/FirebaseStorage";
@@ -45,10 +45,15 @@ export default function Header({ className }: HeaderProps) {
 
   useEffect(() => {
     const pp = async () => {
-      if (session.data.user.image === undefined || session.data.user.image === null) 
-        setProfilePic(userAvatar.src)
+      if (
+        session.data.user.image === undefined ||
+        session.data.user.image === null
+      )
+        setProfilePic(userAvatar.src);
       else
-        setProfilePic(await FirebaseStorage.getImageUrl(session.data.user.image));
+        setProfilePic(
+          await FirebaseStorage.getImageUrl(session.data.user.image)
+        );
     };
     if (session.status == "authenticated") {
       setLoggedIn(true);
@@ -64,7 +69,7 @@ export default function Header({ className }: HeaderProps) {
 
   const pathname = usePathname();
   const [isOpen, setIsOpen] = useState(false);
-  
+
   return (
     <header
       className={cn(
@@ -76,15 +81,16 @@ export default function Header({ className }: HeaderProps) {
         <div>
           {/* Drawer */}
           <div
-            className={`fixed left-0 top-0 z-50 h-[100%] w-[50%] transform bg-[#21527C] text-white shadow-lg ${isOpen ? "translate-x-0" : "-translate-x-full"
-              } transition-transform duration-300 ease-in-out`}
+            className={`fixed left-0 top-0 z-50 h-[100%] w-[50%] transform bg-[#21527C] text-white shadow-lg ${
+              isOpen ? "translate-x-0" : "-translate-x-full"
+            } transition-transform duration-300 ease-in-out`}
           >
-            <div className=" p-4">
+            <div className="p-4">
               <Link href="/" className="flex items-center gap-1">
                 <Logo className="" />
                 <p className="inline text-white sm:hidden">University</p>
               </Link>
-              <div className="flex flex-col justify-between mt-10">
+              <div className="mt-10 flex flex-col justify-between">
                 <div className="flex flex-col xl:gap-4">
                   {[
                     { Icon: House, text: "Home", path: "/" },
@@ -160,14 +166,18 @@ export default function Header({ className }: HeaderProps) {
           {Object.entries(nav_links)
             .filter((i) => isLoggedIn || i[0] !== "live")
             .map(([key, { name, link }]) => (
-                <Link key={key} href={link} className={`${pathname == link ? "text-blue-800" : ""}`}>
-                  {name}
-                </Link>
+              <Link
+                key={key}
+                href={link}
+                className={`${pathname == link ? "text-blue-800" : ""}`}
+              >
+                {name}
+              </Link>
             ))}
         </ul>
       </nav>
 
-      <div className="flex items-center gap-4">
+      <div className="flex items-center gap-2 md:gap-4">
         {isLoggedIn ? (
           <Link href="/dashboard">
             <Image
@@ -181,7 +191,10 @@ export default function Header({ className }: HeaderProps) {
           </Link>
         ) : (
           <Link href="/signin">
-            <Button secondary className="gradient-sky-coral w-[107px] py-4">
+            <Button
+              secondary
+              className="gradient-sky-coral w-[88px] py-2.5 md:w-[107px] md:py-4"
+            >
               Sign In
             </Button>
           </Link>
@@ -192,7 +205,9 @@ export default function Header({ className }: HeaderProps) {
           </div>
         ) : (
           <Link href="/signup">
-            <Button className="gradient-sky-coral w-[88px] sm:h-[32px] md:h-fit py-4  xl:w-[107px]">
+            <Button
+              className={`gradient-sky-coral w-[88px] py-2.5 md:w-[107px] md:py-4 ${isLoggedIn ? "w-[88px] md:h-fit xl:w-[107px]" : ""}`}
+            >
               Sign Up
             </Button>
           </Link>

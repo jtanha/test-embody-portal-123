@@ -49,6 +49,11 @@ export default function ResultsPage() {
   const [coursesCompleted, setCoursesCompleted] = useState(0)
 
   const [chartData, setChartData] = useState<chartDataInterface[]>([])
+  const [filteredCourses, setFilteredCourses] = useState<Enrollments[]>([]);
+  const [searchTerm, setSearchTerm] = useState("");
+  const [currentPage, setCurrentPage] = useState(1);
+  const [coursesPerPage] = useState(5);
+  const [loading, setLoading] = useState(true);
 
   useEffect(() => {
     const getCourses = async () => {
@@ -56,6 +61,7 @@ export default function ResultsPage() {
       if (coursesData != null) {
         setCourses(coursesData.enrollments)
         setCoursesCount(coursesData.enrollments.length)
+        setFilteredCourses(coursesData.enrollments);
       }
 
       // Activity and quiz data
@@ -80,12 +86,107 @@ export default function ResultsPage() {
 
           chartDataArray.push(dd)
         }
+        setLoading(false);
       }
 
       setChartData(chartDataArray)
     }
     getCourses()
   }, [session])
+
+  useEffect(() => {
+    setFilteredCourses(
+      courses.filter((course) =>
+        course.program?.toLowerCase().includes(searchTerm.toLowerCase()) ||
+        course.activity?.toLowerCase().includes(searchTerm.toLowerCase())
+      )
+    );
+    setCurrentPage(1); // Reset to first page when searching
+  }, [searchTerm, courses]);
+
+  // Pagination logic
+  const indexOfLastCourse = currentPage * coursesPerPage;
+  const indexOfFirstCourse = indexOfLastCourse - coursesPerPage;
+  const currentCourses = filteredCourses.slice(indexOfFirstCourse, indexOfLastCourse);
+
+  const totalPages = Math.ceil(filteredCourses.length / coursesPerPage);
+
+  const handleNextPage = () => {
+    if (currentPage < totalPages) {
+      setCurrentPage(currentPage + 1);
+    }
+  };
+
+  const handlePreviousPage = () => {
+    if (currentPage > 1) {
+      setCurrentPage(currentPage - 1);
+    }
+  };
+
+  if (loading) {
+    return (
+      <div className="flex h-screen w-full items-center justify-center">
+        <div className="w-32">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+            <circle
+              fill="#21527C"
+              stroke="#21527C"
+              stroke-width="15"
+              r="15"
+              cx="40"
+              cy="65"
+            >
+              <animate
+                attributeName="cy"
+                calcMode="spline"
+                dur="1"
+                values="65;135;65;"
+                keySplines=".5 0 .5 1;.5 0 .5 1"
+                repeatCount="indefinite"
+                begin="-.4"
+              ></animate>
+            </circle>
+            <circle
+              fill="#21527C"
+              stroke="#21527C"
+              stroke-width="15"
+              r="15"
+              cx="100"
+              cy="65"
+            >
+              <animate
+                attributeName="cy"
+                calcMode="spline"
+                dur="1"
+                values="65;135;65;"
+                keySplines=".5 0 .5 1;.5 0 .5 1"
+                repeatCount="indefinite"
+                begin="-.2"
+              ></animate>
+            </circle>
+            <circle
+              fill="#21527C"
+              stroke="#21527C"
+              stroke-width="15"
+              r="15"
+              cx="160"
+              cy="65"
+            >
+              <animate
+                attributeName="cy"
+                calcMode="spline"
+                dur="1"
+                values="65;135;65;"
+                keySplines=".5 0 .5 1;.5 0 .5 1"
+                repeatCount="indefinite"
+                begin="0"
+              ></animate>
+            </circle>
+          </svg>
+        </div>
+      </div>
+    );
+  }
 
   return (
     <main className="flex max-h-dvh w-full flex-col gap-6 overflow-y-scroll px-4 pb-8 pt-6 md:p-8">
@@ -179,56 +280,69 @@ export default function ResultsPage() {
 
       <div className="flex flex-col gap-6 md:flex-row md:flex-wrap">
         {/* Courses */}
-        <section className="flex w-full flex-col gap-3 rounded-lg bg-[#FDFDFD] p-4 lg:max-w-full">
-          <div className="flex justify-between">
-            <h2 className="text-xl font-bold">Courses</h2>
-            <div className="flex items-center gap-14">
-              <div className="hidden h-[38px] items-center gap-2 rounded-xl border border-[#E7E7E7] bg-white p-2 sm:flex">
-                <SearchIcon className="h-6 w-6 stroke-[#7E7E7E]" />
-                <input
-                  type="text"
-                  placeholder="Search"
-                  className="w-full text-base placeholder:text-[#8C94A3] focus:outline-none"
-                />
-              </div>
-              <div className="flex gap-3">
-                <button className="flex h-6 w-6 items-center justify-center rounded-full border border-[#9E9E9E]">
-                  <ArrowLeft2 size={12} />
-                </button>
-                <button className="flex h-6 w-6 items-center justify-center rounded-full border border-[#9E9E9E]">
-                  <ArrowRight2 size={12} />
-                </button>
-              </div>
+      <section className="flex w-full flex-col gap-3 rounded-lg bg-[#FDFDFD] p-4 lg:max-w-full">
+        <div className="flex justify-between">
+          <h2 className="text-xl font-bold">Courses</h2>
+          <div className="flex items-center gap-14">
+            <div className="hidden h-[38px] items-center gap-2 rounded-xl border border-[#E7E7E7] bg-white p-2 sm:flex">
+              <SearchIcon className="h-6 w-6 stroke-[#7E7E7E]" />
+              <input
+                type="text"
+                placeholder="Search"
+                value={searchTerm}
+                onChange={(e) => setSearchTerm(e.target.value)}
+                className="w-full text-base placeholder:text-[#8C94A3] focus:outline-none"
+              />
+            </div>
+            <div className="flex gap-3">
+              <button
+                onClick={handlePreviousPage}
+                className="flex h-6 w-6 items-center justify-center rounded-full border border-[#9E9E9E]"
+                disabled={currentPage === 1}
+              >
+                <ArrowLeft2 size={12} />
+              </button>
+              <span className=" text-sm">{currentPage} to {totalPages}</span>
+              <button
+                onClick={handleNextPage}
+                className="flex h-6 w-6 items-center justify-center rounded-full border border-[#9E9E9E]"
+                disabled={currentPage === totalPages}
+              >
+                <ArrowRight2 size={12} />
+              </button>
             </div>
           </div>
-          <div className="flex h-[38px] max-w-56 items-center gap-2 rounded-xl border border-[#E7E7E7] bg-white p-2 sm:hidden">
-            <SearchIcon className="h-6 w-6 stroke-[#7E7E7E]" />
-            <input
-              type="text"
-              placeholder="Search"
-              className="w-full text-base placeholder:text-[#8C94A3] focus:outline-none"
-            />
-          </div>
-          <ul className="flex gap-4 overflow-x-scroll px-1 py-3">
-            {courses?.map((k, index) => (
-              <CourseCard as="li" key={index} className="w-72 shadow-md" link={k.activity != undefined ? `/dashboard/results/course/activity~~${k.activity}` : `/dashboard/results/course/program~~${k.program}`}>
-                <CourseCard.Cover cover={k.activity != undefined ? k.activityInfo.thumbnail : k.programInfo.thumbnail} alt="xray" />
-                <div className="inline-flex gap-2.5">
-                  <CourseCard.Tag>{k.activity != undefined ? "ACTIVITY" : "PROGRAM"}</CourseCard.Tag>
-                </div>
-                <CourseCard.Title className="text-sm">
-                  {k.activity != undefined ? k.activity + " from " + k.program : k.program + " - Full Program"}
-                </CourseCard.Title>
-                <ProgressBar progress={30} />
-                <CourseCard.Footer
-                  avatar={neon_xray}
-                  title={k.activityInfo?.activityName != undefined ? k.programInfo.instructorName : k.activityInfo?.instructorName + ""}
-                  description="Clinical Professor"
-                />
-              </CourseCard>
-            ))}
-          </ul>
-        </section>
+        </div>
+        <div className="flex h-[38px] max-w-56 items-center gap-2 rounded-xl border border-[#E7E7E7] bg-white p-2 sm:hidden">
+          <SearchIcon className="h-6 w-6 stroke-[#7E7E7E]" />
+          <input
+            type="text"
+            placeholder="Search"
+            value={searchTerm}
+            onChange={(e) => setSearchTerm(e.target.value)}
+            className="w-full text-base placeholder:text-[#8C94A3] focus:outline-none"
+          />
+        </div>
+        <ul className="flex gap-4 overflow-x-scroll px-1 py-3">
+          {currentCourses.map((k, index) => (
+            <CourseCard as="li" key={index} className="w-72 shadow-md" link={k.activity != undefined ? `/dashboard/results/course/activity~~${k.activity}` : `/dashboard/results/course/program~~${k.program}`}>
+              <CourseCard.Cover cover={k.activity != undefined ? k.activityInfo.thumbnail : k.programInfo.thumbnail} alt="xray" />
+              <div className="inline-flex gap-2.5">
+                <CourseCard.Tag>{k.activity != undefined ? "ACTIVITY" : "PROGRAM"}</CourseCard.Tag>
+              </div>
+              <CourseCard.Title className="text-sm">
+                {k.activity != undefined ? k.activity + " from " + k.program : k.program + " - Full Program"}
+              </CourseCard.Title>
+              <ProgressBar progress={30} />
+              <CourseCard.Footer
+                avatar={neon_xray}
+                title={k.activityInfo?.activityName != undefined ? k.programInfo.instructorName : k.activityInfo?.instructorName + ""}
+                description="Clinical Professor"
+              />
+            </CourseCard>
+          ))}
+        </ul>
+      </section>
         {/* Claim Certificate */}
         <section className="relative flex grow flex-col overflow-x-clip md:max-lg:w-full lg:order-6">
           <div className="grow" />
