@@ -1,10 +1,7 @@
 "use client";
 
-import CourseCard from "@/components/CourseCard";
-import ArrowIcon from "@/components/icons/ArrowIcon";
 import SearchIcon from "@/components/icons/SearchIcon";
 import { CertificateModel } from "@/components/models/CertificateModel";
-import ProgressBar from "@/components/ProgressBar";
 import { customFetch } from "@/components/providers/customFetch";
 import {
   Carousel,
@@ -13,11 +10,10 @@ import {
   CarouselNext,
   CarouselPrevious,
 } from "@/components/ui/carousel";
-import neon_xray from "@/public/assets/auth/neon-xray.jpg";
 import { ArrowLeft2, ArrowRight2 } from "iconsax-react";
-import { useEffect, useState } from "react";
-import Link from "next/link";
 import { useSession } from "next-auth/react";
+import Link from "next/link";
+import { useEffect, useState } from "react";
 
 function CarouselSize() {
   return (
@@ -47,41 +43,47 @@ function CarouselSize() {
 }
 
 export default function DashboardPage() {
-
-  const [videoActivityCertificates, setVideoActivityCertificates] = useState<CertificateModel[] | null>(null);
-  const [activityCertificates, setActivityCertificates] = useState<CertificateModel[] | null>(null);
+  const [videoActivityCertificates, setVideoActivityCertificates] = useState<
+    CertificateModel[] | null
+  >(null);
+  const [activityCertificates, setActivityCertificates] = useState<
+    CertificateModel[] | null
+  >(null);
 
   const [userId, setUserId] = useState(null);
+  const [loading, setLoading] = useState(true);
 
   // Get the session
   const session = useSession();
 
   useEffect(() => {
     const getCertificates = async () => {
-      const fetchResult = await customFetch("/certificates/user", { userId: userId })
-      console.log(fetchResult);
+      const fetchResult = await customFetch("/certificates/user", {
+        userId: userId,
+      });
+      // console.log(fetchResult);
 
-      const activityCertificates = fetchResult.activity_certificates as CertificateModel[];
-      const videoActivityCertificates = fetchResult.video_activity_certificates as CertificateModel[];
+      const activityCertificates =
+        fetchResult.activity_certificates as CertificateModel[];
+      const videoActivityCertificates =
+        fetchResult.video_activity_certificates as CertificateModel[];
       setVideoActivityCertificates(videoActivityCertificates);
       setActivityCertificates(activityCertificates);
-    }
+      setLoading(false);
+    };
     userId !== null && getCertificates();
-  }, [userId])
-
+  }, [userId]);
+  
   useEffect(() => {
     if (session != null) {
-      setUserId(session.data?.user.uid as string)
+      setUserId(session.data?.user.uid as string);
     }
   }, [session]);
-
-
-
 
   return (
     <main className="flex h-dvh w-full flex-col gap-6 p-10">
       {/* Header */}
-      <div className="flex flex-wrap sm:flex-nowrap justify-between">
+      <div className="flex flex-wrap justify-between sm:flex-nowrap">
         <h2 className="text-[2rem] font-bold">Download Certificate ! ✨</h2>
         <div className="flex items-center gap-16">
           <div className="flex h-[38px] items-center gap-2 rounded-xl border border-[#E7E7E7] bg-white p-2">
@@ -118,27 +120,107 @@ export default function DashboardPage() {
             </CarouselItem>
           ))}
         </CarouselContent> */}
-      <ul className="bas grid grid-cols-[repeat(auto-fill,minmax(280px,1fr))] gap-4">
-        {activityCertificates && activityCertificates.slice(0, 10).map((k, index) => (
-          <div key={index} className="bg-white p-4 rounded-xl shadow-xl space-y-2 border-2 border-pink-300">
-
-            <p className="">{k.activity_name != "All" ? k.activity_name : k.program_name}</p>
-            <p className="text-xs text-stone-600">ID: {k.certificate_number}</p>
-            <hr />
-            <div className="flex justify-between items-center">
-              <p className="text-sm"><b>Type:</b> {k.activity_name != "All" ? "Activity" : "Program"}</p>
-              <button className="flex px-4 max-h-8 items-center gap-3 rounded-lg bg-abyss text-fog drop-shadow-mild md:h-12">
-                <Link className="flex items-center w-full" href={"/dashboard/certificate/" + "activity" + "~~" + k.certificate_number}>
-                  <span className="text-nowrap text-sm font-semibold">
-                    View
-                  </span>
-                </Link>
-              </button>
-            </div>
-
+      {loading ? (
+        <div className="flex h-screen w-full items-center justify-center">
+          <div className="w-32">
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+              <circle
+                fill="#21527C"
+                stroke="#21527C"
+                stroke-width="15"
+                r="15"
+                cx="40"
+                cy="65"
+              >
+                <animate
+                  attributeName="cy"
+                  calcMode="spline"
+                  dur="1"
+                  values="65;135;65;"
+                  keySplines=".5 0 .5 1;.5 0 .5 1"
+                  repeatCount="indefinite"
+                  begin="-.4"
+                ></animate>
+              </circle>
+              <circle
+                fill="#21527C"
+                stroke="#21527C"
+                stroke-width="15"
+                r="15"
+                cx="100"
+                cy="65"
+              >
+                <animate
+                  attributeName="cy"
+                  calcMode="spline"
+                  dur="1"
+                  values="65;135;65;"
+                  keySplines=".5 0 .5 1;.5 0 .5 1"
+                  repeatCount="indefinite"
+                  begin="-.2"
+                ></animate>
+              </circle>
+              <circle
+                fill="#21527C"
+                stroke="#21527C"
+                stroke-width="15"
+                r="15"
+                cx="160"
+                cy="65"
+              >
+                <animate
+                  attributeName="cy"
+                  calcMode="spline"
+                  dur="1"
+                  values="65;135;65;"
+                  keySplines=".5 0 .5 1;.5 0 .5 1"
+                  repeatCount="indefinite"
+                  begin="0"
+                ></animate>
+              </circle>
+            </svg>
           </div>
-        ))}
-      </ul>
+        </div>
+      ) : (
+        <ul className="bas grid grid-cols-[repeat(auto-fill,minmax(280px,1fr))] gap-4">
+          {activityCertificates &&
+            activityCertificates.slice(0, 10).map((k, index) => (
+              <div
+                key={index}
+                className="space-y-2 rounded-xl border-2 border-pink-300 bg-white p-4 shadow-xl"
+              >
+                <p className="">
+                  {k.activity_name != "All" ? k.activity_name : k.program_name}
+                </p>
+                <p className="text-xs text-stone-600">
+                  ID: {k.certificate_number}
+                </p>
+                <hr />
+                <div className="flex items-center justify-between">
+                  <p className="text-sm">
+                    <b>Type:</b>{" "}
+                    {k.activity_name != "All" ? "Activity" : "Program"}
+                  </p>
+                  <button className="flex max-h-8 items-center gap-3 rounded-lg bg-abyss px-4 text-fog drop-shadow-mild md:h-12">
+                    <Link
+                      className="flex w-full items-center"
+                      href={
+                        "/dashboard/certificate/" +
+                        "activity" +
+                        "~~" +
+                        k.certificate_number
+                      }
+                    >
+                      <span className="text-nowrap text-sm font-semibold">
+                        View
+                      </span>
+                    </Link>
+                  </button>
+                </div>
+              </div>
+            ))}
+        </ul>
+      )}
     </main>
   );
 }
