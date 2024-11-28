@@ -177,7 +177,7 @@ export default function Header({ className }: HeaderProps) {
         </ul>
       </nav>
 
-      <div className="flex items-center gap-4">
+      <div className="flex items-center gap-2 md:gap-4">
         {isLoggedIn ? (
           <Link href="/dashboard">
             <Image
@@ -191,7 +191,10 @@ export default function Header({ className }: HeaderProps) {
           </Link>
         ) : (
           <Link href="/signin">
-            <Button secondary className="gradient-sky-coral w-[107px] py-4">
+            <Button
+              secondary
+              className="gradient-sky-coral w-[88px] py-2.5 md:w-[107px] md:py-4"
+            >
               Sign In
             </Button>
           </Link>
@@ -202,7 +205,9 @@ export default function Header({ className }: HeaderProps) {
           </div>
         ) : (
           <Link href="/signup">
-            <Button className="gradient-sky-coral w-[88px] py-4 md:h-fit xl:w-[107px]">
+            <Button
+              className={`gradient-sky-coral w-[88px] py-2.5 md:w-[107px] md:py-4 ${isLoggedIn ? "w-[88px] md:h-fit xl:w-[107px]" : ""}`}
+            >
               Sign Up
             </Button>
           </Link>
