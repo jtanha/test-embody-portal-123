@@ -78,6 +78,7 @@ export default function ForumPage() {
   const [forums, setForums] = useState([]);
   const [searchQuery, setSearchQuery] = useState("");
   const [currentPage, setCurrentPage] = useState(1);
+  const [loading, setLoading] = useState(true);
   const [filters, setFilters] = useState({
     filter1: "allDiscussions",
     filter2: "",
@@ -116,6 +117,7 @@ export default function ForumPage() {
     async function getForums() {
       const allForums = await fetchForum();
       setForums(allForums);
+      setLoading(false);
     }
 
     getForums();
@@ -206,6 +208,71 @@ export default function ForumPage() {
     }
   };
 
+  if (loading) {
+    return (
+      <div className="flex h-screen items-center justify-center">
+        <div className="w-32">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+            <circle
+              fill="#21527C"
+              stroke="#21527C"
+              stroke-width="15"
+              r="15"
+              cx="40"
+              cy="65"
+            >
+              <animate
+                attributeName="cy"
+                calcMode="spline"
+                dur="1"
+                values="65;135;65;"
+                keySplines=".5 0 .5 1;.5 0 .5 1"
+                repeatCount="indefinite"
+                begin="-.4"
+              ></animate>
+            </circle>
+            <circle
+              fill="#21527C"
+              stroke="#21527C"
+              stroke-width="15"
+              r="15"
+              cx="100"
+              cy="65"
+            >
+              <animate
+                attributeName="cy"
+                calcMode="spline"
+                dur="1"
+                values="65;135;65;"
+                keySplines=".5 0 .5 1;.5 0 .5 1"
+                repeatCount="indefinite"
+                begin="-.2"
+              ></animate>
+            </circle>
+            <circle
+              fill="#21527C"
+              stroke="#21527C"
+              stroke-width="15"
+              r="15"
+              cx="160"
+              cy="65"
+            >
+              <animate
+                attributeName="cy"
+                calcMode="spline"
+                dur="1"
+                values="65;135;65;"
+                keySplines=".5 0 .5 1;.5 0 .5 1"
+                repeatCount="indefinite"
+                begin="0"
+              ></animate>
+            </circle>
+          </svg>
+        </div>
+      </div>
+    );
+  }
+
   return (
     <div className="flex flex-wrap xl:flex-nowrap gap-5 px-5 pb-28 pt-18 sm:px-10 xl:px-40">
       {/* Create Successfully Dialog*/}
@@ -258,6 +325,8 @@ export default function ForumPage() {
                       <Image
                         src={item.profile || userAvatar}
                         alt={item.name}
+                        width={7}
+                        height={7}
                         className="sm:h-14 sm:w-14 h-7 w-7 rounded-full"
                       />
                       <div>
