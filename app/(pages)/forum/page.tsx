@@ -322,11 +322,9 @@ export default function ForumPage() {
                   {/* Status */}
                   <div className="flex justify-between">
                     <div className="flex items-center gap-2.5">
-                      <Image
-                        src={item.profile || userAvatar}
+                      <img
+                        src={item.profile || userAvatar.src}
                         alt={item.name}
-                        width={7}
-                        height={7}
                         className="sm:h-14 sm:w-14 h-7 w-7 rounded-full"
                       />
                       <div>
