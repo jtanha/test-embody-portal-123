@@ -142,10 +142,10 @@ const TicketSection = ({
 }) => (
   <section className="flex w-full flex-col items-center gap-12">
     <div className="flex flex-col items-center gap-2.5">
-      <h2 className="text-center font-alexandria text-[1.625rem]/[2.75rem] font-semibold">
+      <h2 className="px-4 text-center font-alexandria text-[1.625rem]/[2.75rem] font-semibold">
         Still have questions? Were here to help!
       </h2>
-      <p className="max-w-[555px] text-center text-lg/8 font-medium">
+      <p className="max-w-[555px] px-4 text-center text-lg/8 font-medium">
         Chat with our support team by clicking the chat button on the right. We
         are here to assist you!
       </p>
@@ -153,7 +153,7 @@ const TicketSection = ({
 
     {/* Dialog for ticket submission */}
     <Dialog>
-      <DialogTrigger className="flex h-fit w-fit gap-4 rounded-2xl bg-abyss px-12 py-6">
+      <DialogTrigger className="flex h-fit w-fit gap-4 rounded-lg bg-abyss py-4 pl-6 pr-7 md:rounded-2xl md:px-12 md:py-6">
         <svg
           fill="none"
           viewBox="0 0 24 24"
