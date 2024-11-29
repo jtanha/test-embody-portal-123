@@ -95,7 +95,6 @@ export default function SignIn() {
         setIsLoading(false);
         break;
     }
-
   }
 
   return (
