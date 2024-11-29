@@ -83,7 +83,7 @@ export default function EditNewsPage() {
   };
 
   return (
-    <main className="flex h-screen w-full flex-col items-center gap-6 px-5 pt-4 sm:px-40">
+    <main className="flex h-screen w-full flex-col items-center gap-6 px-5 pt-4 overflow-y-scroll sm:px-40">
       {/* Dialog for Success/Error */}
       {dialog && (
         <Dialog open={true}>

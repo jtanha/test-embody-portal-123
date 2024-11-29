@@ -54,7 +54,7 @@ export default function EditNewsPage() {
   };
 
   return (
-    <main className="flex h-screen w-full flex-col items-center gap-6 px-5 pt-4 sm:px-40">
+    <main className="flex h-screen w-full overflow-y-scroll flex-col items-center gap-6 px-5 pt-4 sm:px-40">
       {/* Success Dialog */}
       <Dialog open={isCreated}>
         <DialogContent className="min-w-[850px] gap-9 bg-fog">
@@ -146,7 +146,7 @@ export default function EditNewsPage() {
 
           {/* Description Input (TinyMCE Editor) */}
           <span className="text-xl font-semibold">News Description</span>
-          <div className="border-gradient-to-t gradient-sea-sky overflow-clip rounded-2xl">
+          <div className="border-gradient-to-t gradient-sea-sky rounded-2xl">
             <Editor
               apiKey="xvlbk6rkrztptv7h9x5ose6450aoeu92rxpplmfu0lc4m3t2"
               value={value}
