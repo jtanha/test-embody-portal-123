@@ -113,7 +113,7 @@ export default function DashboardPage() {
             >
               <ArrowLeft2 size={12} />
             </button>
-            <span className=" text-sm">{currentPage} to {totalPages}</span>
+            <span className=" text-sm">{currentPage} of {totalPages}</span>
             <button
               onClick={handleNextPage}
               className="flex h-6 w-6 items-center justify-center rounded-full border border-[#9E9E9E]"
