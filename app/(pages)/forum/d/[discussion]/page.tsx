@@ -91,28 +91,65 @@ export default function ForumPage() {
 
   if (loading) {
     return (
-      <div className="flex justify-center">
-        <svg
-          className="mr-3 h-5 w-5 animate-spin text-gray-600"
-          xmlns="http://www.w3.org/2000/svg"
-          fill="none"
-          viewBox="0 0 24 24"
-        >
-          <circle
-            className="opacity-25"
-            cx="12"
-            cy="12"
-            r="10"
-            stroke="currentColor"
-            strokeWidth="4"
-          ></circle>
-          <path
-            className="opacity-75"
-            fill="currentColor"
-            d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"
-          ></path>
-        </svg>
-        <p>Loading...</p>
+      <div className="flex h-screen items-center justify-center">
+        <div className="w-32">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+            <circle
+              fill="#21527C"
+              stroke="#21527C"
+              stroke-width="15"
+              r="15"
+              cx="40"
+              cy="65"
+            >
+              <animate
+                attributeName="cy"
+                calcMode="spline"
+                dur="1"
+                values="65;135;65;"
+                keySplines=".5 0 .5 1;.5 0 .5 1"
+                repeatCount="indefinite"
+                begin="-.4"
+              ></animate>
+            </circle>
+            <circle
+              fill="#21527C"
+              stroke="#21527C"
+              stroke-width="15"
+              r="15"
+              cx="100"
+              cy="65"
+            >
+              <animate
+                attributeName="cy"
+                calcMode="spline"
+                dur="1"
+                values="65;135;65;"
+                keySplines=".5 0 .5 1;.5 0 .5 1"
+                repeatCount="indefinite"
+                begin="-.2"
+              ></animate>
+            </circle>
+            <circle
+              fill="#21527C"
+              stroke="#21527C"
+              stroke-width="15"
+              r="15"
+              cx="160"
+              cy="65"
+            >
+              <animate
+                attributeName="cy"
+                calcMode="spline"
+                dur="1"
+                values="65;135;65;"
+                keySplines=".5 0 .5 1;.5 0 .5 1"
+                repeatCount="indefinite"
+                begin="0"
+              ></animate>
+            </circle>
+          </svg>
+        </div>
       </div>
     );
   }
@@ -181,8 +218,8 @@ export default function ForumPage() {
         {/* Status */}
         <div className="flex justify-between">
           <div className="flex items-center gap-2.5">
-            <Image
-              src={forum.profile || userAvatar}
+            <img
+              src={forum.profile || userAvatar.src}
               alt=""
               className="h-14 w-14 rounded-full"
             />
@@ -236,48 +273,48 @@ export default function ForumPage() {
               setText(editor.getContent({ format: "text" }));
             }}
             init={{
-              plugins: [
-                "anchor",
-                "autolink",
-                "charmap",
-                "codesample",
-                "emoticons",
-                "image",
-                "link",
-                "lists",
-                "media",
-                "searchreplace",
-                "table",
-                "visualblocks",
-                "wordcount",
-                "checklist",
-                "mediaembed",
-                "casechange",
-                "export",
-                "formatpainter",
-                "pageembed",
-                "a11ychecker",
-                "tinymcespellchecker",
-                "permanentpen",
-                "powerpaste",
-                "advtable",
-                "advcode",
-                "editimage",
-                "advtemplate",
-                "ai",
-                "mentions",
-                "tinycomments",
-                "tableofcontents",
-                "footnotes",
-                "mergetags",
-                "autocorrect",
-                "typography",
-                "inlinecss",
-                "markdown",
-                "importword",
-                "exportword",
-                "exportpdf",
-              ],
+              // plugins: [
+              //   "anchor",
+              //   "autolink",
+              //   "charmap",
+              //   "codesample",
+              //   "emoticons",
+              //   "image",
+              //   "link",
+              //   "lists",
+              //   "media",
+              //   "searchreplace",
+              //   "table",
+              //   "visualblocks",
+              //   "wordcount",
+              //   "checklist",
+              //   "mediaembed",
+              //   "casechange",
+              //   "export",
+              //   "formatpainter",
+              //   "pageembed",
+              //   "a11ychecker",
+              //   "tinymcespellchecker",
+              //   "permanentpen",
+              //   "powerpaste",
+              //   "advtable",
+              //   "advcode",
+              //   "editimage",
+              //   "advtemplate",
+              //   "ai",
+              //   "mentions",
+              //   "tinycomments",
+              //   "tableofcontents",
+              //   "footnotes",
+              //   "mergetags",
+              //   "autocorrect",
+              //   "typography",
+              //   "inlinecss",
+              //   "markdown",
+              //   "importword",
+              //   "exportword",
+              //   "exportpdf",
+              // ],
               toolbar:
                 "undo redo | blocks fontfamily fontsize | bold italic underline strikethrough | link image media table mergetags | addcomment showcomments | spellcheckdialog a11ycheck typography | align lineheight | checklist numlist bullist indent outdent | emoticons charmap | removeformat",
               tinycomments_mode: "embedded",
@@ -356,8 +393,8 @@ export default function ForumPage() {
                 {/* Status */}
                 <div className="flex justify-between">
                   <div className="flex items-center gap-2.5">
-                    <Image
-                      src={profile || userAvatar}
+                    <img
+                      src={profile || userAvatar.src}
                       alt=""
                       className="h-14 w-14 rounded-full"
                     />

@@ -152,10 +152,10 @@ export class News implements NewsData {
     try {
       
       // Construct the query with additional constraints
-      let q = query(News.Ref, orderBy("dateTime", "desc"), limit(1));
+      let q = query(News.Ref, orderBy("dateTime", "desc"));
       
       // Execute the query
-      const querySnapShots = await getDocs(q);
+      let querySnapShots = await getDocs(q);
       
       // Create an array to store the news items
       const newsList: News[] = [];
@@ -173,7 +173,11 @@ export class News implements NewsData {
         newsList.push(news);
       });
 
-      return newsList;
+      let finallist = newsList.filter(doc => doc.isDeleted === false);
+      console.log(finallist);
+      
+
+      return finallist;
     } catch (error) {
       console.error("Error querying news:", error);
       return [];

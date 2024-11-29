@@ -55,13 +55,13 @@ export default function ADminDashboardLayout({
       path: "/admin/news",
       style: "fill-white",
     },
-  ]
+  ];
 
   return (
-    <div className="min-h-dvh xl:grid xl:grid-cols-[auto_1fr]">
-      <aside className="hidden grid-rows-[auto_1fr] gap-12 bg-abyss px-6 py-12 xl:grid">
+    <div className="hidden xl:grid xl:grid-cols-[auto_1fr]">
+      <aside className="h-full grid-rows-[auto_1fr] gap-12 bg-abyss px-6 py-12 xl:grid">
         <Logo className="w-50 fill-fog" />
-        <div className="flex flex-col justify-between">
+        <div className="flex h-full flex-col justify-between">
           <div className="flex flex-col gap-4">
             {NavLinks.map(({ Icon, text, path, style = "" }, index) => (
               <Link key={index} href={path}>
@@ -94,10 +94,11 @@ export default function ADminDashboardLayout({
       <div className="xl:hidden">
         {/* Drawer */}
         <div
-          className={`fixed left-0 top-0 z-50 h-[100%] w-[60%] transform bg-[#21527C] text-white shadow-lg sm:w-[40%] xl:hidden ${isOpen ? "translate-x-0" : "-translate-x-full"
-            } transition-transform duration-300 ease-in-out`}
+          className={`fixed left-0 top-0 z-50 h-[100%] w-[60%] transform bg-[#21527C] text-white shadow-lg sm:w-[40%] xl:hidden ${
+            isOpen ? "translate-x-0" : "-translate-x-full"
+          } transition-transform duration-300 ease-in-out`}
         >
-          <div className="w-full p-5 flex items-center gap-2">
+          <div className="flex w-full items-center gap-2 p-5">
             <Link href={"/"}>
               <svg
                 width="88"
@@ -155,7 +156,7 @@ export default function ADminDashboardLayout({
                 </defs>
               </svg>
             </Link>
-            <p className="font-bold text-lg mt-1">Uneversity</p>
+            <p className="mt-1 text-lg font-bold">Uneversity</p>
           </div>
           <div className="flex flex-col justify-between">
             <div className="flex flex-col gap-4">
@@ -178,7 +179,7 @@ export default function ADminDashboardLayout({
               ))}
             </div>
             <button
-              className="mt-10 mx-2 inline-flex h-11 items-center justify-start gap-3 rounded bg-red-500 px-4 py-3"
+              className="mx-2 mt-10 inline-flex h-11 items-center justify-start gap-3 rounded bg-red-500 px-4 py-3"
               onClick={handleLogout}
             >
               <LogoutCurve size={20} color="#fff" className="order-first" />
@@ -195,7 +196,7 @@ export default function ADminDashboardLayout({
           ></div>
         )}
       </div>
-      <div className="xl:hidden bg-white">
+      <div className="bg-white xl:hidden">
         <svg
           viewBox="0 0 24 24"
           className="ml-3 mt-5 size-10 fill-[#21527C] sm:ml-9 md:size-11 xl:hidden"

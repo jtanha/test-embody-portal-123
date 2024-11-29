@@ -23,6 +23,7 @@ import moment from "moment";
 import { useSession } from "next-auth/react";
 import Link from "next/link";
 import { redirect } from "next/navigation";
+import Loading from "@/components/Loading/Loading";
 
 // Ticket Input Component
 const TicketInput = ({ label, isTextArea = false, onChange }) => (
@@ -210,66 +211,7 @@ export default function ForumPage() {
 
   if (loading) {
     return (
-      <div className="flex h-screen items-center justify-center">
-        <div className="w-32">
-          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
-            <circle
-              fill="#21527C"
-              stroke="#21527C"
-              stroke-width="15"
-              r="15"
-              cx="40"
-              cy="65"
-            >
-              <animate
-                attributeName="cy"
-                calcMode="spline"
-                dur="1"
-                values="65;135;65;"
-                keySplines=".5 0 .5 1;.5 0 .5 1"
-                repeatCount="indefinite"
-                begin="-.4"
-              ></animate>
-            </circle>
-            <circle
-              fill="#21527C"
-              stroke="#21527C"
-              stroke-width="15"
-              r="15"
-              cx="100"
-              cy="65"
-            >
-              <animate
-                attributeName="cy"
-                calcMode="spline"
-                dur="1"
-                values="65;135;65;"
-                keySplines=".5 0 .5 1;.5 0 .5 1"
-                repeatCount="indefinite"
-                begin="-.2"
-              ></animate>
-            </circle>
-            <circle
-              fill="#21527C"
-              stroke="#21527C"
-              stroke-width="15"
-              r="15"
-              cx="160"
-              cy="65"
-            >
-              <animate
-                attributeName="cy"
-                calcMode="spline"
-                dur="1"
-                values="65;135;65;"
-                keySplines=".5 0 .5 1;.5 0 .5 1"
-                repeatCount="indefinite"
-                begin="0"
-              ></animate>
-            </circle>
-          </svg>
-        </div>
-      </div>
+      <Loading />
     );
   }
 
@@ -322,11 +264,9 @@ export default function ForumPage() {
                   {/* Status */}
                   <div className="flex justify-between">
                     <div className="flex items-center gap-2.5">
-                      <Image
-                        src={item.profile || userAvatar}
+                      <img
+                        src={item.profile || userAvatar.src}
                         alt={item.name}
-                        width={7}
-                        height={7}
                         className="sm:h-14 sm:w-14 h-7 w-7 rounded-full"
                       />
                       <div>
@@ -454,48 +394,48 @@ export default function ForumPage() {
                       setText(editor.getContent({ format: "text" }));
                     }}
                     init={{
-                      plugins: [
-                        "anchor",
-                        "autolink",
-                        "charmap",
-                        "codesample",
-                        "emoticons",
-                        "image",
-                        "link",
-                        "lists",
-                        "media",
-                        "searchreplace",
-                        "table",
-                        "visualblocks",
-                        "wordcount",
-                        "checklist",
-                        "mediaembed",
-                        "casechange",
-                        "export",
-                        "formatpainter",
-                        "pageembed",
-                        "a11ychecker",
-                        "tinymcespellchecker",
-                        "permanentpen",
-                        "powerpaste",
-                        "advtable",
-                        "advcode",
-                        "editimage",
-                        "advtemplate",
-                        "ai",
-                        "mentions",
-                        "tinycomments",
-                        "tableofcontents",
-                        "footnotes",
-                        "mergetags",
-                        "autocorrect",
-                        "typography",
-                        "inlinecss",
-                        "markdown",
-                        "importword",
-                        "exportword",
-                        "exportpdf",
-                      ],
+                      // plugins: [
+                      //   "anchor",
+                      //   "autolink",
+                      //   "charmap",
+                      //   "codesample",
+                      //   "emoticons",
+                      //   "image",
+                      //   "link",
+                      //   "lists",
+                      //   "media",
+                      //   "searchreplace",
+                      //   "table",
+                      //   "visualblocks",
+                      //   "wordcount",
+                      //   "checklist",
+                      //   "mediaembed",
+                      //   "casechange",
+                      //   "export",
+                      //   "formatpainter",
+                      //   "pageembed",
+                      //   "a11ychecker",
+                      //   "tinymcespellchecker",
+                      //   "permanentpen",
+                      //   "powerpaste",
+                      //   "advtable",
+                      //   "advcode",
+                      //   "editimage",
+                      //   "advtemplate",
+                      //   "ai",
+                      //   "mentions",
+                      //   "tinycomments",
+                      //   "tableofcontents",
+                      //   "footnotes",
+                      //   "mergetags",
+                      //   "autocorrect",
+                      //   "typography",
+                      //   "inlinecss",
+                      //   "markdown",
+                      //   "importword",
+                      //   "exportword",
+                      //   "exportpdf",
+                      // ],
                       toolbar:
                         "undo redo | blocks fontfamily fontsize | bold italic underline strikethrough | link image media table mergetags | addcomment showcomments | spellcheckdialog a11ycheck typography | align lineheight | checklist numlist bullist indent outdent | emoticons charmap | removeformat",
                       tinycomments_mode: "embedded",
