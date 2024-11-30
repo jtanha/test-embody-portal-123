@@ -40,6 +40,7 @@ export default function SignUp() {
       career: formData.get("career"),
       state: formData.get("state"),
     };
+    
 
     setIsLoading(true);
     if (pass == null || pass !== confirmPass) {

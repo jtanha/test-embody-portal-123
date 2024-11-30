@@ -30,12 +30,16 @@ export async function anonymousSignup(data: any) {
     // });
     const validatedFields = data;
 
+    
+    
     if (validatedFields) {
       const userCred = await createUserWithEmailAndPassword(
         auth,
         validatedFields.email,
         validatedFields.password
       );
+      
+      console.log("1");
       
 
       // Create an instance of the user
@@ -44,20 +48,25 @@ export async function anonymousSignup(data: any) {
         email: userCred.user.email,
       });
 
+      console.log("2");
+      
+
       // Set the data
-      user.name.first = validatedFields.data.firstName;
-      user.name.last = validatedFields.data.lastName;
+      user.name.first = validatedFields.firstName;
+      user.name.last = validatedFields.lastName;
       user.role = Roles.user;
-      user.username = validatedFields.data.username;
-      user.country = validatedFields.data.country;
-      user.city = validatedFields.data.city;
-      user.npi = validatedFields.data.npi;
-      user.graduationyear = validatedFields.data.graduationyear;
-      user.credentials = validatedFields.data.credentials;
-      user.practicesetting = validatedFields.data.practicesetting;
-      user.medicalspecialties = validatedFields.data.medicalspecialties;
-      user.career = validatedFields.data.career;
-      user.state = validatedFields.data.state;
+      user.username = validatedFields.username;
+      user.country = validatedFields.country;
+      user.city = validatedFields.city;
+      user.npi = validatedFields.npi;
+      user.graduationyear = validatedFields.graduationyear;
+      user.credentials = validatedFields.credentials;
+      user.practicesetting = validatedFields.practicesetting;
+      user.medicalspecialties = validatedFields.medicalspecialties;
+      user.career = validatedFields.career;
+      user.state = validatedFields.state;
+      console.log("3");
+      
 
       // Create the data in The embody Portal
       const portalResponse = await customFetch("/user", {
@@ -65,8 +74,10 @@ export async function anonymousSignup(data: any) {
         lastName: user.name.last,
         email: user.email,
         role: user.role,
-        password: validatedFields.data.password,
+        password: validatedFields.password,
       });
+      console.log("4");
+      
 
       user.cmeId = portalResponse.uid;
 
@@ -75,6 +86,8 @@ export async function anonymousSignup(data: any) {
       return "true";
     }
   } catch (error) {
+    console.log(error.message);
+    
     return new Error(error.message);
   }
 }
