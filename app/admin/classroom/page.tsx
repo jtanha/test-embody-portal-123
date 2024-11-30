@@ -1,12 +1,18 @@
 "use client";
 
 import { User } from "@/components/models/UserModel";
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 
 function Classroom() {
+  const [userData, setUserData] = useState(null);
+
   useEffect(() => {
-    const user = User.query();
-    console.log(user);
+    const fetchUser = async () => {
+      const user = await User.query();
+      setUserData(user);
+      console.log("Fetched User:", user);
+    };
+    fetchUser();
   }, []);
 
   return (
