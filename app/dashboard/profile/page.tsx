@@ -187,6 +187,8 @@ export default function ProfilePage() {
       user = await user.getInstance();
 
       user.username = username;
+      user.name.first = firstName;
+      user.name.last = lastName;
       user.phoneNumber = phoneNumber;
       user.title = title;
       user.profile = imageUrl;
