@@ -182,7 +182,7 @@ export default function ProfilePage() {
         session.update({ user: { image: imageUrl } });
       }
 
-      const userId = session.data!.user.uid as string;
+      const userId = session.data!.user.id as string;
       let user = new User({ uid: userId, email: null });
       user = await user.getInstance();
 
