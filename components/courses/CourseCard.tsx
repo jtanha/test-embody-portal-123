@@ -54,7 +54,7 @@ export default function CourseCard({
                             {type}
                         </div>
                     </div>
-                    <span className="text-lg font-medium text-abyss">{price}<span className="text-sm text-gray-400">Tokens</span></span>
+                    <span className="text-lg font-medium text-abyss">{price}<span className="text-sm text-gray-400">Credits</span></span>
                 </div>
                 <h3 className="text-base/ font-medium">
                     {title}
