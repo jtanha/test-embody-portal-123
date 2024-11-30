@@ -38,6 +38,7 @@
     "firebase-functions": "^6.0.1",
     "framer-motion": "^11.3.8",
     "iconsax-react": "^0.0.8",
+    "isomorphic-dompurify": "^2.17.0",
     "lucide-react": "^0.429.0",
     "mailtrap": "^3.4.0",
     "moment": "^2.30.1",
