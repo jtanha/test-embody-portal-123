@@ -19,7 +19,6 @@ import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
-  DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@radix-ui/react-dropdown-menu";
 import { Monitor, Profile2User, ProfileTick } from "iconsax-react";
@@ -42,6 +41,7 @@ export default function QuizResultsPage() {
   useEffect(() => {
     const usersInDatabase = async () => {
       const usersDb = await User.query();
+
       setUsers(usersDb.values().toArray());
       setLoading(false);
     };
@@ -66,9 +66,7 @@ export default function QuizResultsPage() {
   );
 
   if (loading) {
-    return (
-      <Loading />
-    );
+    return <Loading />;
   }
 
   return (
@@ -81,9 +79,7 @@ export default function QuizResultsPage() {
             </div>
             <div className="gap-1.5">
               <h3 className="text-[#ACACAC]">Total Users</h3>
-              <strong className="text-4xl font-semibold">
-                {users ? users.length : 0}
-              </strong>
+              <strong className="text-4xl font-semibold">5,423</strong>
               <div className="flex items-center gap-2.5">
                 <svg
                   width="20"
@@ -120,7 +116,9 @@ export default function QuizResultsPage() {
             </div>
             <div className="gap-1.5">
               <h3 className="text-[#ACACAC]">Active Users</h3>
-              <strong className="text-4xl font-semibold">{users ? users.length : 0}</strong>
+              <strong className="text-4xl font-semibold">
+                {users ? users.length : 0}
+              </strong>
               <div className="flex items-center gap-2.5">
                 <svg
                   width="20"
@@ -208,8 +206,6 @@ export default function QuizResultsPage() {
               <SearchIcon className="h-6 w-6 stroke-[#7E7E7E]" />
               <input
                 type="text"
-                value={searchQuery}
-                onChange={(e) => setSearchQuery(e.target.value)}
                 placeholder="Search"
                 className="w-full bg-transparent text-base placeholder:text-[#8C94A3] focus:outline-none"
               />
@@ -218,7 +214,7 @@ export default function QuizResultsPage() {
               <DropdownMenuTrigger className="flex gap-4 rounded-lg bg-fog px-4 py-2.5">
                 <p className="text-[#7E7E7E]">
                   Sort by :{" "}
-                  <span className="font-semibold text-midnight">{sortBy}</span>
+                  <span className="font-semibold text-midnight">Newest</span>
                 </p>
                 <ChevronIcon className="h-6 w-6 transition-transform group-data-[state=open]:rotate-180" />
               </DropdownMenuTrigger>
@@ -229,10 +225,9 @@ export default function QuizResultsPage() {
                   onSelect={() => {
                     if (sortBy == "Newest") {
                       // setSortBy("Newest");
-                    }
-                    else {
+                    } else {
                       setSortBy("Newest");
-                      setUsers(users.reverse()); 
+                      setUsers(users.reverse());
                     }
                   }}
                 >
@@ -264,6 +259,12 @@ export default function QuizResultsPage() {
                 >
                   Program
                 </DropdownMenuItem> */}
+                <DropdownMenuItem className="px-3 py-2">
+                  Newest
+                </DropdownMenuItem>
+                <DropdownMenuItem className="px-3 py-2">
+                  Oldest
+                </DropdownMenuItem>
               </DropdownMenuContent>
             </DropdownMenu>
           </div>
@@ -282,7 +283,7 @@ export default function QuizResultsPage() {
               </tr>
             </thead>
             <tbody className="divide-y-2">
-              {currentEntries?.map((row, Y) => (
+              {users?.map((row, Y) => (
                 <tr key={Y} className="h-20 text-center">
                   <td>{row.name.first + " " + row.name.last}</td>
                   <td>{row.username}</td>
@@ -378,38 +379,27 @@ export default function QuizResultsPage() {
 
           {/* Pagination */}
           <div className="flex items-center justify-center gap-3">
-            <button
-              onClick={() => handlePageChange(currentPage - 1)}
-              disabled={currentPage === 1}
-              className="group flex size-6 items-center justify-center rounded-md hover:bg-sea/60 active:bg-sea active:text-fog"
-            >
+            <button className="group flex size-6 items-center justify-center rounded-md hover:bg-sea/60 active:bg-sea active:text-fog">
               <span className="font-poppins text-sm text-black">&lt;</span>
             </button>
 
             <div className="flex gap-3">
-              {Array.from({ length: totalPages }, (_, index) => index + 1).map(
-                (page) => (
-                  <button
-                    key={page}
-                    onClick={() => handlePageChange(page)}
-                    className={cn(
-                      "flex size-6 items-center justify-center rounded-md bg-transparent",
-                      "text-center text-sm font-medium",
-                      "hover:bg-sea/60 active:bg-sea active:text-fog",
-                      currentPage === page && "bg-sea text-fog"
-                    )}
-                  >
-                    {page}
-                  </button>
-                )
-              )}
+              {["1", "2", "3"].map((page, index) => (
+                <button
+                  key={index}
+                  className={cn(
+                    "flex size-6 items-center justify-center rounded-md bg-transparent",
+                    "text-center text-sm font-medium",
+                    "hover:bg-sea/60 active:bg-sea active:text-fog",
+                    "1" == page && "bg-sea text-fog"
+                  )}
+                >
+                  {page}
+                </button>
+              ))}
             </div>
-            <button
-              onClick={() => handlePageChange(currentPage + 1)}
-              disabled={currentPage === totalPages}
-              className="group flex size-6 items-center justify-center rounded-md hover:bg-sea/60 active:bg-sea"
-            >
-              <span className="font-poppins text-sm text-black">&gt;</span>
+            <button className="group flex size-6 items-center justify-center rounded-md hover:bg-sea/60 active:bg-sea">
+              <span className="font-poppins text-sm text-black">&gt;&gt;</span>
             </button>
           </div>
         </div>
