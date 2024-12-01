@@ -1,14 +1,23 @@
 "use client";
 
+import { Dialog, DialogContent, DialogHeader } from "@/components/Dialog";
 import { customFetch } from "@/components/providers/customFetch";
 import { useEffect, useState } from "react";
 
-function Classroom() {
+function Page() {
   const [userData, setUserData] = useState(null);
   const [inputEmail, setInputEmail] = useState("");
   const [addedEmails, setAddedEmails] = useState([]);
   const [isVisibale, setIsVisibale] = useState(false);
+  const [isError, setIsError] = useState(false);
+  const [title, setTitle] = useState("");
+  const [description, setDescription] = useState("");
+  const [datetime1, setDatetime1] = useState("");
+  const [datetime2, setDatetime2] = useState("");
   const [programs, setPrograms] = useState([]);
+  const [programsEvent, setProgramsEvent] = useState("");
+  const [language, setLanguage] = useState("");
+  const [activity, setActivity] = useState("");
   // const [emails, setEmails] = useState([]);
 
   useEffect(() => {
@@ -56,8 +65,61 @@ function Classroom() {
     }
   };
 
+  const submitHandler = async (e) => {
+    e.preventDefault();
+
+    if (
+      title == "" &&
+      description == "" &&
+      datetime1 == "" &&
+      datetime2 == "" &&
+      programsEvent == "" &&
+      activity == "" &&
+      language == ""
+    ) {
+      setIsError(true);
+    } else {
+      let data = {
+        title: title,
+        description: description,
+        programName: programs,
+        activityName: activity,
+        enrollmentType: "activity",
+        startDateTime: datetime1,
+        endDateTime: datetime2,
+        attendees: [],
+        hostId: "qyS4VhNuJ4ddcdo7OUwbozkBqDC2",
+      };
+
+      console.log(data);
+      
+
+    //   await customFetch("/event/schedule-classroom", data)
+    //     .then((response) => console.log(response))
+    //     .catch((err) => console.log(err.message))
+    //     .finally();
+    // }
+  };
+
   return (
     <div className="px-8">
+      {/* Success Dialog */}
+      <Dialog open={isError}>
+        <DialogContent className="min-w-[850px] gap-9 bg-fog">
+          <DialogHeader className="h-fit justify-center gap-4 border-b-4 pb-2">
+            <h1 className="text-center text-xl font-semibold">
+              Please Complete Data for schedule classroom
+            </h1>
+          </DialogHeader>
+          <button
+            onClick={() => setIsError(false)}
+            className="m-auto w-1/3 rounded-md bg-blue-800 py-3 text-white"
+          >
+            Close
+          </button>
+        </DialogContent>
+      </Dialog>
+
       <h2 className="mb-10 mt-12 text-2xl font-semibold text-midnight md:mt-19 md:text-3xl lg:text-5xl">
         Schedule Classroom
       </h2>
@@ -74,6 +136,7 @@ function Classroom() {
               placeholder="Title"
               className="rounded-md border border-neutral-200 p-2 text-midnight placeholder-neutral-400 focus:outline-none"
               required
+              onChange={(e) => setTitle(e.target.value)}
             />
           </div>
 
@@ -88,6 +151,7 @@ function Classroom() {
               placeholder="Description"
               className="rounded-md border border-neutral-200 p-2 text-midnight placeholder-neutral-400 focus:outline-none"
               required
+              onChange={(e) => setDescription(e.target.value)}
             />
           </div>
 
@@ -105,6 +169,7 @@ function Classroom() {
               placeholder="11/28/2024"
               className="rounded-md border border-neutral-200 p-2 text-midnight placeholder-neutral-200 focus:outline-none"
               required
+              onChange={(e) => setDatetime1(e.target.value)}
             />
           </div>
 
@@ -119,6 +184,7 @@ function Classroom() {
               placeholder="10:00 AM"
               className="rounded-md border border-neutral-200 p-2 text-midnight placeholder-neutral-200 focus:outline-none"
               required
+              onChange={(e) => setDatetime2(e.target.value)}
             />
           </div>
 
@@ -135,7 +201,11 @@ function Classroom() {
               >
                 <option value="">Select Program</option>
                 {programs.map((item: any, index: number) => (
-                  <option key={index} value={item.program_info.programName}>
+                  <option
+                    key={index}
+                    onSelect={() => setProgramsEvent(item.program_info.programName)}
+                    value={item.program_info.programName}
+                  >
                     {item.program_info.programName}
                   </option>
                 ))}
@@ -154,10 +224,27 @@ function Classroom() {
                 className="text-midnights w-full rounded-md p-2 placeholder-neutral-200 focus:outline-none"
                 required
               >
-                <option value="">Select Activity</option>
-                <option value="Activity 1">Activity 1</option>
-                <option value="Activity 2">Activity 2</option>
-                <option value="Activity 3">Activity 3</option>
+                <option value="" onSelect={() => setActivity("")}>
+                  Select Activity
+                </option>
+                <option
+                  value="Activity 1"
+                  onSelect={() => setActivity("Activity")}
+                >
+                  Activity 1
+                </option>
+                <option
+                  value="Activity 2"
+                  onSelect={() => setActivity("Activity")}
+                >
+                  Activity 2
+                </option>
+                <option
+                  value="Activity 3"
+                  onSelect={() => setActivity("Activity")}
+                >
+                  Activity 3
+                </option>
               </select>
             </div>
           </div>
@@ -173,7 +260,12 @@ function Classroom() {
                 className="w-full rounded-md p-2 text-midnight placeholder-neutral-200 focus:outline-none"
                 required
               >
-                <option value="Language 1">English</option>
+                <option
+                  value="Language 1"
+                  onSelect={() => setLanguage("English")}
+                >
+                  English
+                </option>
               </select>
             </div>
           </div>
@@ -219,7 +311,8 @@ function Classroom() {
           </div>
           <div className="flex justify-end">
             <button
-              type="submit"
+              // type="submit"
+              onClick={submitHandler}
               className="rounded-md bg-gradient-to-b from-sea to-abyss px-14 py-2 text-white md:px-20"
             >
               Save
@@ -230,5 +323,5 @@ function Classroom() {
     </div>
   );
 }
-
-export default Classroom;
+}
+export default Page;
