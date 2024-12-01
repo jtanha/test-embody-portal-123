@@ -422,3 +422,7 @@ function AdminCoursesOveralSection({ programs, activitiesCount }: Props) {
     </section>
   );
 }
+
+
+
+

@@ -11,6 +11,7 @@ import {
   Note,
   Notepad2,
   ProfileCircle,
+  DocumentCloud
 } from "iconsax-react";
 import { HomeIcon, NotebookIcon } from "lucide-react";
 import { signOut } from "next-auth/react";
@@ -55,6 +56,11 @@ export default function ADminDashboardLayout({
       path: "/admin/news",
       style: "fill-white",
     },
+    {
+      Icon: DocumentCloud,
+      text: "Events Archive",
+      path: "/admin/eventArchive",
+    },
   ];
 
   return (
@@ -82,7 +88,7 @@ export default function ADminDashboardLayout({
             ))}
           </div>
           <button
-            className="inline-flex h-11 items-center justify-start gap-3 rounded px-4 py-3"
+            className="inline-flex h-11 mt-5 items-center justify-start gap-3 rounded px-4 py-3"
             onClick={handleLogout}
           >
             <LogoutCurve size={20} color="#fff" className="order-first" />

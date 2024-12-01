@@ -19,7 +19,6 @@ import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
-  DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@radix-ui/react-dropdown-menu";
 import { Monitor, Profile2User, ProfileTick } from "iconsax-react";
@@ -36,12 +35,14 @@ export default function QuizResultsPage() {
 
   // Filter news based on search query
   const filteredUsers = users?.filter((user) =>
-    user.email.toLowerCase().includes(searchQuery.toLowerCase())
+    user?.email?.toLowerCase().includes(searchQuery.toLowerCase())
   );
 
   useEffect(() => {
     const usersInDatabase = async () => {
       const usersDb = await User.query();
+      console.log(usersDb.values().toArray());
+
       setUsers(usersDb.values().toArray());
       setLoading(false);
     };
@@ -66,9 +67,7 @@ export default function QuizResultsPage() {
   );
 
   if (loading) {
-    return (
-      <Loading />
-    );
+    return <Loading />;
   }
 
   return (
@@ -229,10 +228,9 @@ export default function QuizResultsPage() {
                   onSelect={() => {
                     if (sortBy == "Newest") {
                       // setSortBy("Newest");
-                    }
-                    else {
+                    } else {
                       setSortBy("Newest");
-                      setUsers(users.reverse()); 
+                      setUsers(users.reverse());
                     }
                   }}
                 >
@@ -249,21 +247,6 @@ export default function QuizResultsPage() {
                 >
                   Oldest
                 </DropdownMenuItem>
-                {/* <DropdownMenuSeparator className="h-px bg-[#E9ECEF]" />
-                <DropdownMenuItem
-                  className="px-3 py-2"
-                  onSelect={() => {
-                    setSortBy("Activity");
-                  }}
-                >
-                  Activity
-                </DropdownMenuItem>
-                <DropdownMenuItem
-                  className="px-3 py-2"
-                  onSelect={() => setSortBy("Program")}
-                >
-                  Program
-                </DropdownMenuItem> */}
               </DropdownMenuContent>
             </DropdownMenu>
           </div>
@@ -383,6 +366,7 @@ export default function QuizResultsPage() {
               disabled={currentPage === 1}
               className="group flex size-6 items-center justify-center rounded-md hover:bg-sea/60 active:bg-sea active:text-fog"
             >
+              {" "}
               <span className="font-poppins text-sm text-black">&lt;</span>
             </button>
 

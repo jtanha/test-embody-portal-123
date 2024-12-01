@@ -376,9 +376,7 @@ export default function AdminSupportPage() {
                 <DropdownMenuSeparator className="h-px bg-[#E9ECEF]" />
                 <DropdownMenuItem
                   className="px-3 py-2"
-                  onSelect={() => {
-                    setSortBy("Pending");
-                  }}
+                  onSelect={() => setSortBy("Pending")}
                 >
                   Pending
                 </DropdownMenuItem>
