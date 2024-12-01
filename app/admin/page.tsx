@@ -109,7 +109,7 @@ function LiveIcon() {
 
 export default function DashboardPage() {
   return (
-    <main className="flex max-h-dvh w-full flex-col gap-6 overflow-hidden sm:overflow-y-scroll px-4 pb-8 pt-6 md:p-8">
+    <main className="flex h-screen w-full flex-col gap-6 overflow-hidden sm:overflow-y-scroll px-4 pb-8 pt-6 md:p-8">
       <div className="flex flex-col items-center justify-between gap-12">
         <h1 className="font-alexandria text-3xl font-semibold">
           Data & Statistics
