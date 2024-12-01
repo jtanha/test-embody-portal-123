@@ -1,33 +1,42 @@
-"use client"
+"use client";
 
-import { useEffect, useState } from 'react';
-import axios from 'axios';
-import { PresentionChart } from 'iconsax-react';
+import Loading from "@/components/Loading/Loading";
+import { customFetch } from "@/components/providers/customFetch";
+import userAvatar from "@/public/assets/avatars/user.png";
+import { PresentionChart } from "iconsax-react";
+import moment from "moment";
+import Link from "next/link";
+import { useEffect, useState } from "react";
 
 export default function Page() {
   const [events, setEvents] = useState([]);
   const [currentPage, setCurrentPage] = useState(1);
   const [totalPages, setTotalPages] = useState(1);
+  const [loading, setLoading] = useState(true);
 
   useEffect(() => {
     const fetchEvents = async () => {
       try {
-        const response = await axios.get(
-          `https://api.example.com/events?page=${currentPage}`
-        );
-        setEvents(response.data.events);
-        setTotalPages(response.data.totalPages);
+        const response = await customFetch(`/event/list`);
+        setEvents(response.events);
+        console.log(response.events);
+
+        setLoading(false);
       } catch (error) {
-        console.error('Error fetching events:', error);
+        console.error("Error fetching events:", error);
       }
     };
 
     fetchEvents();
-  }, [currentPage]);
+  }, []);
 
   const handlePageChange = (pageNumber) => {
     setCurrentPage(pageNumber);
   };
+
+  if (loading) {
+    return <Loading />;
+  }
 
   return (
     <main className="h-screen w-full px-10 pt-10">
@@ -35,14 +44,20 @@ export default function Page() {
       <div className="flex items-center justify-between">
         <h1 className="text-4xl font-bold">Event Archive</h1>
         <div className="flex items-center gap-3">
-          <button className="flex gap-x-1 rounded-md bg-[#21527C] px-5 py-3 font-semibold text-white shadow-md">
+          <Link
+            href="/admin/eventArchive/schedulePresentation"
+            className="flex gap-x-1 rounded-md bg-[#21527C] px-5 py-3 font-semibold text-white shadow-md"
+          >
             <PresentionChart />
             Add Presentation
-          </button>
-          <button className="flex gap-x-1 rounded-md bg-[#3B86A4] px-5 py-3 font-semibold text-white shadow-md">
+          </Link>
+          <Link
+            href="/admin/eventArchive/classroom"
+            className="flex gap-x-1 rounded-md bg-[#3B86A4] px-5 py-3 font-semibold text-white shadow-md"
+          >
             <PresentionChart />
-            Add Presentation
-          </button>
+            Add Classroom
+          </Link>
         </div>
       </div>
 
@@ -51,12 +66,18 @@ export default function Page() {
         <table className="border-5 w-full border-collapse divide-y-2 rounded-lg border-[#21527C]">
           <thead className="bg-[#21527C]">
             <tr className="text-white">
-              <th className="w-1/4 px-6 py-3 text-left font-semibold">Programs</th>
-              <th className="px-6 py-3 text-left font-semibold">Publishing Date</th>
+              <th className="w-1/4 px-6 py-3 text-left font-semibold">
+                Programs
+              </th>
+              <th className="px-6 py-3 text-left font-semibold">
+                Publishing Date
+              </th>
               <th className="px-6 py-3 text-left font-semibold">Time</th>
               <th className="px-6 py-3 text-left font-semibold">Status</th>
               <th className="px-6 py-3 text-left font-semibold">Attendees</th>
-              <th className="px-6 py-3 text-center font-semibold">Transcript</th>
+              <th className="px-6 py-3 text-center font-semibold">
+                Transcript
+              </th>
             </tr>
           </thead>
           <tbody className="text-gray-700">
@@ -65,51 +86,84 @@ export default function Page() {
                 <td className="flex items-center space-x-3 px-6 py-4">
                   <img
                     className="h-10 w-10 rounded-full"
-                    src={event.programImage}
+                    src={
+                      "https://s3-alpha-sig.figma.com/img/5331/d044/21bd8f79a412d32603ca4be15bf20331?Expires=1733702400&Key-Pair-Id=APKAQ4GOSFWCVNEHN3O4&Signature=p7J8doYlq3UaJ28fsP21IKn0yQ4TrgGt~qvC8XGZQTE4iBxSxbS-dS5YIUBMNQKX4ZU83kOqTpQiiWExIGdwD6wSCOBJYaSCLPQCOPYWLjlqXQn8-BIOyGakbwIIXXoL7YEIC-TSzUyqVbkL7-f1Ahd0DDW7uFRvB2zVjkxTSavA2oQHle9sT226exQxUXiyWH8nPaFYcyqzv7pfZuYDM71sk7CFmoQvFt7xDxb84doINWER9ncxRUC1M3DU-HnzlQDUyLzoBXuCc3ipf80lAVLqCXJxscwaA0zBab71hRJoNVdPzEz6B-0M5M7y9tp06L97JVzBF6Ts4ZSZYikukA__"
+                    }
                     alt="Program Image"
                   />
                   <div>
-                    <div className="font-bold">{event.programName}</div>
-                    <div className="text-sm text-gray-500">{event.activityName}</div>
+                    <div className="font-bold">{event.program}</div>
+                    <div className="text-sm text-gray-500">
+                      {event.activity}
+                    </div>
                   </div>
                 </td>
-                <td className="px-6 py-4 font-semibold">{event.publishingDate}</td>
-                <td className="px-6 py-4">{event.time}</td>
+                <td className="px-6 py-4 font-semibold">
+                  {moment(event.startTime._seconds * 1000).format("YYYY-MM-DD")}
+                </td>
                 <td className="px-6 py-4">
-                  <span className={`rounded-full px-3 py-1 text-sm font-semibold ${event.status === 'Ongoing' ? 'bg-blue-100 text-blue-800' : 'bg-orange-100 text-orange-800'}`}>
-                    {event.status}
+                  {moment(event.startTime._seconds * 1000).format("HH:mm")}
+                </td>
+                <td className="px-6 py-4">
+                  <span
+                    className={`rounded-full px-3 py-1 text-sm font-semibold ${event.status === "Ongoing" ? "bg-blue-100 text-blue-800" : "bg-orange-100 text-orange-800"}`}
+                  >
+                    {"Ongoing"}
                   </span>
                 </td>
                 <td className="flex items-center space-x-1 px-6 py-4">
-                  {event.attendees.slice(0, 3).map((attendee, index) => (
-                    <img
-                      key={index}
-                      className="h-8 w-8 rounded-full"
-                      src={attendee.image}
-                      alt="Attendee Image"
-                    />
-                  ))}
+                  {
+                    // Array.isArray(event.attendees) &&
+                    // event.attendees
+                    // .slice(0, 3)
+                    ["1", "2", "3"].map((attendee, index) => (
+                      <img
+                        key={index}
+                        className="h-8 w-8 rounded-full"
+                        src={userAvatar.src}
+                        alt="Attendee Image"
+                      />
+                    ))
+                  }
                   {event.attendees.length > 3 && (
                     <span className="font-semibold text-gray-500">
                       +{event.attendees.length - 3}
                     </span>
                   )}
                 </td>
-                <td className="px-6 py-4 text-center">
-                  <a href={event.transcriptUrl} className="text-blue-500 hover:text-blue-700">
+                <td className="px-6 py-4 text-right">
+                  <a
+                    href={event.hostId}
+                    className="text-blue-500 hover:text-blue-700"
+                  >
                     <svg
                       xmlns="http://www.w3.org/2000/svg"
-                      className="h-6 w-6"
-                      fill="none"
+                      width="32"
+                      height="32"
                       viewBox="0 0 24 24"
-                      stroke="currentColor"
+                      fill="none"
                     >
                       <path
-                        strokeLinecap="round"
-                        strokeLinejoin="round"
-                        strokeWidth="2"
-                        d="M12 4v16m8-8H4"
-                      />
+                        d="M9 11v6l2-2M9 17l-2-2"
+                        stroke="#FF8A65"
+                        stroke-width="1.5"
+                        stroke-linecap="round"
+                        stroke-linejoin="round"
+                      ></path>
+                      <path
+                        d="M22 10v5c0 5-2 7-7 7H9c-5 0-7-2-7-7V9c0-5 2-7 7-7h5"
+                        stroke="#FF8A65"
+                        stroke-width="1.5"
+                        stroke-linecap="round"
+                        stroke-linejoin="round"
+                      ></path>
+                      <path
+                        d="M22 10h-4c-3 0-4-1-4-4V2l8 8Z"
+                        stroke="#FF8A65"
+                        stroke-width="1.5"
+                        stroke-linecap="round"
+                        stroke-linejoin="round"
+                      ></path>
                     </svg>
                   </a>
                 </td>
@@ -124,7 +178,7 @@ export default function Page() {
         <button
           onClick={() => handlePageChange(currentPage - 1)}
           disabled={currentPage === 1}
-          className="flex cursor-pointer h-10 w-10 items-center justify-center rounded-md border-2 border-[#21527C] bg-blue-200 text-gray-700 hover:bg-blue-300 disabled:opacity-50"
+          className="flex h-10 w-10 cursor-pointer items-center justify-center rounded-md border-2 border-[#21527C] bg-blue-200 text-gray-700 hover:bg-blue-300 disabled:opacity-50"
         >
           &lt;
         </button>
@@ -133,10 +187,10 @@ export default function Page() {
           <button
             key={index}
             onClick={() => handlePageChange(index + 1)}
-            className={`flex cursor-pointer h-10 w-10 items-center justify-center rounded-md ${
+            className={`flex h-10 w-10 cursor-pointer items-center justify-center rounded-md ${
               currentPage === index + 1
-                ? 'bg-blue-700 text-white'
-                : 'bg-blue-200 text-gray-700 hover:bg-blue-300'
+                ? "bg-blue-700 text-white"
+                : "bg-blue-200 text-gray-700 hover:bg-blue-300"
             }`}
           >
             {index + 1}
@@ -146,7 +200,7 @@ export default function Page() {
         <button
           onClick={() => handlePageChange(currentPage + 1)}
           disabled={currentPage === totalPages}
-          className="flex cursor-pointer h-10 w-10 items-center justify-center rounded-md border-2 border-[#21527C] bg-blue-200 text-gray-700 hover:bg-blue-300 disabled:opacity-50"
+          className="flex h-10 w-10 cursor-pointer items-center justify-center rounded-md border-2 border-[#21527C] bg-blue-200 text-gray-700 hover:bg-blue-300 disabled:opacity-50"
         >
           &gt;
         </button>
