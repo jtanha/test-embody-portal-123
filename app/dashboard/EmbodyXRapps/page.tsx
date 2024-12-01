@@ -54,7 +54,7 @@ export default function EmbodyXRappsPage() {
   }, [])
 
   return (
-    <main className="flex max-h-dvh flex-col gap-6 overflow-y-scroll p-10">
+    <main className="flex w-full max-h-dvh flex-col gap-6 overflow-y-scroll p-10">
       {/* Header */}
       <section className="flex flex-col gap-0.5">
         <h1 className="font-alexandria text-4xl font-bold">
