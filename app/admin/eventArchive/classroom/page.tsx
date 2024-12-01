@@ -42,8 +42,7 @@ function Page() {
   useEffect(() => {
     const fetchUser = async () => {
       const user = await User.query();
-      setUserData(user);
-      console.log("Fetched User:", user);
+      setUserData(user.values().toArray());
     };
     fetchUser();
   }, []);
@@ -53,14 +52,14 @@ function Page() {
     const fetchUserByEmail = async () => {
       const emailIdPairs = await addedEmails.map((email) => {
         const user = userData.find((user) => user.email === email);
-        return user ? { email, id: user.id } : null; // Return null for unmatched emails
+        return user ? { email, id: user.uid } : null; // Return null for unmatched emails
       });
       setEmails(emailIdPairs);
     };
-    if (findEmails == true) {
+    // if (findEmails == true) {
       fetchUserByEmail();
-    }
-  }, [findEmails]);
+    // }
+  }, [inputEmail]);
 
   const inputEmailHandler = (e) => {
     setInputEmail(e.target.value);
