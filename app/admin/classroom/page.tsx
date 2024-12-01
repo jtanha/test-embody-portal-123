@@ -1,19 +1,60 @@
 "use client";
 
-import { User } from "@/components/models/UserModel";
+import { customFetch } from "@/components/providers/customFetch";
 import { useEffect, useState } from "react";
 
 function Classroom() {
   const [userData, setUserData] = useState(null);
+  const [inputEmail, setInputEmail] = useState("");
+  const [addedEmails, setAddedEmails] = useState([]);
+  const [isVisibale, setIsVisibale] = useState(false);
+  const [programs, setPrograms] = useState([]);
+  // const [emails, setEmails] = useState([]);
 
   useEffect(() => {
-    const fetchUser = async () => {
-      const user = await User.query();
-      setUserData(user);
-      console.log("Fetched User:", user);
+    const fetchProgramName = async () => {
+      const programsResponse = await customFetch("/programs/all");
+      setPrograms(programsResponse.programs);
+
+      const activitiesRes = await customFetch("/evaluation/activity");
+      console.log(activitiesRes);
     };
-    fetchUser();
+    fetchProgramName();
   }, []);
+
+  // useEffect(() => {
+  //   const fetchUser = async () => {
+  //     const user = await User.query();
+  //     setUserData(user);
+  //     console.log("Fetched User:", user);
+  //   };
+  //   fetchUser();
+  // }, []);
+
+  // I used where but it didnt work
+  // useEffect(() => {
+  //   const fetchUserByEmail = async () => {
+  //     const querySnapshot = await User.query()
+  //       .where("email", "==", inputEmail)
+  //       .get();
+  //     console.log("Fetched User email:", querySnapshot);
+  //   };
+  //   console.log(inputEmail);
+  //   fetchUserByEmail();
+  // }, [inputEmail]);
+
+  const inputEmailHandler = (e) => {
+    setInputEmail(e.target.value);
+  };
+
+  const addEmailBtnHandler = (e) => {
+    e.preventDefault();
+    if (inputEmail.trim()) {
+      setAddedEmails((prevEmail) => [...prevEmail, inputEmail]);
+      setInputEmail("");
+      setIsVisibale(true);
+    }
+  };
 
   return (
     <div className="px-8">
@@ -93,9 +134,11 @@ function Classroom() {
                 required
               >
                 <option value="">Select Program</option>
-                <option value="Program 1">Program 1</option>
-                <option value="Program 2">Program 2</option>
-                <option value="Program 3">Program 3</option>
+                {programs.map((item: any, index: number) => (
+                  <option key={index} value={item.program_info.programName}>
+                    {item.program_info.programName}
+                  </option>
+                ))}
               </select>
             </div>
           </div>
@@ -131,8 +174,6 @@ function Classroom() {
                 required
               >
                 <option value="Language 1">English</option>
-                <option value="Language 2">Language 2</option>
-                <option value="Language 3">Language 3</option>
               </select>
             </div>
           </div>
@@ -147,13 +188,34 @@ function Classroom() {
                 id="attendees"
                 name="attendees"
                 placeholder="Email"
+                value={inputEmail}
+                onChange={inputEmailHandler}
                 className="w-full rounded-md border border-neutral-200 p-2 text-midnight placeholder-neutral-400 focus:outline-none"
                 required
               />
-              <button className="rounded-md bg-abyss px-4 py-2 text-white">
+              <button
+                className="rounded-md bg-abyss px-4 py-2 text-white"
+                onClick={addEmailBtnHandler}
+              >
                 Add
               </button>
             </div>
+            {isVisibale &&
+              addedEmails.map((item, index) => (
+                <div key={index} className="mt-3 flex justify-between">
+                  <p>{item}</p>
+                  <span
+                    onClick={() => {
+                      setAddedEmails((prev) =>
+                        prev.filter((_, i) => i !== index)
+                      );
+                    }}
+                    className="w-[62.64px] cursor-pointer rounded-md bg-red-500 py-1 text-center text-white"
+                  >
+                    X
+                  </span>
+                </div>
+              ))}
           </div>
           <div className="flex justify-end">
             <button
