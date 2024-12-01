@@ -84,8 +84,6 @@ export async function anonymousSignup(data: any) {
         role: user.role,
         password: validatedFields.data.password,
       });
-      console.log("4");
-      
 
       user.cmeId = portalResponse.uid;
 
