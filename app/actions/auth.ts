@@ -7,66 +7,74 @@ import { auth } from "@/firebase";
 import { SigninFormSchema, SignupFormSchema } from "@/lib/definitions";
 import { createUserWithEmailAndPassword } from "firebase/auth";
 
+interface signupInterface {
+  firstName: string;
+  lastName: string;
+  username: string;
+  email: string;
+  password: string;
+  confirmPassword: string;
+  country: string;
+  city: string;
+  npi: string;
+  graduationyear: string;
+  credentials: string;
+  practicesetting: string;
+  medicalspecialties: string;
+  career: string;
+  state: string;
+}
+
 export async function anonymousSignup(data: any) {
 
   try {
     // Validate form fields
-    // const validatedFields = SignupFormSchema.safeParse({
-    //   firstName: formData.get("firstName"),
-    //   lastName: formData.get("lastName"),
-    //   username: formData.get("username"),
-    //   email: formData.get("email"),
-    //   password: formData.get("password"),
-    //   confirmPassword: formData.get("confirmPassword"),
-    //   country: formData.get("country"),
-    //   city: formData.get("city"),
-    //   npi: formzData.get("npi"),
-    //   graduationyear: formData.get("graduationyear"),
-    //   credentials: formData.get("credentials"),
-    //   practicesetting: formData.get("practicesetting"),
-    //   medicalspecialties: formData.get("medicalspecialties"),
-    //   career: formData.get("career"),
-    //   state: formData.get("state"),
-    // });
-    const validatedFields = data;
+    const validatedFields = SignupFormSchema.safeParse({
+      firstName: data.firstName,
+      lastName: data.lastName,
+      username: data.username,
+      email: data.email,
+      password: data.password,
+      confirmPassword: data.confirmPassword,
+      country: data.country,
+      city: data.city,
+      npi: data.npi,
+      graduationyear: data.graduationyear,
+      credentials: data.credentials,
+      practicesetting: data.practicesetting,
+      medicalspecialties: data.medicalspecialties,
+      career: data.career,
+      state: data.state
+    });
 
-    
-    
     if (validatedFields) {
       const userCred = await createUserWithEmailAndPassword(
         auth,
-        validatedFields.email,
-        validatedFields.password
+        validatedFields.data.email,
+        validatedFields.data.password
       );
-      
-      console.log("1");
-      
 
       // Create an instance of the user
       const user = new User({
         uid: userCred.user.uid,
         email: userCred.user.email,
       });
-
-      console.log("2");
       
 
       // Set the data
-      user.name.first = validatedFields.firstName;
-      user.name.last = validatedFields.lastName;
+      user.name.first = validatedFields.data.firstName;
+      user.name.last = validatedFields.data.lastName;
       user.role = Roles.user;
-      user.username = validatedFields.username;
-      user.country = validatedFields.country;
-      user.city = validatedFields.city;
-      user.npi = validatedFields.npi;
-      user.graduationyear = validatedFields.graduationyear;
-      user.credentials = validatedFields.credentials;
-      user.practicesetting = validatedFields.practicesetting;
-      user.medicalspecialties = validatedFields.medicalspecialties;
-      user.career = validatedFields.career;
-      user.state = validatedFields.state;
-      console.log("3");
-      
+      user.username = validatedFields.data.username;
+      user.country = validatedFields.data.country;
+      user.city = validatedFields.data.city;
+      user.npi = validatedFields.data.npi;
+      user.graduationyear = validatedFields.data.graduationyear;
+      user.credentials = validatedFields.data.credentials;
+      user.practicesetting = validatedFields.data.practicesetting;
+      user.medicalspecialties = validatedFields.data.medicalspecialties;
+      user.career = validatedFields.data.career;
+      user.state = validatedFields.data.state;
 
       // Create the data in The embody Portal
       const portalResponse = await customFetch("/user", {
@@ -74,7 +82,7 @@ export async function anonymousSignup(data: any) {
         lastName: user.name.last,
         email: user.email,
         role: user.role,
-        password: validatedFields.password,
+        password: validatedFields.data.password,
       });
       console.log("4");
       
@@ -82,7 +90,7 @@ export async function anonymousSignup(data: any) {
       user.cmeId = portalResponse.uid;
 
       await user.create();
-      
+
       return "true";
     }
   } catch (error) {

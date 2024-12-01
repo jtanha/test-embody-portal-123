@@ -124,7 +124,7 @@ export class User {
 
     let merge = true;
 
-    if ((newData as Partial<UserData>) == null) {
+    if (newData as Partial<UserData> == null) {
 
       newData = {
 
@@ -150,9 +150,8 @@ export class User {
         medicalspecialties: this.medicalspecialties
       }
 
-      // merge = false;
+      merge = false;
     }
-    
 
     setDoc(this.docRef, newData, { merge: merge })
       .then((user) => {

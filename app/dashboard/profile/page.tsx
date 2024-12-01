@@ -186,12 +186,14 @@ export default function ProfilePage() {
       }
 
       const userId = session.data!.user.id as string;
-      let user = new User({ uid: userId, email: session.data?.user.email });
+      let user = new User({ uid: userId, email: null });
       user = await user.getInstance();
 
       
       
       user.username = username;
+      user.name.first = firstName;
+      user.name.last = lastName;
       user.phoneNumber = phoneNumber;
       user.title = title;
       user.profile = imageUrl;
