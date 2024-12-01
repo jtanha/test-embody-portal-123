@@ -172,13 +172,13 @@ function AdminCoursesTableSection({ programs }: Props) {
                 <td>{row.program_info.audiance}</td>
                 <td>{row.program_info.courseDifficulty}</td>
                 <td>{row.program_info.price}</td>
-                <td>{Math.floor(Math.random() * 1000)}</td>
+                <td>{55}</td>
                 <td className="flex justify-center">
                   <div
                     data-active={Math.floor(Math.random() * 2) == 1}
-                    className="my-6 w-fit rounded-lg border border-[#F14747] bg-[#F14747]/30 px-3 py-1 data-[active=true]:border-[#2FD74A] data-[active=true]:bg-[#2FD74A]/30"
+                    className={`my-6  w-fit rounded-lg border border-[#3c9224] bg-[#F14747]/30 px-3 py-1 data-[active=true]:border-[#2FD74A] data-[active=true]:bg-[#2FD74A]/30`}
                   >
-                    {Math.floor(Math.random() * 2) == 1 ? "Active" : "Expired"}
+                    {Math.floor(Math.random() * 2) == 1 ? "Active" : "Active"}
                   </div>
                 </td>
               </tr>
@@ -307,7 +307,7 @@ function AdminCoursesOveralSection({ programs, activitiesCount }: Props) {
                 />
               </svg>
               <small className="flex items-center">
-                <span className="font-bold text-[#00AC4F]">16%</span> this month
+                {/* <span className="font-bold text-[#00AC4F]">16%</span> this month */}
               </small>
             </div>
           </div>
@@ -368,7 +368,7 @@ function AdminCoursesOveralSection({ programs, activitiesCount }: Props) {
               </svg>
 
               <small className="flex items-center">
-                <span className="font-bold text-[#D0004B]">1%</span> this month
+                {/* <span className="font-bold text-[#D0004B]">1%</span> this month */}
               </small>
             </div>
           </div>

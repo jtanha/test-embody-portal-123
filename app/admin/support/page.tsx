@@ -144,9 +144,7 @@ export default function AdminSupportPage() {
   };
 
   if (loading) {
-    return (
-      <Loading />
-    );
+    return <Loading />;
   }
 
   return (
@@ -221,8 +219,8 @@ export default function AdminSupportPage() {
                   />
                 </svg>
                 <small className="flex items-center">
-                  <span className="font-bold text-[#00AC4F]">16%</span> this
-                  month
+                  {/* <span className="font-bold text-[#00AC4F]">16%</span> this
+                  month */}
                 </small>
               </div>
             </div>
@@ -281,8 +279,8 @@ export default function AdminSupportPage() {
                 </svg>
 
                 <small className="flex items-center">
-                  <span className="font-bold text-[#D0004B]">1%</span> this
-                  month
+                  {/* <span className="font-bold text-[#D0004B]">1%</span> this
+                  month */}
                 </small>
               </div>
             </div>
@@ -415,8 +413,8 @@ export default function AdminSupportPage() {
                       <td>
                         <button
                           disabled
-                          data-responded={row.responded}
-                          className="w-28 rounded-lg border border-[#F14747] bg-[#F14747]/30 px-3 py-1 data-[responded=true]:border-[#2FD74A] data-[responded=true]:bg-[#2FD74A]/30"
+                          data-responded={row.responded == "response"}
+                          className={`w-28 rounded-lg border border-[#F14747] bg-[#F14747]/30 px-3 py-1 data-[responded=false]:border-[#2d9c40] data-[responded=true]:bg-[#2FD74A]/30`}
                         >
                           {row.responded == "response"
                             ? "Responded"

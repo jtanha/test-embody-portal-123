@@ -106,8 +106,8 @@ export default function QuizResultsPage() {
                   />
                 </svg>
                 <small className="flex items-center">
-                  <span className="font-bold text-[#00AC4F]">16%</span> this
-                  month
+                  {/* <span className="font-bold text-[#00AC4F]">16%</span> this
+                  month */}
                 </small>
               </div>
             </div>
@@ -137,8 +137,8 @@ export default function QuizResultsPage() {
                 </svg>
 
                 <small className="flex items-center">
-                  <span className="font-bold text-[#D0004B]">1%</span> this
-                  month
+                  {/* <span className="font-bold text-[#D0004B]">1%</span> this
+                  month */}
                 </small>
               </div>
             </div>

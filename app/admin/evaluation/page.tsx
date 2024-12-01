@@ -52,7 +52,7 @@ export default function EvaluationPage() {
   }
 
   return (
-    <main className="flex h-dvh w-full flex-col gap-6 p-10">
+    <main className="flex h-screen w-full flex-col gap-6 p-10">
       {/* Header Section */}
       <section className="flex justify-between flex-col gap-4 sm:gap-0 sm:flex-row ">
         <h1 className="text-3xl font-bold text-[#232323]">Evaluation Results</h1>

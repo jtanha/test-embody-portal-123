@@ -64,7 +64,7 @@ export default function ADminDashboardLayout({
   ];
 
   return (
-    <div className="hidden xl:grid xl:grid-cols-[auto_1fr]">
+    <div className="hidden h-screen xl:grid xl:grid-cols-[auto_1fr]">
       <aside className="h-full grid-rows-[auto_1fr] gap-12 bg-abyss px-6 py-12 xl:grid">
         <Logo className="w-50 fill-fog" />
         <div className="flex h-full flex-col justify-between">
