@@ -99,14 +99,9 @@ export const sendWelcomeEmailOnSignUp = onDocumentCreated(
       .send({
         from: sender,
         to: recipients,
-        template_uuid: "e1cbb31c-eb00-4d0e-bbc6-7923f8418dfb",
+        template_uuid: "5587af00-13dd-45b4-a174-cc21ca73ef78",
         template_variables: {
-          "company_info_name": "EmbodyXR",
-          "name": firstName,
-          "company_info_address": "118 Bay Lane Centerville, MA 02632, USA",
-          "company_info_city": "Boston",
-          "company_info_zip_code": "Test_Company_info_zip_code",
-          "company_info_country": "USA",
+          "firstName": firstName,
         },
       })
       .then(console.log, console.error);
