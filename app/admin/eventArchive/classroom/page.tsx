@@ -1,6 +1,8 @@
 "use client";
 
 import { Dialog, DialogContent, DialogHeader } from "@/components/Dialog";
+import Loading from "@/components/Loading/Loading";
+import User from "@/components/models/UserModel";
 import { customFetch } from "@/components/providers/customFetch";
 import { useEffect, useState } from "react";
 
@@ -10,6 +12,9 @@ function Page() {
   const [addedEmails, setAddedEmails] = useState([]);
   const [isVisibale, setIsVisibale] = useState(false);
   const [isError, setIsError] = useState(false);
+  const [loading, setLoading] = useState(true);
+  const [isLoading, setIsloading] = useState(false);
+  const [isCreated, setIsCreated] = useState(false);
   const [title, setTitle] = useState("");
   const [description, setDescription] = useState("");
   const [datetime1, setDatetime1] = useState("");
@@ -17,40 +22,45 @@ function Page() {
   const [programs, setPrograms] = useState([]);
   const [programsEvent, setProgramsEvent] = useState("");
   const [language, setLanguage] = useState("");
-  const [activity, setActivity] = useState("");
-  // const [emails, setEmails] = useState([]);
+  const [activity, setActivity] = useState("Activity");
+
+  const [emails, setEmails] = useState([]);
+  const [findEmails, setFindEmails] = useState(false);
 
   useEffect(() => {
     const fetchProgramName = async () => {
       const programsResponse = await customFetch("/programs/all");
       setPrograms(programsResponse.programs);
 
-      const activitiesRes = await customFetch("/evaluation/activity");
-      console.log(activitiesRes);
+      // const activitiesRes = await customFetch("/evaluation/activity");
+
+      setLoading(false);
     };
     fetchProgramName();
   }, []);
 
-  // useEffect(() => {
-  //   const fetchUser = async () => {
-  //     const user = await User.query();
-  //     setUserData(user);
-  //     console.log("Fetched User:", user);
-  //   };
-  //   fetchUser();
-  // }, []);
+  useEffect(() => {
+    const fetchUser = async () => {
+      const user = await User.query();
+      setUserData(user);
+      console.log("Fetched User:", user);
+    };
+    fetchUser();
+  }, []);
 
   // I used where but it didnt work
-  // useEffect(() => {
-  //   const fetchUserByEmail = async () => {
-  //     const querySnapshot = await User.query()
-  //       .where("email", "==", inputEmail)
-  //       .get();
-  //     console.log("Fetched User email:", querySnapshot);
-  //   };
-  //   console.log(inputEmail);
-  //   fetchUserByEmail();
-  // }, [inputEmail]);
+  useEffect(() => {
+    const fetchUserByEmail = async () => {
+      const emailIdPairs = await addedEmails.map((email) => {
+        const user = userData.find((user) => user.email === email);
+        return user ? { email, id: user.id } : null; // Return null for unmatched emails
+      });
+      setEmails(emailIdPairs);
+    };
+    if (findEmails == true) {
+      fetchUserByEmail();
+    }
+  }, [findEmails]);
 
   const inputEmailHandler = (e) => {
     setInputEmail(e.target.value);
@@ -67,43 +77,50 @@ function Page() {
 
   const submitHandler = async (e) => {
     e.preventDefault();
+    setIsloading(true);
+    setFindEmails(true);
 
     if (
-      title == "" &&
-      description == "" &&
-      datetime1 == "" &&
-      datetime2 == "" &&
-      programsEvent == "" &&
-      activity == "" &&
-      language == ""
+      title == "" ||
+      description == "" ||
+      datetime1 == "" ||
+      datetime2 == "" ||
+      programsEvent == "" ||
+      activity == ""
     ) {
       setIsError(true);
     } else {
       let data = {
         title: title,
         description: description,
-        programName: programs,
+        programName: programsEvent,
         activityName: activity,
         enrollmentType: "activity",
         startDateTime: datetime1,
         endDateTime: datetime2,
-        attendees: [],
+        attendees: emails,
         hostId: "qyS4VhNuJ4ddcdo7OUwbozkBqDC2",
       };
-
       console.log(data);
-      
 
-    //   await customFetch("/event/schedule-classroom", data)
-    //     .then((response) => console.log(response))
-    //     .catch((err) => console.log(err.message))
-    //     .finally();
+      await customFetch("/event/schedule-classroom", data)
+        .then((response) => console.log(response))
+        .catch((err) => console.log(err.message))
+        .finally(() => {
+          setIsCreated(true);
+          setIsloading(false);
+          setFindEmails(false);
+        });
     }
   };
 
+  if (loading) {
+    return <Loading />;
+  }
+
   return (
     <div className="px-8">
-      {/* Success Dialog */}
+      {/* Error Dialog */}
       <Dialog open={isError}>
         <DialogContent className="min-w-[850px] gap-9 bg-fog">
           <DialogHeader className="h-fit justify-center gap-4 border-b-4 pb-2">
@@ -113,6 +130,22 @@ function Page() {
           </DialogHeader>
           <button
             onClick={() => setIsError(false)}
+            className="m-auto w-1/3 rounded-md bg-blue-800 py-3 text-white"
+          >
+            Close
+          </button>
+        </DialogContent>
+      </Dialog>
+      {/* Success Dialog */}
+      <Dialog open={isCreated}>
+        <DialogContent className="min-w-[850px] gap-9 bg-fog">
+          <DialogHeader className="h-fit justify-center gap-4 border-b-4 pb-2">
+            <h1 className="text-center text-xl font-semibold">
+              Your Classroom Event Added!
+            </h1>
+          </DialogHeader>
+          <button
+            onClick={() => setIsCreated(false)}
             className="m-auto w-1/3 rounded-md bg-blue-800 py-3 text-white"
           >
             Close
@@ -198,12 +231,13 @@ function Page() {
                 name="program"
                 className="w-full rounded-md p-2 text-midnight placeholder-neutral-200 focus:outline-none"
                 required
+                onChange={(e) => setProgramsEvent(e.target.value)}
               >
                 <option value="">Select Program</option>
                 {programs.map((item: any, index: number) => (
                   <option
                     key={index}
-                    onSelect={() => setProgramsEvent(item.program_info.programName)}
+                    // onSelect={() => setProgramsEvent(item.program_info.programName)}
                     value={item.program_info.programName}
                   >
                     {item.program_info.programName}
@@ -223,28 +257,12 @@ function Page() {
                 name="activity"
                 className="text-midnights w-full rounded-md p-2 placeholder-neutral-200 focus:outline-none"
                 required
+                onChange={(e) => setActivity(e.target.value)}
               >
-                <option value="" onSelect={() => setActivity("")}>
-                  Select Activity
-                </option>
-                <option
-                  value="Activity 1"
-                  onSelect={() => setActivity("Activity")}
-                >
-                  Activity 1
-                </option>
-                <option
-                  value="Activity 2"
-                  onSelect={() => setActivity("Activity")}
-                >
-                  Activity 2
-                </option>
-                <option
-                  value="Activity 3"
-                  onSelect={() => setActivity("Activity")}
-                >
-                  Activity 3
-                </option>
+                <option value="">Select Activity</option>
+                <option value="Activity 1">Activity 1</option>
+                <option value="Activity 2">Activity 2</option>
+                <option value="Activity 3">Activity 3</option>
               </select>
             </div>
           </div>
@@ -259,13 +277,9 @@ function Page() {
                 name="language"
                 className="w-full rounded-md p-2 text-midnight placeholder-neutral-200 focus:outline-none"
                 required
+                onChange={(e) => setLanguage(e.target.value)}
               >
-                <option
-                  value="Language 1"
-                  onSelect={() => setLanguage("English")}
-                >
-                  English
-                </option>
+                <option value="Language 1">English</option>
               </select>
             </div>
           </div>
@@ -311,11 +325,36 @@ function Page() {
           </div>
           <div className="flex justify-end">
             <button
-              // type="submit"
               onClick={submitHandler}
-              className="rounded-md bg-gradient-to-b from-sea to-abyss px-14 py-2 text-white md:px-20"
+              className="flex rounded-md bg-gradient-to-b from-sea to-abyss px-14 py-2 text-white md:px-20"
             >
-              Save
+              {isLoading ? (
+                <>
+                  <svg
+                    className="mr-3 h-5 w-5 animate-spin text-white"
+                    xmlns="http://www.w3.org/2000/svg"
+                    fill="none"
+                    viewBox="0 0 24 24"
+                  >
+                    <circle
+                      className="opacity-25"
+                      cx="12"
+                      cy="12"
+                      r="10"
+                      stroke="currentColor"
+                      strokeWidth="4"
+                    ></circle>
+                    <path
+                      className="opacity-75"
+                      fill="currentColor"
+                      d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"
+                    ></path>
+                  </svg>
+                  saving...
+                </>
+              ) : (
+                "Save"
+              )}
             </button>
           </div>
         </form>
