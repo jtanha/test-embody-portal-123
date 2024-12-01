@@ -98,7 +98,7 @@ function Page() {
     //     .then((response) => console.log(response))
     //     .catch((err) => console.log(err.message))
     //     .finally();
-    // }
+    }
   };
 
   return (
@@ -323,5 +323,5 @@ function Page() {
     </div>
   );
 }
-}
+
 export default Page;
