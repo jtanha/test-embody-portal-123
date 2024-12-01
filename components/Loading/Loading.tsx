@@ -1,6 +1,6 @@
 export default function Loading() {
   return (
-    <div className="flex h-screen items-center justify-center">
+    <div className="flex h-screen w-full items-center justify-center">
       <div className="w-32">
         <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
           <circle

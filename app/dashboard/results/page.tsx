@@ -59,16 +59,20 @@ export default function ResultsPage() {
   useEffect(() => {
     const getCourses = async () => {
       const coursesData = await customFetch("/user/enrollments", { userId: session.data?.user.uid });
+      
       if (coursesData != null) {
         setCourses(coursesData.enrollments)
         setCoursesCount(coursesData.enrollments.length)
         setFilteredCourses(coursesData.enrollments);
+        setLoading(false);
       }
 
       // Activity and quiz data
       const chartDataArray: chartDataInterface[] = []
       const activityResults = await customFetch("/user/activity-results", { userId: session.data?.user.uid });
-      if (activityResults != undefined) {
+
+      if (activityResults !== null && !activityResults.message) {
+  
         for (const activityResult of activityResults?.results) {
           const d = activityResult as ActivityResultModel
 
@@ -87,7 +91,6 @@ export default function ResultsPage() {
 
           chartDataArray.push(dd)
         }
-        setLoading(false);
       }
 
       setChartData(chartDataArray)
@@ -109,6 +112,9 @@ export default function ResultsPage() {
   const indexOfLastCourse = currentPage * coursesPerPage;
   const indexOfFirstCourse = indexOfLastCourse - coursesPerPage;
   const currentCourses = filteredCourses.slice(indexOfFirstCourse, indexOfLastCourse);
+
+  console.log(currentCourses);
+  
 
   const totalPages = Math.ceil(filteredCourses.length / coursesPerPage);
 

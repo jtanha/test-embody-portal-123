@@ -1,0 +1,365 @@
+"use client";
+
+import { Dialog, DialogContent, DialogHeader } from "@/components/Dialog";
+import Loading from "@/components/Loading/Loading";
+import User from "@/components/models/UserModel";
+import { customFetch } from "@/components/providers/customFetch";
+import { useEffect, useState } from "react";
+
+function Page() {
+  const [userData, setUserData] = useState(null);
+  const [inputEmail, setInputEmail] = useState("");
+  const [addedEmails, setAddedEmails] = useState([]);
+  const [isVisibale, setIsVisibale] = useState(false);
+  const [isError, setIsError] = useState(false);
+  const [loading, setLoading] = useState(true);
+  const [isLoading, setIsloading] = useState(false);
+  const [isCreated, setIsCreated] = useState(false);
+  const [title, setTitle] = useState("");
+  const [description, setDescription] = useState("");
+  const [datetime1, setDatetime1] = useState("");
+  const [datetime2, setDatetime2] = useState("");
+  const [programs, setPrograms] = useState([]);
+  const [programsEvent, setProgramsEvent] = useState("");
+  const [language, setLanguage] = useState("");
+  const [activity, setActivity] = useState("Activity");
+
+  const [emails, setEmails] = useState([]);
+  const [findEmails, setFindEmails] = useState(false);
+
+  useEffect(() => {
+    const fetchProgramName = async () => {
+      const programsResponse = await customFetch("/programs/all");
+      setPrograms(programsResponse.programs);
+
+      // const activitiesRes = await customFetch("/evaluation/activity");
+
+      setLoading(false);
+    };
+    fetchProgramName();
+  }, []);
+
+  useEffect(() => {
+    const fetchUser = async () => {
+      const user = await User.query();
+      setUserData(user.values().toArray());
+    };
+    fetchUser();
+  }, []);
+
+  // I used where but it didnt work
+  useEffect(() => {
+    const fetchUserByEmail = async () => {
+      const emailIdPairs = await addedEmails.map((email) => {
+        const user = userData.find((user) => user.email === email);
+        return user ? { email, id: user.uid } : null; // Return null for unmatched emails
+      });
+      setEmails(emailIdPairs);
+    };
+    // if (findEmails == true) {
+      fetchUserByEmail();
+    // }
+  }, [inputEmail]);
+
+  const inputEmailHandler = (e) => {
+    setInputEmail(e.target.value);
+  };
+
+  const addEmailBtnHandler = (e) => {
+    e.preventDefault();
+    if (inputEmail.trim()) {
+      setAddedEmails((prevEmail) => [...prevEmail, inputEmail]);
+      setInputEmail("");
+      setIsVisibale(true);
+    }
+  };
+
+  const submitHandler = async (e) => {
+    e.preventDefault();
+    setIsloading(true);
+    setFindEmails(true);
+
+    if (
+      title == "" ||
+      description == "" ||
+      datetime1 == "" ||
+      datetime2 == "" ||
+      programsEvent == "" ||
+      activity == ""
+    ) {
+      setIsError(true);
+    } else {
+      let data = {
+        title: title,
+        description: description,
+        programName: programsEvent,
+        activityName: activity,
+        enrollmentType: "activity",
+        startDateTime: datetime1,
+        endDateTime: datetime2,
+        attendees: emails,
+        hostId: "qyS4VhNuJ4ddcdo7OUwbozkBqDC2",
+      };
+      console.log(data);
+
+      await customFetch("/event/schedule-classroom", data)
+        .then((response) => console.log(response))
+        .catch((err) => console.log(err.message))
+        .finally(() => {
+          setIsCreated(true);
+          setIsloading(false);
+          setFindEmails(false);
+        });
+    }
+  };
+
+  if (loading) {
+    return <Loading />;
+  }
+
+  return (
+    <div className="px-8">
+      {/* Error Dialog */}
+      <Dialog open={isError}>
+        <DialogContent className="min-w-[850px] gap-9 bg-fog">
+          <DialogHeader className="h-fit justify-center gap-4 border-b-4 pb-2">
+            <h1 className="text-center text-xl font-semibold">
+              Please Complete Data for schedule classroom
+            </h1>
+          </DialogHeader>
+          <button
+            onClick={() => setIsError(false)}
+            className="m-auto w-1/3 rounded-md bg-blue-800 py-3 text-white"
+          >
+            Close
+          </button>
+        </DialogContent>
+      </Dialog>
+      {/* Success Dialog */}
+      <Dialog open={isCreated}>
+        <DialogContent className="min-w-[850px] gap-9 bg-fog">
+          <DialogHeader className="h-fit justify-center gap-4 border-b-4 pb-2">
+            <h1 className="text-center text-xl font-semibold">
+              Your Classroom Event Added!
+            </h1>
+          </DialogHeader>
+          <button
+            onClick={() => setIsCreated(false)}
+            className="m-auto w-1/3 rounded-md bg-blue-800 py-3 text-white"
+          >
+            Close
+          </button>
+        </DialogContent>
+      </Dialog>
+
+      <h2 className="mb-10 mt-12 text-2xl font-semibold text-midnight md:mt-19 md:text-3xl lg:text-5xl">
+        Schedule Classroom
+      </h2>
+      <div className="rounded-lg bg-white">
+        <form className="px-4 py-5">
+          <div className="mb-8 flex flex-col">
+            <label htmlFor="title" className="mb-1 text-sm text-midnight">
+              Title <span className="text-red-500">*</span>
+            </label>
+            <input
+              type="text"
+              id="title"
+              name="title"
+              placeholder="Title"
+              className="rounded-md border border-neutral-200 p-2 text-midnight placeholder-neutral-400 focus:outline-none"
+              required
+              onChange={(e) => setTitle(e.target.value)}
+            />
+          </div>
+
+          <div className="mb-8 flex flex-col">
+            <label htmlFor="description" className="mb-1 text-sm text-midnight">
+              Description <span className="text-red-500">*</span>
+            </label>
+            <input
+              type="text"
+              id="description"
+              name="description"
+              placeholder="Description"
+              className="rounded-md border border-neutral-200 p-2 text-midnight placeholder-neutral-400 focus:outline-none"
+              required
+              onChange={(e) => setDescription(e.target.value)}
+            />
+          </div>
+
+          <div className="mb-8 flex flex-col">
+            <label
+              htmlFor="startDateAndTime"
+              className="mb-1 text-sm text-midnight"
+            >
+              Start Date/ Time <span className="text-red-500">*</span>
+            </label>
+            <input
+              type="datetime-local"
+              id="date1"
+              name="startDateAndTime"
+              placeholder="11/28/2024"
+              className="rounded-md border border-neutral-200 p-2 text-midnight placeholder-neutral-200 focus:outline-none"
+              required
+              onChange={(e) => setDatetime1(e.target.value)}
+            />
+          </div>
+
+          <div className="mb-8 flex flex-col">
+            <label htmlFor="time" className="mb-1 text-sm text-midnight">
+              End Date/ Time <span className="text-red-500">*</span>
+            </label>
+            <input
+              type="datetime-local"
+              id="date2"
+              name="time"
+              placeholder="10:00 AM"
+              className="rounded-md border border-neutral-200 p-2 text-midnight placeholder-neutral-200 focus:outline-none"
+              required
+              onChange={(e) => setDatetime2(e.target.value)}
+            />
+          </div>
+
+          <div className="mb-8 flex flex-col">
+            <label htmlFor="program" className="mb-1 text-sm text-midnight">
+              Program <span className="text-red-500">*</span>
+            </label>
+            <div className="w-full rounded-md border border-neutral-200 pr-2">
+              <select
+                id="program"
+                name="program"
+                className="w-full rounded-md p-2 text-midnight placeholder-neutral-200 focus:outline-none"
+                required
+                onChange={(e) => setProgramsEvent(e.target.value)}
+              >
+                <option value="">Select Program</option>
+                {programs.map((item: any, index: number) => (
+                  <option
+                    key={index}
+                    // onSelect={() => setProgramsEvent(item.program_info.programName)}
+                    value={item.program_info.programName}
+                  >
+                    {item.program_info.programName}
+                  </option>
+                ))}
+              </select>
+            </div>
+          </div>
+
+          <div className="mb-8 flex flex-col">
+            <label htmlFor="activity" className="mb-1 text-sm text-midnight">
+              Activity <span className="text-red-500">*</span>
+            </label>
+            <div className="w-full rounded-md border border-neutral-200 pr-2">
+              <select
+                id="activity"
+                name="activity"
+                className="text-midnights w-full rounded-md p-2 placeholder-neutral-200 focus:outline-none"
+                required
+                onChange={(e) => setActivity(e.target.value)}
+              >
+                <option value="">Select Activity</option>
+                <option value="Activity 1">Activity 1</option>
+                <option value="Activity 2">Activity 2</option>
+                <option value="Activity 3">Activity 3</option>
+              </select>
+            </div>
+          </div>
+
+          <div className="mb-8 flex flex-col">
+            <label htmlFor="language" className="mb-1 text-sm text-midnight">
+              Language <span className="text-red-500">*</span>
+            </label>
+            <div className="w-full rounded-md border border-neutral-200 pr-2">
+              <select
+                id="language"
+                name="language"
+                className="w-full rounded-md p-2 text-midnight placeholder-neutral-200 focus:outline-none"
+                required
+                onChange={(e) => setLanguage(e.target.value)}
+              >
+                <option value="Language 1">English</option>
+              </select>
+            </div>
+          </div>
+
+          <div className="mb-8 flex flex-col">
+            <label htmlFor="attendees" className="mb-1 text-sm text-midnight">
+              Attendees <span className="text-red-500">*</span>
+            </label>
+            <div className="flex w-full items-center gap-4">
+              <input
+                type="email"
+                id="attendees"
+                name="attendees"
+                placeholder="Email"
+                value={inputEmail}
+                onChange={inputEmailHandler}
+                className="w-full rounded-md border border-neutral-200 p-2 text-midnight placeholder-neutral-400 focus:outline-none"
+                required
+              />
+              <button
+                className="rounded-md bg-abyss px-4 py-2 text-white"
+                onClick={addEmailBtnHandler}
+              >
+                Add
+              </button>
+            </div>
+            {isVisibale &&
+              addedEmails.map((item, index) => (
+                <div key={index} className="mt-3 flex justify-between">
+                  <p>{item}</p>
+                  <span
+                    onClick={() => {
+                      setAddedEmails((prev) =>
+                        prev.filter((_, i) => i !== index)
+                      );
+                    }}
+                    className="w-[62.64px] cursor-pointer rounded-md bg-red-500 py-1 text-center text-white"
+                  >
+                    X
+                  </span>
+                </div>
+              ))}
+          </div>
+          <div className="flex justify-end">
+            <button
+              onClick={submitHandler}
+              className="flex rounded-md bg-gradient-to-b from-sea to-abyss px-14 py-2 text-white md:px-20"
+            >
+              {isLoading ? (
+                <>
+                  <svg
+                    className="mr-3 h-5 w-5 animate-spin text-white"
+                    xmlns="http://www.w3.org/2000/svg"
+                    fill="none"
+                    viewBox="0 0 24 24"
+                  >
+                    <circle
+                      className="opacity-25"
+                      cx="12"
+                      cy="12"
+                      r="10"
+                      stroke="currentColor"
+                      strokeWidth="4"
+                    ></circle>
+                    <path
+                      className="opacity-75"
+                      fill="currentColor"
+                      d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"
+                    ></path>
+                  </svg>
+                  saving...
+                </>
+              ) : (
+                "Save"
+              )}
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+  );
+}
+
+export default Page;

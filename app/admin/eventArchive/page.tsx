@@ -1,0 +1,210 @@
+"use client";
+
+import Loading from "@/components/Loading/Loading";
+import { customFetch } from "@/components/providers/customFetch";
+import userAvatar from "@/public/assets/avatars/user.png";
+import { PresentionChart } from "iconsax-react";
+import moment from "moment";
+import Link from "next/link";
+import { useEffect, useState } from "react";
+
+export default function Page() {
+  const [events, setEvents] = useState([]);
+  const [currentPage, setCurrentPage] = useState(1);
+  const [totalPages, setTotalPages] = useState(1);
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    const fetchEvents = async () => {
+      try {
+        const response = await customFetch(`/event/list`);
+        setEvents(response.events);
+        console.log(response.events);
+
+        setLoading(false);
+      } catch (error) {
+        console.error("Error fetching events:", error);
+      }
+    };
+
+    fetchEvents();
+  }, []);
+
+  const handlePageChange = (pageNumber) => {
+    setCurrentPage(pageNumber);
+  };
+
+  if (loading) {
+    return <Loading />;
+  }
+
+  return (
+    <main className="h-screen w-full px-10 pt-10">
+      {/* Header */}
+      <div className="flex items-center justify-between">
+        <h1 className="text-4xl font-bold">Event Archive</h1>
+        <div className="flex items-center gap-3">
+          <Link
+            href="/admin/eventArchive/schedulePresentation"
+            className="flex gap-x-1 rounded-md bg-[#21527C] px-5 py-3 font-semibold text-white shadow-md"
+          >
+            <PresentionChart />
+            Add Presentation
+          </Link>
+          <Link
+            href="/admin/eventArchive/classroom"
+            className="flex gap-x-1 rounded-md bg-[#3B86A4] px-5 py-3 font-semibold text-white shadow-md"
+          >
+            <PresentionChart />
+            Add Classroom
+          </Link>
+        </div>
+      </div>
+
+      {/* Table */}
+      <div className="mt-10 w-full overflow-hidden rounded-lg border border-[#21527C] shadow-lg">
+        <table className="border-5 w-full border-collapse divide-y-2 rounded-lg border-[#21527C]">
+          <thead className="bg-[#21527C]">
+            <tr className="text-white">
+              <th className="w-1/4 px-6 py-3 text-left font-semibold">
+                Programs
+              </th>
+              <th className="px-6 py-3 text-left font-semibold">
+                Publishing Date
+              </th>
+              <th className="px-6 py-3 text-left font-semibold">Time</th>
+              <th className="px-6 py-3 text-left font-semibold">Status</th>
+              <th className="px-6 py-3 text-left font-semibold">Attendees</th>
+              <th className="px-6 py-3 text-center font-semibold">
+                Transcript
+              </th>
+            </tr>
+          </thead>
+          <tbody className="text-gray-700">
+            {events.map((event) => (
+              <tr key={event.id} className="border-b border-gray-200">
+                <td className="flex items-center space-x-3 px-6 py-4">
+                  <img
+                    className="h-10 w-10 rounded-full"
+                    src={
+                      "https://s3-alpha-sig.figma.com/img/5331/d044/21bd8f79a412d32603ca4be15bf20331?Expires=1733702400&Key-Pair-Id=APKAQ4GOSFWCVNEHN3O4&Signature=p7J8doYlq3UaJ28fsP21IKn0yQ4TrgGt~qvC8XGZQTE4iBxSxbS-dS5YIUBMNQKX4ZU83kOqTpQiiWExIGdwD6wSCOBJYaSCLPQCOPYWLjlqXQn8-BIOyGakbwIIXXoL7YEIC-TSzUyqVbkL7-f1Ahd0DDW7uFRvB2zVjkxTSavA2oQHle9sT226exQxUXiyWH8nPaFYcyqzv7pfZuYDM71sk7CFmoQvFt7xDxb84doINWER9ncxRUC1M3DU-HnzlQDUyLzoBXuCc3ipf80lAVLqCXJxscwaA0zBab71hRJoNVdPzEz6B-0M5M7y9tp06L97JVzBF6Ts4ZSZYikukA__"
+                    }
+                    alt="Program Image"
+                  />
+                  <div>
+                    <div className="font-bold">{event.program}</div>
+                    <div className="text-sm text-gray-500">
+                      {event.activity}
+                    </div>
+                  </div>
+                </td>
+                <td className="px-6 py-4 font-semibold">
+                  {moment(event.startTime._seconds * 1000).format("YYYY-MM-DD")}
+                </td>
+                <td className="px-6 py-4">
+                  {moment(event.startTime._seconds * 1000).format("HH:mm")}
+                </td>
+                <td className="px-6 py-4">
+                  <span
+                    className={`rounded-full px-3 py-1 text-sm font-semibold ${event.status === "Ongoing" ? "bg-blue-100 text-blue-800" : "bg-orange-100 text-orange-800"}`}
+                  >
+                    {"Ongoing"}
+                  </span>
+                </td>
+                <td className="flex items-center space-x-1 px-6 py-4">
+                  {
+                    // Array.isArray(event.attendees) &&
+                    // event.attendees
+                    // .slice(0, 3)
+                    ["1", "2", "3"].map((attendee, index) => (
+                      <img
+                        key={index}
+                        className="h-8 w-8 rounded-full"
+                        src={userAvatar.src}
+                        alt="Attendee Image"
+                      />
+                    ))
+                  }
+                  {event.attendees.length > 3 && (
+                    <span className="font-semibold text-gray-500">
+                      +{event.attendees.length - 3}
+                    </span>
+                  )}
+                </td>
+                <td className="px-6 py-4 text-right">
+                  <a
+                    href={event.hostId}
+                    className="text-blue-500 hover:text-blue-700"
+                  >
+                    <svg
+                      xmlns="http://www.w3.org/2000/svg"
+                      width="32"
+                      height="32"
+                      viewBox="0 0 24 24"
+                      fill="none"
+                    >
+                      <path
+                        d="M9 11v6l2-2M9 17l-2-2"
+                        stroke="#FF8A65"
+                        stroke-width="1.5"
+                        stroke-linecap="round"
+                        stroke-linejoin="round"
+                      ></path>
+                      <path
+                        d="M22 10v5c0 5-2 7-7 7H9c-5 0-7-2-7-7V9c0-5 2-7 7-7h5"
+                        stroke="#FF8A65"
+                        stroke-width="1.5"
+                        stroke-linecap="round"
+                        stroke-linejoin="round"
+                      ></path>
+                      <path
+                        d="M22 10h-4c-3 0-4-1-4-4V2l8 8Z"
+                        stroke="#FF8A65"
+                        stroke-width="1.5"
+                        stroke-linecap="round"
+                        stroke-linejoin="round"
+                      ></path>
+                    </svg>
+                  </a>
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+
+      {/* Pagination */}
+      <div className="mt-10 flex justify-center space-x-2">
+        <button
+          onClick={() => handlePageChange(currentPage - 1)}
+          disabled={currentPage === 1}
+          className="flex h-10 w-10 cursor-pointer items-center justify-center rounded-md border-2 border-[#21527C] bg-blue-200 text-gray-700 hover:bg-blue-300 disabled:opacity-50"
+        >
+          &lt;
+        </button>
+
+        {[...Array(totalPages)].map((_, index) => (
+          <button
+            key={index}
+            onClick={() => handlePageChange(index + 1)}
+            className={`flex h-10 w-10 cursor-pointer items-center justify-center rounded-md ${
+              currentPage === index + 1
+                ? "bg-blue-700 text-white"
+                : "bg-blue-200 text-gray-700 hover:bg-blue-300"
+            }`}
+          >
+            {index + 1}
+          </button>
+        ))}
+
+        <button
+          onClick={() => handlePageChange(currentPage + 1)}
+          disabled={currentPage === totalPages}
+          className="flex h-10 w-10 cursor-pointer items-center justify-center rounded-md border-2 border-[#21527C] bg-blue-200 text-gray-700 hover:bg-blue-300 disabled:opacity-50"
+        >
+          &gt;
+        </button>
+      </div>
+    </main>
+  );
+}

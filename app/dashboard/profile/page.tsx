@@ -126,6 +126,9 @@ export default function ProfilePage() {
 
           user = await user.getInstance();
 
+          console.log(user);
+          
+
           setFirstName(user.name.first);
           setLastName(user.name.last);
           setUsername(user.username);
@@ -186,7 +189,11 @@ export default function ProfilePage() {
       let user = new User({ uid: userId, email: null });
       user = await user.getInstance();
 
+      
+      
       user.username = username;
+      user.name.first = firstName;
+      user.name.last = lastName;
       user.phoneNumber = phoneNumber;
       user.title = title;
       user.profile = imageUrl;
@@ -199,9 +206,9 @@ export default function ProfilePage() {
       user.credentials = credentials;
       user.practicesetting = practicesetting;
       user.medicalspecialties = medicalspecialties;
-
+      
       await user.mergeWithDB();
-
+      
       session.update({ user: { image: user.profile } });
       setDialog({ type: "success", message: "Profile Updated!" });
       setIsLoading(false);

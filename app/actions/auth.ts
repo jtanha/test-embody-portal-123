@@ -54,19 +54,19 @@ export async function anonymousSignup(data: any) {
         validatedFields.data.password
       );
 
-
       // Create an instance of the user
       const user = new User({
         uid: userCred.user.uid,
         email: userCred.user.email,
       });
+      
 
       // Set the data
       user.name.first = validatedFields.data.firstName;
       user.name.last = validatedFields.data.lastName;
       user.role = Roles.user;
       user.username = validatedFields.data.username;
-      user.country = validatedFields.data.career;
+      user.country = validatedFields.data.country;
       user.city = validatedFields.data.city;
       user.npi = validatedFields.data.npi;
       user.graduationyear = validatedFields.data.graduationyear;
@@ -92,6 +92,8 @@ export async function anonymousSignup(data: any) {
       return "true";
     }
   } catch (error) {
+    console.log(error.message);
+    
     return new Error(error.message);
   }
 }
