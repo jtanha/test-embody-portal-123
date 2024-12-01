@@ -1,4 +1,4 @@
-"use server";
+"use client";
 
 import ChevronIcon from "@/components/icons/ChevronIcon";
 import SearchIcon from "@/components/icons/SearchIcon";
@@ -13,10 +13,7 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@radix-ui/react-dropdown-menu";
-<<<<<<< HEAD
 import { useEffect, useState } from "react";
-=======
->>>>>>> parent of 7403adc (editing on admin dashbaord)
 
 export default function QuizResultsPage() {
   const [programs, setPrograms] = useState([]);
@@ -425,114 +422,7 @@ function AdminCoursesOveralSection({ programs, activitiesCount }: Props) {
     </section>
   );
 }
-<<<<<<< HEAD
-=======
 
-async function AdminCoursesTableSection({ programs, activitiesCount }: props) {
-  return (
-    <section className="flex w-full flex-col gap-11 rounded-3xl bg-white px-11 py-12 shadow-sm">
-      <div className="flex flex-wrap sm:flex-nowrap items-center justify-between">
-        <h1 className="font-alexandria text-2xl font-bold text-abyss">
-          All Courses
-        </h1>
-        <div className="flex flex-wrap sm:flex-nowrap items-center sm:gap-16 gap-y-3 sm:gap-y-0">
-          <div className="flex h-[38px] items-center gap-2 rounded-xl border border-[#E7E7E7] bg-fog p-2">
-            <SearchIcon className="h-6 w-6 stroke-[#7E7E7E]" />
-            <input
-              type="text"
-              placeholder="Search"
-              className="w-full bg-transparent text-base placeholder:text-[#8C94A3] focus:outline-none"
-            />
-          </div>
-          <AdminCoursesDropdownMenu />
-        </div>
-      </div>
-      <div className="overflow-x-scroll">
-        <table className="w-full divide-y-">
-          <thead>
-            <tr className="[&>th]:font-semibold [&>th]:text-[#757575]">
-              <th>Course Name</th>
-              <th>Course Audiance</th>
-              <th>Course Level</th>
-              <th>Course Price</th>
-              <th>Attendees</th>
-              <th>Status</th>
-            </tr>
-          </thead>
-          <tbody className="divide-y-2">
-            {programs.map((row, Y) => (
-              <tr key={Y} className="h-20 text-center">
-                <td>{row.program_info.programName}</td>
-                <td>{row.program_info.audiance}</td>
-                <td>{row.program_info.courseDifficulty}</td>
-                <td>{row.program_info.price}</td>
-                <td>{Math.floor(Math.random() * 1000)}</td>
-                <td className="flex justify-center">
-                  <div
-                    data-active={Math.floor(Math.random() * 2) == 1}
-                    className="my-6 w-fit rounded-lg border border-[#F14747] bg-[#F14747]/30 px-3 py-1 data-[active=true]:border-[#2FD74A] data-[active=true]:bg-[#2FD74A]/30"
-                  >
-                    {Math.floor(Math.random() * 2) == 1 ? "Active" : "Expired"}
-                  </div>
-                </td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
-      </div>
-      <div className="flex items-center justify-between">
-        <p className="text-sm font-medium text-[#B5B7C0]">
-          Showing data 1 to 8 of 256K entries
-        </p>
 
-        {/* Pagination */}
-        <div className="flex items-center justify-center gap-3">
-          <button className="group flex size-6 items-center justify-center rounded-md hover:bg-sea/60 active:bg-sea active:text-fog">
-            <span className="font-poppins text-sm text-black">&lt;</span>
-          </button>
 
-          <div className="flex gap-3">
-            {["1", "2", "3"].map((page, index) => (
-              <button
-                key={index}
-                className={cn(
-                  "flex size-6 items-center justify-center rounded-md bg-transparent",
-                  "text-center text-sm font-medium",
-                  "hover:bg-sea/60 active:bg-sea active:text-fog",
-                  "1" == page && "bg-sea text-fog"
-                )}
-              >
-                {page}
-              </button>
-            ))}
-          </div>
-          <button className="group flex size-6 items-center justify-center rounded-md hover:bg-sea/60 active:bg-sea">
-            <span className="font-poppins text-sm text-black">&gt;&gt;</span>
-          </button>
-        </div>
-      </div>
-    </section>
-  );
-}
 
-function AdminCoursesDropdownMenu() {
-  return (
-    <DropdownMenu>
-      <DropdownMenuTrigger className="flex gap-4 rounded-lg bg-fog px-4 py-2.5">
-        <p className="text-[#7E7E7E]">
-          Sort by : <span className="font-semibold text-midnight">Newest</span>
-        </p>
-        <ChevronIcon className="h-6 w-6 transition-transform group-data-[state=open]:rotate-180" />
-      </DropdownMenuTrigger>
-
-      <DropdownMenuContent className="font-midnight mt-2 w-36 rounded-lg border bg-white shadow-md">
-        <DropdownMenuItem className="px-3 py-2">Newest</DropdownMenuItem>
-        <DropdownMenuItem className="px-3 py-2">Oldest</DropdownMenuItem>
-        <DropdownMenuSeparator className="h-px bg-[#E9ECEF]" />
-        <DropdownMenuItem className="px-3 py-2">Program</DropdownMenuItem>
-        <DropdownMenuItem className="px-3 py-2">Activity</DropdownMenuItem>
-      </DropdownMenuContent>
-    </DropdownMenu>
-  );
-}
->>>>>>> parent of 7403adc (editing on admin dashbaord)
