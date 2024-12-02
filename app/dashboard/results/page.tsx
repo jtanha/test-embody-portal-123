@@ -393,7 +393,7 @@ export default function ResultsPage() {
         </section>
         {/* Hours spent */}
         <section className="flex h-fit grow flex-col gap-3 rounded-lg bg-[#FDFDFD] px-6 py-4 md:order-5 md:max-lg:max-w-[calc(100%-380px)] lg:max-w-md">
-          <h2 className="text-xl font-bold leading-6">Hours Spent</h2>
+          <h2 className="text-xl font-bold leading-6">Minutes Spent</h2>
           <ChartContainer config={chartConfig} className="min-h-56">
             <BarChart accessibilityLayer data={chartData}>
               <ChartTooltip content={<ChartTooltipContent hideLabel />} />
