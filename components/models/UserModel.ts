@@ -69,7 +69,7 @@ export class User {
   medicalspecialties: string | null = null;
   career: string | null = null;
 
-  static queryLimit = 10;
+  static queryLimit = 10000;
 
   static setQueryLimit(limit: number) {
     User.queryLimit = limit;
