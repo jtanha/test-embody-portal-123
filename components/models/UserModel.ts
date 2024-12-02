@@ -192,7 +192,7 @@ export class User {
   }
 
   toString() {
-    return `${this.name.first} ${this.name.last}, ${this.role}`;
+    return `${this.name.first} ${this.name.last}, ${this.role}, ${this.email}`;
   }
 
   async getInstance() {

@@ -27,6 +27,50 @@ function Page() {
   const [emails, setEmails] = useState([]);
   const [findEmails, setFindEmails] = useState(false);
 
+
+  // Email hints start --------------------------------------------------------------
+  const [showhint, setShowHint] = useState<boolean>(false);
+  const [searchedUser, setSearchedUser] = useState<User | null>(null);
+  const [addedUsers, setAddedUsers] = useState<User[]>([]);
+
+  useEffect(() => {
+    if (inputEmail.length >= 3) {
+      for (const user of userData) {
+
+        if (user.toString().includes(inputEmail)) {
+
+          setShowHint(true);
+          setSearchedUser(user);
+          break;
+        } else {
+          setShowHint(false);
+          setSearchedUser(null);
+        }
+
+        if (user.email === inputEmail) {
+          setShowHint(false);
+        }
+      }
+    } else {
+
+      setShowHint(false);
+      setSearchedUser(null);
+    }
+  }, [inputEmail])
+
+
+  useEffect(() => {
+    const fetchUser = async () => {
+      const user = await User.query();
+      setUserData(user.values().toArray());
+
+      setLoading(false);
+    };
+    fetchUser();
+  }, []);
+
+
+
   useEffect(() => {
     const fetchProgramName = async () => {
       const programsResponse = await customFetch("/programs/all");
@@ -57,7 +101,7 @@ function Page() {
       setEmails(emailIdPairs);
     };
     // if (findEmails == true) {
-      fetchUserByEmail();
+    fetchUserByEmail();
     // }
   }, [inputEmail]);
 
@@ -66,11 +110,19 @@ function Page() {
   };
 
   const addEmailBtnHandler = (e) => {
-    e.preventDefault();
-    if (inputEmail.trim()) {
-      setAddedEmails((prevEmail) => [...prevEmail, inputEmail]);
+    e.preventDefault()
+
+    if (searchedUser != null) {
+      for (const u of addedUsers) {
+        if (u.email == searchedUser.email) {
+          return
+        }
+      }
+
+      setAddedUsers((prevUsers) => [...prevUsers, searchedUser]);
+      console.log(addedUsers);
+      setIsVisibale(true)
       setInputEmail("");
-      setIsVisibale(true);
     }
   };
 
@@ -89,6 +141,13 @@ function Page() {
     ) {
       setIsError(true);
     } else {
+
+      let att: { id: string, email: string }[] = [];
+
+      for (const u of addedUsers) {
+        att.push({ id: u.uid, email: u.email });
+      }
+
       let data = {
         title: title,
         description: description,
@@ -97,19 +156,19 @@ function Page() {
         enrollmentType: "activity",
         startDateTime: datetime1,
         endDateTime: datetime2,
-        attendees: emails,
+        attendees: att,
         hostId: "qyS4VhNuJ4ddcdo7OUwbozkBqDC2",
       };
       console.log(data);
 
-      await customFetch("/event/schedule-classroom", data)
-        .then((response) => console.log(response))
-        .catch((err) => console.log(err.message))
-        .finally(() => {
-          setIsCreated(true);
-          setIsloading(false);
-          setFindEmails(false);
-        });
+      const res = await customFetch("/event/schedule-classroom", data)
+
+      console.log(res);
+
+
+      setIsCreated(true);
+      setIsloading(false);
+      setFindEmails(false);
     }
   };
 
@@ -283,7 +342,7 @@ function Page() {
             </div>
           </div>
 
-          <div className="mb-8 flex flex-col">
+          <div className="mb-8 flex flex-col relative">
             <label htmlFor="attendees" className="mb-1 text-sm text-midnight">
               Attendees <span className="text-red-500">*</span>
             </label>
@@ -294,10 +353,26 @@ function Page() {
                 name="attendees"
                 placeholder="Email"
                 value={inputEmail}
-                onChange={inputEmailHandler}
+                onInput={inputEmailHandler}
+                autoComplete="off"
+                autoCorrect="off"
                 className="w-full rounded-md border border-neutral-200 p-2 text-midnight placeholder-neutral-400 focus:outline-none"
                 required
               />
+
+              {showhint ?
+                <div className={"absolute z-50 drop-shadow-lg px-4 py-2 rounded top-18 bg-white cursor-pointer"}
+                  onClick={() => {
+                    if (searchedUser != null) {
+                      setInputEmail(searchedUser.email)
+                      setShowHint(false);
+                    }
+                  }}>
+                  <span>{searchedUser != null ? searchedUser.email : ""}</span>
+                </div>
+                : <></>
+              }
+
               <button
                 className="rounded-md bg-abyss px-4 py-2 text-white"
                 onClick={addEmailBtnHandler}
@@ -306,12 +381,12 @@ function Page() {
               </button>
             </div>
             {isVisibale &&
-              addedEmails.map((item, index) => (
+              addedUsers.map((item, index) => (
                 <div key={index} className="mt-3 flex justify-between">
-                  <p>{item}</p>
+                  <p>{item.email}</p>
                   <span
                     onClick={() => {
-                      setAddedEmails((prev) =>
+                      setAddedUsers((prev) =>
                         prev.filter((_, i) => i !== index)
                       );
                     }}
@@ -322,6 +397,8 @@ function Page() {
                 </div>
               ))}
           </div>
+
+
           <div className="flex justify-end">
             <button
               onClick={submitHandler}
