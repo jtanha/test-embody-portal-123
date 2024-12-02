@@ -81,18 +81,18 @@ export default async function Home() {
               </div>
             </div>
             <div className="relative mt-[179px] hidden w-fit flex-col xl:flex">
-              <img
+              <Image
                 className="hidden xl:inline-block"
                 height={100}
                 width={250}
-                src={uabLogo.src}
+                src={uabLogo}
                 alt={"UAB-Logo"}
               />
-              <img
+              <Image
                 className="hidden xl:inline-block"
                 height={250}
                 width={250}
-                src={opexLogo.src}
+                src={opexLogo}
                 alt={"opxe-Logo"}
               />
               <h2
