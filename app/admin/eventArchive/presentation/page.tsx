@@ -4,12 +4,12 @@ import { Dialog, DialogContent, DialogHeader } from "@/components/Dialog";
 import Loading from "@/components/Loading/Loading";
 import User from "@/components/models/UserModel";
 import { customFetch } from "@/components/providers/customFetch";
+import { cn } from "@/lib/utils";
 import { useEffect, useState } from "react";
 
 export default function Page() {
   const [userData, setUserData] = useState<User[]>(null);
   const [inputEmail, setInputEmail] = useState("");
-  const [addedEmails, setAddedEmails] = useState([]);
   const [isVisibale, setIsVisibale] = useState(false);
   const [isError, setIsError] = useState(false);
   const [loading, setLoading] = useState(true);
@@ -19,8 +19,39 @@ export default function Page() {
   const [description, setDescription] = useState("");
   const [datetime1, setDatetime1] = useState("");
   const [datetime2, setDatetime2] = useState("");
-  const [emails, setEmails] = useState([]);
   const [findEmails, setFindEmails] = useState(false);
+
+
+  // Email hints start --------------------------------------------------------------
+  const [showhint, setShowHint] = useState<boolean>(false);
+  const [searchedUser, setSearchedUser] = useState<User | null>(null);
+  const [addedUsers, setAddedUsers] = useState<User[]>([]);
+
+  useEffect(() => {
+    if (inputEmail.length >= 3) {
+      for (const user of userData) {
+
+        if (user.toString().includes(inputEmail)) {
+
+          setShowHint(true);
+          setSearchedUser(user);
+          break;
+        } else {
+          setShowHint(false);
+          setSearchedUser(null);
+        }
+
+        if (user.email === inputEmail) {
+          setShowHint(false);
+        }
+      }
+    } else {
+
+      setShowHint(false);
+      setSearchedUser(null);
+    }
+  }, [inputEmail])
+
 
   useEffect(() => {
     const fetchUser = async () => {
@@ -32,32 +63,40 @@ export default function Page() {
     fetchUser();
   }, []);
 
-  // I used where but it didnt work
-  useEffect(() => {
-    const fetchUserByEmail = async () => {
-      const emailIdPairs = await addedEmails.map((email) => {
-        const user = userData.find((user) => user.email === email);
-        console.log(user);
-        
-        return user ? {email: user.email, id: user.uid } : null; // Return null for unmatched emails
-      });
-      setEmails(emailIdPairs);
-    };
-    // if (findEmails == true) {
-      fetchUserByEmail();
-    // }
-  }, [inputEmail]);
+  // // I used where but it didnt work
+  // useEffect(() => {
+  //   const fetchUserByEmail = async () => {
+  //     const emailIdPairs = await addedEmails.map((email) => {
+  //       const user = userData.find((user) => user.email === email);
+  //       console.log(user);
+
+  //       return user ? {email: user.email, id: user.uid } : null; // Return null for unmatched emails
+  //     });
+  //     setEmails(emailIdPairs);
+  //   };
+  //   // if (findEmails == true) {
+  //     fetchUserByEmail();
+  //   // }
+  // }, [inputEmail]);
 
   const inputEmailHandler = (e) => {
     setInputEmail(e.target.value);
   };
 
   const addEmailBtnHandler = (e) => {
-    e.preventDefault();
-    if (inputEmail.trim()) {
-      setAddedEmails((prevEmail) => [...prevEmail, inputEmail]);
+    e.preventDefault()
+
+    if (searchedUser != null) {
+      for (const u of addedUsers) {
+        if (u.email == searchedUser.email) {
+          return
+        }
+      }
+
+      setAddedUsers((prevUsers) => [...prevUsers, searchedUser]);
+      console.log(addedUsers);
+      setIsVisibale(true)
       setInputEmail("");
-      setIsVisibale(true);
     }
   };
 
@@ -74,24 +113,31 @@ export default function Page() {
     ) {
       setIsError(true);
     } else {
+
+      let att: { id: string, email: string }[] = [];
+
+      for (const u of addedUsers) {
+        att.push({ id: u.uid, email: u.email });
+      }
+
       let data = {
         title: title,
         description: description,
         startDateTime: datetime1,
         endDateTime: datetime2,
-        attendees: emails,
+        attendees: att,
         hostId: "qyS4VhNuJ4ddcdo7OUwbozkBqDC2",
       };
       console.log(data);
 
-      await customFetch("/event/schedule-presentation", data)
-        .then((response) => console.log(response))
-        .catch((err) => console.log(err.message))
-        .finally(() => {
-          setIsCreated(true);
-          setIsloading(false);
-          setFindEmails(false);
-        });
+      const res = await customFetch("/event/schedule-presentation", data)
+
+      console.log(res);
+
+      setIsCreated(true);
+      setIsloading(false);
+      setFindEmails(false);
+
     }
   };
 
@@ -202,7 +248,7 @@ export default function Page() {
             />
           </div>
 
-          <div className="mb-8 flex flex-col">
+          <div className="mb-8 flex flex-col relative">
             <label htmlFor="attendees" className="mb-1 text-sm text-midnight">
               Attendees <span className="text-red-500">*</span>
             </label>
@@ -213,10 +259,26 @@ export default function Page() {
                 name="attendees"
                 placeholder="Email"
                 value={inputEmail}
-                onChange={inputEmailHandler}
+                onInput={inputEmailHandler}
+                autoComplete="off"
+                autoCorrect="off"
                 className="w-full rounded-md border border-neutral-200 p-2 text-midnight placeholder-neutral-400 focus:outline-none"
                 required
               />
+
+              {showhint ?
+                <div className={"absolute z-50 drop-shadow-lg px-4 py-2 rounded top-18 bg-white cursor-pointer"}
+                  onClick={() => {
+                    if (searchedUser != null) {
+                      setInputEmail(searchedUser.email)
+                      setShowHint(false);
+                    }
+                  }}>
+                  <span>{searchedUser != null ? searchedUser.email : ""}</span>
+                </div>
+                : <></>
+              }
+
               <button
                 className="rounded-md bg-abyss px-4 py-2 text-white"
                 onClick={addEmailBtnHandler}
@@ -225,12 +287,12 @@ export default function Page() {
               </button>
             </div>
             {isVisibale &&
-              addedEmails.map((item, index) => (
+              addedUsers.map((item, index) => (
                 <div key={index} className="mt-3 flex justify-between">
-                  <p>{item}</p>
+                  <p>{item.email}</p>
                   <span
                     onClick={() => {
-                      setAddedEmails((prev) =>
+                      setAddedUsers((prev) =>
                         prev.filter((_, i) => i !== index)
                       );
                     }}
@@ -241,6 +303,7 @@ export default function Page() {
                 </div>
               ))}
           </div>
+          
           <div className="flex justify-end">
             <button
               onClick={submitHandler}
