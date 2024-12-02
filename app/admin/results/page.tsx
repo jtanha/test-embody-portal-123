@@ -712,17 +712,17 @@ export default function AdminResultsPage() {
       {/* Revenue */}
       <section className="flex flex-col gap-4.5 rounded-lg bg-white px-10 py-7">
         <div className="flex items-center justify-between">
-          <h2 className="text-xl font-bold">Revenue</h2>
+          <h2 className="text-xl font-bold">Enrollment</h2>
           <div className="flex gap-4">
-            <div className="flex items-center gap-2">
-              <div className="gradient-midnight-abyss size-4 rounded-sm bg-gradient-to-t" />
-              <span className="text-xs font-semibold">Overall Course Sale</span>
-            </div>
             <div className="flex items-center gap-2">
               <div className="gradient-sea-sky size-4 rounded-sm bg-gradient-to-t" />
               <span className="text-xs font-semibold">
                 Overall Course Visit
               </span>
+            </div>
+            <div className="flex items-center gap-2">
+              <div className="gradient-midnight-abyss size-4 rounded-sm bg-gradient-to-t" />
+              <span className="text-xs font-semibold">Overall Course Enrolled</span>
             </div>
           </div>
         </div>
