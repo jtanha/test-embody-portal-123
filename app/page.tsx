@@ -105,8 +105,8 @@ export default async function Home() {
               </h2>
               <div className="mt-8 max-w-[590px] font-inter text-md font-medium">
                 <p className="mb-2 font-bold">
-                  Evaluation, Diagnosis, and Treatment of Alzheimer's Dementia
-                  (Major Neurocognitive Disorder Due to Alzheimer's Disease) and
+                  Evaluation, Diagnosis, and Treatment of Alzheimer&apos;s Dementia
+                  (Major Neurocognitive Disorder Due to Alzheimer&apos;s Disease) and
                   Minor Neurocognitive Disorder
                 </p>
                 <p className="mb-2 font-bold">
@@ -117,7 +117,7 @@ export default async function Home() {
                   ACCME-accredited program to harness the immersive and
                   interactive qualities of virtual reality (VR) for Continuing
                   Medical Education. This inaugural CME VR program aims to
-                  enhance healthcare professionals' knowledge and clinical
+                  enhance healthcare professionals&apos; knowledge and clinical
                   expertise in diagnosing and managing Alzheimer’s and related
                   neurocognitive disorders.
                 </p>
