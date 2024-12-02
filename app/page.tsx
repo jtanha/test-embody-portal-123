@@ -27,7 +27,7 @@ import {
   wave_3,
 } from "@/public/assets/landing/background";
 import header from "@/public/assets/landing/header.png";
-import opexLogo from "@/public/assets/landing/opexlogo.png";
+import opexLogo from "@/public/assets/landing/opexLogo.png";
 import uabLogo from "@/public/assets/landing/uablogo.jpg";
 import video from "@/public/assets/landing/Video.png";
 import axios from "axios";
