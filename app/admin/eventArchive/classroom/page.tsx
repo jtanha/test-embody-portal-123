@@ -2,6 +2,7 @@
 
 import { Dialog, DialogContent, DialogHeader } from "@/components/Dialog";
 import Loading from "@/components/Loading/Loading";
+import { ProgramModel } from "@/components/models/ProgramModel";
 import User from "@/components/models/UserModel";
 import { customFetch } from "@/components/providers/customFetch";
 import { useEffect, useState } from "react";
@@ -318,9 +319,18 @@ function Page() {
                 onChange={(e) => setActivity(e.target.value)}
               >
                 <option value="">Select Activity</option>
-                <option value="Activity 1">Activity 1</option>
-                <option value="Activity 2">Activity 2</option>
-                <option value="Activity 3">Activity 3</option>
+                {
+                  programs.map((program: ProgramModel, index: number) => (
+                    program.activities.map((activity: string, index: number) => (
+                      <option
+                        key={index}
+                        value={activity}
+                      >
+                        {activity}
+                      </option>
+                    ))
+                  ))
+                }
               </select>
             </div>
           </div>
