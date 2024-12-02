@@ -14,11 +14,14 @@ export default function Page() {
   const [totalPages, setTotalPages] = useState(1);
   const [loading, setLoading] = useState(true);
 
+  const eventsPerPage = 6; // Number of events per page
+
   useEffect(() => {
     const fetchEvents = async () => {
       try {
         const response = await customFetch(`/event/list`);
         setEvents(response.events);
+        setTotalPages(Math.ceil(response.events.length / eventsPerPage));
         console.log(response.events);
 
         setLoading(false);
@@ -37,6 +40,10 @@ export default function Page() {
   if (loading) {
     return <Loading />;
   }
+
+  const indexOfLastEvent = currentPage * eventsPerPage;
+  const indexOfFirstEvent = indexOfLastEvent - eventsPerPage;
+  const currentEvents = events.slice(indexOfFirstEvent, indexOfLastEvent);
 
   return (
     <main className="h-screen w-full px-10 pt-10">
@@ -81,7 +88,7 @@ export default function Page() {
             </tr>
           </thead>
           <tbody className="text-gray-700">
-            {events.map((event) => (
+            {currentEvents.map((event) => (
               <tr key={event.id} className="border-b border-gray-200">
                 <td className="flex items-center space-x-3 px-6 py-4">
                   <img
@@ -92,9 +99,9 @@ export default function Page() {
                     alt="Program Image"
                   />
                   <div>
-                    <div className="font-bold">{event.program}</div>
+                    <div className="font-bold">{event.title}</div>
                     <div className="text-sm text-gray-500">
-                      {event.activity}
+                      {event.program}
                     </div>
                   </div>
                 </td>
