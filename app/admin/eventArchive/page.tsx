@@ -8,6 +8,24 @@ import moment from "moment";
 import Link from "next/link";
 import { useEffect, useState } from "react";
 
+function getTimeStatus(startTime, endTime) {
+  const startMoment = moment.unix(startTime._seconds);
+  const endMoment = moment.unix(endTime._seconds);
+
+  const now = moment();
+
+  if (now.isAfter(endMoment)) {
+    return 0;
+  }
+
+  if (now.isBefore(startMoment)) {
+    return 1;
+  }
+
+  return 2;
+}
+
+
 export default function Page() {
   const [events, setEvents] = useState([]);
   const [currentPage, setCurrentPage] = useState(1);
@@ -113,9 +131,9 @@ export default function Page() {
                 </td>
                 <td className="px-6 py-4">
                   <span
-                    className={`rounded-full px-3 py-1 text-sm font-semibold ${event.status === "Ongoing" ? "bg-blue-100 text-blue-800" : "bg-orange-100 text-orange-800"}`}
+                    className={`rounded-full px-3 py-1 text-sm font-semibold ${getTimeStatus(event.startTime, event.endTime) == 0 ? "bg-[#FCC5C599] text-[#FF6969]" : (getTimeStatus(event.startTime, event.endTime) !== 1 ? " bg-[#FFF3DD] text-[#AA8345]" : "bg-blue-100 text-blue-800")}`}
                   >
-                    {"Ongoing"}
+                    {getTimeStatus(event.startTime, event.endTime) == 0 ? "Held" : (getTimeStatus(event.startTime, event.endTime) ? "On Hold": "Ongoing")}
                   </span>
                 </td>
                 <td className="flex items-center space-x-1 px-6 py-4">
