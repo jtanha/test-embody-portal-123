@@ -5,7 +5,7 @@ import Loading from "@/components/Loading/Loading";
 import { ProgramModel } from "@/components/models/ProgramModel";
 import User from "@/components/models/UserModel";
 import { customFetch } from "@/components/providers/customFetch";
-import moment from "moment-timezone";
+import moment from "moment";
 import { useSession } from "next-auth/react";
 import { useEffect, useState } from "react";
 
@@ -22,7 +22,8 @@ function Page() {
   const [description, setDescription] = useState("");
   const [datetime1, setDatetime1] = useState("");
   const [datetime2, setDatetime2] = useState("");
-  const [programs, setPrograms] = useState([]);
+  const [programs, setPrograms] = useState<ProgramModel[]>([]);
+  const [activities, setActivities] = useState<ProgramModel[] | null>(null);
   const [programsEvent, setProgramsEvent] = useState("");
   const [language, setLanguage] = useState("");
   const [activity, setActivity] = useState("Activity");
@@ -40,9 +41,7 @@ function Page() {
   useEffect(() => {
     if (inputEmail.length >= 3) {
       for (const user of userData) {
-
         if (user.toString().includes(inputEmail)) {
-
           setShowHint(true);
           setSearchedUser(user);
           break;
@@ -56,15 +55,13 @@ function Page() {
         }
       }
     } else {
-
       setShowHint(false);
       setSearchedUser(null);
     }
-  }, [inputEmail])
+  }, [inputEmail]);
 
   useEffect(() => {
     const fetchProgramName = async () => {
-
       // Fetch Programs from database
       const programsResponse = await customFetch("/programs/all");
       setPrograms(programsResponse.programs);
@@ -78,23 +75,30 @@ function Page() {
     fetchProgramName();
   }, []);
 
+  useEffect(() => {
+    setActivities(
+      programs.filter(
+        (program) => program.program_info.programName == programsEvent
+      )
+    );
+  }, [programsEvent]);
 
   const inputEmailHandler = (e) => {
     setInputEmail(e.target.value);
   };
 
   const addEmailBtnHandler = (e) => {
-    e.preventDefault()
+    e.preventDefault();
 
     if (searchedUser != null) {
       for (const u of addedUsers) {
         if (u.email == searchedUser.email) {
-          return
+          return;
         }
       }
 
       setAddedUsers((prevUsers) => [...prevUsers, searchedUser]);
-      setIsVisibale(true)
+      setIsVisibale(true);
       setInputEmail("");
     }
   };
@@ -114,16 +118,19 @@ function Page() {
     ) {
       setIsError(true);
     } else {
-
       // Process Attendees
-      let att: { id: string, email: string }[] = [];
+      let att: { id: string; email: string }[] = [];
       for (const u of addedUsers) {
         att.push({ id: u.uid, email: u.email });
       }
 
       // Process Time
-      const startTime = moment(datetime1,"YYYY-MM-DDTHH:mm").utc().format("YYYY-MM-DDTHH:mm");
-      const endTime = moment(datetime2,"YYYY-MM-DDTHH:mm").utc().format("YYYY-MM-DDTHH:mm");
+      const startTime = moment(datetime1, "YYYY-MM-DDTHH:mm")
+        .utc()
+        .format("YYYY-MM-DDTHH:mm");
+      const endTime = moment(datetime2, "YYYY-MM-DDTHH:mm")
+        .utc()
+        .format("YYYY-MM-DDTHH:mm");
 
       let data = {
         title: title,
@@ -133,10 +140,10 @@ function Page() {
         startDateTime: startTime,
         endDateTime: endTime,
         attendees: att,
-        hostId: session.data.user.uid
+        hostId: session.data.user.uid,
       };
 
-      const res = await customFetch("/event/schedule-classroom", data)
+      const res = await customFetch("/event/schedule-classroom", data);
 
       setIsCreated(true);
       setIsloading(false);
@@ -290,18 +297,19 @@ function Page() {
                 onChange={(e) => setActivity(e.target.value)}
               >
                 <option value="">Select Activity</option>
-                {
-                  programs.map((program: ProgramModel, index: number) => (
-                    program.activities.map((activity: string, index: number) => (
-                      <option
-                        key={index}
-                        value={activity}
-                      >
+                {activities.length > 0 ? (
+                  activities[0].activities.map(
+                    (activity: string, index: number) => (
+                      <option key={index} value={activity}>
                         {activity}
                       </option>
-                    ))
-                  ))
-                }
+                    )
+                  )
+                ) : (
+                  <option value={"please selecet program"}>
+                    {"please selecet program"}
+                  </option>
+                )}
               </select>
             </div>
           </div>
@@ -323,7 +331,7 @@ function Page() {
             </div>
           </div>
 
-          <div className="mb-8 flex flex-col relative">
+          <div className="relative mb-8 flex flex-col">
             <label htmlFor="attendees" className="mb-1 text-sm text-midnight">
               Attendees <span className="text-red-500">*</span>
             </label>
@@ -341,18 +349,23 @@ function Page() {
                 required
               />
 
-              {showhint ?
-                <div className={"absolute z-50 drop-shadow-lg px-4 py-2 rounded top-18 bg-white cursor-pointer"}
+              {showhint ? (
+                <div
+                  className={
+                    "absolute top-18 z-50 cursor-pointer rounded bg-white px-4 py-2 drop-shadow-lg"
+                  }
                   onClick={() => {
                     if (searchedUser != null) {
-                      setInputEmail(searchedUser.email)
+                      setInputEmail(searchedUser.email);
                       setShowHint(false);
                     }
-                  }}>
+                  }}
+                >
                   <span>{searchedUser != null ? searchedUser.email : ""}</span>
                 </div>
-                : <></>
-              }
+              ) : (
+                <></>
+              )}
 
               <button
                 className="rounded-md bg-abyss px-4 py-2 text-white"
@@ -378,7 +391,6 @@ function Page() {
                 </div>
               ))}
           </div>
-
 
           <div className="flex justify-end">
             <button

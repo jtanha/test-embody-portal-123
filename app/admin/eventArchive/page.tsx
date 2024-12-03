@@ -100,7 +100,7 @@ export default function Page() {
     <main className="h-screen w-full px-10 pt-10">
       {/* Header */}
       <div className="flex items-center justify-between">
-        <h1 className="text-4xl font-bold">Event Archive</h1>
+        <h1 className="text-4xl font-bold">Events Archive</h1>
         <div className="flex items-center gap-3">
           <Link
             href="/admin/eventArchive/presentation"
