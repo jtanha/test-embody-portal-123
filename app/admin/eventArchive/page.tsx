@@ -166,10 +166,10 @@ export default function Page() {
                     className={`rounded-full px-3 py-1 text-sm font-semibold ${getTimeStatus(event.startTime, event.endTime) == 0 ? "bg-[#FCC5C599] text-[#FF6969]" : getTimeStatus(event.startTime, event.endTime) !== 1 ? "bg-[#FFF3DD] text-[#AA8345]" : "bg-blue-100 text-blue-800"}`}
                   >
                     {getTimeStatus(event.startTime, event.endTime) == 0
-                      ? "Held"
+                      ? "Done"
                       : getTimeStatus(event.startTime, event.endTime) !== 1
-                        ? "On Hold"
-                        : "Ongoing"}
+                        ? "In Progress"
+                        : "Scheduled"}
                   </span>
                 </td>
                 <td className="flex items-center justify-center px-6 py-4">

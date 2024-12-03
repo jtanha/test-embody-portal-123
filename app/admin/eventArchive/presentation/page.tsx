@@ -4,8 +4,9 @@ import { Dialog, DialogContent, DialogHeader } from "@/components/Dialog";
 import Loading from "@/components/Loading/Loading";
 import User from "@/components/models/UserModel";
 import { customFetch } from "@/components/providers/customFetch";
-import { cn } from "@/lib/utils";
+import { useSession } from "next-auth/react";
 import { useEffect, useState } from "react";
+import moment from "moment-timezone"
 
 export default function Page() {
   const [userData, setUserData] = useState<User[]>(null);
@@ -21,6 +22,7 @@ export default function Page() {
   const [datetime2, setDatetime2] = useState("");
   const [findEmails, setFindEmails] = useState(false);
 
+  const session = useSession()
 
   // Email hints start --------------------------------------------------------------
   const [showhint, setShowHint] = useState<boolean>(false);
@@ -63,22 +65,6 @@ export default function Page() {
     fetchUser();
   }, []);
 
-  // // I used where but it didnt work
-  // useEffect(() => {
-  //   const fetchUserByEmail = async () => {
-  //     const emailIdPairs = await addedEmails.map((email) => {
-  //       const user = userData.find((user) => user.email === email);
-  //       console.log(user);
-
-  //       return user ? {email: user.email, id: user.uid } : null; // Return null for unmatched emails
-  //     });
-  //     setEmails(emailIdPairs);
-  //   };
-  //   // if (findEmails == true) {
-  //     fetchUserByEmail();
-  //   // }
-  // }, [inputEmail]);
-
   const inputEmailHandler = (e) => {
     setInputEmail(e.target.value);
   };
@@ -114,25 +100,26 @@ export default function Page() {
       setIsError(true);
     } else {
 
+      // Pre proccess the users
       let att: { id: string, email: string }[] = [];
-
       for (const u of addedUsers) {
         att.push({ id: u.uid, email: u.email });
       }
 
+      // Process Time
+      const startTime = moment(datetime1,"YYYY-MM-DDTHH:mm").utc().format("YYYY-MM-DDTHH:mm");
+      const endTime = moment(datetime2,"YYYY-MM-DDTHH:mm").utc().format("YYYY-MM-DDTHH:mm");
+    
       let data = {
         title: title,
         description: description,
-        startDateTime: datetime1,
-        endDateTime: datetime2,
+        startDateTime: startTime,
+        endDateTime: endTime,
         attendees: att,
-        hostId: "qyS4VhNuJ4ddcdo7OUwbozkBqDC2",
+        hostId: session.data.user.uid
       };
-      console.log(data);
 
       const res = await customFetch("/event/schedule-presentation", data)
-
-      console.log(res);
 
       setIsCreated(true);
       setIsloading(false);
