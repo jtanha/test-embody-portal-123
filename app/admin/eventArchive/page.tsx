@@ -1,6 +1,7 @@
 "use client";
 
 import Loading from "@/components/Loading/Loading";
+import User from "@/components/models/UserModel";
 import { customFetch } from "@/components/providers/customFetch";
 import userAvatar from "@/public/assets/avatars/user.png";
 import { PresentionChart } from "iconsax-react";
@@ -8,26 +9,30 @@ import moment from "moment";
 import Link from "next/link";
 import { useEffect, useState } from "react";
 
+// set the Time Status in three state - (Ongoing | On Hold | Held)
 function getTimeStatus(startTime, endTime) {
   const startMoment = moment.unix(startTime._seconds);
   const endMoment = moment.unix(endTime._seconds);
 
   const now = moment();
 
+  // Held Status
   if (now.isAfter(endMoment)) {
     return 0;
   }
 
+  // On Hold Status
   if (now.isBefore(startMoment)) {
     return 1;
   }
 
+  // Ongoing Status
   return 2;
 }
 
-
 export default function Page() {
   const [events, setEvents] = useState([]);
+  const [newEvents, setNewEvents] = useState([]);
   const [currentPage, setCurrentPage] = useState(1);
   const [totalPages, setTotalPages] = useState(1);
   const [loading, setLoading] = useState(true);
@@ -51,6 +56,34 @@ export default function Page() {
     fetchEvents();
   }, []);
 
+  useEffect(() => {
+    const getUsersProfile = async () => {
+      const users = await User.query();
+      let updatedEvents = []; // This will hold all updated events with the users
+
+      // Loop through all events and assign users based on the attendees
+      for (const event of events) {
+        const getUsers = [];
+
+        Object.keys(event.attendees).forEach((email) => {
+          users.forEach((user) => {
+            if (email === user.email) {
+              getUsers.push(user); // Add matching user to getUsers
+            }
+          });
+        });
+
+        // Create the updated event with the users attached and push it into the array
+        updatedEvents.push({ ...event, users: getUsers });
+      }
+
+      // Update state with all the updated events at once
+      setNewEvents(updatedEvents);
+    };
+
+    getUsersProfile();
+  }, [events]);
+
   const handlePageChange = (pageNumber) => {
     setCurrentPage(pageNumber);
   };
@@ -61,7 +94,7 @@ export default function Page() {
 
   const indexOfLastEvent = currentPage * eventsPerPage;
   const indexOfFirstEvent = indexOfLastEvent - eventsPerPage;
-  const currentEvents = events.slice(indexOfFirstEvent, indexOfLastEvent);
+  const currentEvents = newEvents.slice(indexOfFirstEvent, indexOfLastEvent);
 
   return (
     <main className="h-screen w-full px-10 pt-10">
@@ -100,14 +133,14 @@ export default function Page() {
               <th className="px-6 py-3 text-left font-semibold">Time</th>
               <th className="px-6 py-3 text-left font-semibold">Status</th>
               <th className="px-6 py-3 text-left font-semibold">Attendees</th>
-              <th className="px-6 py-3 text-center font-semibold">
+              <th className="w-1/12 px-6 py-3 text-center font-semibold">
                 Transcript
               </th>
             </tr>
           </thead>
           <tbody className="text-gray-700">
-            {currentEvents.map((event) => (
-              <tr key={event.id} className="border-b border-gray-200">
+            {currentEvents.map((event, index) => (
+              <tr key={index} className="border-b border-gray-200">
                 <td className="flex items-center space-x-3 px-6 py-4">
                   <img
                     className="h-10 w-10 rounded-full"
@@ -118,49 +151,67 @@ export default function Page() {
                   />
                   <div>
                     <div className="font-bold">{event.title}</div>
-                    <div className="text-sm text-gray-500">
-                      {event.program}
-                    </div>
+                    <div className="text-sm text-gray-500">{event.program}</div>
                   </div>
                 </td>
                 <td className="px-6 py-4 font-semibold">
                   {moment(event.startTime._seconds * 1000).format("YYYY-MM-DD")}
                 </td>
                 <td className="px-6 py-4">
-                  {moment(event.startTime._seconds * 1000).format("HH:mm")}
+                  {moment(event.startTime._seconds * 1000).format("HH:mm")} -{" "}
+                  {moment(event.endTime._seconds * 1000).format("HH:mm")}
                 </td>
                 <td className="px-6 py-4">
                   <span
-                    className={`rounded-full px-3 py-1 text-sm font-semibold ${getTimeStatus(event.startTime, event.endTime) == 0 ? "bg-[#FCC5C599] text-[#FF6969]" : (getTimeStatus(event.startTime, event.endTime) !== 1 ? " bg-[#FFF3DD] text-[#AA8345]" : "bg-blue-100 text-blue-800")}`}
+                    className={`rounded-full px-3 py-1 text-sm font-semibold ${getTimeStatus(event.startTime, event.endTime) == 0 ? "bg-[#FCC5C599] text-[#FF6969]" : getTimeStatus(event.startTime, event.endTime) !== 1 ? "bg-[#FFF3DD] text-[#AA8345]" : "bg-blue-100 text-blue-800"}`}
                   >
-                    {getTimeStatus(event.startTime, event.endTime) == 0 ? "Held" : (getTimeStatus(event.startTime, event.endTime) ? "On Hold": "Ongoing")}
+                    {getTimeStatus(event.startTime, event.endTime) == 0
+                      ? "Held"
+                      : getTimeStatus(event.startTime, event.endTime) !== 1
+                        ? "On Hold"
+                        : "Ongoing"}
                   </span>
                 </td>
-                <td className="flex items-center space-x-1 px-6 py-4">
-                  {
-                    // Array.isArray(event.attendees) &&
-                    // event.attendees
-                    // .slice(0, 3)
-                    ["1", "2", "3"].map((attendee, index) => (
-                      <img
-                        key={index}
-                        className="h-8 w-8 rounded-full"
-                        src={userAvatar.src}
-                        alt="Attendee Image"
-                      />
-                    ))
-                  }
-                  {event.attendees.length > 3 && (
-                    <span className="font-semibold text-gray-500">
-                      +{event.attendees.length - 3}
+                <td className="flex items-center justify-center px-6 py-4">
+                  {event.users.length > 3
+                    ? event?.users?.slice(0, 3).map((user) => {
+                        return (
+                          <img
+                            key={user.id}
+                            className={`z-50 ml-[-10px] h-8 w-8 rounded-full`}
+                            src={
+                              user && user.profile
+                                ? user.profile
+                                : userAvatar.src
+                            }
+                            alt="Attendee Image"
+                            title={user.name.first + " " + user.name.last}
+                          />
+                        );
+                      })
+                    : event?.users?.map((user) => {
+                        return (
+                          <img
+                            key={user.id}
+                            className={`z-50 ml-[-10px] h-8 w-8 rounded-full`}
+                            src={
+                              user && user.profile
+                                ? user.profile
+                                : userAvatar.src
+                            }
+                            alt="Attendee Image"
+                            title={user.name.first + " " + user.name.last}
+                          />
+                        );
+                      })}
+                  {event.users.length > 3 && (
+                    <span className="z-40 -ml-2 rounded-full bg-[#ECECED] px-2 py-1 font-semibold text-[#35353A]">
+                      +{event.users.length - 3}
                     </span>
                   )}
                 </td>
                 <td className="px-6 py-4 text-right">
-                  <a
-                    href={event.hostId}
-                    className="text-blue-500 hover:text-blue-700"
-                  >
+                  <a href={""} className="text-blue-500 hover:text-blue-700">
                     <svg
                       xmlns="http://www.w3.org/2000/svg"
                       width="32"
