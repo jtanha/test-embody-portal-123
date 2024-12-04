@@ -43,17 +43,12 @@ export default function Page() {
 
   useEffect(() => {
     const fetchEvents = async () => {
-      try {
-        const email = await session?.data?.user?.email;
-        const response = await customFetch(`user/events/list`, {email});
-        setEvents(response.events);
-        setTotalPages(Math.ceil(response.events.length / eventsPerPage));
-        console.log(response.events);
+      const email = session?.data?.user?.email;
+      const response = await customFetch(`/user/events/list`, { email: email });
+      setEvents(response.events);
+      setTotalPages(Math.ceil(response.events.length / eventsPerPage));
 
-        setLoading(false);
-      } catch (error) {
-        console.error("Error fetching events:", error);
-      }
+      setLoading(false);
     };
 
     fetchEvents();
@@ -171,35 +166,35 @@ export default function Page() {
                 <td className="flex items-center justify-center px-6 py-4">
                   {event.users.length > 3
                     ? event?.users?.slice(0, 3).map((user) => {
-                        return (
-                          <img
-                            key={user.id}
-                            className={`z-50 ml-[-10px] h-8 w-8 rounded-full`}
-                            src={
-                              user && user.profile
-                                ? user.profile
-                                : userAvatar.src
-                            }
-                            alt="Attendee Image"
-                            title={user.name.first + " " + user.name.last}
-                          />
-                        );
-                      })
+                      return (
+                        <img
+                          key={user.id}
+                          className={`z-50 ml-[-10px] h-8 w-8 rounded-full`}
+                          src={
+                            user && user.profile
+                              ? user.profile
+                              : userAvatar.src
+                          }
+                          alt="Attendee Image"
+                          title={user.name.first + " " + user.name.last}
+                        />
+                      );
+                    })
                     : event?.users?.map((user) => {
-                        return (
-                          <img
-                            key={user.id}
-                            className={`z-50 ml-[-10px] h-8 w-8 rounded-full`}
-                            src={
-                              user && user.profile
-                                ? user.profile
-                                : userAvatar.src
-                            }
-                            alt="Attendee Image"
-                            title={user.name.first + " " + user.name.last}
-                          />
-                        );
-                      })}
+                      return (
+                        <img
+                          key={user.id}
+                          className={`z-50 ml-[-10px] h-8 w-8 rounded-full`}
+                          src={
+                            user && user.profile
+                              ? user.profile
+                              : userAvatar.src
+                          }
+                          alt="Attendee Image"
+                          title={user.name.first + " " + user.name.last}
+                        />
+                      );
+                    })}
                   {event.users.length > 3 && (
                     <span className="z-40 -ml-2 rounded-full bg-[#ECECED] px-2 py-1 font-semibold text-[#35353A]">
                       +{event.users.length - 3}
@@ -259,11 +254,10 @@ export default function Page() {
           <button
             key={index}
             onClick={() => handlePageChange(index + 1)}
-            className={`flex h-10 w-10 cursor-pointer items-center justify-center rounded-md ${
-              currentPage === index + 1
+            className={`flex h-10 w-10 cursor-pointer items-center justify-center rounded-md ${currentPage === index + 1
                 ? "bg-blue-700 text-white"
                 : "bg-blue-200 text-gray-700 hover:bg-blue-300"
-            }`}
+              }`}
           >
             {index + 1}
           </button>

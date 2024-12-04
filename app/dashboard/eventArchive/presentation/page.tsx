@@ -24,12 +24,16 @@ export default function Page() {
 
   const session = useSession()
 
+  // Main User State
+  const [mainUser, setMainUser] = useState<User | null>(null)
+
   // Email hints start --------------------------------------------------------------
   const [showhint, setShowHint] = useState<boolean>(false);
   const [searchedUser, setSearchedUser] = useState<User | null>(null);
   const [addedUsers, setAddedUsers] = useState<User[]>([]);
 
   useEffect(() => {
+
     if (inputEmail.length >= 3) {
       for (const user of userData) {
 
@@ -57,8 +61,19 @@ export default function Page() {
 
   useEffect(() => {
     const fetchUser = async () => {
+
+      // Fetch users from database
       const user = await User.query();
-      setUserData(user.values().toArray());
+      let usersSet = new Set(user.values().toArray())
+
+      // Add main user to added users
+      const mainUserVar = await (new User({ uid: session?.data?.user.id, email: session?.data?.user.email })).getInstance();
+      usersSet.delete(mainUserVar);
+
+      // Set the userData
+      setUserData(usersSet.values().toArray());
+      // Set the main user
+      setMainUser(mainUserVar)
 
       setLoading(false);
     };
@@ -102,14 +117,24 @@ export default function Page() {
 
       // Pre proccess the users
       let att: { id: string, email: string }[] = [];
+
+      // A flag to check if the main user is invited
+      let isMainUserInvited = false;
       for (const u of addedUsers) {
+        if (u.email == mainUser.email) {
+          isMainUserInvited = true;
+        }
         att.push({ id: u.uid, email: u.email });
       }
 
+      // If the main user is not invited, add it
+      if (!isMainUserInvited)
+        att.push({ id: mainUser.uid, email: mainUser.email });
+
       // Process Time
-      const startTime = moment(datetime1,"YYYY-MM-DDTHH:mm").utc().format("YYYY-MM-DDTHH:mm");
-      const endTime = moment(datetime2,"YYYY-MM-DDTHH:mm").utc().format("YYYY-MM-DDTHH:mm");
-    
+      const startTime = moment(datetime1, "YYYY-MM-DDTHH:mm").utc().format("YYYY-MM-DDTHH:mm");
+      const endTime = moment(datetime2, "YYYY-MM-DDTHH:mm").utc().format("YYYY-MM-DDTHH:mm");
+
       let data = {
         title: title,
         description: description,
@@ -290,7 +315,7 @@ export default function Page() {
                 </div>
               ))}
           </div>
-          
+
           <div className="flex justify-end">
             <button
               onClick={submitHandler}
