@@ -1,12 +1,13 @@
 "use client";
 
 import { Dialog, DialogContent, DialogHeader } from "@/components/Dialog";
-import Loading from "@/components/Loading/Loading";
 import { ProgramModel } from "@/components/models/ProgramModel";
 import User from "@/components/models/UserModel";
 import { customFetch } from "@/components/providers/customFetch";
-import moment from "moment-timezone";
+import { Add, CloseSquare, Verify } from "iconsax-react";
+import moment from "moment";
 import { useSession } from "next-auth/react";
+import Link from "next/link";
 import { useEffect, useState } from "react";
 
 function Page() {
@@ -15,6 +16,7 @@ function Page() {
   const [addedEmails, setAddedEmails] = useState([]);
   const [isVisibale, setIsVisibale] = useState(false);
   const [isError, setIsError] = useState(false);
+  const [askCreate, setAskCreate] = useState(false);
   const [loading, setLoading] = useState(true);
   const [isLoading, setIsloading] = useState(false);
   const [isCreated, setIsCreated] = useState(false);
@@ -22,7 +24,8 @@ function Page() {
   const [description, setDescription] = useState("");
   const [datetime1, setDatetime1] = useState("");
   const [datetime2, setDatetime2] = useState("");
-  const [programs, setPrograms] = useState([]);
+  const [programs, setPrograms] = useState<ProgramModel[]>([]);
+  const [activities, setActivities] = useState<ProgramModel[] | null>(null);
   const [programsEvent, setProgramsEvent] = useState("");
   const [language, setLanguage] = useState("");
   const [activity, setActivity] = useState("Activity");
@@ -40,9 +43,7 @@ function Page() {
   useEffect(() => {
     if (inputEmail.length >= 3) {
       for (const user of userData) {
-
         if (user.toString().includes(inputEmail)) {
-
           setShowHint(true);
           setSearchedUser(user);
           break;
@@ -56,15 +57,13 @@ function Page() {
         }
       }
     } else {
-
       setShowHint(false);
       setSearchedUser(null);
     }
-  }, [inputEmail])
+  }, [inputEmail]);
 
   useEffect(() => {
     const fetchProgramName = async () => {
-
       // Fetch Programs from database
       const programsResponse = await customFetch("/programs/all");
       setPrograms(programsResponse.programs);
@@ -78,23 +77,30 @@ function Page() {
     fetchProgramName();
   }, []);
 
+  useEffect(() => {
+    setActivities(
+      programs.filter(
+        (program) => program.program_info.programName == programsEvent
+      )
+    );
+  }, [programsEvent]);
 
   const inputEmailHandler = (e) => {
     setInputEmail(e.target.value);
   };
 
   const addEmailBtnHandler = (e) => {
-    e.preventDefault()
+    e.preventDefault();
 
     if (searchedUser != null) {
       for (const u of addedUsers) {
         if (u.email == searchedUser.email) {
-          return
+          return;
         }
       }
 
       setAddedUsers((prevUsers) => [...prevUsers, searchedUser]);
-      setIsVisibale(true)
+      setIsVisibale(true);
       setInputEmail("");
     }
   };
@@ -103,6 +109,7 @@ function Page() {
     e.preventDefault();
     setIsloading(true);
     setFindEmails(true);
+    setAskCreate(false);
 
     if (
       title == "" ||
@@ -114,16 +121,19 @@ function Page() {
     ) {
       setIsError(true);
     } else {
-
       // Process Attendees
-      let att: { id: string, email: string }[] = [];
+      let att: { id: string; email: string }[] = [];
       for (const u of addedUsers) {
         att.push({ id: u.uid, email: u.email });
       }
 
       // Process Time
-      const startTime = moment(datetime1,"YYYY-MM-DDTHH:mm").utc().format("YYYY-MM-DDTHH:mm");
-      const endTime = moment(datetime2,"YYYY-MM-DDTHH:mm").utc().format("YYYY-MM-DDTHH:mm");
+      const startTime = moment(datetime1, "YYYY-MM-DDTHH:mm")
+        .utc()
+        .format("YYYY-MM-DDTHH:mm");
+      const endTime = moment(datetime2, "YYYY-MM-DDTHH:mm")
+        .utc()
+        .format("YYYY-MM-DDTHH:mm");
 
       let data = {
         title: title,
@@ -133,10 +143,10 @@ function Page() {
         startDateTime: startTime,
         endDateTime: endTime,
         attendees: att,
-        hostId: session.data.user.uid
+        hostId: session?.data?.user?.uid,
       };
 
-      const res = await customFetch("/event/schedule-classroom", data)
+      const res = await customFetch("/event/schedule-classroom", data);
 
       setIsCreated(true);
       setIsloading(false);
@@ -144,9 +154,9 @@ function Page() {
     }
   };
 
-  if (loading) {
-    return <Loading />;
-  }
+  // if (loading) {
+  //   return <Loading />;
+  // }
 
   return (
     <div className="px-8">
@@ -166,20 +176,83 @@ function Page() {
           </button>
         </DialogContent>
       </Dialog>
+      {/* Ask To Create Event Dialog */}
+      <Dialog open={askCreate}>
+        <DialogContent className="-gap-y-3 grid h-1/2 w-full justify-items-center gap-9 border-0 bg-[#21527CCC]">
+          <div className="m-auto flex h-32 w-32 items-center justify-center rounded-full bg-[#F1F9FA4D]">
+            <Add size={42} />
+          </div>
+          <h1 className="text-center text-2xl text-white">Create Event ?</h1>
+          <p className="text-center text-sm text-white">
+            You have scheduled an event titled 
+            <span className="font-extrabold text-red-700">{title}</span> on{" "}
+            <span className="font-extrabold text-red-700">{datetime1.split("T")[0]}</span>,
+            at <span className="font-extrabold text-red-700">{datetime1.split("T")[1]}</span> with{" "}
+            <span className="font-extrabold text-red-700">{addedUsers.length}</span> participants.
+          </p>
+          <button
+            onClick={submitHandler}
+            className="m-auto flex w-1/3 cursor-pointer justify-center gap-x-2 rounded-md bg-[#01C07D] py-3 text-white"
+          >
+            {isLoading ? (
+              <>
+                <svg
+                  className="mr-3 h-5 w-5 animate-spin text-white"
+                  xmlns="http://www.w3.org/2000/svg"
+                  fill="none"
+                  viewBox="0 0 24 24"
+                >
+                  <circle
+                    className="opacity-25"
+                    cx="12"
+                    cy="12"
+                    r="10"
+                    stroke="currentColor"
+                    strokeWidth="4"
+                  ></circle>
+                  <path
+                    className="opacity-75"
+                    fill="currentColor"
+                    d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"
+                  ></path>
+                </svg>
+                saving...
+              </>
+            ) : (
+              <div className="flex cursor-pointer items-center justify-center gap-x-2">
+                Yes <Verify size={20} />
+              </div>
+            )}
+          </button>
+          <button
+            onClick={() => setAskCreate(false)}
+            className="m-auto -mt-5 flex items-center cursor-pointer justify-center gap-x-2 rounded-md bg-transparent text-white"
+          >
+            No <CloseSquare size={20} />
+          </button>
+        </DialogContent>
+      </Dialog>
+
       {/* Success Dialog */}
       <Dialog open={isCreated}>
-        <DialogContent className="min-w-[850px] gap-9 bg-fog">
-          <DialogHeader className="h-fit justify-center gap-4 border-b-4 pb-2">
-            <h1 className="text-center text-xl font-semibold">
-              Your Classroom Event Added!
-            </h1>
-          </DialogHeader>
-          <button
-            onClick={() => setIsCreated(false)}
-            className="m-auto w-1/3 rounded-md bg-blue-800 py-3 text-white"
+        <DialogContent className="-gap-y-3 grid h-1/2 w-full justify-items-center gap-9 border-0 bg-[#21527CCC]">
+          <div className="m-auto flex h-32 w-32 items-center justify-center rounded-full bg-[#F1F9FA4D]">
+          <Verify size={50} />
+          </div>
+          <h1 className="text-center text-2xl text-white">Your Event <span className="text-[#01C07D] font-extrabold">Added</span></h1>
+          <p className="text-center text-sm text-white">
+            You have scheduled an event titled 
+            <span className="font-extrabold text-red-700">{title}</span> on{" "}
+            <span className="font-extrabold text-red-700">{datetime1.split("T")[0]}</span>,
+            at <span className="font-extrabold text-red-700">{datetime1.split("T")[1]}</span> with{" "}
+            <span className="font-extrabold text-red-700">{addedUsers.length}</span> participants.
+          </p>
+          <Link
+            href = {"/admin/eventArchive"}
+            className="m-auto flex w-1/3 cursor-pointer justify-center gap-x-2 rounded-md bg-[#01C07D] py-3 text-white"
           >
-            Close
-          </button>
+            Ok <Verify size={20} />
+          </Link>
         </DialogContent>
       </Dialog>
 
@@ -290,18 +363,19 @@ function Page() {
                 onChange={(e) => setActivity(e.target.value)}
               >
                 <option value="">Select Activity</option>
-                {
-                  programs.map((program: ProgramModel, index: number) => (
-                    program.activities.map((activity: string, index: number) => (
-                      <option
-                        key={index}
-                        value={activity}
-                      >
+                {activities && activities.length > 0 ? (
+                  activities[0].activities.map(
+                    (activity: string, index: number) => (
+                      <option key={index} value={activity}>
                         {activity}
                       </option>
-                    ))
-                  ))
-                }
+                    )
+                  )
+                ) : (
+                  <option value={"please selecet program"}>
+                    {"please selecet program"}
+                  </option>
+                )}
               </select>
             </div>
           </div>
@@ -323,7 +397,7 @@ function Page() {
             </div>
           </div>
 
-          <div className="mb-8 flex flex-col relative">
+          <div className="relative mb-8 flex flex-col">
             <label htmlFor="attendees" className="mb-1 text-sm text-midnight">
               Attendees <span className="text-red-500">*</span>
             </label>
@@ -341,18 +415,23 @@ function Page() {
                 required
               />
 
-              {showhint ?
-                <div className={"absolute z-50 drop-shadow-lg px-4 py-2 rounded top-18 bg-white cursor-pointer"}
+              {showhint ? (
+                <div
+                  className={
+                    "absolute top-18 z-50 cursor-pointer rounded bg-white px-4 py-2 drop-shadow-lg"
+                  }
                   onClick={() => {
                     if (searchedUser != null) {
-                      setInputEmail(searchedUser.email)
+                      setInputEmail(searchedUser.email);
                       setShowHint(false);
                     }
-                  }}>
+                  }}
+                >
                   <span>{searchedUser != null ? searchedUser.email : ""}</span>
                 </div>
-                : <></>
-              }
+              ) : (
+                <></>
+              )}
 
               <button
                 className="rounded-md bg-abyss px-4 py-2 text-white"
@@ -379,39 +458,12 @@ function Page() {
               ))}
           </div>
 
-
           <div className="flex justify-end">
             <button
-              onClick={submitHandler}
+              onClick={() => setAskCreate(true)}
               className="flex rounded-md bg-gradient-to-b from-sea to-abyss px-14 py-2 text-white md:px-20"
             >
-              {isLoading ? (
-                <>
-                  <svg
-                    className="mr-3 h-5 w-5 animate-spin text-white"
-                    xmlns="http://www.w3.org/2000/svg"
-                    fill="none"
-                    viewBox="0 0 24 24"
-                  >
-                    <circle
-                      className="opacity-25"
-                      cx="12"
-                      cy="12"
-                      r="10"
-                      stroke="currentColor"
-                      strokeWidth="4"
-                    ></circle>
-                    <path
-                      className="opacity-75"
-                      fill="currentColor"
-                      d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"
-                    ></path>
-                  </svg>
-                  saving...
-                </>
-              ) : (
-                "Save"
-              )}
+              Save
             </button>
           </div>
         </form>
