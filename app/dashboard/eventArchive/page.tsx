@@ -6,6 +6,7 @@ import { customFetch } from "@/components/providers/customFetch";
 import userAvatar from "@/public/assets/avatars/user.png";
 import { PresentionChart } from "iconsax-react";
 import moment from "moment";
+import { useSession } from "next-auth/react";
 import Link from "next/link";
 import { useEffect, useState } from "react";
 
@@ -36,13 +37,15 @@ export default function Page() {
   const [currentPage, setCurrentPage] = useState(1);
   const [totalPages, setTotalPages] = useState(1);
   const [loading, setLoading] = useState(true);
+  let session = useSession();
 
   const eventsPerPage = 6; // Number of events per page
 
   useEffect(() => {
     const fetchEvents = async () => {
       try {
-        const response = await customFetch(`/event/list`);
+        const email = await session?.data?.user?.email;
+        const response = await customFetch(`user/events/list`, {email});
         setEvents(response.events);
         setTotalPages(Math.ceil(response.events.length / eventsPerPage));
         console.log(response.events);
