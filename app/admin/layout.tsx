@@ -11,7 +11,8 @@ import {
   Note,
   Notepad2,
   ProfileCircle,
-  DocumentCloud
+  DocumentCloud,
+  FolderCloud
 } from "iconsax-react";
 import { HomeIcon, NotebookIcon } from "lucide-react";
 import { signOut } from "next-auth/react";
@@ -57,7 +58,7 @@ export default function ADminDashboardLayout({
       style: "fill-white",
     },
     {
-      Icon: DocumentCloud,
+      Icon: FolderCloud,
       text: "Events Archive",
       path: "/admin/eventArchive",
     },
