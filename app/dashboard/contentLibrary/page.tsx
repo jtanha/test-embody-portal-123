@@ -46,10 +46,13 @@ export default function page() {
               <DocumentUpload size="20" />
               Upload
             </Link>
-            <button className="flex items-center justify-center gap-x-2 rounded-xl bg-[#21527C] px-5 py-1.5 text-lg text-white">
+            <Link
+              href={"/dashboard/contentLibrary/content"}
+              className="flex items-center justify-center gap-x-2 rounded-xl bg-[#21527C] px-5 py-1.5 text-lg text-white"
+            >
               <Layer size="20" />
               Contents
-            </button>
+            </Link>
             <button className="flex h-6 w-6 items-center justify-center rounded-full border border-[#9E9E9E]">
               <ArrowLeft2 size={12} />
             </button>
