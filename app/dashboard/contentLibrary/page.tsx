@@ -40,7 +40,7 @@ export default function page() {
           </button>
           <div className="flex items-center gap-3">
             <Link
-              href={""}
+              href={"/dashboard/contentLibrary/upload"}
               className="flex items-center justify-center gap-x-2 rounded-xl bg-[#21527C] px-5 py-1.5 text-lg text-white"
             >
               <DocumentUpload size="20" />
