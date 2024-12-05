@@ -23,6 +23,7 @@ import moment from "moment";
 import { useSession } from "next-auth/react";
 import Link from "next/link";
 import { redirect } from "next/navigation";
+import Loading from "@/components/Loading/Loading";
 
 // Ticket Input Component
 const TicketInput = ({ label, isTextArea = false, onChange }) => (
@@ -78,6 +79,7 @@ export default function ForumPage() {
   const [forums, setForums] = useState([]);
   const [searchQuery, setSearchQuery] = useState("");
   const [currentPage, setCurrentPage] = useState(1);
+  const [loading, setLoading] = useState(true);
   const [filters, setFilters] = useState({
     filter1: "allDiscussions",
     filter2: "",
@@ -116,6 +118,7 @@ export default function ForumPage() {
     async function getForums() {
       const allForums = await fetchForum();
       setForums(allForums);
+      setLoading(false);
     }
 
     getForums();
@@ -206,6 +209,12 @@ export default function ForumPage() {
     }
   };
 
+  if (loading) {
+    return (
+      <Loading />
+    );
+  }
+
   return (
     <div className="flex flex-wrap xl:flex-nowrap gap-5 px-5 pb-28 pt-18 sm:px-10 xl:px-40">
       {/* Create Successfully Dialog*/}
@@ -255,8 +264,8 @@ export default function ForumPage() {
                   {/* Status */}
                   <div className="flex justify-between">
                     <div className="flex items-center gap-2.5">
-                      <Image
-                        src={item.profile || userAvatar}
+                      <img
+                        src={item.profile || userAvatar.src}
                         alt={item.name}
                         className="sm:h-14 sm:w-14 h-7 w-7 rounded-full"
                       />
@@ -385,48 +394,48 @@ export default function ForumPage() {
                       setText(editor.getContent({ format: "text" }));
                     }}
                     init={{
-                      plugins: [
-                        "anchor",
-                        "autolink",
-                        "charmap",
-                        "codesample",
-                        "emoticons",
-                        "image",
-                        "link",
-                        "lists",
-                        "media",
-                        "searchreplace",
-                        "table",
-                        "visualblocks",
-                        "wordcount",
-                        "checklist",
-                        "mediaembed",
-                        "casechange",
-                        "export",
-                        "formatpainter",
-                        "pageembed",
-                        "a11ychecker",
-                        "tinymcespellchecker",
-                        "permanentpen",
-                        "powerpaste",
-                        "advtable",
-                        "advcode",
-                        "editimage",
-                        "advtemplate",
-                        "ai",
-                        "mentions",
-                        "tinycomments",
-                        "tableofcontents",
-                        "footnotes",
-                        "mergetags",
-                        "autocorrect",
-                        "typography",
-                        "inlinecss",
-                        "markdown",
-                        "importword",
-                        "exportword",
-                        "exportpdf",
-                      ],
+                      // plugins: [
+                      //   "anchor",
+                      //   "autolink",
+                      //   "charmap",
+                      //   "codesample",
+                      //   "emoticons",
+                      //   "image",
+                      //   "link",
+                      //   "lists",
+                      //   "media",
+                      //   "searchreplace",
+                      //   "table",
+                      //   "visualblocks",
+                      //   "wordcount",
+                      //   "checklist",
+                      //   "mediaembed",
+                      //   "casechange",
+                      //   "export",
+                      //   "formatpainter",
+                      //   "pageembed",
+                      //   "a11ychecker",
+                      //   "tinymcespellchecker",
+                      //   "permanentpen",
+                      //   "powerpaste",
+                      //   "advtable",
+                      //   "advcode",
+                      //   "editimage",
+                      //   "advtemplate",
+                      //   "ai",
+                      //   "mentions",
+                      //   "tinycomments",
+                      //   "tableofcontents",
+                      //   "footnotes",
+                      //   "mergetags",
+                      //   "autocorrect",
+                      //   "typography",
+                      //   "inlinecss",
+                      //   "markdown",
+                      //   "importword",
+                      //   "exportword",
+                      //   "exportpdf",
+                      // ],
                       toolbar:
                         "undo redo | blocks fontfamily fontsize | bold italic underline strikethrough | link image media table mergetags | addcomment showcomments | spellcheckdialog a11ycheck typography | align lineheight | checklist numlist bullist indent outdent | emoticons charmap | removeformat",
                       tinycomments_mode: "embedded",

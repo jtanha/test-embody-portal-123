@@ -12,6 +12,7 @@ import {
   Menu,
   Note,
   ProfileCircle,
+  DocumentCloud
 } from "iconsax-react";
 import { signOut } from "next-auth/react";
 import Image from "next/image";
@@ -56,6 +57,11 @@ export default function DashboardLayout({
                 Icon: CertificateIcon,
                 text: "Certificates",
                 path: "/dashboard/certificate",
+              },
+              {
+                Icon: DocumentCloud,
+                text: "Events Archive",
+                path: "/dashboard/eventArchive",
               },
               {
                 Icon: DownloadIcon,

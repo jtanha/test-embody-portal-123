@@ -49,8 +49,7 @@ export default function SignIn() {
     let sess = await session.update();
     
     // Set the loading to false
-    setIsLoading(false);
-
+    
     switch (loginResponse.status) {
       // Success login
       case 0:
@@ -58,6 +57,7 @@ export default function SignIn() {
           router.push("/admin");
         else
           router.push("/dashboard");
+        setIsLoading(false);
 
         break;
       // Invalid credentials
@@ -95,7 +95,6 @@ export default function SignIn() {
         setIsLoading(false);
         break;
     }
-
   }
 
   return (

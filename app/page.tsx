@@ -10,6 +10,8 @@ import SiteStats from "@/components/landing/SiteStats";
 import Testimony from "@/components/landing/Testimony";
 import WhyCard from "@/components/landing/WhyCard";
 
+import { ProgramModel } from "@/components/models/ProgramModel";
+import { customFetch } from "@/components/providers/customFetch";
 import cube from "@/public/assets/icons/cube.svg";
 import globe from "@/public/assets/icons/globe.svg";
 import headset from "@/public/assets/icons/headset.svg";
@@ -25,25 +27,25 @@ import {
   wave_3,
 } from "@/public/assets/landing/background";
 import header from "@/public/assets/landing/header.png";
-import opexLogo from "@/public/assets/landing/opxelogo.jpg";
+import opexLogo from "@/public/assets/landing/opexLogo.png";
 import uabLogo from "@/public/assets/landing/uablogo.jpg";
 import video from "@/public/assets/landing/Video.png";
+import axios from "axios";
 import CommunityInvite from "../components/landing/CommunityInvite";
-import { ProgramModel } from "@/components/models/ProgramModel";
-import { customFetch } from "@/components/providers/customFetch";
 
 export default async function Home() {
-
   const response = await customFetch("/programs/all");
   const programs = response.programs as ProgramModel[];
-  
+
+  const urserCountResponse = await axios.get(
+    "https://getuserscount-sibk5zhata-uc.a.run.app"
+  );
+
   const activitiesCount = programs.reduce(
     (sum, program) =>
       sum + (program.activities == undefined ? 0 : program.activities.length),
     0
   );
-
-
 
   return (
     <>
@@ -81,12 +83,14 @@ export default async function Home() {
             <div className="relative mt-[179px] hidden w-fit flex-col xl:flex">
               <Image
                 className="hidden xl:inline-block"
-                height={250}
+                height={100}
+                width={250}
                 src={uabLogo}
                 alt={"UAB-Logo"}
               />
               <Image
                 className="hidden xl:inline-block"
+                height={250}
                 width={250}
                 src={opexLogo}
                 alt={"opxe-Logo"}
@@ -99,17 +103,26 @@ export default async function Home() {
               >
                 Welcome!
               </h2>
-              <div className="mt-8 max-w-[590px] font-inter text-xl/6 font-medium">
+              <div className="mt-8 max-w-[590px] font-inter text-md font-medium">
                 <p className="mb-2 font-bold">
-                  Welcome to the UAB School of Nursing VR & Simulation Lab!
+                  Evaluation, Diagnosis, and Treatment of Alzheimer&apos;s Dementia
+                  (Major Neurocognitive Disorder Due to Alzheimer&apos;s Disease) and
+                  Minor Neurocognitive Disorder
+                </p>
+                <p className="mb-2 font-bold">
+                  The First ACCME-Accredited CME Program in Virtual Reality
                 </p>
                 <p>
-                  Immerse yourself in <b>real-world scenarios</b> powered by XR
-                  technology, designed to elevate your <b>skills</b> and boost
-                  clinical confidence.
+                  The UAB CME VR Learner Case Study is the first
+                  ACCME-accredited program to harness the immersive and
+                  interactive qualities of virtual reality (VR) for Continuing
+                  Medical Education. This inaugural CME VR program aims to
+                  enhance healthcare professionals&apos; knowledge and clinical
+                  expertise in diagnosing and managing Alzheimer’s and related
+                  neurocognitive disorders.
                 </p>
               </div>
-              <div className="mt-4">
+              {/* <div className="mt-4">
                 <span className="font-bold">You’ll Experience…</span>
                 <ul className="list-inside list-disc">
                   <li className="list-item">
@@ -122,15 +135,15 @@ export default async function Home() {
                     Confidence building with <b>risk-free practice</b>
                   </li>
                 </ul>
-              </div>
-              <p className="mt-2">
+              </div> */}
+              {/* <p className="mt-2">
                 Enroll <b className="underline">now</b> and step into the{" "}
                 <b>future of nurse training</b>.
               </p>
               <p className="mt-2 text-sm italic">
                 An OPXE Development and Training Innovation
-              </p>
-              <div className="mt-24 flex w-fit flex-row gap-4">
+              </p> */}
+              <div className="mt-10 flex w-fit flex-row gap-4">
                 <Button className="gradient-abyss-sea h-12 w-[212px]">
                   <Image src={redirect} alt="enroll" />
                   <span className="leading-[19px]">Enroll</span>
@@ -154,7 +167,12 @@ export default async function Home() {
               />
             </div>
           </section>
-          <SiteStats className="mx-5 sm:mt-60 xl:-mx-32 xl:mt-0" programsCount={programs.length} activitiesCount={activitiesCount} learnersCount={0} />
+          <SiteStats
+            className="mx-5 sm:mt-60 xl:-mx-32 xl:mt-0"
+            programsCount={programs.length}
+            activitiesCount={activitiesCount}
+            learnersCount={urserCountResponse.data.size}
+          />
 
           {/* Introduction Video */}
           <section className="mt-10 flex flex-col items-center sm:mt-[136px] sm:gap-11">
@@ -213,7 +231,10 @@ export default async function Home() {
           </section>
 
           {/* Featured programs */}
-          <FeaturedPrograms className="mt-10 sm:mt-[200px]" programs={programs} />
+          <FeaturedPrograms
+            className="mt-10 sm:mt-[200px]"
+            programs={programs}
+          />
 
           {/* Testimonies */}
           <Testimony className="mt-10 w-full justify-center sm:-mt-[400px]" />

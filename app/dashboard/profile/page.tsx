@@ -3,6 +3,7 @@
 
 import { Dialog, DialogContent, DialogHeader } from "@/components/Dialog";
 import EyeIcon from "@/components/icons/EyeIcon";
+import Loading from "@/components/Loading/Loading";
 import User from "@/components/models/UserModel";
 import { FirebaseStorage } from "@/components/providers/FirebaseStorage";
 import { createRandomString } from "@/components/providers/randomString";
@@ -106,6 +107,7 @@ export default function ProfilePage() {
   const [state, setState] = useState<null | string>(null);
   const [country, setCountry] = useState<null | string>(null);
   const [city, setCity] = useState<null | string>(null);
+  const [loading, setLoading] = useState(true);
 
   const [dialog, setDialog] = useState<{
     type: "success" | "error";
@@ -123,6 +125,9 @@ export default function ProfilePage() {
           let user = new User({ uid: userId, email: email });
 
           user = await user.getInstance();
+
+          console.log(user);
+          
 
           setFirstName(user.name.first);
           setLastName(user.name.last);
@@ -144,6 +149,8 @@ export default function ProfilePage() {
         }
       } catch (error) {
         throw error;
+      } finally {
+        setLoading(false);
       }
     };
 
@@ -178,11 +185,15 @@ export default function ProfilePage() {
         session.update({ user: { image: imageUrl } });
       }
 
-      const userId = session.data!.user.uid as string;
+      const userId = session.data!.user.id as string;
       let user = new User({ uid: userId, email: null });
       user = await user.getInstance();
 
+      
+      
       user.username = username;
+      user.name.first = firstName;
+      user.name.last = lastName;
       user.phoneNumber = phoneNumber;
       user.title = title;
       user.profile = imageUrl;
@@ -195,9 +206,9 @@ export default function ProfilePage() {
       user.credentials = credentials;
       user.practicesetting = practicesetting;
       user.medicalspecialties = medicalspecialties;
-
+      
       await user.mergeWithDB();
-
+      
       session.update({ user: { image: user.profile } });
       setDialog({ type: "success", message: "Profile Updated!" });
       setIsLoading(false);
@@ -209,6 +220,12 @@ export default function ProfilePage() {
       setIsLoading(false);
     }
   };
+
+  if (loading) {
+    return (
+      <Loading />
+    );
+  }
 
   return (
     <div className="h-full flex-wrap gap-6 overflow-hidden p-10 sm:flex sm:flex-col">

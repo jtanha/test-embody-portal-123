@@ -90,7 +90,7 @@ const icons = {
   Certificate: <CertificateIcon />,
 };
 
-export async function SupportPage() {
+export default async function SupportPage() {
   return (
     <section className="grid w-full max-w-6xl grid-cols-1 gap-4 px-10 sm:grid-cols-2 xl:grid-cols-3">
       {faq.map(({ category, icon, questions }, index) => (
@@ -138,5 +138,3 @@ export async function SupportPage() {
     </section>
   );
 }
-
-export default SupportPage;

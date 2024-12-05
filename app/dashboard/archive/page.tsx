@@ -18,10 +18,12 @@ import { customFetch } from "@/components/providers/customFetch";
 import neon_xray from "@/public/assets/auth/neon-xray.jpg";
 import { useSession } from "next-auth/react";
 import { useEffect, useState } from "react";
+import Loading from "@/components/Loading/Loading";
 
 export default function DashboardPage() {
   const session = useSession();
   const [courses, setCourses] = useState<Enrollments[]>([]);
+  const [loading, setLoading] = useState(true);
 
   useEffect(() => {
     const getCourses = async () => {
@@ -30,9 +32,16 @@ export default function DashboardPage() {
       });
       
       setCourses(coursesData.enrollments);
+      setLoading(false);
     };
     getCourses();
   }, [session]);
+
+  if (loading) {
+    return (
+      <Loading />
+    );
+  }
 
   return (
     <main className="flex h-dvh w-full flex-col gap-6 p-10">

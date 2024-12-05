@@ -3,6 +3,7 @@
 import CourseCard from "@/components/CourseCard";
 import { Dialog, DialogContent, DialogHeader } from "@/components/Dialog";
 import SearchIcon from "@/components/icons/SearchIcon";
+import Loading from "@/components/Loading/Loading";
 import News from "@/components/models/NewsModel";
 import { ArrowLeft2, ArrowRight2 } from "iconsax-react";
 import Link from "next/link";
@@ -13,11 +14,13 @@ export default function NewsPage() {
   const [searchQuery, setSearchQuery] = useState<string>("");
   const [currentPage, setCurrentPage] = useState<number>(1);
   const [itemsPerPage] = useState<number>(8); // Set the number of items per page
+  const [loading, setLoading] = useState(true);
 
   useEffect(() => {
     async function fetchNews() {
       const newsData = await News.query();
       setNews(newsData);
+      setLoading(false);
     }
     fetchNews();
   }, []);
@@ -55,6 +58,12 @@ export default function NewsPage() {
     await news.delete();
     setIsDeleted(true);
   };
+
+  if (loading) {
+    return (
+      <Loading />
+    );
+  }
 
   return (
     <div className="flex h-screen flex-col gap-6 px-10 pt-18">
@@ -106,7 +115,7 @@ const Header = () => (
 );
 
 // Search and Pagination Component
-const  SearchAndPagination = ({
+const SearchAndPagination = ({
   searchQuery,
   setSearchQuery,
   currentPage,
@@ -173,9 +182,7 @@ const PaginationButton = ({
   <button
     className="flex h-6 w-6 items-center justify-center rounded-full border border-[#9E9E9E]"
     onClick={onClick}
-    disabled={
-      direction === "left" 
-    }
+    disabled={direction === "left"}
   >
     {direction === "left" ? (
       <ArrowLeft2 size={12} />

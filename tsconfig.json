@@ -1,10 +1,6 @@
 {
   "compilerOptions": {
-    "lib": [
-      "dom",
-      "dom.iterable",
-      "esnext"
-    ],
+    "lib": ["dom", "dom.iterable", "esnext"],
     "allowJs": true,
     "skipLibCheck": true,
     "strict": false,
@@ -22,19 +18,18 @@
       }
     ],
     "paths": {
-      "@/*": [
-        "./*"
-      ]
+      "@/*": ["./*"]
     },
     "target": "ES2017"
   },
-  "exclude": [
-    "node_modules"
-  ],
+  "exclude": ["node_modules"],
   "include": [
     "next-env.d.ts",
     ".next/types/**/*.ts",
     "**/*.ts",
-    "**/*.tsx"
-, "services/createLiveStream.js", "app/api/getLiveStream.js", "components/LiveVideo/StartLiveStream.tsx"  ]
+    "**/*.tsx",
+    "services/createLiveStream.js",
+    "app/api/getLiveStream.js",
+    "components/LiveVideo/StartLiveStream.tsx"
+  ]
 }

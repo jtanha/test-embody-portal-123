@@ -900,7 +900,7 @@ export default async function ProgramDetailPage({
         <div className="space-y-4 p-6">
           <div className="flex items-center justify-between text-2xl">
             <div>
-              {program.program_info.price} Tokens
+              {program.program_info.price} Credits
               {/* <del className="text-[#6E7485]">$26.00</del> */}
             </div>
             {/* <div className="text-[#21527C] text-sm bg-[#9ACBEC4D] bg-opacity-30 px-3 py-2">56% OFF</div> */}
