@@ -1,17 +1,18 @@
 "use client";
 
+import { LiveEventIcon } from "@/components/icons/LiveEventIcon";
 import NewsIcon from "@/components/icons/NewsIcon";
 import Logo from "@/components/Logo";
 import { cn } from "@/lib/utils";
 import wave_1 from "@/public/assets/dashboard/wave-1.svg";
 import {
   Book1,
+  DocumentCloud,
   LogoutCurve,
   Menu,
   Note,
   Notepad2,
   ProfileCircle,
-  DocumentCloud
 } from "iconsax-react";
 import { HomeIcon, NotebookIcon } from "lucide-react";
 import { signOut } from "next-auth/react";
@@ -61,6 +62,11 @@ export default function ADminDashboardLayout({
       text: "Events Archive",
       path: "/admin/eventArchive",
     },
+    {
+      Icon: LiveEventIcon,
+      text: "Live Event",
+      path: "/admin/live-event",
+    },
   ];
 
   return (
@@ -88,7 +94,7 @@ export default function ADminDashboardLayout({
             ))}
           </div>
           <button
-            className="inline-flex h-11 mt-5 items-center justify-start gap-3 rounded px-4 py-3"
+            className="mt-5 inline-flex h-11 items-center justify-start gap-3 rounded px-4 py-3"
             onClick={handleLogout}
           >
             <LogoutCurve size={20} color="#fff" className="order-first" />
