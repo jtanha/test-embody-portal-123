@@ -64,13 +64,13 @@ export default function page() {
         </div>
       </section>
       {/* Content */}
-      <section className="flex items-start justify-items-center">
+      <section className="flex gap-x-5 items-start justify-items-center">
         <section
-          className={`grid ${isFilter ? "w-3/4" : "w-full"} grid-cols-[repeat(auto-fill,minmax(264px,1fr))] gap-x-0 gap-y-2 overflow-y-auto p-5`}
+          className={`grid ${isFilter ? "w-3/4" : "w-full"} grid-cols-[repeat(auto-fill,minmax(330px,1fr))] gap-2 overflow-y-auto overflow-x-hidden p-5`}
         >
           {["1", "2", "3", "4", "1", "2", "3", "4", , "1", "2", "3", "4"].map(
             () => (
-              <div className="h-fit w-[300px] rounded-2xl bg-white p-5 shadow-md">
+              <div className="h-fit w-full rounded-2xl bg-white p-5 shadow-md">
                 <img
                   src="https://s3-alpha-sig.figma.com/img/3195/bf1e/1fab0be703906409cb781cfbfc47b67b?Expires=1734307200&Key-Pair-Id=APKAQ4GOSFWCVNEHN3O4&Signature=CmbzxYyapYjQVP1X1uBa~Jrz6g6K-lIiQIdoN1BpWLGLCk-myDP1~boiiWEu41-e9Ws8Dqfy~d3b1GyWPNso6nquU9qGKigQKyt6Ggoizvqy~4OrptzdgDOzyXtbTm~dgTa~ntnHN4aAFURnrxISTmKIV94--hjA~aS7iRffIjX~Be-Bcqnkr1AORCow5RjQUfAUki9E4e2jKZD5egMwyOXeEgMxUstvUPFED-0-7ETOTTpIKDOhmbvIqC0w4PrruBGYDeFN-vMN4bzi0TftuAS3XUcZTc4wnYChWYVnaGxb0jSMWp8gciCRuK3BvmlEGJmSl8-DObShU3lpSlGvaQ__"
                   alt="content"
