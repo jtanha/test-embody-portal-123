@@ -5,12 +5,29 @@ import { Asset, AssetTypes } from "@/components/models/AssetModel";
 import User from "@/components/models/UserModel";
 import { FirebaseStorage } from "@/components/providers/FirebaseStorage";
 import UploadImg from "@/public/assets/dashboard/SvgjsSvg1001.png";
-import { where } from "firebase/firestore";
-import { ref } from "firebase/storage";
 import { CloseCircle, DocumentUpload, Layer, Verify } from "iconsax-react";
 import { useSession } from "next-auth/react";
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
+
+const getAssetType = (fileType: string | null): AssetTypes | undefined => {
+  if (!fileType) return undefined;
+  const normalizedType = fileType.toLowerCase();
+  switch (normalizedType) {
+    case "pdf":
+      return AssetTypes.PDF;
+    case "gif":
+      return AssetTypes.GIF;
+    case "3dmodel":
+      return AssetTypes.ThreeDimentionalModel;
+    case "video":
+      return AssetTypes.Video;
+    case "audio":
+      return AssetTypes.Audio;
+    default:
+      return undefined;
+  }
+};
 
 export default function page() {
   const inputRef = useRef<HTMLInputElement>(null);
@@ -20,6 +37,7 @@ export default function page() {
   const [title, setTitle] = useState<string | null>(null);
   const [isLoading, setIsLoading] = useState<Boolean>(false);
   const [isError, setIsError] = useState<boolean>(false);
+  const [isBug, setIsBug] = useState<boolean>(false);
   const [isCreated, setIsCreated] = useState<boolean>(false);
   const [userId, setUserId] = useState<string | null>(null);
   const session = useSession();
@@ -32,11 +50,10 @@ export default function page() {
 
   useEffect(() => {
     const fetchUser = async () => {
-      console.log(userId);
-      const getUser = await User.query(where("id", "==", userId));
-      console.log(getUser);
+      const getUser = new User({ uid: userId, email: session.data.user.email });
+      const user1 = await getUser.getInstance();
 
-      setUser(getUser[0]);
+      setUser(user1);
     };
 
     if (userId) {
@@ -62,23 +79,30 @@ export default function page() {
     try {
       const fileTitle = file.name.replaceAll(" ", "_");
       setUploading(true);
-    
-      const fileUrl = await FirebaseStorage.upload(file, `asset/${fileTitle}`);
+
+      const fileUrl = await FirebaseStorage.upload(file, `asset/${fileTitle}`);;
 
       const asset = new Asset();
       asset.path = fileUrl;
+      asset.title = title;
       asset.owner = user.getDocumentReference();
       asset.fileFormat = fileType;
       asset.description = description;
-      asset.type = AssetTypes[fileType.toLocaleLowerCase()];
+      const assetType = getAssetType(fileType);
+      if (assetType) {
+        asset.type = assetType;
+      } else {
+        setIsBug(true);
+      }
 
       await asset.create();
       setIsCreated(true);
-      setIsLoading(false);
     } catch (error) {
       console.log(error.message);
+      setIsBug(true);
+    } finally{
       setIsLoading(false);
-      setIsError(true);
+      setUploading(false);
     }
   };
 
@@ -96,6 +120,95 @@ export default function page() {
           </h1>
           <button
             onClick={() => setIsError(false)}
+            className="m-auto flex w-1/3 cursor-pointer items-center justify-center gap-x-2 rounded-md bg-[#01C07D] py-3 text-white"
+          >
+            Close <CloseCircle size={20} />
+          </button>
+        </DialogContent>
+      </Dialog>
+
+      {/* Uploading Dialog */}
+      <Dialog open={uploading}>
+        <DialogContent className="-gap-y-3 grid h-1/3 w-full justify-items-center gap-9 border-0 bg-[#21527CCC]">
+          <div className="m-auto flex h-32 w-32 items-center justify-center rounded-full bg-[#F1F9FA4D]">
+            <svg
+              width="120"
+              height="120"
+              viewBox="0 0 120 120"
+              xmlns="http://www.w3.org/2000/svg"
+              fill="none"
+            >
+              <circle
+                cx="60"
+                cy="60"
+                r="50"
+                stroke="#4fa1f0"
+                stroke-width="10"
+                stroke-linecap="round"
+                stroke-dasharray="314"
+                stroke-dashoffset="314"
+              >
+                <animate
+                  attributeName="stroke-dashoffset"
+                  values="314;0"
+                  dur="2s"
+                  repeatCount="indefinite"
+                />
+              </circle>
+              <circle
+                cx="60"
+                cy="60"
+                r="40"
+                stroke="#93dbe9"
+                stroke-width="6"
+                stroke-linecap="round"
+                stroke-dasharray="251"
+                stroke-dashoffset="251"
+              >
+                <animate
+                  attributeName="stroke-dashoffset"
+                  values="251;0"
+                  dur="2s"
+                  repeatCount="indefinite"
+                />
+              </circle>
+              <circle
+                cx="60"
+                cy="60"
+                r="30"
+                stroke="#e6a23c"
+                stroke-width="4"
+                stroke-linecap="round"
+                stroke-dasharray="188"
+                stroke-dashoffset="188"
+              >
+                <animate
+                  attributeName="stroke-dashoffset"
+                  values="188;0"
+                  dur="2s"
+                  repeatCount="indefinite"
+                />
+              </circle>
+            </svg>
+          </div>
+          <h1 className="-mt-5 text-center text-2xl text-white">
+            Uploading...
+          </h1>
+        </DialogContent>
+      </Dialog>
+
+      {/* unHandled Error Dialog */}
+      <Dialog open={isBug}>
+        <DialogContent className="-gap-y-3 grid h-1/3 w-full justify-items-center gap-9 border-0 bg-[#21527CCC]">
+          <div className="m-auto flex h-32 w-32 items-center justify-center rounded-full bg-[#F1F9FA4D]">
+            <CloseCircle size={50} />
+          </div>
+          <h1 className="-mt-5 text-center text-2xl text-white">
+            There is a problem to{" "}
+            <span className="font-extrabold text-[#951818]">Upload a File</span>
+          </h1>
+          <button
+            onClick={() => setIsBug(false)}
             className="m-auto flex w-1/3 cursor-pointer items-center justify-center gap-x-2 rounded-md bg-[#01C07D] py-3 text-white"
           >
             Close <CloseCircle size={20} />
@@ -147,14 +260,14 @@ export default function page() {
       <section className="w-full rounded-lg bg-white p-3 shadow-sm">
         <div className="grid h-full w-full justify-items-center gap-y-4 rounded-lg border-4 border-dashed border-[#3F87FD] py-2">
           {file ? (
-            <div className="mt-4 p-4 border border-gray-300 rounded-lg w-full max-w-md">
-            <p className="text-sm text-gray-700">
-              <strong>File Name:</strong> {file.name}
-            </p>
-            <p className="text-sm text-gray-700">
-              <strong>File Size:</strong> {(file.size / 1024).toFixed(2)} KB
-            </p>
-          </div>
+            <div className="mt-4 w-full max-w-md rounded-lg border border-gray-300 p-4">
+              <p className="text-sm text-gray-700">
+                <strong>File Name:</strong> {file.name}
+              </p>
+              <p className="text-sm text-gray-700">
+                <strong>File Size:</strong> {(file.size / 1024).toFixed(2)} KB
+              </p>
+            </div>
           ) : (
             <img src={UploadImg.src} alt="" />
           )}
@@ -163,7 +276,7 @@ export default function page() {
             Please <span className="font-bold">Upload</span> your files
           </p>
           <p className="text-xl">
-            A max size should be <span className="font-bold">5MB</span>
+            A max size should be <span className="font-bold">250MB</span>
           </p>
           <div className="flex gap-x-3">
             <input
@@ -178,9 +291,9 @@ export default function page() {
             >
               <DocumentUpload size="20" /> Upload a File
             </button>
-            <button className="rounded-md border-2 border-[#3B86A4] bg-white px-10 py-2 text-[#3B86A4]">
+            {/* <button className="rounded-md border-2 border-[#3B86A4] bg-white px-10 py-2 text-[#3B86A4]">
               Enter Data Manually
-            </button>
+            </button> */}
           </div>
         </div>
       </section>
