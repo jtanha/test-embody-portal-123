@@ -5,13 +5,13 @@ export class FirebaseStorage {
   storage = storage;
 
 
-  static async upload(file: File, path: string): Promise<boolean> {
+  static async upload(file: File, path: string): Promise<any> {
     try {
       const storageRef = ref(storage, path);
 
       const snapshot = await uploadBytes(storageRef, file)
 
-      return true;
+      return storageRef;
     } catch (error) {
       return false
     }

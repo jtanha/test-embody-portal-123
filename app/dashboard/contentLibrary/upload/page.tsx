@@ -1,11 +1,12 @@
 "use client";
 
 import { Dialog, DialogContent } from "@/components/Dialog";
-import { Asset } from "@/components/models/AssetModel";
+import { Asset, AssetTypes } from "@/components/models/AssetModel";
 import User from "@/components/models/UserModel";
 import { FirebaseStorage } from "@/components/providers/FirebaseStorage";
 import UploadImg from "@/public/assets/dashboard/SvgjsSvg1001.png";
 import { where } from "firebase/firestore";
+import { ref } from "firebase/storage";
 import { CloseCircle, DocumentUpload, Layer, Verify } from "iconsax-react";
 import { useSession } from "next-auth/react";
 import Link from "next/link";
@@ -14,59 +15,70 @@ import { useEffect, useRef, useState } from "react";
 export default function page() {
   const inputRef = useRef<HTMLInputElement>(null);
   const [user, setUser] = useState<User | null>(null);
-  const [photo, setPhoto] = useState<File | null>(null);
   const [description, setDescription] = useState<string | null>(null);
   const [fileType, setFileType] = useState<string | null>(null);
   const [title, setTitle] = useState<string | null>(null);
   const [isLoading, setIsLoading] = useState<Boolean>(false);
   const [isError, setIsError] = useState<boolean>(false);
   const [isCreated, setIsCreated] = useState<boolean>(false);
+  const [userId, setUserId] = useState<string | null>(null);
   const session = useSession();
+  const [file, setFile] = useState(null);
+  const [uploading, setUploading] = useState(false);
+
+  useEffect(() => {
+    setUserId(session?.data?.user?.id);
+  }, [session]);
 
   useEffect(() => {
     const fetchUser = async () => {
-      const getUser = await User.query(
-        where("id", "==", session?.data?.user?.id)
-      );
+      console.log(userId);
+      const getUser = await User.query(where("id", "==", userId));
+      console.log(getUser);
+
       setUser(getUser[0]);
     };
 
-    fetchUser();
-  }, [session]);
+    if (userId) {
+      fetchUser();
+    }
+  }, [userId]);
 
   // Handle photo upload
   const handleFileInput = (files: FileList | null) => {
     if (files && files[0]) {
-      setPhoto(files[0]);
+      setFile(files[0]);
     }
   };
 
   // submission handler
   const handleFormSubmit = async () => {
     setIsLoading(true);
-    if (!description || !fileType || fileType == "" || !photo) {
+    if (!description || !fileType || fileType == "" || !file) {
       setIsLoading(false);
       setIsError(true);
       return;
     }
     try {
-      const photoTitle = title.replaceAll(" ", "_");
-      const storageRef = `asset/${photoTitle}.${photo.type.split("/")[1]}`;
-      // Upload the news thumbnail
-      await FirebaseStorage.upload(photo, storageRef);
-      const imageUrl = await FirebaseStorage.getImageUrl(storageRef);
+      const fileTitle = file.name.replaceAll(" ", "_");
+      setUploading(true);
+    
+      const fileUrl = await FirebaseStorage.upload(file, `asset/${fileTitle}`);
 
       const asset = new Asset();
-      asset.path = imageUrl;
+      asset.path = fileUrl;
       asset.owner = user.getDocumentReference();
       asset.fileFormat = fileType;
       asset.description = description;
+      asset.type = AssetTypes[fileType.toLocaleLowerCase()];
 
       await asset.create();
       setIsCreated(true);
       setIsLoading(false);
     } catch (error) {
       console.log(error.message);
+      setIsLoading(false);
+      setIsError(true);
     }
   };
 
@@ -134,12 +146,15 @@ export default function page() {
       {/* Content */}
       <section className="w-full rounded-lg bg-white p-3 shadow-sm">
         <div className="grid h-full w-full justify-items-center gap-y-4 rounded-lg border-4 border-dashed border-[#3F87FD] py-2">
-          {photo ? (
-            <img
-              src={URL.createObjectURL(photo)} // Preview the image
-              alt="Selected preview"
-              className="h-50 w-50 rounded object-cover"
-            />
+          {file ? (
+            <div className="mt-4 p-4 border border-gray-300 rounded-lg w-full max-w-md">
+            <p className="text-sm text-gray-700">
+              <strong>File Name:</strong> {file.name}
+            </p>
+            <p className="text-sm text-gray-700">
+              <strong>File Size:</strong> {(file.size / 1024).toFixed(2)} KB
+            </p>
+          </div>
           ) : (
             <img src={UploadImg.src} alt="" />
           )}
@@ -195,7 +210,7 @@ export default function page() {
             <p className="font-semibold">
               Type of file <span className="text-red-700">*</span>
             </p>
-            <div className="flex w-full rounded-md border border-neutral-200 pr-2">
+            <div className="flex w-full rounded-md border-2 border-neutral-200 pr-2">
               <select
                 className="w-full basis-full rounded-md px-3 py-2.5 text-midnight placeholder-neutral-200 focus:outline-none"
                 required
@@ -213,7 +228,7 @@ export default function page() {
           </div>
           <button
             onClick={handleFormSubmit}
-            className="text-md mt-4 basis-full place-self-end rounded-lg bg-gradient-to-t from-[#21527C] to-[#3B86A4] px-20 py-2 font-bold text-white"
+            className="text-md mt-4 flex basis-full gap-x-2 place-self-end rounded-lg bg-gradient-to-t from-[#21527C] to-[#3B86A4] px-20 py-2 font-bold text-white"
           >
             {isLoading ? (
               <>
