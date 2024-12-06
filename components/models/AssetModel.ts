@@ -117,7 +117,7 @@ export class Asset implements AssetData {
       title: this.title,
       description: this.description,
       owner: this.owner,
-      createdAt: this.createdAt,
+      createdAt: Timestamp.now(),
       updatedAt: Timestamp.now(),
       path: this.path,
       fileFormat: this.fileFormat,
