@@ -61,7 +61,7 @@ export default function Page() {
                     <label htmlFor="imageUpload">
                       <button
                         type="button"
-                        onClick={handleButtonClick} // Trigger file input
+                        onClick={handleButtonClick}
                         className="mt-3 font-medium text-[#0EA5E9]"
                       >
                         Click to upload
@@ -161,10 +161,7 @@ export default function Page() {
           </div>
 
           <div className="flex justify-end">
-            <button
-              // onClick={() => setAskCreate(true)}
-              className="flex rounded-md bg-gradient-to-b from-sea to-abyss px-14 py-2 text-white md:px-20"
-            >
+            <button className="flex rounded-md bg-gradient-to-b from-sea to-abyss px-14 py-2 text-white md:px-20">
               Save
             </button>
           </div>
