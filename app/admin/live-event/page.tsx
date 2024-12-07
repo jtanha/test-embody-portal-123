@@ -1,7 +1,7 @@
 "use client";
 
 import { UploadImageIcon } from "@/components/icons/UploadImageIcon";
-import { useState } from "react";
+import { useCallback, useRef, useState } from "react";
 
 export default function Page() {
   const [title, setTitle] = useState("");
@@ -10,15 +10,46 @@ export default function Page() {
   const [datetime2, setDatetime2] = useState("");
   const [preview, setPreview] = useState<string | null>(null);
 
+  const fileInputRef = useRef<HTMLInputElement | null>(null);
+
+  const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (file) {
+      const reader = new FileReader();
+      reader.onload = () => setPreview(reader.result as string);
+      reader.readAsDataURL(file);
+    }
+  };
+
+  const handleDrop = useCallback((e: React.DragEvent<HTMLDivElement>) => {
+    e.preventDefault();
+    const file = e.dataTransfer.files?.[0];
+    if (file) {
+      const reader = new FileReader();
+      reader.onload = () => setPreview(reader.result as string);
+      reader.readAsDataURL(file);
+    }
+  }, []);
+
+  const handleButtonClick = () => {
+    fileInputRef.current?.click();
+  };
+
   return (
     <div className="px-8">
       <h2 className="mb-10 mt-12 text-2xl font-semibold text-midnight md:mt-19 md:text-3xl lg:text-5xl">
         Live Event
       </h2>
       <div className="rounded-lg bg-white">
-        <form className="px-4 py-5">
+        <form
+          className="px-4 py-5"
+          onSubmit={(e) => {
+            e.preventDefault();
+            // console.log({ title, description, datetime1, datetime2, preview });
+          }}
+        >
           <div
-            // onDrop={handleDrop}
+            onDrop={handleDrop}
             onDragOver={(e) => e.preventDefault()}
             className="mb-8 flex w-full cursor-pointer flex-col items-center justify-center rounded-lg border-2 border-dashed border-neutral-200 px-4 py-6 text-center transition hover:border-[#0EA5E9]"
           >
@@ -27,16 +58,20 @@ export default function Page() {
                 <div className="flex flex-col items-center justify-center">
                   <UploadImageIcon />
                   <div>
-                    <button
-                      type="button"
-                      className="mt-3 font-medium text-[#0EA5E9]"
-                    >
-                      Click to upload
-                    </button>
+                    <label htmlFor="imageUpload">
+                      <button
+                        type="button"
+                        onClick={handleButtonClick} // Trigger file input
+                        className="mt-3 font-medium text-[#0EA5E9]"
+                      >
+                        Click to upload
+                      </button>
+                    </label>
                     <span className="font mb-2 mt-1 font-medium text-gray-500">
                       {" "}
                       or drag and drop
                     </span>
+
                     <p className="mt-1 text-base text-gray-400">
                       MP4 less than 20MB
                     </p>
@@ -53,6 +88,14 @@ export default function Page() {
                 </div>
               )}
             </label>
+            <input
+              type="file"
+              id="imageUpload"
+              ref={fileInputRef}
+              className="hidden"
+              accept="image/*"
+              onChange={handleFileChange}
+            />
           </div>
 
           <div className="mb-8 flex flex-col">
