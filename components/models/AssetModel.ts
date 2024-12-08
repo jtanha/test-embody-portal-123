@@ -34,6 +34,7 @@ export interface AssetData {
   updatedAt: Timestamp;
   path: string;
   fileFormat: string;
+  cmeAssetId: string;
 }
 
 export class Asset implements AssetData {
@@ -48,6 +49,7 @@ export class Asset implements AssetData {
   updatedAt: Timestamp;
   path: string;
   fileFormat: string;
+  cmeAssetId: string;
 
   // Data Needed for the Class to interact with firestore
   private docRef: any;
@@ -77,6 +79,7 @@ export class Asset implements AssetData {
       this.updatedAt = data.updatedAt;
       this.path = data.path;
       this.fileFormat = data.fileFormat;
+      this.cmeAssetId = data.cmeAssetId;
     }
   }
 
@@ -96,6 +99,7 @@ export class Asset implements AssetData {
         updatedAt: Timestamp.now(),
         path: this.path,
         fileFormat: this.fileFormat,
+        cmeAssetId: this.cmeAssetId
       };
 
       merge = false;
@@ -121,6 +125,7 @@ export class Asset implements AssetData {
       updatedAt: Timestamp.now(),
       path: this.path,
       fileFormat: this.fileFormat,
+      cmeAssetId: this.cmeAssetId,
     };
 
     this.docRef = await addDoc(Asset.Ref, data);
@@ -159,6 +164,7 @@ export class Asset implements AssetData {
       asset.updatedAt = Timestamp.now();
       asset.path = data.path;
       asset.fileFormat = data.fileFormat;
+      asset.cmeAssetId = data.cmeAssetId;
       // Add the event to the map
       assets.set(asset.aid, asset);
     });

@@ -16,6 +16,9 @@ import { UserCredential } from "firebase/auth";
 export enum Roles {
   admin = "admin",
   user = "user",
+  faculty = "faculty",
+  mlr = "mlr",
+  observer = "observer"
 }
 
 // Define an interface for the user data structure

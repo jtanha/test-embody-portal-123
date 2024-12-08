@@ -3,12 +3,19 @@
 import { Dialog, DialogContent } from "@/components/Dialog";
 import { Asset, AssetTypes } from "@/components/models/AssetModel";
 import User from "@/components/models/UserModel";
+import { customFetch } from "@/components/providers/customFetch";
 import { FirebaseStorage } from "@/components/providers/FirebaseStorage";
 import UploadImg from "@/public/assets/dashboard/SvgjsSvg1001.png";
 import { CloseCircle, DocumentUpload, Layer, Verify } from "iconsax-react";
 import { useSession } from "next-auth/react";
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
+
+interface CreateAssetsResponseModel {
+  apikey: string;
+  asset: string;
+  message: string;
+}
 
 const getAssetType = (fileType: string | null): AssetTypes | undefined => {
   if (!fileType) return undefined;
@@ -29,7 +36,7 @@ const getAssetType = (fileType: string | null): AssetTypes | undefined => {
   }
 };
 
-export default function page() {
+export default function UploadAssetPage() {
   const inputRef = useRef<HTMLInputElement>(null);
   const [user, setUser] = useState<User | null>(null);
   const [description, setDescription] = useState<string | null>(null);
@@ -41,7 +48,7 @@ export default function page() {
   const [isCreated, setIsCreated] = useState<boolean>(false);
   const [userId, setUserId] = useState<string | null>(null);
   const session = useSession();
-  const [file, setFile] = useState(null);
+  const [file, setFile] = useState<File | null>(null);
   const [uploading, setUploading] = useState(false);
 
   useEffect(() => {
@@ -77,30 +84,45 @@ export default function page() {
       return;
     }
     try {
-      const fileTitle = file.name.replaceAll(" ", "_");
-      setUploading(true);
+      if (userId != null) {
 
-      const fileUrl = await FirebaseStorage.upload(file, `asset/${fileTitle}`);;
+        const fileTitle = file.name.replaceAll(" ", "_");
+        setUploading(true);
 
-      const asset = new Asset();
-      asset.path = fileUrl;
-      asset.title = title;
-      asset.owner = user.getDocumentReference();
-      asset.fileFormat = fileType;
-      asset.description = description;
-      const assetType = getAssetType(fileType);
-      if (assetType) {
-        asset.type = assetType;
-      } else {
-        setIsBug(true);
+        const fileUrl = await FirebaseStorage.upload(file, `/user/${user.uid}/assets/${fileTitle}`);
+
+        const fileDownloadLink = await FirebaseStorage.getImageUrl(fileUrl);
+
+        const createAssetsResponse = (await customFetch("/user/assets/add", {
+          userId: userId,
+          title: title,
+          description: description,
+          fileFormat: file.type,
+          path: fileDownloadLink,
+          type: fileType,
+        })) as CreateAssetsResponseModel
+
+        const asset = new Asset();
+        asset.path = fileUrl;
+        asset.title = title;
+        asset.owner = user.getDocumentReference();
+        asset.fileFormat = file.type;
+        asset.description = description;
+        asset.cmeAssetId = createAssetsResponse.asset;
+        const assetType = getAssetType(fileType);
+        if (assetType) {
+          asset.type = assetType;
+        } else {
+          setIsBug(true);
+        }
+
+        await asset.create();
+        setIsCreated(true);
       }
-
-      await asset.create();
-      setIsCreated(true);
     } catch (error) {
       console.log(error.message);
       setIsBug(true);
-    } finally{
+    } finally {
       setIsLoading(false);
       setUploading(false);
     }
