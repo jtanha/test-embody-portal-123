@@ -7,12 +7,13 @@ import { cn } from "@/lib/utils";
 import wave_1 from "@/public/assets/dashboard/wave-1.svg";
 import {
   Book1,
+  CalendarSearch,
+  ElementEqual,
   House,
   LogoutCurve,
   Menu,
   Note,
   ProfileCircle,
-  DocumentCloud
 } from "iconsax-react";
 import { signOut } from "next-auth/react";
 import Image from "next/image";
@@ -34,14 +35,13 @@ export default function DashboardLayout({
 
   const [isOpen, setIsOpen] = useState(false);
 
-
   return (
     <div className="min-h-dvh xl:flex xl:grid-cols-4">
-      <aside className="hidden gap-12 bg-abyss px-6 py-12 xl:inline-block relative">
+      <aside className="relative hidden gap-12 bg-abyss px-6 py-12 xl:inline-block">
         <Link href={"/"} className="row-span-1">
           <Logo className="w-50 fill-fog" />
         </Link>
-        <div className="flex flex-col justify-between mt-16">
+        <div className="mt-16 flex flex-col justify-between">
           <div className="flex flex-col gap-4">
             {[
               { Icon: House, text: "Home", path: "/" },
@@ -59,9 +59,14 @@ export default function DashboardLayout({
                 path: "/dashboard/certificate",
               },
               {
-                Icon: DocumentCloud,
+                Icon: CalendarSearch,
                 text: "Events Archive",
                 path: "/dashboard/eventArchive",
+              },
+              {
+                Icon: ElementEqual,
+                text: "Content Library",
+                path: "/dashboard/contentLibrary",
               },
               {
                 Icon: DownloadIcon,
@@ -89,7 +94,7 @@ export default function DashboardLayout({
           </div>
         </div>
         <button
-          className="inline-flex absolute bottom-5 h-11 items-center justify-start gap-3 rounded px-4 py-3 mt-20"
+          className="absolute bottom-5 mt-20 inline-flex h-11 items-center justify-start gap-3 rounded px-4 py-3"
           onClick={handleLogout}
         >
           <LogoutCurve size={20} color="#fff" className="order-first" />
@@ -100,10 +105,11 @@ export default function DashboardLayout({
       <div className="xl:hidden">
         {/* Drawer */}
         <div
-          className={`fixed left-0 top-0 z-50 h-[100%] w-[60%] transform bg-[#21527C] text-white shadow-lg sm:w-[40%] xl:hidden ${isOpen ? "translate-x-0" : "-translate-x-full"
-            } transition-transform duration-300 ease-in-out`}
+          className={`fixed left-0 top-0 z-50 h-[100%] w-[60%] transform bg-[#21527C] text-white shadow-lg sm:w-[40%] xl:hidden ${
+            isOpen ? "translate-x-0" : "-translate-x-full"
+          } transition-transform duration-300 ease-in-out`}
         >
-          <div className="w-full p-5 flex items-center gap-2">
+          <div className="flex w-full items-center gap-2 p-5">
             <Link href={"/"}>
               <svg
                 width="88"
@@ -161,7 +167,7 @@ export default function DashboardLayout({
                 </defs>
               </svg>
             </Link>
-            <p className="font-bold text-lg mt-1">Uneversity</p>
+            <p className="mt-1 text-lg font-bold">Uneversity</p>
           </div>
           <div className="flex flex-col justify-between">
             <div className="flex flex-col gap-4">
@@ -205,7 +211,7 @@ export default function DashboardLayout({
               ))}
             </div>
             <button
-              className="mt-10 mx-2 inline-flex h-11 items-center justify-start gap-3 rounded bg-red-500 px-4 py-3"
+              className="mx-2 mt-10 inline-flex h-11 items-center justify-start gap-3 rounded bg-red-500 px-4 py-3"
               onClick={handleLogout}
             >
               <LogoutCurve size={20} color="#fff" className="order-first" />
@@ -240,6 +246,4 @@ export default function DashboardLayout({
       />
     </div>
   );
-
-
 }

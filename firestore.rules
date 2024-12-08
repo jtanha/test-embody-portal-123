@@ -57,5 +57,9 @@ service cloud.firestore {
     match /news/{newsId}{
       allow read, write, create, delete: if true;
     }
+
+    match /assets/{assetId}{
+      allow read, write, create, delete: if true;
+    }
   }
 }

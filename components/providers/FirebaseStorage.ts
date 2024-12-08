@@ -5,17 +5,19 @@ export class FirebaseStorage {
   storage = storage;
 
 
-  static async upload(file: File, path: string): Promise<boolean> {
+  static async upload(file: File, path: string): Promise<string> {
     try {
       const storageRef = ref(storage, path);
-
-      const snapshot = await uploadBytes(storageRef, file)
-
-      return true;
+  
+      const snapshot = await uploadBytes(storageRef, file);
+  
+      // Get the URL of the uploaded file
+      const fileUrl = await getDownloadURL(snapshot.ref);
+  
+      return fileUrl;
     } catch (error) {
-      return false
+      console.error("Error uploading file:", error);
     }
-
   }
 
   /**
