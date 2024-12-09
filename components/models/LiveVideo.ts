@@ -1,32 +1,31 @@
 import { db } from "@/firebase";
 import {
-  DocumentReference,
-  QueryFieldFilterConstraint,
   collection,
   doc,
+  DocumentReference,
   getDoc,
   getDocs,
   limit,
   query,
+  QueryFieldFilterConstraint,
   setDoc,
+  Timestamp,
 } from "firebase/firestore";
+import { getStorage, ref, StorageReference } from "firebase/storage";
 
-export interface LiveStreamData {
+export interface LiveVideoData {
   title: string;
   description: string;
   hostId: string;
-  startTime: string; // or Date if you prefer to handle it as a Date object
-  endTime: string; // or Date if you prefer to handle it as a Date object
-  streamUrl: string;
-  thumbnailUrl: string;
-  status: "scheduled" | "ongoing" | "completed" | "cancelled"; // or enum if there are limited statuses like "active", "inactive"
-  viewers: number;
-  tags: string[]; // Assuming tags are an array of strings
+  startTime: Timestamp;
+  endTime: Timestamp;
+  thumbnailUrl: StorageReference;
+  status: "active" | "idle" | "deleted";
   recordedVideoUrl: string;
 }
 
-export class LiveStream {
-  static collectionName = "liveStreams";
+export class LiveVideo {
+  static collectionName = "LiveVideos";
   static queryLimit = 10000;
 
   // Properties
@@ -34,47 +33,46 @@ export class LiveStream {
   title = "";
   description = "";
   hostId = "";
-  startTime: string | null = null;
-  endTime: string | null = null;
-  streamUrl: string | null = null;
-  thumbnailUrl: string | null = null;
-  status: "scheduled" | "ongoing" | "completed" | "cancelled" = "scheduled";
-  viewers: number;
-  tags: string[] = [];
+  startTime: Timestamp | null = null;
+  endTime: Timestamp | null = null;
+  thumbnailUrl: StorageReference | null = null;
+  status: "active" | "idle" | "deleted";
   recordedVideoUrl: string | null = null;
 
   private docRef: DocumentReference;
-  private static Ref: any = collection(db, LiveStream.collectionName);
+  private static Ref: any = collection(db, LiveVideo.collectionName);
 
   constructor(streamId: string) {
     this.streamId = streamId;
-    this.docRef = doc(db, LiveStream.collectionName, this.streamId);
+    this.docRef = doc(db, LiveVideo.collectionName, this.streamId);
   }
 
   static setQueryLimit(limit: number) {
-    LiveStream.queryLimit = limit;
+    LiveVideo.queryLimit = limit;
   }
 
-  async setLiveStreamData() {
+  async setLiveVideoData() {
     const docSnap = await getDoc(this.docRef);
     if (docSnap.exists()) {
-      const data = docSnap.data();
+      const data = docSnap.data() as LiveVideoData;
+
       this.title = data.title;
       this.description = data.description;
       this.hostId = data.hostId;
       this.startTime = data.startTime;
       this.endTime = data.endTime;
-      this.streamUrl = data.streamUrl;
-      this.thumbnailUrl = data.thumbnailUrl;
+      // Convert thumbnail URL string to StorageReference
+      const storage = getStorage();
+      this.thumbnailUrl = data.thumbnailUrl
+        ? ref(storage, data.thumbnailUrl as unknown as string)
+        : null;
       this.status = data.status;
-      this.viewers = data.viewers;
-      this.tags = data.tags;
       this.recordedVideoUrl = data.recordedVideoUrl;
     }
   }
 
   async mergeWithDB(
-    newData: Partial<LiveStream> | {} | null = null
+    newData: Partial<LiveVideo> | {} | null = null
   ): Promise<void> {
     const data = newData || {
       title: this.title,
@@ -82,11 +80,8 @@ export class LiveStream {
       hostId: this.hostId,
       startTime: this.startTime,
       endTime: this.endTime,
-      streamUrl: this.streamUrl,
       thumbnailUrl: this.thumbnailUrl,
       status: this.status,
-      viewers: this.viewers,
-      tags: this.tags,
       recordedVideoUrl: this.recordedVideoUrl,
     };
 
@@ -100,38 +95,34 @@ export class LiveStream {
       title: this.title,
       description: this.description,
       hostId: this.hostId,
-      startTime: this.startTime,
-      endTime: this.endTime,
-      streamUrl: this.streamUrl,
-      thumbnailUrl: this.thumbnailUrl,
+      startTime: this.startTime
+        ? this.startTime
+        : Timestamp.fromDate(new Date()),
+      endTime: this.endTime ? this.endTime : Timestamp.fromDate(new Date()),
+      thumbnailUrl: this.thumbnailUrl ? this.thumbnailUrl.fullPath : null,
       status: this.status,
-      viewers: this.viewers,
-      tags: this.tags,
       recordedVideoUrl: this.recordedVideoUrl,
     };
     return await setDoc(this.docRef, data);
   }
 
   static async query(...args: QueryFieldFilterConstraint[]) {
-    const q = query(LiveStream.Ref, ...args, limit(LiveStream.queryLimit));
+    const q = query(LiveVideo.Ref, ...args, limit(LiveVideo.queryLimit));
     const querySnapShots = await getDocs(q);
-    const streams = new Map<string, LiveStream>();
+    const streams = new Map<string, LiveVideo>();
 
     querySnapShots.forEach((doc) => {
       // Type assertion here
-      const data = doc.data() as LiveStreamData; // Assert that data has LiveStreamData type
+      const data = doc.data() as LiveVideoData;
 
-      const stream = new LiveStream(doc.id);
+      const stream = new LiveVideo(doc.id);
       stream.title = data.title;
       stream.description = data.description;
       stream.hostId = data.hostId;
       stream.startTime = data.startTime;
       stream.endTime = data.endTime;
-      stream.streamUrl = data.streamUrl;
       stream.thumbnailUrl = data.thumbnailUrl;
       stream.status = data.status;
-      stream.viewers = data.viewers;
-      stream.tags = data.tags;
       stream.recordedVideoUrl = data.recordedVideoUrl;
 
       streams.set(stream.streamId, stream);
@@ -141,4 +132,4 @@ export class LiveStream {
   }
 }
 
-export default LiveStream;
+export default LiveVideo;
