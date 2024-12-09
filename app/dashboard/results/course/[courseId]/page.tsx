@@ -77,38 +77,42 @@ export default function CourseResultsPage({ params }: { params: { courseId: stri
 
           setInstructor(programInfo.instructorName);
           setDescription(programInfo.description)
+          console.log(programInfo);
+          
 
         } else {
           setTitle(courseName)
 
           const activityInfo = activityResults?.activityInfo as ActivityInfoModel
-
+          
+          
           setInstructor(activityInfo.instructorName)
           setDescription(activityInfo.description)
         }
-
-
+        
+        
         let timeSpentOnQuizez = 0;
-
+        
         if (activityResults != undefined) {
           for (const activityResult of activityResults?.results) {
             const d = activityResult as ActivityResultModel
-
+            
             const quizResultsArray = Object.values(d.quiz_result)
             quizResultsArray.forEach((quizResult) => {
               timeSpentOnQuizez += parseInt(quizResult.spentTime)
             })
-
+            
             const dd: ChartInterface = {
               title: d.activity_name,
               learning: (parseInt(d.activity_total_spent_time) / 60),
               quizes: (timeSpentOnQuizez / 60)
             }
-
+            
             chartDataArray.push(dd)
           }
         }
-
+        
+        console.log(chartDataArray);
         setChartData(chartDataArray)
       } catch (error) {
         console.log(error)
@@ -250,7 +254,7 @@ export default function CourseResultsPage({ params }: { params: { courseId: stri
       </section> */}
       <div className="flex flex-col gap-4 md:max-lg:flex-row lg:order-1">
         <section className="flex flex-col gap-3 rounded-lg border border-[#E4E4E4] bg-white px-6 py-3 md:order-last">
-          <h2 className="text-xl font-bold leading-6">Hours spent on this course</h2>
+          <h2 className="text-xl font-bold leading-6">Time Spent</h2>
           <div className="flex flex-col gap-3 ">
             {chartData && (
               <RadialChart chartData={chartData} />
