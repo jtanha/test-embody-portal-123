@@ -173,6 +173,8 @@ export class Asset implements AssetData {
   }
 
   delete = async () => {
+    console.log(this.cmeAssetId);
+    
     await deleteObject(ref(storage, this.path));
     return await deleteDoc(this.docRef);
   };
