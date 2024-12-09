@@ -17,6 +17,7 @@ import {
 import { SearchIcon } from "lucide-react";
 import { useSession } from "next-auth/react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 
 export default function AssetsPage() {
@@ -79,6 +80,8 @@ export default function AssetsPage() {
   if (loading) {
     return <Loading />;
   }
+
+  const router = useRouter();
 
   return (
     <main className="w-full">
@@ -183,13 +186,15 @@ export default function AssetsPage() {
             Your File{" "}
             <span className="font-extrabold text-[#a21a1a]">Deleted</span>
           </h1>
-          <Link
-            href={"/dashboard/assets-library"}
-            onClick={() => setIsSuccess(false)}
+          <button
+            onClick={() => {
+              setIsSuccess(false);
+              router.refresh()
+            }}
             className="m-auto -mt-5 flex w-1/3 cursor-pointer justify-center gap-x-2 rounded-md bg-[#01C07D] py-3 text-white"
           >
             Ok <Verify size={20} />
-          </Link>
+          </button>
         </DialogContent>
       </Dialog>
       {/* unHandled Error Dialog */}

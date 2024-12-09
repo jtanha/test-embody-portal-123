@@ -25,12 +25,14 @@ const getAssetType = (fileType: string | null): AssetTypes | undefined => {
       return AssetTypes.PDF;
     case "gif":
       return AssetTypes.GIF;
-    case "3dmodel":
+    case "3d":
       return AssetTypes.ThreeDimentionalModel;
     case "video":
       return AssetTypes.Video;
     case "audio":
       return AssetTypes.Audio;
+    case "photo":
+      return AssetTypes.Photo;
     default:
       return undefined;
   }
@@ -134,7 +136,7 @@ export default function UploadAssetPage() {
     <main className="w-full overflow-y-scroll px-3">
       {/* Error Dialog */}
       <Dialog open={isError}>
-        <DialogContent className="-gap-y-3 grid h-1/3 w-full justify-items-center gap-9 border-0 bg-[#21527CCC]">
+        <DialogContent className="-gap-y-3 grid h-fit w-full justify-items-center gap-9 border-0 bg-[#21527CCC]">
           <div className="m-auto flex h-32 w-32 items-center justify-center rounded-full bg-[#F1F9FA4D]">
             <CloseCircle size={50} />
           </div>
@@ -153,7 +155,7 @@ export default function UploadAssetPage() {
 
       {/* Uploading Dialog */}
       <Dialog open={uploading}>
-        <DialogContent className="-gap-y-3 grid h-1/3 w-full justify-items-center gap-9 border-0 bg-[#21527CCC]">
+        <DialogContent className="-gap-y-3 grid h-fit w-full justify-items-center gap-9 border-0 bg-[#21527CCC]">
           <div className="m-auto flex h-32 w-32 items-center justify-center rounded-full bg-[#F1F9FA4D]">
             <svg
               width="120"
@@ -223,7 +225,7 @@ export default function UploadAssetPage() {
 
       {/* unHandled Error Dialog */}
       <Dialog open={isBug}>
-        <DialogContent className="-gap-y-3 grid h-1/3 w-full justify-items-center gap-9 border-0 bg-[#21527CCC]">
+        <DialogContent className="-gap-y-3 grid h-fit w-full justify-items-center gap-9 border-0 bg-[#21527CCC]">
           <div className="m-auto flex h-32 w-32 items-center justify-center rounded-full bg-[#F1F9FA4D]">
             <CloseCircle size={50} />
           </div>
@@ -242,7 +244,7 @@ export default function UploadAssetPage() {
 
       {/* Dialog for Success*/}
       <Dialog open={isCreated}>
-        <DialogContent className="-gap-y-3 grid h-1/3 w-full justify-items-center gap-9 border-0 bg-[#21527CCC]">
+        <DialogContent className="-gap-y-3 grid h-fit w-full justify-items-center gap-9 border-0 bg-[#21527CCC]">
           <div className="m-auto flex h-32 w-32 items-center justify-center rounded-full bg-[#F1F9FA4D]">
             <Verify size={50} />
           </div>
