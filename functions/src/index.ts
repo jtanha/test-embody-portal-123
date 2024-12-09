@@ -87,7 +87,7 @@ export const sendWelcomeEmailOnSignUp = onDocumentCreated(
 
     const sender = {
       email: "info@embodyxr.com",
-      name: "EmbodyXR.ai",
+      name: "EmbodyXR",
     };
     const recipients = [
       {
@@ -124,7 +124,7 @@ export const sendSupportEmail = onDocumentCreated(
 
     const sender = {
       email: "info@embodyxr.com",
-      name: "EmbodyXR.ai",
+      name: "EmbodyXR",
     };
     const recipients = [
       {

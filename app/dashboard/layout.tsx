@@ -70,7 +70,7 @@ export default function DashboardLayout({
               },
               {
                 Icon: DownloadIcon,
-                text: "EmbodyXR.ai apps",
+                text: "EmbodyXR apps",
                 path: "/dashboard/EmbodyXRapps",
                 style: "fill-white",
               },
