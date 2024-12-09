@@ -19,6 +19,7 @@ import React, { useEffect, useState } from "react";
 
 import { signOut, useSession } from "next-auth/react";
 import { FirebaseStorage } from "./providers/FirebaseStorage";
+import { Url } from "next/dist/shared/lib/router/router";
 
 const nav_links: Record<string, { name: string; link: string }> = {
   home: { name: "Home", link: "/" },
@@ -36,6 +37,7 @@ export default function Header({ className }: HeaderProps) {
 
   const [isLoggedIn, setLoggedIn] = useState(false);
   const [profilePic, setProfilePic] = useState<string | undefined>(undefined);
+  const [userRole, setUserRole] = useState<string | undefined>(undefined)
 
   const lo = () => {
     if (isLoggedIn) {
@@ -54,6 +56,10 @@ export default function Header({ className }: HeaderProps) {
         setProfilePic(
           await FirebaseStorage.getImageUrl(session.data.user.image)
         );
+
+      if (!session.data.user.role !== undefined && session.data.user.role !== null) {
+        setUserRole(session.data.user.role)
+      }
     };
     if (session.status == "authenticated") {
       setLoggedIn(true);
@@ -81,9 +87,8 @@ export default function Header({ className }: HeaderProps) {
         <div>
           {/* Drawer */}
           <div
-            className={`fixed left-0 top-0 z-50 h-[100%] w-[50%] transform bg-[#21527C] text-white shadow-lg ${
-              isOpen ? "translate-x-0" : "-translate-x-full"
-            } transition-transform duration-300 ease-in-out`}
+            className={`fixed left-0 top-0 z-50 h-[100%] w-[50%] transform bg-[#21527C] text-white shadow-lg ${isOpen ? "translate-x-0" : "-translate-x-full"
+              } transition-transform duration-300 ease-in-out`}
           >
             <div className="p-4">
               <Link href="/" className="flex items-center gap-1">
@@ -179,16 +184,29 @@ export default function Header({ className }: HeaderProps) {
 
       <div className="flex items-center gap-2 md:gap-4">
         {isLoggedIn ? (
-          <Link href="/dashboard">
-            <Image
-              loading="eager"
-              src={profilePic}
-              width={56}
-              height={56}
-              alt="avatar"
-              className="w-12 rounded-full sm:w-14"
-            />
-          </Link>
+          userRole == "admin" ? (
+            <Link href="/admin">
+              <Image
+                loading="eager"
+                src={profilePic}
+                width={56}
+                height={56}
+                alt="avatar"
+                className="w-12 rounded-full sm:w-14"
+              />
+            </Link>
+          ) : (
+            <Link href="/dashboard">
+              <Image
+                loading="eager"
+                src={profilePic}
+                width={56}
+                height={56}
+                alt="avatar"
+                className="w-12 rounded-full sm:w-14"
+              />
+            </Link>
+          )
         ) : (
           <Link href="/signin">
             <Button

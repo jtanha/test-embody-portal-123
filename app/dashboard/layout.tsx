@@ -65,8 +65,8 @@ export default function DashboardLayout({
               },
               {
                 Icon: ElementEqual,
-                text: "Content Library",
-                path: "/dashboard/contentLibrary",
+                text: "Assets Library",
+                path: "/dashboard/assets-library",
               },
               {
                 Icon: DownloadIcon,
