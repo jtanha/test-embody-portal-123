@@ -356,6 +356,7 @@ export default function UploadAssetPage() {
                 <option value="">Select Program</option>
 
                 <option>PDF</option>
+                <option>Photo</option>
                 <option>Gif</option>
                 <option>3D</option>
                 <option>Video</option>
