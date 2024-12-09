@@ -1,20 +1,18 @@
 import { storage } from "@/firebase";
-import { getDownloadURL, ref, uploadBytes } from "firebase/storage";
+import { getDownloadURL, ref, StorageReference, uploadBytes } from "firebase/storage";
 
 export class FirebaseStorage {
   storage = storage;
 
 
-  static async upload(file: File, path: string): Promise<string> {
+  static async upload(file: File, path: string): Promise<StorageReference> {
     try {
       const storageRef = ref(storage, path);
-  
+
       const snapshot = await uploadBytes(storageRef, file);
-  
-      // Get the URL of the uploaded file
-      const fileUrl = await getDownloadURL(snapshot.ref);
-  
-      return fileUrl;
+
+
+      return snapshot.ref;
     } catch (error) {
       console.error("Error uploading file:", error);
     }
@@ -35,6 +33,11 @@ export class FirebaseStorage {
     const imageRef = ref(storage, path);
 
     const url = await getDownloadURL(imageRef);
+    return url;
+  }
+
+  static async getDownloadLinkFromReference(storageReference: StorageReference) {
+    const url = await getDownloadURL(storageReference);
     return url;
   }
 }
