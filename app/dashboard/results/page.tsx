@@ -62,7 +62,7 @@ export default function ResultsPage() {
 
       if (coursesData != null) {
         setCourses(coursesData.enrollments)
-        setCoursesCount(coursesData.enrollments.length)
+        setCoursesCount(coursesData.enrollments?.length)
         setFilteredCourses(coursesData.enrollments);
         setLoading(false);
       }
@@ -71,7 +71,7 @@ export default function ResultsPage() {
       const chartDataArray: chartDataInterface[] = []
       const activityResults = await customFetch("/user/activity-results", { userId: session.data?.user.uid });
 
-      if (activityResults !== null) {
+      if (activityResults !== null && activityResults?.results !== undefined) {
 
         for (const activityResult of activityResults?.results) {
           const d = activityResult as ActivityResultModel
@@ -101,7 +101,7 @@ export default function ResultsPage() {
 
   useEffect(() => {
     setFilteredCourses(
-      courses.filter((course) =>
+      courses?.filter((course) =>
         course.program?.toLowerCase().includes(searchTerm.toLowerCase()) ||
         course.activity?.toLowerCase().includes(searchTerm.toLowerCase())
       )
@@ -112,12 +112,12 @@ export default function ResultsPage() {
   // Pagination logic
   const indexOfLastCourse = currentPage * coursesPerPage;
   const indexOfFirstCourse = indexOfLastCourse - coursesPerPage;
-  const currentCourses = filteredCourses.slice(indexOfFirstCourse, indexOfLastCourse);
+  const currentCourses = filteredCourses?.slice(indexOfFirstCourse, indexOfLastCourse);
 
   console.log(currentCourses);
 
 
-  const totalPages = Math.ceil(filteredCourses.length / coursesPerPage);
+  const totalPages = Math.ceil(filteredCourses?.length / coursesPerPage);
 
   const handleNextPage = () => {
     if (currentPage < totalPages) {
@@ -273,7 +273,7 @@ export default function ResultsPage() {
             />
           </div>
           <ul className="flex gap-4 overflow-x-scroll px-1 py-3">
-            {currentCourses.map((k, index) => (
+            {currentCourses?.map((k, index) => (
               <CourseCard as="li" key={index} className="w-72 shadow-md" link={k.activity != undefined ? `/dashboard/results/course/activity~~${k.activity}` : `/dashboard/results/course/program~~${k.program}`}>
                 <CourseCard.Cover cover={k.activity != undefined ? k.activityInfo.thumbnail : k.programInfo.thumbnail} alt="xray" />
                 <div className="inline-flex gap-2.5">
