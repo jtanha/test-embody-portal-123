@@ -29,6 +29,8 @@ export default function AssetsPage() {
   const [selectedAsset, setSelectedAsset] = useState(null);
   const [loading, setLoading] = useState<boolean>(true);
   const [isDeleting, setIsDeleting] = useState<boolean>(false);
+  
+  const router = useRouter();
 
   useEffect(() => {
     const getAllAssets = async () => {
@@ -81,7 +83,6 @@ export default function AssetsPage() {
     return <Loading />;
   }
 
-  const router = useRouter();
 
   return (
     <main className="w-full">

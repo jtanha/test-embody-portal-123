@@ -105,7 +105,7 @@ export default function UploadAssetPage() {
           description: description,
           fileFormat: file.type,
           path: fileDownloadLink,
-          type: fileType,
+          type: getAssetType(fileType),
         })) as CreateAssetsResponseModel
 
         const asset = new Asset();
