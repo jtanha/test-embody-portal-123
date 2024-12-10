@@ -107,6 +107,13 @@ export default function Page() {
             <PresentionChart />
             Add Presentation
           </Link>
+          <Link
+            href="/dashboard/eventArchive/classroom"
+            className="flex gap-x-1 rounded-md bg-[#21527C] px-5 py-3 font-semibold text-white shadow-md"
+          >
+            <PresentionChart />
+            Add Classroom
+          </Link>
         </div>
       </div>
 
