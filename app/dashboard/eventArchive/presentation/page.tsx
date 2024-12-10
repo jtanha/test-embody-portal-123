@@ -124,7 +124,7 @@ export default function Page() {
         if (u.email == mainUser.email) {
           isMainUserInvited = true;
         }
-        att.push({ id: u.uid, email: u.email });
+        att.push({ id: u.cmeId, email: u.email });
       }
 
       // If the main user is not invited, add it
