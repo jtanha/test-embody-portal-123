@@ -190,7 +190,7 @@ export default function AssetsPage() {
           <button
             onClick={() => {
               setIsSuccess(false);
-              router.refresh()
+              window.location.reload();
             }}
             className="m-auto -mt-5 flex w-1/3 cursor-pointer justify-center gap-x-2 rounded-md bg-[#01C07D] py-3 text-white"
           >
