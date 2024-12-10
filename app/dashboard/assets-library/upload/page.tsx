@@ -10,6 +10,7 @@ import { CloseCircle, DocumentUpload, Layer, Verify } from "iconsax-react";
 import { useSession } from "next-auth/react";
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
+import { v4 as uuidv4 } from 'uuid';
 
 interface CreateAssetsResponseModel {
   apikey: string;
@@ -91,9 +92,10 @@ export default function UploadAssetPage() {
       if (userId != null) {
 
         const fileTitle = file.name.replaceAll(" ", "_");
+        const uniqueFileTitle = `${fileTitle}-${uuidv4()}`;
         setUploading(true);
 
-        const fileReference = await FirebaseStorage.upload(file, `/user/${user.uid}/assets/${fileTitle}`);
+        const fileReference = await FirebaseStorage.upload(file, `/user/${user.uid}/assets/${uniqueFileTitle}`);
 
         const fileDownloadLink = await FirebaseStorage.getDownloadLinkFromReference(fileReference);
 
