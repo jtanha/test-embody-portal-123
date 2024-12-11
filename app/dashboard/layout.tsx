@@ -58,7 +58,7 @@ const navLinks = [
   {
     Icon: ProfileCircle,
     text: "Users",
-    path: "/admin/users",
+    path: "/dashboard/users",
   },
   {
     Icon: Notepad2,
