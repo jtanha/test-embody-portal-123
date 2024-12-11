@@ -47,14 +47,14 @@ export default function SignIn() {
 
     // Update the session
     let sess = await session.update();
-    
+
     // Set the loading to false
-    
+
     switch (loginResponse.status) {
       // Success login
       case 0:
-        if (sess.user.role == "admin")
-          router.push("/admin");
+        if (sess.user.role == "admin" || sess.user.role == "faculty")
+          router.push("/dashboard/admin");
         else
           router.push("/dashboard");
         setIsLoading(false);
@@ -83,6 +83,15 @@ export default function SignIn() {
         setDialog({
           type: "error",
           message: "Invalid Inputs",
+        });
+        setIsLoading(false);
+        break;
+
+      // Network Error
+      case 4:
+        setDialog({
+          type: "error",
+          message: "Network Error",
         });
         setIsLoading(false);
         break;

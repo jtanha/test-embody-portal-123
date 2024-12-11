@@ -159,7 +159,7 @@ function Page() {
   // }
 
   return (
-    <div className="px-8">
+    <div className="px-8 w-full">
       {/* Error Dialog */}
       <Dialog open={isError}>
         <DialogContent className="min-w-[850px] gap-9 bg-fog">
@@ -248,7 +248,7 @@ function Page() {
             <span className="font-extrabold text-red-700">{addedUsers.length}</span> participants.
           </p>
           <Link
-            href = {"/admin/eventArchive"}
+            href = {"/dashboard/eventArchive"}
             className="m-auto flex w-1/3 cursor-pointer justify-center gap-x-2 rounded-md bg-[#01C07D] py-3 text-white"
           >
             Ok <Verify size={20} />

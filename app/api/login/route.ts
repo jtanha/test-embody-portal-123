@@ -43,7 +43,10 @@ export async function POST(req: NextRequest) {
                     return NextResponse.json({ message: "email-already-exists", status: 2 });
                 case "Inputs not in check with rules.":
                     return NextResponse.json({ message: "Inputs-not-in-check-with-rules.", status: 3 });
+                case "auth/network-request-failed":
+                    return NextResponse.json({ message: "Network Error.", status: 4 });
                 default:
+                    console.log(errorMessage);
                     return NextResponse.json({ message: "Unknown Error", status: 10 });
             }
         }
