@@ -74,7 +74,7 @@ export default function EvaluationActivityPage({
     }, [])
 
     return (
-        <main className="bg-white shadow-lg m-8 rounded-xl px-8 py-12 space-y-8">
+        <main className="bg-white w-full shadow-lg m-8 rounded-xl px-8 py-12 space-y-8">
 
             {/* Header */}
             <section className="flex flex-col sm:flex-row gap-6 sm:gap-0 items-center justify-between">

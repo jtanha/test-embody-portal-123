@@ -66,7 +66,7 @@ export default function NewsPage() {
   }
 
   return (
-    <div className="flex h-screen flex-col gap-6 px-10 pt-18">
+    <div className="flex h-screen w-full flex-col gap-6 px-10 pt-18">
       <Dialog open={isDeleted}>
         <DialogContent className="min-w-[850px] gap-9 bg-fog">
           <DialogHeader className="h-fit justify-center gap-4 border-b-4 pb-2">

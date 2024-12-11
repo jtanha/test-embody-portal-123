@@ -138,7 +138,7 @@ export default function ResultsPage() {
   }
 
   return (
-    <main className="flex max-h-dvh w-full flex-col gap-6 overflow-y-scroll px-4 pb-8 pt-6 md:p-8">
+    <main className="w-full flex max-h-dvh flex-col gap-6 overflow-y-scroll px-4 pb-8 pt-6 md:p-8">
       {/* Header */}
       <section className="flex flex-col gap-0.5">
         <h1 className="font-alexandria text-2xl font-bold md:text-4xl">

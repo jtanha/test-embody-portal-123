@@ -133,7 +133,7 @@ export default function Page() {
   }
 
   return (
-    <div className="px-8">
+    <div className="px-8 w-full">
       {/* Error Dialog */}
       <Dialog open={isError}>
         <DialogContent className="min-w-[850px] gap-9 bg-fog">

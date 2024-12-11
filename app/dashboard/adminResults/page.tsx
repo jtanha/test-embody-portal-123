@@ -218,7 +218,7 @@ export default function AdminResultsPage() {
     0
   );
   return (
-    <main className="xm:px-16 flex max-h-dvh flex-col gap-6 overflow-y-scroll px-5 py-8">
+    <main className="xm:px-16 w-full flex max-h-dvh flex-col gap-6 overflow-y-scroll px-5 py-8">
       <div className="flex flex-wrap gap-4 sm:flex-nowrap">
         <div className="flex w-full flex-col gap-6">
           {/* Stats */}

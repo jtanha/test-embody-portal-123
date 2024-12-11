@@ -103,14 +103,14 @@ export default function Page() {
         <h1 className="text-4xl font-bold">Events Archive</h1>
         <div className="flex items-center gap-3">
           <Link
-            href="/dashboard/eventArchive/presentation"
+            href="/dashboard/adminEventArchive/presentation"
             className="flex gap-x-1 rounded-md bg-[#21527C] px-5 py-3 font-semibold text-white shadow-md"
           >
             <PresentionChart />
             Add Presentation
           </Link>
           <Link
-            href="/dashboard/eventArchive/classroom"
+            href="/dashboard/adminEventArchive/classroom"
             className="flex gap-x-1 rounded-md bg-[#3B86A4] px-5 py-3 font-semibold text-white shadow-md"
           >
             <PresentionChart />
