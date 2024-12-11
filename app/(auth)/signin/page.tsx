@@ -54,7 +54,7 @@ export default function SignIn() {
       // Success login
       case 0:
         if (sess.user.role == "admin")
-          router.push("/admin");
+          router.push("/dashboard/admin");
         else
           router.push("/dashboard");
         setIsLoading(false);

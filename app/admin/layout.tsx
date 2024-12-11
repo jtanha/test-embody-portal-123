@@ -1,25 +1,87 @@
 "use client";
 
+import { CertificateIcon } from "@/components/icons/CertificateIcon";
+import DownloadIcon from "@/components/icons/DownloadIcon";
 import NewsIcon from "@/components/icons/NewsIcon";
 import Logo from "@/components/Logo";
 import { cn } from "@/lib/utils";
 import wave_1 from "@/public/assets/dashboard/wave-1.svg";
+import { roleConfig } from "@/roleConfig";
 import {
   Book1,
+  CalendarSearch,
+  ElementEqual,
+  House,
   LogoutCurve,
   Menu,
   Note,
   Notepad2,
   ProfileCircle,
-  DocumentCloud,
-  FolderCloud
 } from "iconsax-react";
-import { HomeIcon, NotebookIcon } from "lucide-react";
-import { signOut } from "next-auth/react";
+import { NotebookIcon } from "lucide-react";
+import { signOut, useSession } from "next-auth/react";
 import Image from "next/image";
 import Link from "next/link";
-import { usePathname, useRouter } from "next/navigation";
+import { redirect, usePathname, useRouter } from "next/navigation";
 import React, { useState } from "react";
+
+const navLinks = [
+  { Icon: House, text: "Home", path: "/" },
+  { Icon: Menu, text: "Dashboard", path: "/admin" },
+  { Icon: Menu, text: "Dashboard", path: "/dashboard" },
+  { Icon: Book1, text: "Archive", path: "/dashboard/archive" },
+  { Icon: Note, text: "Results", path: "/dashboard/results" },
+  {
+    Icon: ProfileCircle,
+    text: "Profile",
+    path: "/dashboard/profile",
+  },
+  {
+    Icon: CertificateIcon,
+    text: "Certificates",
+    path: "/dashboard/certificate",
+  },
+  {
+    Icon: CalendarSearch,
+    text: "Events Archive",
+    path: "/dashboard/eventArchive",
+  },
+  {
+    Icon: DownloadIcon,
+    text: "EmbodyXR apps",
+    path: "/dashboard/EmbodyXRapps",
+    style: "fill-white",
+  },
+  { Icon: Note, text: "Results", path: "/admin/results" },
+  { Icon: Book1, text: "Courses", path: "/admin/courses" },
+  { Icon: NotebookIcon, text: "Evaluations", path: "/admin/evaluation" },
+  {
+    Icon: ProfileCircle,
+    text: "Users",
+    path: "/admin/users",
+  },
+  {
+    Icon: Notepad2,
+    text: "Support",
+    path: "/dashboard/support",
+  },
+  {
+    Icon: NewsIcon,
+    text: "News",
+    path: "/dashboard/news",
+    style: "fill-white",
+  },
+  {
+    Icon: CalendarSearch,
+    text: "Events Archive",
+    path: "/admin/eventArchive",
+  },
+  {
+    Icon: ElementEqual,
+    text: "Assets Library",
+    path: "/dashboard/assets-library",
+  },
+];
 
 export default function ADminDashboardLayout({
   children,
@@ -35,34 +97,13 @@ export default function ADminDashboardLayout({
 
   const [isOpen, setIsOpen] = useState(false);
 
-  const NavLinks = [
-    { Icon: HomeIcon, text: "Home", path: "/" },
-    { Icon: Menu, text: "Dashboard", path: "/admin" },
-    { Icon: Note, text: "Results", path: "/admin/results" },
-    { Icon: Book1, text: "Courses", path: "/admin/courses" },
-    { Icon: NotebookIcon, text: "Evaluations", path: "/admin/evaluation" },
-    {
-      Icon: ProfileCircle,
-      text: "Users",
-      path: "/admin/users",
-    },
-    {
-      Icon: Notepad2,
-      text: "Support",
-      path: "/admin/support",
-    },
-    {
-      Icon: NewsIcon,
-      text: "News",
-      path: "/admin/news",
-      style: "fill-white",
-    },
-    {
-      Icon: FolderCloud,
-      text: "Events Archive",
-      path: "/admin/eventArchive",
-    },
-  ];
+  const { data: session } = useSession();
+
+  const userRole = session?.user?.role || "user";
+
+  if (!["faculty", "admin", "user"].includes(userRole)) {
+    redirect("/not-authorized"); // Redirect if role is not allowed
+  }
 
   return (
     <div className="hidden h-screen xl:grid xl:grid-cols-[auto_1fr]">
@@ -70,26 +111,35 @@ export default function ADminDashboardLayout({
         <Logo className="w-50 fill-fog" />
         <div className="flex h-full flex-col justify-between">
           <div className="flex flex-col gap-4">
-            {NavLinks.map(({ Icon, text, path, style = "" }, index) => (
-              <Link key={index} href={path}>
-                <button
-                  data-active={pathname === path}
-                  className="inline-flex h-11 w-full items-center justify-start gap-3 rounded px-4 py-3 data-[active=true]:border-s-4 data-[active=true]:border-coral data-[active=true]:bg-sky"
-                >
-                  <Icon
-                    size={20}
-                    color="#fff"
-                    className={cn("order-first h-5 w-5", style)}
-                  />
-                  <span className="order-last font-medium text-white">
-                    {text}
-                  </span>
-                </button>
-              </Link>
-            ))}
+            {navLinks
+              .filter(({ path }) => {
+                // Filter buttons based on roleConfig
+                return roleConfig[userRole]?.some((allowedPath) =>
+                  allowedPath.endsWith("/*")
+                    ? path.startsWith(allowedPath.replace("/*", ""))
+                    : path === allowedPath
+                );
+              })
+              .map(({ Icon, text, path, style = "" }, index) => (
+                <Link key={index} href={path}>
+                  <button
+                    data-active={pathname === path}
+                    className="inline-flex h-11 w-full items-center justify-start gap-3 rounded px-4 py-3 data-[active=true]:border-s-4 data-[active=true]:border-coral data-[active=true]:bg-sky"
+                  >
+                    <Icon
+                      size={20}
+                      color="#fff"
+                      className={cn("order-first h-5 w-5", style)}
+                    />
+                    <span className="order-last font-medium text-white">
+                      {text}
+                    </span>
+                  </button>
+                </Link>
+              ))}
           </div>
           <button
-            className="inline-flex h-11 mt-5 items-center justify-start gap-3 rounded px-4 py-3"
+            className="mt-5 inline-flex h-11 items-center justify-start gap-3 rounded px-4 py-3"
             onClick={handleLogout}
           >
             <LogoutCurve size={20} color="#fff" className="order-first" />
@@ -167,23 +217,25 @@ export default function ADminDashboardLayout({
           </div>
           <div className="flex flex-col justify-between">
             <div className="flex flex-col gap-4">
-              {NavLinks.map(({ Icon, text, path, style = "" }, index) => (
-                <Link key={index} href={path} className="mx-2">
-                  <button
-                    data-active={pathname === path}
-                    className="inline-flex h-11 w-full items-center justify-start gap-3 rounded px-4 py-3 data-[active=true]:border-s-4 data-[active=true]:border-coral data-[active=true]:bg-sky"
-                  >
-                    <Icon
-                      size={20}
-                      color="#fff"
-                      className={cn("order-first h-5 w-5", style)}
-                    />
-                    <span className="order-last font-medium text-white">
-                      {text}
-                    </span>
-                  </button>
-                </Link>
-              ))}
+              {navLinks
+                .filter(({ path }) => roleConfig[userRole]?.includes(path)) // Only include paths allowed for the user's role
+                .map(({ Icon, text, path, style }, index) => (
+                  <Link key={index} href={path}>
+                    <button
+                      data-active={pathname === path}
+                      className="inline-flex h-11 w-full items-center justify-start gap-3 rounded px-4 py-3 text-white data-[active=true]:border-s-4 data-[active=true]:border-coral data-[active=true]:bg-sky"
+                    >
+                      <Icon
+                        size={20}
+                        color="#fff"
+                        className={cn("order-first h-5 w-5", style)}
+                      />
+                      <span className="order-last font-medium text-white">
+                        {text}
+                      </span>
+                    </button>
+                  </Link>
+                ))}
             </div>
             <button
               className="mx-2 mt-10 inline-flex h-11 items-center justify-start gap-3 rounded bg-red-500 px-4 py-3"
