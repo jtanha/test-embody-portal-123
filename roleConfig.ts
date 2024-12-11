@@ -44,6 +44,7 @@ export const roleConfig = {
     "/dashboard/assets-library/*",
     "/dashboard/eventArchive",
     "/dashboard/eventArchive/*",
+    "/dashboard/EmbodyXRapps",
   ],
   admin: [
     "/",
