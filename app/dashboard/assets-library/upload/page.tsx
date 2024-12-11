@@ -95,7 +95,7 @@ export default function UploadAssetPage() {
         const uniqueFileTitle = `${fileTitle}-${uuidv4()}`;
         setUploading(true);
 
-        const fileReference = await FirebaseStorage.upload(file, `/user/${user.uid}/assets/${uniqueFileTitle}`);
+        const fileReference = await FirebaseStorage.upload(file, `/users/${user.uid}/assets/${uniqueFileTitle}`);
 
         const fileDownloadLink = await FirebaseStorage.getDownloadLinkFromReference(fileReference);
 
