@@ -53,7 +53,7 @@ export default function SignIn() {
     switch (loginResponse.status) {
       // Success login
       case 0:
-        if (sess.user.role == "admin")
+        if (sess.user.role == "admin" || sess.user.role == "faculty")
           router.push("/dashboard/admin");
         else
           router.push("/dashboard");
