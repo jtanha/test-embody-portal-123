@@ -20,7 +20,7 @@ interface ChartInterface {
   quizes: number
 }
 
-// const chartData: ChartInterface[] = [{ title: "Time Spent", learning: 2, quizes: 5 }]
+const chartData: ChartInterface[] = [{ title: "Time Spent", learning: 2, quizes: 5 }]
 
 const chartConfig = {
   desktop: {
@@ -55,13 +55,13 @@ export default function CourseResultsPage({ params }: { params: { courseId: stri
 
         if (courseType == "activity") {
           body = {
-            userId: session.data?.user.id,
+            userId: session.data?.user.uid,
             name: courseName,
             type: "activity"
           }
         } else {
           body = {
-            userId: session.data?.user.id,
+            userId: session.data?.user.uid,
             name: courseName,
             type: "program"
           }
@@ -77,11 +77,14 @@ export default function CourseResultsPage({ params }: { params: { courseId: stri
 
           setInstructor(programInfo.instructorName);
           setDescription(programInfo.description)
+          console.log(programInfo);
+
 
         } else {
           setTitle(courseName)
 
           const activityInfo = activityResults?.activityInfo as ActivityInfoModel
+
 
           setInstructor(activityInfo.instructorName)
           setDescription(activityInfo.description)
@@ -89,6 +92,7 @@ export default function CourseResultsPage({ params }: { params: { courseId: stri
 
 
         let timeSpentOnQuizez = 0;
+        let timeSpentOnActivity = 0;
 
         if (activityResults != undefined) {
           for (const activityResult of activityResults?.results) {
@@ -99,15 +103,24 @@ export default function CourseResultsPage({ params }: { params: { courseId: stri
               timeSpentOnQuizez += parseInt(quizResult.spentTime)
             })
 
-            const dd: ChartInterface = {
-              title: d.activity_name,
-              learning: (parseInt(d.activity_total_spent_time) / 60),
-              quizes: (timeSpentOnQuizez / 60)
-            }
+            if (d.activity_total_spent_time !== "" && d.activity_total_spent_time !== null && d.activity_total_spent_time !== undefined)
+              timeSpentOnActivity += parseInt(d.activity_total_spent_time)
 
-            chartDataArray.push(dd)
+            console.log(d);
+            console.log(timeSpentOnActivity);
+
+
           }
         }
+
+        const dd: ChartInterface = {
+          title: "time",
+          learning: Math.ceil(timeSpentOnActivity / 60),
+          quizes: Math.ceil(timeSpentOnQuizez / 60)
+        }
+
+        chartDataArray.push(dd)
+        console.log(chartDataArray);
 
         setChartData(chartDataArray)
       } catch (error) {
@@ -250,7 +263,7 @@ export default function CourseResultsPage({ params }: { params: { courseId: stri
       </section> */}
       <div className="flex flex-col gap-4 md:max-lg:flex-row lg:order-1">
         <section className="flex flex-col gap-3 rounded-lg border border-[#E4E4E4] bg-white px-6 py-3 md:order-last">
-          <h2 className="text-xl font-bold leading-6">Hours spent on this course</h2>
+          <h2 className="text-xl font-bold leading-6">Minutes Spent</h2>
           <div className="flex flex-col gap-3 ">
             {chartData && (
               <RadialChart chartData={chartData} />
@@ -266,8 +279,8 @@ export default function CourseResultsPage({ params }: { params: { courseId: stri
               <div className="flex size-10 min-w-10 items-center justify-center rounded-full bg-[#FAE6E7]">
                 <HeartIcon className="size-5 stroke-[#E58C93]" />
               </div>
-              <h3 className="max-w-64 text-wrap font-alexandria text-sm/4 font-semibold">
-                Postoperative Care and Complication Management
+              <h3 className="max-w-64 text-wrap font-alexandria text-sm/4 font-semibold flex items-center">
+                {courseName}
               </h3>
             </div>
             <ul className="flex flex-col gap-2.5">
@@ -313,7 +326,7 @@ function RadialChart({ chartData }: { chartData: ChartInterface[] }) {
     return (
       <ChartContainer
         config={chartConfig}
-        className="aspect-square w-full"
+        className=" aspect-square -mb-20 w-full"
       >
         <RadialBarChart
           data={chartData}
@@ -336,7 +349,7 @@ function RadialChart({ chartData }: { chartData: ChartInterface[] }) {
                         y={(viewBox.cy || 0) - 16}
                         className="fill-foreground text-2xl font-bold"
                       >
-                        {totleTimeSpent.toLocaleString()}
+                        {totleTimeSpent}
                       </tspan>
                       <tspan
                         x={viewBox.cx}

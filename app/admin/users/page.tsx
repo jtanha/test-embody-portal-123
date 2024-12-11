@@ -13,7 +13,7 @@ import {
 import ChevronIcon from "@/components/icons/ChevronIcon";
 import SearchIcon from "@/components/icons/SearchIcon";
 import Loading from "@/components/Loading/Loading";
-import User from "@/components/models/UserModel";
+import User, { Roles } from "@/components/models/UserModel";
 import { cn } from "@/lib/utils";
 import {
   DropdownMenu,
@@ -24,6 +24,16 @@ import {
 import { Monitor, Profile2User, ProfileTick } from "iconsax-react";
 import Link from "next/link";
 import { useEffect, useState } from "react";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select"
+import { useSession } from "next-auth/react";
+import { customFetch } from "@/components/providers/customFetch";
+
 
 export default function QuizResultsPage() {
   const [users, setUsers] = useState<User[] | undefined>(undefined);
@@ -32,6 +42,9 @@ export default function QuizResultsPage() {
   const [searchQuery, setSearchQuery] = useState<string>("");
   const [sortBy, setSortBy] = useState("Newest");
   const [loading, setLoading] = useState(true);
+
+  // Get the session
+  const session = useSession();
 
   // Filter news based on search query
   const filteredUsers = users?.filter((user) =>
@@ -65,6 +78,12 @@ export default function QuizResultsPage() {
     indexOfFirstEntry,
     indexOfLastEntry
   );
+
+  const userRoleChangeHandler = async (user: User, role: Roles) => {
+    user.role = role;
+    const response = await customFetch("/user/update/role", { role: role, userId: user.cmeId });
+    await user.mergeWithDB();
+  }
 
   if (loading) {
     return <Loading />;
@@ -256,18 +275,44 @@ export default function QuizResultsPage() {
             <thead>
               <tr className="[&>th]:font-semibold [&>th]:text-[#757575]">
                 <th>Full Name</th>
+                <th>Role</th>
                 <th>Username</th>
                 <th>Number of Courses</th>
                 <th>Email</th>
                 <th>Country</th>
                 <th>Status</th>
-                <th></th>
               </tr>
             </thead>
             <tbody className="divide-y-2">
               {currentEntries?.map((row, Y) => (
                 <tr key={Y} className="h-20 text-center">
                   <td>{row.name.first + " " + row.name.last}</td>
+                  <td>
+                    <Select
+                      onValueChange={(e) => userRoleChangeHandler(row ,e as Roles)}>
+                      <SelectTrigger className="w-full">
+                        <SelectValue placeholder={row.role} />
+                      </SelectTrigger>
+                      <SelectContent>
+                        <SelectItem
+                          value={Roles.faculty}>
+                          {Roles.faculty}
+                        </SelectItem>
+                        <SelectItem
+                          value={Roles.mlr}>
+                          {Roles.mlr}
+                        </SelectItem>
+                        <SelectItem
+                          value={Roles.observer}>
+                          {Roles.observer}
+                        </SelectItem>
+                        <SelectItem
+                          value={Roles.user}>
+                          {Roles.user}
+                        </SelectItem>
+                      </SelectContent>
+                    </Select>
+                  </td>
                   <td>{row.username}</td>
                   <td>{0}</td>
                   <td>{row.email}</td>
@@ -398,6 +443,6 @@ export default function QuizResultsPage() {
           </div>
         </div>
       </section>
-    </main>
+    </main >
   );
 }

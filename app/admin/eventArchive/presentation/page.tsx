@@ -103,7 +103,7 @@ export default function Page() {
       // Pre proccess the users
       let att: { id: string, email: string }[] = [];
       for (const u of addedUsers) {
-        att.push({ id: u.uid, email: u.email });
+        att.push({ id: u.cmeId, email: u.email });
       }
 
       // Process Time

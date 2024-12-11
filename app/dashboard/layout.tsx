@@ -2,23 +2,86 @@
 
 import { CertificateIcon } from "@/components/icons/CertificateIcon";
 import DownloadIcon from "@/components/icons/DownloadIcon";
+import NewsIcon from "@/components/icons/NewsIcon";
 import Logo from "@/components/Logo";
 import { cn } from "@/lib/utils";
 import wave_1 from "@/public/assets/dashboard/wave-1.svg";
+import { roleConfig } from "@/roleConfig";
 import {
   Book1,
+  CalendarSearch,
+  ElementEqual,
   House,
   LogoutCurve,
   Menu,
   Note,
+  Notepad2,
   ProfileCircle,
-  DocumentCloud
 } from "iconsax-react";
-import { signOut } from "next-auth/react";
+import { NotebookIcon } from "lucide-react";
+import { signOut, useSession } from "next-auth/react";
 import Image from "next/image";
 import Link from "next/link";
-import { usePathname, useRouter } from "next/navigation";
+import { redirect, usePathname, useRouter } from "next/navigation";
 import React, { useState } from "react";
+
+const navLinks = [
+  { Icon: House, text: "Home", path: "/" },
+  { Icon: Menu, text: "Dashboard", path: "/dashboard" },
+  { Icon: Book1, text: "Archive", path: "/dashboard/archive" },
+  { Icon: Note, text: "Results", path: "/dashboard/results" },
+  {
+    Icon: ProfileCircle,
+    text: "Profile",
+    path: "/dashboard/profile",
+  },
+  {
+    Icon: CertificateIcon,
+    text: "Certificates",
+    path: "/dashboard/certificate",
+  },
+  {
+    Icon: CalendarSearch,
+    text: "Events Archive",
+    path: "/dashboard/eventArchive",
+  },
+  {
+    Icon: DownloadIcon,
+    text: "EmbodyXR apps",
+    path: "/dashboard/EmbodyXRapps",
+    style: "fill-white",
+  },
+  { Icon: Menu, text: "Dashboard", path: "/dashboard/admin" },
+  { Icon: Note, text: "Results", path: "/dashboard/adminResults" },
+  { Icon: Book1, text: "Courses", path: "/dashboard/courses" },
+  { Icon: NotebookIcon, text: "Evaluations", path: "/dashboard/evaluation" },
+  {
+    Icon: ProfileCircle,
+    text: "Users",
+    path: "/dashboard/users",
+  },
+  {
+    Icon: Notepad2,
+    text: "Support",
+    path: "/dashboard/support",
+  },
+  {
+    Icon: NewsIcon,
+    text: "News",
+    path: "/dashboard/news",
+    style: "fill-white",
+  },
+  {
+    Icon: CalendarSearch,
+    text: "Events Archive",
+    path: "/dashboard/adminEventArchive",
+  },
+  {
+    Icon: ElementEqual,
+    text: "Assets Library",
+    path: "/dashboard/assets-library",
+  },
+];
 
 export default function DashboardLayout({
   children,
@@ -32,64 +95,43 @@ export default function DashboardLayout({
     await signOut({ redirectTo: "/signin" });
   };
 
-  const [isOpen, setIsOpen] = useState(false);
+  const { data: session } = useSession();
 
+  const userRole = session?.user?.role || "user";
+
+  const [isOpen, setIsOpen] = useState(false);
 
   return (
     <div className="min-h-dvh xl:flex xl:grid-cols-4">
-      <aside className="hidden gap-12 bg-abyss px-6 py-12 xl:inline-block relative">
+      <aside className="relative hidden gap-12 bg-abyss px-6 py-12 xl:inline-block">
         <Link href={"/"} className="row-span-1">
           <Logo className="w-50 fill-fog" />
         </Link>
-        <div className="flex flex-col justify-between mt-16">
+        <div className="mt-16 flex flex-col justify-between">
           <div className="flex flex-col gap-4">
-            {[
-              { Icon: House, text: "Home", path: "/" },
-              { Icon: Menu, text: "Dashboard", path: "/dashboard" },
-              { Icon: Book1, text: "Archive", path: "/dashboard/archive" },
-              { Icon: Note, text: "Results", path: "/dashboard/results" },
-              {
-                Icon: ProfileCircle,
-                text: "Profile",
-                path: "/dashboard/profile",
-              },
-              {
-                Icon: CertificateIcon,
-                text: "Certificates",
-                path: "/dashboard/certificate",
-              },
-              {
-                Icon: DocumentCloud,
-                text: "Events Archive",
-                path: "/dashboard/eventArchive",
-              },
-              {
-                Icon: DownloadIcon,
-                text: "EmbodyXR.ai apps",
-                path: "/dashboard/EmbodyXRapps",
-                style: "fill-white",
-              },
-            ].map(({ Icon, text, path, style = "" }, index) => (
-              <Link key={index} href={path}>
-                <button
-                  data-active={pathname === path}
-                  className="inline-flex h-11 w-full items-center justify-start gap-3 rounded px-2 py-3 data-[active=true]:border-s-4 data-[active=true]:border-coral data-[active=true]:bg-sky"
-                >
-                  <Icon
-                    size={20}
-                    color="#fff"
-                    className={cn("order-first h-5 w-5", style)}
-                  />
-                  <span className="order-last font-medium text-white">
-                    {text}
-                  </span>
-                </button>
-              </Link>
-            ))}
+            {navLinks
+              .filter(({ path }) => roleConfig[userRole]?.includes(path))
+              .map(({ Icon, text, path, style }, index) => (
+                <Link key={index} href={path}>
+                  <button
+                    data-active={pathname === path}
+                    className="inline-flex h-11 w-full items-center justify-start gap-3 rounded px-4 py-3 text-white data-[active=true]:border-s-4 data-[active=true]:border-coral data-[active=true]:bg-sky"
+                  >
+                    <Icon
+                      size={20}
+                      color="#fff"
+                      className={cn("order-first h-5 w-5", style)}
+                    />
+                    <span className="order-last font-medium text-white">
+                      {text}
+                    </span>
+                  </button>
+                </Link>
+              ))}
           </div>
         </div>
         <button
-          className="inline-flex absolute bottom-5 h-11 items-center justify-start gap-3 rounded px-4 py-3 mt-20"
+          className="absolute bottom-5 mt-20 inline-flex h-11 items-center justify-start gap-3 rounded px-4 py-3"
           onClick={handleLogout}
         >
           <LogoutCurve size={20} color="#fff" className="order-first" />
@@ -100,10 +142,11 @@ export default function DashboardLayout({
       <div className="xl:hidden">
         {/* Drawer */}
         <div
-          className={`fixed left-0 top-0 z-50 h-[100%] w-[60%] transform bg-[#21527C] text-white shadow-lg sm:w-[40%] xl:hidden ${isOpen ? "translate-x-0" : "-translate-x-full"
-            } transition-transform duration-300 ease-in-out`}
+          className={`fixed left-0 top-0 z-50 h-[100%] w-[60%] transform bg-[#21527C] text-white shadow-lg sm:w-[40%] xl:hidden ${
+            isOpen ? "translate-x-0" : "-translate-x-full"
+          } transition-transform duration-300 ease-in-out`}
         >
-          <div className="w-full p-5 flex items-center gap-2">
+          <div className="flex w-full items-center gap-2 p-5">
             <Link href={"/"}>
               <svg
                 width="88"
@@ -161,32 +204,11 @@ export default function DashboardLayout({
                 </defs>
               </svg>
             </Link>
-            <p className="font-bold text-lg mt-1">Uneversity</p>
+            <p className="mt-1 text-lg font-bold">Uneversity</p>
           </div>
           <div className="flex flex-col justify-between">
             <div className="flex flex-col gap-4">
-              {[
-                { Icon: House, text: "Home", path: "/" },
-                { Icon: Menu, text: "Dashboard", path: "/dashboard" },
-                { Icon: Book1, text: "Archive", path: "/dashboard/archive" },
-                { Icon: Note, text: "Results", path: "/dashboard/results" },
-                {
-                  Icon: ProfileCircle,
-                  text: "Profile",
-                  path: "/dashboard/profile",
-                },
-                {
-                  Icon: CertificateIcon,
-                  text: "Certificates",
-                  path: "/dashboard/certificate",
-                },
-                {
-                  Icon: DownloadIcon,
-                  text: "EmbodyXR.ai apps",
-                  path: "/dashboard/EmbodyXRapps",
-                  style: "fill-white",
-                },
-              ].map(({ Icon, text, path, style = "" }, index) => (
+              {navLinks.map(({ Icon, text, path, style = "" }, index) => (
                 <Link key={index} href={path} className="mx-2">
                   <button
                     data-active={pathname === path}
@@ -205,7 +227,7 @@ export default function DashboardLayout({
               ))}
             </div>
             <button
-              className="mt-10 mx-2 inline-flex h-11 items-center justify-start gap-3 rounded bg-red-500 px-4 py-3"
+              className="mx-2 mt-10 inline-flex h-11 items-center justify-start gap-3 rounded bg-red-500 px-4 py-3"
               onClick={handleLogout}
             >
               <LogoutCurve size={20} color="#fff" className="order-first" />
@@ -240,6 +262,4 @@ export default function DashboardLayout({
       />
     </div>
   );
-
-
 }

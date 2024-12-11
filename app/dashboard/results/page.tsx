@@ -59,10 +59,10 @@ export default function ResultsPage() {
   useEffect(() => {
     const getCourses = async () => {
       const coursesData = await customFetch("/user/enrollments", { userId: session.data?.user.uid });
-      
+
       if (coursesData != null) {
         setCourses(coursesData.enrollments)
-        setCoursesCount(coursesData.enrollments.length)
+        setCoursesCount(coursesData.enrollments?.length)
         setFilteredCourses(coursesData.enrollments);
         setLoading(false);
       }
@@ -71,8 +71,8 @@ export default function ResultsPage() {
       const chartDataArray: chartDataInterface[] = []
       const activityResults = await customFetch("/user/activity-results", { userId: session.data?.user.uid });
 
-      if (activityResults !== null && !activityResults.message) {
-  
+      if (activityResults !== null && activityResults?.results !== undefined) {
+
         for (const activityResult of activityResults?.results) {
           const d = activityResult as ActivityResultModel
 
@@ -83,16 +83,17 @@ export default function ResultsPage() {
             timeSpentOnQuiz += parseInt(quizResult.spentTime)
           })
 
-          const dd: chartDataInterface = {
-            title: d.activity_name,
-            study: (parseInt(d.activity_total_spent_time) / 60),
-            test: (timeSpentOnQuiz / 60)
+          if (d.activity_total_spent_time !== "" && d.activity_total_spent_time !== null && d.activity_total_spent_time !== undefined) {
+            const dd: chartDataInterface = {
+              title: d.activity_name,
+              study: Math.ceil(parseInt(d.activity_total_spent_time) / 60),
+              test: Math.ceil(timeSpentOnQuiz / 60)
+            }
+            chartDataArray.push(dd)
           }
-
-          chartDataArray.push(dd)
         }
       }
-
+      
       setChartData(chartDataArray)
     }
     getCourses()
@@ -100,7 +101,7 @@ export default function ResultsPage() {
 
   useEffect(() => {
     setFilteredCourses(
-      courses.filter((course) =>
+      courses?.filter((course) =>
         course.program?.toLowerCase().includes(searchTerm.toLowerCase()) ||
         course.activity?.toLowerCase().includes(searchTerm.toLowerCase())
       )
@@ -111,12 +112,12 @@ export default function ResultsPage() {
   // Pagination logic
   const indexOfLastCourse = currentPage * coursesPerPage;
   const indexOfFirstCourse = indexOfLastCourse - coursesPerPage;
-  const currentCourses = filteredCourses.slice(indexOfFirstCourse, indexOfLastCourse);
+  const currentCourses = filteredCourses?.slice(indexOfFirstCourse, indexOfLastCourse);
 
   console.log(currentCourses);
-  
 
-  const totalPages = Math.ceil(filteredCourses.length / coursesPerPage);
+
+  const totalPages = Math.ceil(filteredCourses?.length / coursesPerPage);
 
   const handleNextPage = () => {
     if (currentPage < totalPages) {
@@ -137,11 +138,11 @@ export default function ResultsPage() {
   }
 
   return (
-    <main className="flex max-h-dvh w-full flex-col gap-6 overflow-y-scroll px-4 pb-8 pt-6 md:p-8">
+    <main className="w-full flex max-h-dvh flex-col gap-6 overflow-y-scroll px-4 pb-8 pt-6 md:p-8">
       {/* Header */}
       <section className="flex flex-col gap-0.5">
         <h1 className="font-alexandria text-2xl font-bold md:text-4xl">
-          Welcome back <span className="text-nowrap">{session.data?.user.name && session.data.user.name.split(" ")[0].slice(0, 1).toUpperCase() + session.data.user.name.split(" ")[0].slice(1) } 👋🏻</span>
+          Welcome back <span className="text-nowrap">{session.data?.user.name && session.data.user.name.split(" ")[0].slice(0, 1).toUpperCase() + session.data.user.name.split(" ")[0].slice(1)} 👋🏻</span>
         </h1>
         <h2 className="text-base text-[#85878d] md:text-xl">
           Here overview of your course.
@@ -228,69 +229,69 @@ export default function ResultsPage() {
 
       <div className="flex flex-col gap-6 md:flex-row md:flex-wrap">
         {/* Courses */}
-      <section className="flex w-full flex-col gap-3 rounded-lg bg-[#FDFDFD] p-4 lg:max-w-full">
-        <div className="flex justify-between">
-          <h2 className="text-xl font-bold">Courses</h2>
-          <div className="flex items-center gap-14">
-            <div className="hidden h-[38px] items-center gap-2 rounded-xl border border-[#E7E7E7] bg-white p-2 sm:flex">
-              <SearchIcon className="h-6 w-6 stroke-[#7E7E7E]" />
-              <input
-                type="text"
-                placeholder="Search"
-                value={searchTerm}
-                onChange={(e) => setSearchTerm(e.target.value)}
-                className="w-full text-base placeholder:text-[#8C94A3] focus:outline-none"
-              />
-            </div>
-            <div className="flex gap-3">
-              <button
-                onClick={handlePreviousPage}
-                className="flex h-6 w-6 items-center justify-center rounded-full border border-[#9E9E9E]"
-                disabled={currentPage === 1}
-              >
-                <ArrowLeft2 size={12} />
-              </button>
-              <span className=" text-sm">{currentPage} to {totalPages}</span>
-              <button
-                onClick={handleNextPage}
-                className="flex h-6 w-6 items-center justify-center rounded-full border border-[#9E9E9E]"
-                disabled={currentPage === totalPages}
-              >
-                <ArrowRight2 size={12} />
-              </button>
+        <section className="flex w-full flex-col gap-3 rounded-lg bg-[#FDFDFD] p-4 lg:max-w-full">
+          <div className="flex justify-between">
+            <h2 className="text-xl font-bold">Courses</h2>
+            <div className="flex items-center gap-14">
+              <div className="hidden h-[38px] items-center gap-2 rounded-xl border border-[#E7E7E7] bg-white p-2 sm:flex">
+                <SearchIcon className="h-6 w-6 stroke-[#7E7E7E]" />
+                <input
+                  type="text"
+                  placeholder="Search"
+                  value={searchTerm}
+                  onChange={(e) => setSearchTerm(e.target.value)}
+                  className="w-full text-base placeholder:text-[#8C94A3] focus:outline-none"
+                />
+              </div>
+              <div className="flex gap-3">
+                <button
+                  onClick={handlePreviousPage}
+                  className="flex h-6 w-6 items-center justify-center rounded-full border border-[#9E9E9E]"
+                  disabled={currentPage === 1}
+                >
+                  <ArrowLeft2 size={12} />
+                </button>
+                <span className=" text-sm">{currentPage} to {totalPages}</span>
+                <button
+                  onClick={handleNextPage}
+                  className="flex h-6 w-6 items-center justify-center rounded-full border border-[#9E9E9E]"
+                  disabled={currentPage === totalPages}
+                >
+                  <ArrowRight2 size={12} />
+                </button>
+              </div>
             </div>
           </div>
-        </div>
-        <div className="flex h-[38px] max-w-56 items-center gap-2 rounded-xl border border-[#E7E7E7] bg-white p-2 sm:hidden">
-          <SearchIcon className="h-6 w-6 stroke-[#7E7E7E]" />
-          <input
-            type="text"
-            placeholder="Search"
-            value={searchTerm}
-            onChange={(e) => setSearchTerm(e.target.value)}
-            className="w-full text-base placeholder:text-[#8C94A3] focus:outline-none"
-          />
-        </div>
-        <ul className="flex gap-4 overflow-x-scroll px-1 py-3">
-          {currentCourses.map((k, index) => (
-            <CourseCard as="li" key={index} className="w-72 shadow-md" link={k.activity != undefined ? `/dashboard/results/course/activity~~${k.activity}` : `/dashboard/results/course/program~~${k.program}`}>
-              <CourseCard.Cover cover={k.activity != undefined ? k.activityInfo.thumbnail : k.programInfo.thumbnail} alt="xray" />
-              <div className="inline-flex gap-2.5">
-                <CourseCard.Tag>{k.activity != undefined ? "ACTIVITY" : "PROGRAM"}</CourseCard.Tag>
-              </div>
-              <CourseCard.Title className="text-sm">
-                {k.activity != undefined ? k.activity + " from " + k.program : k.program + " - Full Program"}
-              </CourseCard.Title>
-              <ProgressBar progress={30} />
-              <CourseCard.Footer
-                avatar={neon_xray}
-                title={k.activityInfo?.activityName != undefined ? k.programInfo.instructorName : k.activityInfo?.instructorName + ""}
-                description="Clinical Professor"
-              />
-            </CourseCard>
-          ))}
-        </ul>
-      </section>
+          <div className="flex h-[38px] max-w-56 items-center gap-2 rounded-xl border border-[#E7E7E7] bg-white p-2 sm:hidden">
+            <SearchIcon className="h-6 w-6 stroke-[#7E7E7E]" />
+            <input
+              type="text"
+              placeholder="Search"
+              value={searchTerm}
+              onChange={(e) => setSearchTerm(e.target.value)}
+              className="w-full text-base placeholder:text-[#8C94A3] focus:outline-none"
+            />
+          </div>
+          <ul className="flex gap-4 overflow-x-scroll px-1 py-3">
+            {currentCourses?.map((k, index) => (
+              <CourseCard as="li" key={index} className="w-72 shadow-md" link={k.activity != undefined ? `/dashboard/results/course/activity~~${k.activity}` : `/dashboard/results/course/program~~${k.program}`}>
+                <CourseCard.Cover cover={k.activity != undefined ? k.activityInfo.thumbnail : k.programInfo.thumbnail} alt="xray" />
+                <div className="inline-flex gap-2.5">
+                  <CourseCard.Tag>{k.activity != undefined ? "ACTIVITY" : "PROGRAM"}</CourseCard.Tag>
+                </div>
+                <CourseCard.Title className="text-sm">
+                  {k.activity != undefined ? k.activity + " from " + k.program : k.program + " - Full Program"}
+                </CourseCard.Title>
+                <ProgressBar progress={30} />
+                <CourseCard.Footer
+                  avatar={neon_xray}
+                  title={k.activityInfo?.activityName != undefined ? k.programInfo.instructorName : k.activityInfo?.instructorName + ""}
+                  description="Clinical Professor"
+                />
+              </CourseCard>
+            ))}
+          </ul>
+        </section>
         {/* Claim Certificate */}
         <section className="relative flex grow flex-col overflow-x-clip md:max-lg:w-full lg:order-6">
           <div className="grow" />
