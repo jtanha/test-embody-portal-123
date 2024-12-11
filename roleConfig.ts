@@ -55,5 +55,6 @@ export const roleConfig = {
     "/dashboard/support",
     "/dashboard/news",
     "/dashboard/news/*",
+    "/dashboard/users",
   ],
 };
