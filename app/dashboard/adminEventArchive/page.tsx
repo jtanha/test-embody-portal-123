@@ -4,6 +4,7 @@ import Loading from "@/components/Loading/Loading";
 import User from "@/components/models/UserModel";
 import { customFetch } from "@/components/providers/customFetch";
 import userAvatar from "@/public/assets/avatars/user.png";
+import eventProfile from "@/public/assets/event/prof.jpg";
 import { PresentionChart } from "iconsax-react";
 import moment from "moment";
 import Link from "next/link";
@@ -144,9 +145,7 @@ export default function Page() {
                 <td className="flex items-center space-x-3 px-6 py-4">
                   <img
                     className="h-10 w-10 rounded-full"
-                    src={
-                      "https://s3-alpha-sig.figma.com/img/5331/d044/21bd8f79a412d32603ca4be15bf20331?Expires=1733702400&Key-Pair-Id=APKAQ4GOSFWCVNEHN3O4&Signature=p7J8doYlq3UaJ28fsP21IKn0yQ4TrgGt~qvC8XGZQTE4iBxSxbS-dS5YIUBMNQKX4ZU83kOqTpQiiWExIGdwD6wSCOBJYaSCLPQCOPYWLjlqXQn8-BIOyGakbwIIXXoL7YEIC-TSzUyqVbkL7-f1Ahd0DDW7uFRvB2zVjkxTSavA2oQHle9sT226exQxUXiyWH8nPaFYcyqzv7pfZuYDM71sk7CFmoQvFt7xDxb84doINWER9ncxRUC1M3DU-HnzlQDUyLzoBXuCc3ipf80lAVLqCXJxscwaA0zBab71hRJoNVdPzEz6B-0M5M7y9tp06L97JVzBF6Ts4ZSZYikukA__"
-                    }
+                    src={eventProfile.src}
                     alt="Program Image"
                   />
                   <div>
@@ -167,9 +166,9 @@ export default function Page() {
                   >
                     {getTimeStatus(event.startTime, event.endTime) == 0
                       ? "Done"
-                      : getTimeStatus(event.startTime, event.endTime) !== 1
-                        ? "In Progress"
-                        : "Scheduled"}
+                      : getTimeStatus(event.startTime, event.endTime) == 1
+                        ? "Scheduled"
+                        : "In Progress"}
                   </span>
                 </td>
                 <td className="flex items-center justify-center px-6 py-4">

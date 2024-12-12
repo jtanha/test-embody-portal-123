@@ -248,7 +248,7 @@ function Page() {
             <span className="font-extrabold text-red-700">{addedUsers.length}</span> participants.
           </p>
           <Link
-            href = {"/dashboard/eventArchive"}
+            href = {"/dashboard/adminEventArchive"}
             className="m-auto flex w-1/3 cursor-pointer justify-center gap-x-2 rounded-md bg-[#01C07D] py-3 text-white"
           >
             Ok <Verify size={20} />
