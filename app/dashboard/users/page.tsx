@@ -41,10 +41,15 @@ export default function QuizResultsPage() {
   const [entriesPerPage] = useState(8);
   const [searchQuery, setSearchQuery] = useState<string>("");
   const [sortBy, setSortBy] = useState("Newest");
+  const [userRole, setUserRole] = useState<Roles | null>(null);
   const [loading, setLoading] = useState(true);
 
   // Get the session
   const session = useSession();
+
+  useEffect(() => {
+    setUserRole(session?.data?.user?.role);
+  }, [session])
 
   // Filter news based on search query
   const filteredUsers = users?.filter((user) =>
@@ -91,6 +96,7 @@ export default function QuizResultsPage() {
 
   return (
     <main className="flex max-h-dvh w-full flex-col gap-6 overflow-scroll px-4 pb-8 pt-6 md:p-8 lg:p-10">
+      {/* Header */}
       <section className="self-center rounded-3xl bg-white px-12 py-8 shadow-md">
         <div className="flex flex-wrap gap-y-5 sm:flex-nowrap sm:gap-12 sm:gap-y-0">
           <div className="flex gap-5">
@@ -288,7 +294,9 @@ export default function QuizResultsPage() {
                 <tr key={Y} className="h-20 text-center">
                   <td>{row.name.first + " " + row.name.last}</td>
                   <td>
-                    <Select
+                    {
+                      userRole == Roles.admin ? (
+                        <Select
                       onValueChange={(e) => userRoleChangeHandler(row ,e as Roles)}>
                       <SelectTrigger className="w-full">
                         <SelectValue placeholder={row.role} />
@@ -312,11 +320,13 @@ export default function QuizResultsPage() {
                         </SelectItem>
                       </SelectContent>
                     </Select>
+                      ) : (row.role)
+                    }
                   </td>
                   <td>{row.username}</td>
                   <td>{0}</td>
                   <td>{row.email}</td>
-                  <td>{"N-A"}</td>
+                  <td>{ row?.country ? row.country : "N-A"}</td>
                   <td>
                     <button
                       data-active={true}
