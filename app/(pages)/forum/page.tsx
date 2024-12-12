@@ -250,7 +250,7 @@ export default function ForumPage() {
 
         {/* Discussions */}
         <ol className="flex basis-2/3 flex-col gap-4">
-          {currentForum?.length &&
+          {currentForum?.length ?
             currentForum.map((item, index) => (
               <li key={index} className="">
                 <Link
@@ -307,7 +307,7 @@ export default function ForumPage() {
                   </div>
                 </Link>
               </li>
-            ))}
+            )) : ""}
         </ol>
 
         <HDivider className="border-[#7A757D]" />
