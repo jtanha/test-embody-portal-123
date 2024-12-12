@@ -188,7 +188,9 @@ export default function QuizResultsPage() {
               All Users
             </h1>
 
-            <DropdownMenu>
+            {
+              userRole == "admin" ? (
+                <DropdownMenu>
               <DropdownMenuTrigger className="flex items-center gap-2 rounded-lg border border-sea p-2.5 pe-8">
                 <svg
                   width="20"
@@ -226,6 +228,8 @@ export default function QuizResultsPage() {
                 </DropdownMenuItem>
               </DropdownMenuContent>
             </DropdownMenu>
+              ) : ""
+            }
           </div>
           <div className="mt-3 flex flex-wrap items-center gap-y-3 sm:mt-0 sm:flex-nowrap sm:gap-16 sm:gap-y-0">
             <div className="flex h-[38px] items-center gap-2 rounded-xl border border-[#E7E7E7] bg-fog p-2">
@@ -335,7 +339,9 @@ export default function QuizResultsPage() {
                       {true ? "Active" : "Inactive"}
                     </button>
                   </td>
-                  <td>
+                  {
+                    userRole == "admin" ? (
+                      <td>
                     <Dialog>
                       <DialogTrigger className="size-10 rounded-lg border border-[#CED4DA] bg-white p-2.5">
                         <svg
@@ -404,6 +410,8 @@ export default function QuizResultsPage() {
                       </DialogContent>
                     </Dialog>
                   </td>
+                    ) : ("")
+                  }
                 </tr>
               ))}
             </tbody>
