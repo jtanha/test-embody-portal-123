@@ -14,6 +14,14 @@ import ChevronIcon from "@/components/icons/ChevronIcon";
 import SearchIcon from "@/components/icons/SearchIcon";
 import Loading from "@/components/Loading/Loading";
 import User, { Roles } from "@/components/models/UserModel";
+import { customFetch } from "@/components/providers/customFetch";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
 import { cn } from "@/lib/utils";
 import {
   DropdownMenu,
@@ -21,19 +29,10 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from "@radix-ui/react-dropdown-menu";
-import { Monitor, Profile2User, ProfileTick } from "iconsax-react";
+import { ClipboardText, Monitor, Profile2User, ProfileTick } from "iconsax-react";
+import { useSession } from "next-auth/react";
 import Link from "next/link";
 import { useEffect, useState } from "react";
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select"
-import { useSession } from "next-auth/react";
-import { customFetch } from "@/components/providers/customFetch";
-
 
 export default function QuizResultsPage() {
   const [users, setUsers] = useState<User[] | undefined>(undefined);
@@ -49,7 +48,7 @@ export default function QuizResultsPage() {
 
   useEffect(() => {
     setUserRole(session?.data?.user?.role);
-  }, [session])
+  }, [session]);
 
   // Filter news based on search query
   const filteredUsers = users?.filter((user) =>
@@ -86,9 +85,12 @@ export default function QuizResultsPage() {
 
   const userRoleChangeHandler = async (user: User, role: Roles) => {
     user.role = role;
-    const response = await customFetch("/user/update/role", { role: role, userId: user.cmeId });
+    const response = await customFetch("/user/update/role", {
+      role: role,
+      userId: user.cmeId,
+    });
     await user.mergeWithDB();
-  }
+  };
 
   if (loading) {
     return <Loading />;
@@ -144,7 +146,9 @@ export default function QuizResultsPage() {
             </div>
             <div className="gap-1.5">
               <h3 className="text-[#ACACAC]">Active Users</h3>
-              <strong className="text-4xl font-semibold">{users ? users.length : 0}</strong>
+              <strong className="text-4xl font-semibold">
+                {users ? users.length : 0}
+              </strong>
               <div className="flex items-center gap-2.5">
                 <svg
                   width="20"
@@ -188,44 +192,48 @@ export default function QuizResultsPage() {
               All Users
             </h1>
 
-            <DropdownMenu>
-              <DropdownMenuTrigger className="flex items-center gap-2 rounded-lg border border-sea p-2.5 pe-8">
-                <svg
-                  width="20"
-                  height="20"
-                  viewBox="0 0 20 20"
-                  className="fill-none stroke-sea"
-                  xmlns="http://www.w3.org/2000/svg"
-                >
-                  <path
-                    d="M9.99996 4.79175V15.2084M15.2083 10.0001H4.79163"
-                    strokeWidth="1.5"
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                  />
-                </svg>
-                <span className="uppercase text-sea">New User</span>
-              </DropdownMenuTrigger>
+            {userRole == "admin" ? (
+              <DropdownMenu>
+                <DropdownMenuTrigger className="flex items-center gap-2 rounded-lg border border-sea p-2.5 pe-8">
+                  <svg
+                    width="20"
+                    height="20"
+                    viewBox="0 0 20 20"
+                    className="fill-none stroke-sea"
+                    xmlns="http://www.w3.org/2000/svg"
+                  >
+                    <path
+                      d="M9.99996 4.79175V15.2084M15.2083 10.0001H4.79163"
+                      strokeWidth="1.5"
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                    />
+                  </svg>
+                  <span className="uppercase text-sea">New User</span>
+                </DropdownMenuTrigger>
 
-              <DropdownMenuContent className="font-midnight mt-2 rounded-lg border bg-white py-2 shadow-md">
-                <DropdownMenuItem className="flex h-10 items-center">
-                  <Link
-                    href="/dashboard/users/import/csv"
-                    className="px-3 py-2 leading-6"
-                  >
-                    Importing by a CSV file
-                  </Link>
-                </DropdownMenuItem>
-                <DropdownMenuItem className="flex h-10 items-center">
-                  <Link
-                    href="/dashboard/users/import/manual"
-                    className="px-3 py-2 leading-6"
-                  >
-                    Entering manually
-                  </Link>
-                </DropdownMenuItem>
-              </DropdownMenuContent>
-            </DropdownMenu>
+                <DropdownMenuContent className="font-midnight mt-2 rounded-lg border bg-white py-2 shadow-md">
+                  <DropdownMenuItem className="flex h-10 items-center">
+                    <Link
+                      href="/dashboard/users/import/csv"
+                      className="px-3 py-2 leading-6"
+                    >
+                      Importing by a CSV file
+                    </Link>
+                  </DropdownMenuItem>
+                  <DropdownMenuItem className="flex h-10 items-center">
+                    <Link
+                      href="/dashboard/users/import/manual"
+                      className="px-3 py-2 leading-6"
+                    >
+                      Entering manually
+                    </Link>
+                  </DropdownMenuItem>
+                </DropdownMenuContent>
+              </DropdownMenu>
+            ) : (
+              ""
+            )}
           </div>
           <div className="mt-3 flex flex-wrap items-center gap-y-3 sm:mt-0 sm:flex-nowrap sm:gap-16 sm:gap-y-0">
             <div className="flex h-[38px] items-center gap-2 rounded-xl border border-[#E7E7E7] bg-fog p-2">
@@ -287,6 +295,7 @@ export default function QuizResultsPage() {
                 <th>Email</th>
                 <th>Country</th>
                 <th>Status</th>
+                <th>Result</th>
               </tr>
             </thead>
             <tbody className="divide-y-2">
@@ -294,39 +303,36 @@ export default function QuizResultsPage() {
                 <tr key={Y} className="h-20 text-center">
                   <td>{row.name.first + " " + row.name.last}</td>
                   <td>
-                    {
-                      userRole == Roles.admin ? (
-                        <Select
-                      onValueChange={(e) => userRoleChangeHandler(row ,e as Roles)}>
-                      <SelectTrigger className="w-full">
-                        <SelectValue placeholder={row.role} />
-                      </SelectTrigger>
-                      <SelectContent>
-                        <SelectItem
-                          value={Roles.faculty}>
-                          {Roles.faculty}
-                        </SelectItem>
-                        <SelectItem
-                          value={Roles.mlr}>
-                          {Roles.mlr}
-                        </SelectItem>
-                        <SelectItem
-                          value={Roles.observer}>
-                          {Roles.observer}
-                        </SelectItem>
-                        <SelectItem
-                          value={Roles.user}>
-                          {Roles.user}
-                        </SelectItem>
-                      </SelectContent>
-                    </Select>
-                      ) : (row.role)
-                    }
+                    {userRole == Roles.admin ? (
+                      <Select
+                        onValueChange={(e) =>
+                          userRoleChangeHandler(row, e as Roles)
+                        }
+                      >
+                        <SelectTrigger className="w-full">
+                          <SelectValue placeholder={row.role} />
+                        </SelectTrigger>
+                        <SelectContent>
+                          <SelectItem value={Roles.faculty}>
+                            {Roles.faculty}
+                          </SelectItem>
+                          <SelectItem value={Roles.mlr}>{Roles.mlr}</SelectItem>
+                          <SelectItem value={Roles.observer}>
+                            {Roles.observer}
+                          </SelectItem>
+                          <SelectItem value={Roles.user}>
+                            {Roles.user}
+                          </SelectItem>
+                        </SelectContent>
+                      </Select>
+                    ) : (
+                      row.role
+                    )}
                   </td>
                   <td>{row.username}</td>
                   <td>{0}</td>
                   <td>{row.email}</td>
-                  <td>{ row?.country ? row.country : "N-A"}</td>
+                  <td>{row?.country ? row.country : "N-A"}</td>
                   <td>
                     <button
                       data-active={true}
@@ -335,75 +341,142 @@ export default function QuizResultsPage() {
                       {true ? "Active" : "Inactive"}
                     </button>
                   </td>
-                  <td>
-                    <Dialog>
-                      <DialogTrigger className="size-10 rounded-lg border border-[#CED4DA] bg-white p-2.5">
-                        <svg
-                          viewBox="0 0 20 20"
-                          className="size-5 fill-none stroke-[#212529]"
-                          xmlns="http://www.w3.org/2000/svg"
-                        >
-                          <path
-                            d="M5.62484 6.45825L6.3258 14.5193C6.40069 15.3806 7.12169 16.0416 7.9862 16.0416H12.0135C12.878 16.0416 13.599 15.3806 13.6738 14.5193L14.3748 6.45825M8.12484 6.24992V5.62492C8.12484 4.70444 8.871 3.95825 9.7915 3.95825H10.2082C11.1287 3.95825 11.8748 4.70444 11.8748 5.62492V6.24992M4.1665 6.45825H15.8332"
-                            strokeWidth="1.5"
-                            strokeLinecap="round"
-                            strokeLinejoin="round"
-                          />
-                        </svg>
-                      </DialogTrigger>
-                      <DialogContent className="gap-9 p-8">
-                        <DialogHeader className="gap-4">
-                          <DialogTitle className="text-center">
-                            Are you sure you want to delete this account?
-                          </DialogTitle>
-                          <DialogDescription className="text-center">
-                            Note: Please note that deleting your account is
-                            permanent and cannot be undone. All your data,
-                            including personal information and history, will be
-                            permanently removed. If you have any concerns or
-                            need assistance, please contact our support team
-                            before proceeding.
-                          </DialogDescription>
-                        </DialogHeader>
-                        <DialogFooter className="gap-6 px-4">
-                          <DialogClose className="flex grow items-center justify-center gap-2 rounded-xl bg-sea px-5 py-3.5">
-                            <svg
-                              viewBox="0 0 21 20"
-                              className="size-5 fill-none stroke-fog"
-                              xmlns="http://www.w3.org/2000/svg"
-                            >
-                              <path
-                                d="M14.875 5.625L6.125 14.375M6.125 5.625L14.875 14.375"
-                                strokeWidth="1.5"
-                                strokeLinecap="round"
-                                strokeLinejoin="round"
-                              />
-                            </svg>
-                            <span className="text-sm/6 font-medium uppercase text-fog">
-                              Cancel
-                            </span>
-                          </DialogClose>
-                          <DialogClose className="flex grow items-center justify-center gap-2 rounded-xl border-2 border-midnight px-5 py-3.5">
-                            <svg
-                              viewBox="0 0 20 20"
-                              className="size-5 fill-none stroke-midnight"
-                              xmlns="http://www.w3.org/2000/svg"
-                            >
-                              <path
-                                d="M5.62484 6.45825L6.3258 14.5193C6.40069 15.3806 7.12169 16.0416 7.9862 16.0416H12.0135C12.878 16.0416 13.599 15.3806 13.6738 14.5193L14.3748 6.45825M8.12484 6.24992V5.62492C8.12484 4.70444 8.871 3.95825 9.7915 3.95825H10.2082C11.1287 3.95825 11.8748 4.70444 11.8748 5.62492V6.24992M4.1665 6.45825H15.8332"
-                                strokeWidth="1.5"
-                                strokeLinecap="round"
-                                strokeLinejoin="round"
-                              />
-                            </svg>
-                            <span className="text-sm/6 font-medium uppercase">
-                              Delete !
-                            </span>
-                          </DialogClose>
-                        </DialogFooter>
-                      </DialogContent>
-                    </Dialog>
-                  </td>
+                  {userRole == "admin" || userRole == "faculty" ? (
+                    <td>
+                      <Dialog>
+                        <DialogTrigger className="size-10 rounded-lg border border-[#CED4DA] bg-white p-2.5">
+                          <ClipboardText size="20" color="#FF8A65" />
+                        </DialogTrigger>
+                        <DialogContent className="gap-9 p-8">
+                          <DialogHeader className="gap-4">
+                            <DialogTitle className="text-center">
+                              Are you sure you want to delete this account?
+                            </DialogTitle>
+                            <DialogDescription className="text-center">
+                              Note: Please note that deleting your account is
+                              permanent and cannot be undone. All your data,
+                              including personal information and history, will
+                              be permanently removed. If you have any concerns
+                              or need assistance, please contact our support
+                              team before proceeding.
+                            </DialogDescription>
+                          </DialogHeader>
+                          <DialogFooter className="gap-6 px-4">
+                            <DialogClose className="flex grow items-center justify-center gap-2 rounded-xl bg-sea px-5 py-3.5">
+                              <svg
+                                viewBox="0 0 21 20"
+                                className="size-5 fill-none stroke-fog"
+                                xmlns="http://www.w3.org/2000/svg"
+                              >
+                                <path
+                                  d="M14.875 5.625L6.125 14.375M6.125 5.625L14.875 14.375"
+                                  strokeWidth="1.5"
+                                  strokeLinecap="round"
+                                  strokeLinejoin="round"
+                                />
+                              </svg>
+                              <span className="text-sm/6 font-medium uppercase text-fog">
+                                Cancel
+                              </span>
+                            </DialogClose>
+                            <DialogClose className="flex grow items-center justify-center gap-2 rounded-xl border-2 border-midnight px-5 py-3.5">
+                              <svg
+                                viewBox="0 0 20 20"
+                                className="size-5 fill-none stroke-midnight"
+                                xmlns="http://www.w3.org/2000/svg"
+                              >
+                                <path
+                                  d="M5.62484 6.45825L6.3258 14.5193C6.40069 15.3806 7.12169 16.0416 7.9862 16.0416H12.0135C12.878 16.0416 13.599 15.3806 13.6738 14.5193L14.3748 6.45825M8.12484 6.24992V5.62492C8.12484 4.70444 8.871 3.95825 9.7915 3.95825H10.2082C11.1287 3.95825 11.8748 4.70444 11.8748 5.62492V6.24992M4.1665 6.45825H15.8332"
+                                  strokeWidth="1.5"
+                                  strokeLinecap="round"
+                                  strokeLinejoin="round"
+                                />
+                              </svg>
+                              <span className="text-sm/6 font-medium uppercase">
+                                Delete !
+                              </span>
+                            </DialogClose>
+                          </DialogFooter>
+                        </DialogContent>
+                      </Dialog>
+                    </td>
+                  ) : (
+                    ""
+                  )}
+                  {userRole == "admin" ? (
+                    <td>
+                      <Dialog>
+                        <DialogTrigger className="size-10 rounded-lg border border-[#CED4DA] bg-white p-2.5">
+                          <svg
+                            viewBox="0 0 20 20"
+                            className="size-5 fill-none stroke-[#212529]"
+                            xmlns="http://www.w3.org/2000/svg"
+                          >
+                            <path
+                              d="M5.62484 6.45825L6.3258 14.5193C6.40069 15.3806 7.12169 16.0416 7.9862 16.0416H12.0135C12.878 16.0416 13.599 15.3806 13.6738 14.5193L14.3748 6.45825M8.12484 6.24992V5.62492C8.12484 4.70444 8.871 3.95825 9.7915 3.95825H10.2082C11.1287 3.95825 11.8748 4.70444 11.8748 5.62492V6.24992M4.1665 6.45825H15.8332"
+                              strokeWidth="1.5"
+                              strokeLinecap="round"
+                              strokeLinejoin="round"
+                            />
+                          </svg>
+                        </DialogTrigger>
+                        <DialogContent className="gap-9 p-8">
+                          <DialogHeader className="gap-4">
+                            <DialogTitle className="text-center">
+                              Are you sure you want to delete this account?
+                            </DialogTitle>
+                            <DialogDescription className="text-center">
+                              Note: Please note that deleting your account is
+                              permanent and cannot be undone. All your data,
+                              including personal information and history, will
+                              be permanently removed. If you have any concerns
+                              or need assistance, please contact our support
+                              team before proceeding.
+                            </DialogDescription>
+                          </DialogHeader>
+                          <DialogFooter className="gap-6 px-4">
+                            <DialogClose className="flex grow items-center justify-center gap-2 rounded-xl bg-sea px-5 py-3.5">
+                              <svg
+                                viewBox="0 0 21 20"
+                                className="size-5 fill-none stroke-fog"
+                                xmlns="http://www.w3.org/2000/svg"
+                              >
+                                <path
+                                  d="M14.875 5.625L6.125 14.375M6.125 5.625L14.875 14.375"
+                                  strokeWidth="1.5"
+                                  strokeLinecap="round"
+                                  strokeLinejoin="round"
+                                />
+                              </svg>
+                              <span className="text-sm/6 font-medium uppercase text-fog">
+                                Cancel
+                              </span>
+                            </DialogClose>
+                            <DialogClose className="flex grow items-center justify-center gap-2 rounded-xl border-2 border-midnight px-5 py-3.5">
+                              <svg
+                                viewBox="0 0 20 20"
+                                className="size-5 fill-none stroke-midnight"
+                                xmlns="http://www.w3.org/2000/svg"
+                              >
+                                <path
+                                  d="M5.62484 6.45825L6.3258 14.5193C6.40069 15.3806 7.12169 16.0416 7.9862 16.0416H12.0135C12.878 16.0416 13.599 15.3806 13.6738 14.5193L14.3748 6.45825M8.12484 6.24992V5.62492C8.12484 4.70444 8.871 3.95825 9.7915 3.95825H10.2082C11.1287 3.95825 11.8748 4.70444 11.8748 5.62492V6.24992M4.1665 6.45825H15.8332"
+                                  strokeWidth="1.5"
+                                  strokeLinecap="round"
+                                  strokeLinejoin="round"
+                                />
+                              </svg>
+                              <span className="text-sm/6 font-medium uppercase">
+                                Delete !
+                              </span>
+                            </DialogClose>
+                          </DialogFooter>
+                        </DialogContent>
+                      </Dialog>
+                    </td>
+                  ) : (
+                    ""
+                  )}
+                  
                 </tr>
               ))}
             </tbody>
@@ -453,6 +526,6 @@ export default function QuizResultsPage() {
           </div>
         </div>
       </section>
-    </main >
+    </main>
   );
 }

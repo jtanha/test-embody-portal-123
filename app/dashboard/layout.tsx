@@ -119,7 +119,7 @@ export default function DashboardLayout({
         { Icon: NewsIcon, text: "News", path: "/dashboard/news", style: "fill-white" },
         { Icon: CalendarSearch, text: "Events Archive", path: "/dashboard/eventArchive" },
         { Icon: CalendarSearch, text: "Events Archive", path: "/dashboard/adminEventArchive" },
-        { Icon: ElementEqual, text: "Assets Library", path: "/dashboard/assets-library" },
+        { Icon: ElementEqual, text: "Asset Library", path: "/dashboard/assets-library" },
         { Icon: CertificateIcon, text: "Certificates", path: "/dashboard/certificate" },
         { Icon: DownloadIcon, text: "EmbodyXR apps", path: "/dashboard/EmbodyXRapps", style: "fill-white" },
       ].filter(({ path }) => roleConfig[userRole]?.includes(path)),
