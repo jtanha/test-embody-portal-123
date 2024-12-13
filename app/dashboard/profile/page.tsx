@@ -127,7 +127,6 @@ export default function ProfilePage() {
           user = await user.getInstance();
 
           console.log(user);
-          
 
           setFirstName(user.name.first);
           setLastName(user.name.last);
@@ -156,7 +155,6 @@ export default function ProfilePage() {
 
     setProfileData();
   }, [session.status]);
-
 
   const handleFileInput = (files: FileList | null) => {
     if (files instanceof FileList && files[0] != null) {
@@ -189,8 +187,6 @@ export default function ProfilePage() {
       let user = new User({ uid: userId, email: null });
       user = await user.getInstance();
 
-      
-      
       user.username = username;
       user.name.first = firstName;
       user.name.last = lastName;
@@ -206,9 +202,9 @@ export default function ProfilePage() {
       user.credentials = credentials;
       user.practicesetting = practicesetting;
       user.medicalspecialties = medicalspecialties;
-      
+
       await user.mergeWithDB();
-      
+
       session.update({ user: { image: user.profile } });
       setDialog({ type: "success", message: "Profile Updated!" });
       setIsLoading(false);
@@ -222,9 +218,7 @@ export default function ProfilePage() {
   };
 
   if (loading) {
-    return (
-      <Loading />
-    );
+    return <Loading />;
   }
 
   return (
@@ -577,7 +571,10 @@ export default function ProfilePage() {
           {/* Avatar */}
           <div className="flex h-fit flex-col gap-6 bg-gray-100 p-8">
             <div className="group relative min-h-16 w-50 min-w-16">
-              {profilePic && <img src={profilePic} className="" alt={""} />}
+              <img
+                src={photo ? URL.createObjectURL(photo) : profilePic}
+                alt="Profile Avatar"
+              />
               <div className="bg-coral" />
               <button
                 onClick={() => {
@@ -635,8 +632,9 @@ export default function ProfilePage() {
         {/* Submit Button */}
         <button
           onClick={handleFormSubmit}
-          className={`w-fit rounded-md bg-abyss px-10 py-2.5 font-bold text-white drop-shadow-mild ${isLoading ? "flex justify-center bg-gray-400" : ""
-            }`}
+          className={`w-fit rounded-md bg-abyss px-10 py-2.5 font-bold text-white drop-shadow-mild ${
+            isLoading ? "flex justify-center bg-gray-400" : ""
+          }`}
         >
           {isLoading ? (
             <>
