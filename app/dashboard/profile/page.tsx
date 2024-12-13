@@ -308,6 +308,34 @@ export default function ProfilePage() {
                   />
                 </div>
               </label>
+              {/* Phone number */}
+              <label className="flex flex-col gap-1.5" htmlFor="phone-number">
+                <span className="text-sm/6">HOW LONG HAVE YOU BEEN IN THIS HEALTH PROFESSION?</span>
+                <div className="flex h-12 w-1/3 items-center gap-2 rounded-lg border border-gray-100 px-4.5 has-[:focus]:border-abyss sm:w-full">
+                  <input
+                    id="phone-number"
+                    type="text"
+                    placeholder="HOW LONG HAVE YOU BEEN IN THIS HEALTH PROFESSION?"
+                    className="text-base/6 focus:outline-none sm:grow"
+                    // onChange={(e) => setPhoneNumber(e.target.value)}
+                    // value={phoneNumber as any}
+                  />
+                </div>
+              </label>
+              {/* Phone number */}
+              <label className="flex flex-col gap-1.5" htmlFor="phone-number">
+                <span className="text-sm/6">Organization / Affiliation </span>
+                <div className="flex h-12 w-1/3 items-center gap-2 rounded-lg border border-gray-100 px-4.5 has-[:focus]:border-abyss sm:w-full">
+                  <input
+                    id="phone-number"
+                    type="text"
+                    placeholder="Organization / Affiliation "
+                    className="text-base/6 focus:outline-none sm:grow"
+                    // onChange={(e) => setPhoneNumber(e.target.value)}
+                    // value={phoneNumber as any}
+                  />
+                </div>
+              </label>
               {/* Title */}
               <CountedField
                 id="title"
@@ -387,6 +415,7 @@ export default function ProfilePage() {
                   </div>
                 </div>
               </div>
+                
 
               <div className="flex flex-col gap-4 md:flex-row">
                 <div className="flex w-[624px] flex-col gap-1.5">
@@ -477,7 +506,7 @@ export default function ProfilePage() {
                     </select>
                   </div>
                 </div>
-              </div>
+               </div>
               <div className="flex flex-col gap-4 md:flex-row">
                 <div className="flex w-[624px] flex-col gap-1.5">
                   <label htmlFor="career" className="text-sm/6">
@@ -566,6 +595,38 @@ export default function ProfilePage() {
                   </div>
                 </div>
               </div>
+              <div className="flex w-[624px] flex-col gap-1.5">
+                  <label htmlFor="credentials" className="text-sm/6">
+                    Years In Practice
+                  </label>
+                  <div className="flex w-1/3 items-center gap-2 rounded-lg border border-gray-100 px-4.5 has-[:focus]:border-abyss sm:w-full">
+                    <select
+                      className="h-12 grow text-base/6 focus:outline-none"
+                      id="credentials"
+                      name="credentials"
+                      onChange={(e) => setCredentials(e.target.value)}
+                      value={credentials}
+                    >
+                      {credentials ?? (
+                        <option disabled selected value={undefined}>
+                          {" "}
+                          -- select an option --{" "}
+                        </option>
+                      )}
+                      {[
+                        "0 - 1",
+                        "2 - 5",
+                        "6 - 10",
+                        "11 - 20",
+                        "20+"
+                      ].map((option) => (
+                        <option key={option} value={option}>
+                          {option}
+                        </option>
+                      ))}
+                    </select>
+                  </div>
+                </div>
             </div>
           </div>
           {/* Avatar */}

@@ -139,6 +139,23 @@ export default function SignUp() {
                       placeholder="Last name"
                     />
                   </div>
+                  {/* Phone Number */}
+                  <div id="fullName" className="flex sm:flex-nowrap flex-wrap grow items-end gap-4">
+                    <Field
+                      id="phoneNumber"
+                      name="phoneNumber"
+                      type="number"
+                      title="Phone Number"
+                      placeholder="your phone number"
+                    />
+                    <Field
+                      id="title"
+                      name="title"
+                      type="text"
+                      placeholder="title"
+                      title="Title"
+                    />
+                  </div>
 
                   {/* Username */}
                   <Field
@@ -368,30 +385,16 @@ export default function SignUp() {
                   </div>
                   <div className="flex flex-col gap-4 md:flex-row">
                     <SelectField
-                      id="specialty"
-                      name="specialty"
-                      title="Specialty"
-                      placeholder="Specialty"
-                      options={[
-                        "Social Worker",
-                        "Journalist",
-                        "Attorney",
-                        "Student - Medical",
-                        "Student - Other",
-                        "Pharmaceutical/Industry",
-                        "Practicing Clinician",
-                        "Other Career",
-                      ]}
-                    />
-                    <SelectField
                       id="practice"
                       name="practice"
                       title="Years in Practice "
                       placeholder="Years in Practice"
                       options={[
-                        "Under 1 year",
-                        "1 - 2 years",
-                        "more that 2 years"
+                        "0 - 1",
+                        "2 - 5",
+                        "6 - 10",
+                        "11 - 20",
+                        "20+"
                       ]}
                     />
                   </div>
