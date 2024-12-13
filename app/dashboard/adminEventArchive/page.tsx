@@ -125,16 +125,16 @@ export default function Page() {
         <table className="border-5 w-full border-collapse divide-y-2 rounded-lg border-[#21527C]">
           <thead className="bg-[#21527C]">
             <tr className="text-white">
-              <th className="w-1/4 px-6 py-3 text-left font-semibold">
+              <th className="w-1/4 px-6 py-3 text-center font-semibold">
                 Programs
               </th>
-              <th className="px-6 py-3 text-left font-semibold">
+              <th className="px-6 py-3 text-center font-semibold">
                 Publishing Date
               </th>
-              <th className="px-6 py-3 text-left font-semibold">Time</th>
-              <th className="px-6 py-3 text-left font-semibold">Status</th>
-              <th className="px-6 py-3 text-left font-semibold">Attendees</th>
-              <th className="w-1/12 px-6 py-3 text-center font-semibold">
+              <th className="px-6 py-3 text-center font-semibold">Time</th>
+              <th className="px-6 py-3 text-center font-semibold">Status</th>
+              <th className="px-6 py-3 text-center font-semibold">Attendees</th>
+              <th className="w-1/12 px-6 py-3 text-left font-semibold">
                 Transcript
               </th>
             </tr>
@@ -153,16 +153,16 @@ export default function Page() {
                     <div className="text-sm text-gray-500">{event.program}</div>
                   </div>
                 </td>
-                <td className="px-6 py-4 font-semibold">
+                <td className="px-6 py-4 font-semibold text-center">
                   {moment(event.startTime._seconds * 1000).format("YYYY-MM-DD")}
                 </td>
-                <td className="px-6 py-4">
+                <td className="px-6 py-4 text-center">
                   {moment(event.startTime._seconds * 1000).format("HH:mm")} -{" "}
                   {moment(event.endTime._seconds * 1000).format("HH:mm")}
                 </td>
-                <td className="px-6 py-4">
+                <td className="px-6 text-center py-4">
                   <span
-                    className={`rounded-full px-3 py-1 text-sm font-semibold ${getTimeStatus(event.startTime, event.endTime) == 0 ? "bg-[#FCC5C599] text-[#FF6969]" : getTimeStatus(event.startTime, event.endTime) !== 1 ? "bg-[#FFF3DD] text-[#AA8345]" : "bg-blue-100 text-blue-800"}`}
+                    className={`rounded-full px-3 py-1 text-sm font-semibold text-center ${getTimeStatus(event.startTime, event.endTime) == 0 ? "bg-[#FCC5C599] text-[#FF6969]" : getTimeStatus(event.startTime, event.endTime) !== 1 ? "bg-[#FFF3DD] text-[#AA8345]" : "bg-blue-100 text-blue-800"}`}
                   >
                     {getTimeStatus(event.startTime, event.endTime) == 0
                       ? "Done"
@@ -209,7 +209,7 @@ export default function Page() {
                     </span>
                   )}
                 </td>
-                <td className="px-6 py-4 text-right">
+                <td className="pl-12 py-4 text-right">
                   <a href={""} className="text-blue-500 hover:text-blue-700">
                     <svg
                       xmlns="http://www.w3.org/2000/svg"

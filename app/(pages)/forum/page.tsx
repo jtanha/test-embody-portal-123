@@ -384,7 +384,7 @@ export default function ForumPage() {
                     onChange={(e) => setTitle(e.target.value)}
                   />
                   <Editor
-                    apiKey={process.env.TINY_API_KEY}
+                    apiKey={process.env.NEXT_PUBLIC_TINY_API_KEY}
                     value={value}
                     onInit={(evt, editor) => {
                       setText(editor.getContent({ format: "text" }));

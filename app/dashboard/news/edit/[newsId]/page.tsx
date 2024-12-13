@@ -182,7 +182,7 @@ export default function EditNewsPage() {
             <span className="text-xl font-semibold">News Description</span>
             <div className="border-gradient-to-t gradient-sea-sky overflow-clip rounded-2xl">
               <Editor
-                apiKey={process.env.TINY_API_KEY}
+                apiKey={process.env.NEXT_PUBLIC_TINY_API_KEY}
                 value={postContent}
                 onEditorChange={(content) => setPostContent(content)}
                 init={{

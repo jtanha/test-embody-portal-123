@@ -263,7 +263,7 @@ export default function ForumPage() {
         <HDivider className="bg-abyss" />
         <div className="border-gradient-to-t gradient-sea-sky overflow-clip rounded-2xl">
           <Editor
-            apiKey={process.env.TINY_API_KEY}
+            apiKey={process.env.NEXT_PUBLIC_TINY_API_KEY}
             value={value}
             onInit={(evt, editor) => {
               setText(editor.getContent({ format: "text" }));
