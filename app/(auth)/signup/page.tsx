@@ -246,11 +246,6 @@ export default function SignUp() {
                       npiHandler(e.target.value.length);
                     }}
                   />
-                  <p
-                    className={`text-xs font-bold text-red-600 ${npiShow ? "inline-block" : "hidden"}`}
-                  >
-                    npi length should be 10
-                  </p>
                   <Field
                     type="text"
                     id="organization"
@@ -263,11 +258,6 @@ export default function SignUp() {
                       npiHandler(e.target.value.length);
                     }}
                   />
-                  <p
-                    className={`text-xs font-bold text-red-600 ${npiShow ? "inline-block" : "hidden"}`}
-                  >
-                    npi length should be 10
-                  </p>
                   <div className="flex flex-col gap-4 md:flex-row">
                     <Field
                       type="number"
