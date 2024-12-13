@@ -6,6 +6,7 @@ import { cn } from "@/lib/utils";
 import ChevronIcon from "@/components/icons/ChevronIcon";
 import SearchIcon from "@/components/icons/SearchIcon";
 import SettingsIcon from "@/components/icons/SettingsIcon";
+import CourseImage from "@/public/assets/courses/course.webp";
 
 export default async function Page() {
   // Fetch programs data server-side
@@ -89,9 +90,7 @@ export default async function Page() {
                 activity={activity}
                 key={index}
                 title={activity}
-                imageUrl={
-                  "https://firebasestorage.googleapis.com/v0/b/embodyxr-7d310.appspot.com/o/Frame%20125938.png?alt=media&token=1137243a-01b3-4f6f-b111-046b0269ea95"
-                }
+                imageUrl={CourseImage.src}
                 studentCount={Math.floor(Math.random() * 1000)}
                 avrageScore={Math.floor(Math.random() * 5).toString()}
                 type={"Activity"}

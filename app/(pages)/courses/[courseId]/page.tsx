@@ -41,6 +41,7 @@ import React from "react";
 import { cn } from "../../../../lib/utils";
 import { redirect } from "next/navigation";
 import { CourseEnrollCard } from "@/components/courses/CourseEnrollCard";
+import CourseImage from "@/public/assets/courses/course.webp";
 
 export interface UserParticipate {
   userId?: string;
@@ -245,7 +246,7 @@ export default async function ProgramDetailPage({
         </div>
         <div className="border-gradient-to-t gradient-abyss-sea w-ful relative h-fit overflow-clip rounded-2xl">
           <Image
-            src={thumbnail}
+            src={CourseImage}
             width={1039}
             height={700}
             alt="course"
