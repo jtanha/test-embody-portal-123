@@ -25,63 +25,63 @@ import Link from "next/link";
 import { redirect, usePathname, useRouter } from "next/navigation";
 import React, { useState } from "react";
 
-const navLinks = [
-  { Icon: House, text: "Home", path: "/" },
-  { Icon: Menu, text: "Dashboard", path: "/dashboard" },
-  { Icon: Book1, text: "Archive", path: "/dashboard/archive" },
-  { Icon: Note, text: "Results", path: "/dashboard/results" },
-  {
-    Icon: ProfileCircle,
-    text: "Profile",
-    path: "/dashboard/profile",
-  },
-  {
-    Icon: CertificateIcon,
-    text: "Certificates",
-    path: "/dashboard/certificate",
-  },
-  {
-    Icon: CalendarSearch,
-    text: "Events Archive",
-    path: "/dashboard/eventArchive",
-  },
-  {
-    Icon: DownloadIcon,
-    text: "EmbodyXR apps",
-    path: "/dashboard/EmbodyXRapps",
-    style: "fill-white",
-  },
-  { Icon: Menu, text: "Dashboard", path: "/dashboard/admin" },
-  { Icon: Note, text: "Results", path: "/dashboard/adminResults" },
-  { Icon: Book1, text: "Courses", path: "/dashboard/courses" },
-  { Icon: NotebookIcon, text: "Evaluations", path: "/dashboard/evaluation" },
-  {
-    Icon: ProfileCircle,
-    text: "Users",
-    path: "/dashboard/users",
-  },
-  {
-    Icon: Notepad2,
-    text: "Support",
-    path: "/dashboard/support",
-  },
-  {
-    Icon: NewsIcon,
-    text: "News",
-    path: "/dashboard/news",
-    style: "fill-white",
-  },
-  {
-    Icon: CalendarSearch,
-    text: "Events Archive",
-    path: "/dashboard/adminEventArchive",
-  },
-  {
-    Icon: ElementEqual,
-    text: "Assets Library",
-    path: "/dashboard/assets-library",
-  },
-];
+// const navLinks = [
+//   { Icon: House, text: "Home", path: "/" },
+//   { Icon: Menu, text: "Dashboard", path: "/dashboard/admin" },
+//   { Icon: Menu, text: "Dashboard", path: "/dashboard" },
+//   {
+//     Icon: ProfileCircle,
+//     text: "Profile",
+//     path: "/dashboard/profile",
+//   },
+//   { Icon: Book1, text: "Archive", path: "/dashboard/archive" },
+//   { Icon: Note, text: "Results", path: "/dashboard/results" },
+//   { Icon: Note, text: "Results", path: "/dashboard/adminResults" },
+//   { Icon: NotebookIcon, text: "Evaluations", path: "/dashboard/evaluation" },
+//   { Icon: Book1, text: "Courses", path: "/dashboard/courses" },
+//   {
+//     Icon: ProfileCircle,
+//     text: "Users",
+//     path: "/dashboard/users",
+//   },
+//   {
+//     Icon: Notepad2,
+//     text: "Support",
+//     path: "/dashboard/support",
+//   },
+//   {
+//     Icon: NewsIcon,
+//     text: "News",
+//     path: "/dashboard/news",
+//     style: "fill-white",
+//   },
+//   {
+//     Icon: CalendarSearch,
+//     text: "Events Archive",
+//     path: "/dashboard/eventArchive",
+//   },
+//   {
+//     Icon: CalendarSearch,
+//     text: "Events Archive",
+//     path: "/dashboard/adminEventArchive",
+//   },
+//   {
+//     Icon: ElementEqual,
+//     text: "Assets Library",
+//     path: "/dashboard/assets-library",
+//   },
+//   {
+//   Icon: CertificateIcon,
+//   text: "Certificates",
+//     path: "/dashboard/certificate",
+//   },
+//   {
+//     Icon: DownloadIcon,
+//     text: "EmbodyXR apps",
+//     path: "/dashboard/EmbodyXRapps",
+//     style: "fill-white",
+//   },
+// ];
 
 export default function DashboardLayout({
   children,
@@ -101,6 +101,31 @@ export default function DashboardLayout({
 
   const [isOpen, setIsOpen] = useState(false);
 
+  // Filter navLinks based on the user role
+  const filteredNavLinks = React.useMemo(
+    () =>
+      [
+        { Icon: House, text: "Home", path: "/" },
+        { Icon: Menu, text: "Dashboard", path: "/dashboard/admin" },
+        { Icon: Menu, text: "Dashboard", path: "/dashboard" },
+        { Icon: ProfileCircle, text: "Profile", path: "/dashboard/profile" },
+        { Icon: Book1, text: "Archive", path: "/dashboard/archive" },
+        { Icon: Note, text: "Results", path: "/dashboard/results" },
+        { Icon: Note, text: "Results", path: "/dashboard/adminResults" },
+        { Icon: NotebookIcon, text: "Evaluations", path: "/dashboard/evaluation" },
+        { Icon: Book1, text: "Courses", path: "/dashboard/courses" },
+        { Icon: ProfileCircle, text: "Users", path: "/dashboard/users" },
+        { Icon: Notepad2, text: "Support", path: "/dashboard/support" },
+        { Icon: NewsIcon, text: "News", path: "/dashboard/news", style: "fill-white" },
+        { Icon: CalendarSearch, text: "Events Archive", path: "/dashboard/eventArchive" },
+        { Icon: CalendarSearch, text: "Events Archive", path: "/dashboard/adminEventArchive" },
+        { Icon: ElementEqual, text: "Asset Library", path: "/dashboard/assets-library" },
+        { Icon: CertificateIcon, text: "Certificates", path: "/dashboard/certificate" },
+        { Icon: DownloadIcon, text: "EmbodyXR apps", path: "/dashboard/EmbodyXRapps", style: "fill-white" },
+      ].filter(({ path }) => roleConfig[userRole]?.includes(path)),
+    [userRole]
+  );
+
   return (
     <div className="min-h-dvh xl:flex xl:grid-cols-4">
       <aside className="relative hidden gap-12 bg-abyss px-6 py-12 xl:inline-block">
@@ -109,9 +134,7 @@ export default function DashboardLayout({
         </Link>
         <div className="mt-16 flex flex-col justify-between">
           <div className="flex flex-col gap-4">
-            {navLinks
-              .filter(({ path }) => roleConfig[userRole]?.includes(path))
-              .map(({ Icon, text, path, style }, index) => (
+            {filteredNavLinks.map(({ Icon, text, path, style }, index) => (
                 <Link key={index} href={path}>
                   <button
                     data-active={pathname === path}
@@ -208,7 +231,7 @@ export default function DashboardLayout({
           </div>
           <div className="flex flex-col justify-between">
             <div className="flex flex-col gap-4">
-              {navLinks.map(({ Icon, text, path, style = "" }, index) => (
+              {filteredNavLinks.map(({ Icon, text, path, style = "" }, index) => (
                 <Link key={index} href={path} className="mx-2">
                   <button
                     data-active={pathname === path}

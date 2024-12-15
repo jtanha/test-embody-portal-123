@@ -25,6 +25,8 @@ export default function QuizResultsPage() {
         const response = await customFetch("/programs/all");
         if (response && response.programs) {
           setPrograms(response.programs);
+          console.log(response);
+          
         } else {
           throw new Error("Unexpected response structure");
         }

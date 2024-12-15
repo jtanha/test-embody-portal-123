@@ -250,7 +250,7 @@ export default function ForumPage() {
 
         {/* Discussions */}
         <ol className="flex basis-2/3 flex-col gap-4">
-          {currentForum?.length &&
+          {currentForum?.length ?
             currentForum.map((item, index) => (
               <li key={index} className="">
                 <Link
@@ -307,7 +307,7 @@ export default function ForumPage() {
                   </div>
                 </Link>
               </li>
-            ))}
+            )) : ""}
         </ol>
 
         <HDivider className="border-[#7A757D]" />
@@ -384,7 +384,7 @@ export default function ForumPage() {
                     onChange={(e) => setTitle(e.target.value)}
                   />
                   <Editor
-                    apiKey="xvlbk6rkrztptv7h9x5ose6450aoeu92rxpplmfu0lc4m3t2"
+                    apiKey={process.env.NEXT_PUBLIC_TINY_API_KEY}
                     value={value}
                     onInit={(evt, editor) => {
                       setText(editor.getContent({ format: "text" }));
@@ -394,48 +394,48 @@ export default function ForumPage() {
                       setText(editor.getContent({ format: "text" }));
                     }}
                     init={{
-                      // plugins: [
-                      //   "anchor",
-                      //   "autolink",
-                      //   "charmap",
-                      //   "codesample",
-                      //   "emoticons",
-                      //   "image",
-                      //   "link",
-                      //   "lists",
-                      //   "media",
-                      //   "searchreplace",
-                      //   "table",
-                      //   "visualblocks",
-                      //   "wordcount",
-                      //   "checklist",
-                      //   "mediaembed",
-                      //   "casechange",
-                      //   "export",
-                      //   "formatpainter",
-                      //   "pageembed",
-                      //   "a11ychecker",
-                      //   "tinymcespellchecker",
-                      //   "permanentpen",
-                      //   "powerpaste",
-                      //   "advtable",
-                      //   "advcode",
-                      //   "editimage",
-                      //   "advtemplate",
-                      //   "ai",
-                      //   "mentions",
-                      //   "tinycomments",
-                      //   "tableofcontents",
-                      //   "footnotes",
-                      //   "mergetags",
-                      //   "autocorrect",
-                      //   "typography",
-                      //   "inlinecss",
-                      //   "markdown",
-                      //   "importword",
-                      //   "exportword",
-                      //   "exportpdf",
-                      // ],
+                      plugins: [
+                        "anchor",
+                        "autolink",
+                        "charmap",
+                        "codesample",
+                        "emoticons",
+                        "image",
+                        "link",
+                        "lists",
+                        "media",
+                        "searchreplace",
+                        "table",
+                        "visualblocks",
+                        "wordcount",
+                        "checklist",
+                        "mediaembed",
+                        "casechange",
+                        "export",
+                        "formatpainter",
+                        "pageembed",
+                        "a11ychecker",
+                        "tinymcespellchecker",
+                        "permanentpen",
+                        "powerpaste",
+                        "advtable",
+                        "advcode",
+                        "editimage",
+                        "advtemplate",
+                        "ai",
+                        "mentions",
+                        "tinycomments",
+                        "tableofcontents",
+                        "footnotes",
+                        "mergetags",
+                        "autocorrect",
+                        "typography",
+                        "inlinecss",
+                        "markdown",
+                        "importword",
+                        "exportword",
+                        "exportpdf",
+                      ],
                       toolbar:
                         "undo redo | blocks fontfamily fontsize | bold italic underline strikethrough | link image media table mergetags | addcomment showcomments | spellcheckdialog a11ycheck typography | align lineheight | checklist numlist bullist indent outdent | emoticons charmap | removeformat",
                       tinycomments_mode: "embedded",

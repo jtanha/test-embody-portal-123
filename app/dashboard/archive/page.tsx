@@ -31,7 +31,7 @@ export default function DashboardPage() {
         userId: session.data?.user.uid,
       });
       
-      setCourses(coursesData.enrollments);
+      setCourses(coursesData?.enrollments);
       setLoading(false);
     };
     getCourses();

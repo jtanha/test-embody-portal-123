@@ -9,6 +9,8 @@ import { useState } from "react";
 import { anonymousSignup } from "@/app/actions/auth";
 import SelectField from "@/components/form/SelectField";
 import { useRouter } from "next/navigation";
+import OAuth from "@/components/auth/OAuth";
+import HDivider from "@/components/HDivider";
 
 export default function SignUp() {
   const router = useRouter();
@@ -40,7 +42,6 @@ export default function SignUp() {
       career: formData.get("career"),
       state: formData.get("state"),
     };
-    
 
     setIsLoading(true);
     if (pass == null || pass !== confirmPass) {
@@ -113,20 +114,17 @@ export default function SignUp() {
           </div>
         </div>
       )}
-      <main className="flex h-full w-full justify-center px-16 py-8">
+      <main className="flex h-full w-full justify-center px-5 sm:px-8 xl:px-16 py-8">
         <div className="flex max-w-full flex-col items-center gap-10">
-          <h2 className="hidden text-center font-alexandria text-4xl/[2.75rem] font-bold sm:block">
+          <h2 className="text-center font-alexandria text-xl sm:text-5xl/[2.75rem] font-bold">
             Create your account
           </h2>
           {
-            <form
-              action={handleSignup}
-              className="flex flex-col items-center gap-6"
-            >
-              <div className="flex w-[60dvw] gap-8">
+            <form action={handleSignup} className="w-full">
+              <div className="w-full gap-8">
                 <div className="flex flex-col gap-4">
                   {/* Full Name & */}
-                  <div id="fullName" className="flex grow items-end gap-4">
+                  <div id="fullName" className="flex sm:flex-nowrap flex-wrap grow items-end gap-4">
                     <Field
                       id="firstName"
                       name="firstName"
@@ -139,6 +137,23 @@ export default function SignUp() {
                       name="lastName"
                       type="text"
                       placeholder="Last name"
+                    />
+                  </div>
+                  {/* Phone Number */}
+                  <div id="fullName" className="flex sm:flex-nowrap flex-wrap grow items-end gap-4">
+                    <Field
+                      id="phoneNumber"
+                      name="phoneNumber"
+                      type="number"
+                      title="Phone Number"
+                      placeholder="your phone number"
+                    />
+                    <Field
+                      id="title"
+                      name="title"
+                      type="text"
+                      placeholder="title"
+                      title="Title"
                     />
                   </div>
 
@@ -200,7 +215,8 @@ export default function SignUp() {
                     />
                   </div>
                 </div>
-                <div className="flex w-[624px] flex-col gap-4">
+                <h1 className="text-xl sm:text-5xl py-10 font-bold text-center">CME User Information</h1>
+                <div className="flex flex-col gap-4">
                   <Field
                     type="number"
                     id="npi"
@@ -218,6 +234,30 @@ export default function SignUp() {
                   >
                     npi length should be 10
                   </p>
+                  <Field
+                    type="text"
+                    id="experience"
+                    name="experience"
+                    title="HOW LONG HAVE YOU BEEN IN THIS HEALTH PROFESSION?"
+                    placeholder="HEALTH PROFESSION YEAR/MONTH"
+                    maxLength={2}
+                    minLength={1}
+                    onChange={(e) => {
+                      npiHandler(e.target.value.length);
+                    }}
+                  />
+                  <Field
+                    type="text"
+                    id="organization"
+                    name="organization"
+                    title="Organization / Affiliation "
+                    placeholder="Organization / Affiliation"
+                    maxLength={10}
+                    minLength={10}
+                    onChange={(e) => {
+                      npiHandler(e.target.value.length);
+                    }}
+                  />
                   <div className="flex flex-col gap-4 md:flex-row">
                     <Field
                       type="number"
@@ -333,9 +373,24 @@ export default function SignUp() {
                       placeholder="New York"
                     />
                   </div>
+                  <div className="flex flex-col gap-4 md:flex-row">
+                    <SelectField
+                      id="practice"
+                      name="practice"
+                      title="Years in Practice "
+                      placeholder="Years in Practice"
+                      options={[
+                        "0 - 1",
+                        "2 - 5",
+                        "6 - 10",
+                        "11 - 20",
+                        "20+"
+                      ]}
+                    />
+                  </div>
                 </div>
               </div>
-              <div className="mt-10 flex flex-col items-start gap-10 sm:flex-row sm:items-center">
+              <div className="mt-10 flex justify-center flex-col items-center gap-10 sm:flex-row sm:items-center">
                 <Checkbox id="termsOfService" name="termsOfService">
                   {"I Agree with all of your "}
                   <span className="text-[#564FFD]">Terms & Conditions</span>
@@ -343,7 +398,7 @@ export default function SignUp() {
                 <button
                   type="submit"
                   disabled={isLoading}
-                  className={`flex h-12 items-center justify-center gap-3 self-end whitespace-nowrap rounded-lg bg-coral px-4 py-2 font-semibold text-white drop-shadow-mild ${
+                  className={`flex h-12 w-full sm:w-1/3 items-center justify-center gap-3 self-end whitespace-nowrap rounded-lg bg-coral px-4 py-2 font-semibold text-white drop-shadow-mild ${
                     isLoading ? "bg-gray-400" : "hover:bg-blue-600"
                   }`}
                 >
@@ -370,7 +425,7 @@ export default function SignUp() {
                     </svg>
                   ) : (
                     <>
-                      <span className="hidden sm:block">Create Account</span>
+                      <span>Create Account</span>
                       <ArrowIcon className="h-6 w-6" />
                     </>
                   )}
@@ -379,8 +434,8 @@ export default function SignUp() {
             </form>
           }
           <div className="flex w-min flex-col gap-6">
-            {/* <HDivider>Sign up with</HDivider>
-            <OAuth /> */}
+            <HDivider>Sign up with</HDivider>
+            <OAuth />
           </div>
         </div>
       </main>
