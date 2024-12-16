@@ -4,6 +4,7 @@ import Loading from "@/components/Loading/Loading";
 import User from "@/components/models/UserModel";
 import { customFetch } from "@/components/providers/customFetch";
 import userAvatar from "@/public/assets/avatars/user.png";
+import eventProfile from "@/public/assets/event/prof.jpg";
 import { PresentionChart } from "iconsax-react";
 import moment from "moment";
 import Link from "next/link";
@@ -124,16 +125,16 @@ export default function Page() {
         <table className="border-5 w-full border-collapse divide-y-2 rounded-lg border-[#21527C]">
           <thead className="bg-[#21527C]">
             <tr className="text-white">
-              <th className="w-1/4 px-6 py-3 text-left font-semibold">
+              <th className="w-1/4 px-6 py-3 text-center font-semibold">
                 Programs
               </th>
-              <th className="px-6 py-3 text-left font-semibold">
+              <th className="px-6 py-3 text-center font-semibold">
                 Publishing Date
               </th>
-              <th className="px-6 py-3 text-left font-semibold">Time</th>
-              <th className="px-6 py-3 text-left font-semibold">Status</th>
-              <th className="px-6 py-3 text-left font-semibold">Attendees</th>
-              <th className="w-1/12 px-6 py-3 text-center font-semibold">
+              <th className="px-6 py-3 text-center font-semibold">Time</th>
+              <th className="px-6 py-3 text-center font-semibold">Status</th>
+              <th className="px-6 py-3 text-center font-semibold">Attendees</th>
+              <th className="w-1/12 px-6 py-3 text-left font-semibold">
                 Transcript
               </th>
             </tr>
@@ -144,9 +145,7 @@ export default function Page() {
                 <td className="flex items-center space-x-3 px-6 py-4">
                   <img
                     className="h-10 w-10 rounded-full"
-                    src={
-                      "https://s3-alpha-sig.figma.com/img/5331/d044/21bd8f79a412d32603ca4be15bf20331?Expires=1733702400&Key-Pair-Id=APKAQ4GOSFWCVNEHN3O4&Signature=p7J8doYlq3UaJ28fsP21IKn0yQ4TrgGt~qvC8XGZQTE4iBxSxbS-dS5YIUBMNQKX4ZU83kOqTpQiiWExIGdwD6wSCOBJYaSCLPQCOPYWLjlqXQn8-BIOyGakbwIIXXoL7YEIC-TSzUyqVbkL7-f1Ahd0DDW7uFRvB2zVjkxTSavA2oQHle9sT226exQxUXiyWH8nPaFYcyqzv7pfZuYDM71sk7CFmoQvFt7xDxb84doINWER9ncxRUC1M3DU-HnzlQDUyLzoBXuCc3ipf80lAVLqCXJxscwaA0zBab71hRJoNVdPzEz6B-0M5M7y9tp06L97JVzBF6Ts4ZSZYikukA__"
-                    }
+                    src={eventProfile.src}
                     alt="Program Image"
                   />
                   <div>
@@ -154,22 +153,22 @@ export default function Page() {
                     <div className="text-sm text-gray-500">{event.program}</div>
                   </div>
                 </td>
-                <td className="px-6 py-4 font-semibold">
+                <td className="px-6 py-4 font-semibold text-center">
                   {moment(event.startTime._seconds * 1000).format("YYYY-MM-DD")}
                 </td>
-                <td className="px-6 py-4">
+                <td className="px-6 py-4 text-center">
                   {moment(event.startTime._seconds * 1000).format("HH:mm")} -{" "}
                   {moment(event.endTime._seconds * 1000).format("HH:mm")}
                 </td>
-                <td className="px-6 py-4">
+                <td className="px-6 text-center py-4">
                   <span
-                    className={`rounded-full px-3 py-1 text-sm font-semibold ${getTimeStatus(event.startTime, event.endTime) == 0 ? "bg-[#FCC5C599] text-[#FF6969]" : getTimeStatus(event.startTime, event.endTime) !== 1 ? "bg-[#FFF3DD] text-[#AA8345]" : "bg-blue-100 text-blue-800"}`}
+                    className={`rounded-full px-3 py-1 text-sm font-semibold text-center ${getTimeStatus(event.startTime, event.endTime) == 0 ? "bg-[#FCC5C599] text-[#FF6969]" : getTimeStatus(event.startTime, event.endTime) !== 1 ? "bg-[#FFF3DD] text-[#AA8345]" : "bg-blue-100 text-blue-800"}`}
                   >
                     {getTimeStatus(event.startTime, event.endTime) == 0
                       ? "Done"
-                      : getTimeStatus(event.startTime, event.endTime) !== 1
-                        ? "In Progress"
-                        : "Scheduled"}
+                      : getTimeStatus(event.startTime, event.endTime) == 1
+                        ? "Scheduled"
+                        : "In Progress"}
                   </span>
                 </td>
                 <td className="flex items-center justify-center px-6 py-4">
@@ -210,7 +209,7 @@ export default function Page() {
                     </span>
                   )}
                 </td>
-                <td className="px-6 py-4 text-right">
+                <td className="pl-12 py-4 text-right">
                   <a href={""} className="text-blue-500 hover:text-blue-700">
                     <svg
                       xmlns="http://www.w3.org/2000/svg"

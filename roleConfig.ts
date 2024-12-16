@@ -35,8 +35,7 @@ export const roleConfig = {
   faculty: [
     "/",
     "/dashboard/admin",
-    "/dashboard/results",
-    "/dashboard/results/*",
+    "/dashboard/adminResults",
     "/dashboard/courses",
     "/dashboard/users",
     "/dashboard/profile",

@@ -127,7 +127,6 @@ export default function ProfilePage() {
           user = await user.getInstance();
 
           console.log(user);
-          
 
           setFirstName(user.name.first);
           setLastName(user.name.last);
@@ -156,7 +155,6 @@ export default function ProfilePage() {
 
     setProfileData();
   }, [session.status]);
-
 
   const handleFileInput = (files: FileList | null) => {
     if (files instanceof FileList && files[0] != null) {
@@ -189,8 +187,6 @@ export default function ProfilePage() {
       let user = new User({ uid: userId, email: null });
       user = await user.getInstance();
 
-      
-      
       user.username = username;
       user.name.first = firstName;
       user.name.last = lastName;
@@ -206,9 +202,9 @@ export default function ProfilePage() {
       user.credentials = credentials;
       user.practicesetting = practicesetting;
       user.medicalspecialties = medicalspecialties;
-      
+
       await user.mergeWithDB();
-      
+
       session.update({ user: { image: user.profile } });
       setDialog({ type: "success", message: "Profile Updated!" });
       setIsLoading(false);
@@ -222,9 +218,7 @@ export default function ProfilePage() {
   };
 
   if (loading) {
-    return (
-      <Loading />
-    );
+    return <Loading />;
   }
 
   return (
@@ -314,6 +308,34 @@ export default function ProfilePage() {
                   />
                 </div>
               </label>
+              {/* Phone number */}
+              <label className="flex flex-col gap-1.5" htmlFor="phone-number">
+                <span className="text-sm/6">HOW LONG HAVE YOU BEEN IN THIS HEALTH PROFESSION?</span>
+                <div className="flex h-12 w-1/3 items-center gap-2 rounded-lg border border-gray-100 px-4.5 has-[:focus]:border-abyss sm:w-full">
+                  <input
+                    id="phone-number"
+                    type="text"
+                    placeholder="HOW LONG HAVE YOU BEEN IN THIS HEALTH PROFESSION?"
+                    className="text-base/6 focus:outline-none sm:grow"
+                    // onChange={(e) => setPhoneNumber(e.target.value)}
+                    // value={phoneNumber as any}
+                  />
+                </div>
+              </label>
+              {/* Phone number */}
+              <label className="flex flex-col gap-1.5" htmlFor="phone-number">
+                <span className="text-sm/6">Organization / Affiliation </span>
+                <div className="flex h-12 w-1/3 items-center gap-2 rounded-lg border border-gray-100 px-4.5 has-[:focus]:border-abyss sm:w-full">
+                  <input
+                    id="phone-number"
+                    type="text"
+                    placeholder="Organization / Affiliation "
+                    className="text-base/6 focus:outline-none sm:grow"
+                    // onChange={(e) => setPhoneNumber(e.target.value)}
+                    // value={phoneNumber as any}
+                  />
+                </div>
+              </label>
               {/* Title */}
               <CountedField
                 id="title"
@@ -393,6 +415,7 @@ export default function ProfilePage() {
                   </div>
                 </div>
               </div>
+                
 
               <div className="flex flex-col gap-4 md:flex-row">
                 <div className="flex w-[624px] flex-col gap-1.5">
@@ -483,7 +506,7 @@ export default function ProfilePage() {
                     </select>
                   </div>
                 </div>
-              </div>
+               </div>
               <div className="flex flex-col gap-4 md:flex-row">
                 <div className="flex w-[624px] flex-col gap-1.5">
                   <label htmlFor="career" className="text-sm/6">
@@ -572,12 +595,47 @@ export default function ProfilePage() {
                   </div>
                 </div>
               </div>
+              <div className="flex w-[624px] flex-col gap-1.5">
+                  <label htmlFor="credentials" className="text-sm/6">
+                    Years In Practice
+                  </label>
+                  <div className="flex w-1/3 items-center gap-2 rounded-lg border border-gray-100 px-4.5 has-[:focus]:border-abyss sm:w-full">
+                    <select
+                      className="h-12 grow text-base/6 focus:outline-none"
+                      id="credentials"
+                      name="credentials"
+                      onChange={(e) => setCredentials(e.target.value)}
+                      value={credentials}
+                    >
+                      {credentials ?? (
+                        <option disabled selected value={undefined}>
+                          {" "}
+                          -- select an option --{" "}
+                        </option>
+                      )}
+                      {[
+                        "0 - 1",
+                        "2 - 5",
+                        "6 - 10",
+                        "11 - 20",
+                        "20+"
+                      ].map((option) => (
+                        <option key={option} value={option}>
+                          {option}
+                        </option>
+                      ))}
+                    </select>
+                  </div>
+                </div>
             </div>
           </div>
           {/* Avatar */}
           <div className="flex h-fit flex-col gap-6 bg-gray-100 p-8">
             <div className="group relative min-h-16 w-50 min-w-16">
-              {profilePic && <img src={profilePic} className="" alt={""} />}
+              <img
+                src={photo ? URL.createObjectURL(photo) : profilePic}
+                alt="Profile Avatar"
+              />
               <div className="bg-coral" />
               <button
                 onClick={() => {
@@ -635,8 +693,9 @@ export default function ProfilePage() {
         {/* Submit Button */}
         <button
           onClick={handleFormSubmit}
-          className={`w-fit rounded-md bg-abyss px-10 py-2.5 font-bold text-white drop-shadow-mild ${isLoading ? "flex justify-center bg-gray-400" : ""
-            }`}
+          className={`w-fit rounded-md bg-abyss px-10 py-2.5 font-bold text-white drop-shadow-mild ${
+            isLoading ? "flex justify-center bg-gray-400" : ""
+          }`}
         >
           {isLoading ? (
             <>
