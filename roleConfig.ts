@@ -3,10 +3,11 @@ export const roleConfig = {
     "/",
     "/dashboard/eventArchive",
     "dashboard/eventArchive/*",
-    "/dashboard/results",
+    "/dashboard/adminResults",
     "/dashboard/profile",
     "/dashboard/results/*",
     "/dashboard",
+    "/dashboard/EmbodyXRapps",
   ],
   user: [
     "/",
@@ -29,6 +30,7 @@ export const roleConfig = {
     "/dashboard/eventArchive/*",
     "/dashboard",
     "/dashboard/profile",
+    "/dashboard/EmbodyXRapps",
   ],
   faculty: [
     "/",
@@ -42,8 +44,9 @@ export const roleConfig = {
     "/dashboard/evaluation/*",
     "/dashboard/assets-library",
     "/dashboard/assets-library/*",
-    "/dashboard/eventArchive",
-    "/dashboard/eventArchive/*",
+    "/dashboard/adminEventArchive",
+    "/dashboard/adminEventArchive/*",
+    "/dashboard/EmbodyXRapps",
   ],
   admin: [
     "/",
