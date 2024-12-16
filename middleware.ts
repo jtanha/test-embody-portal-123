@@ -1,5 +1,6 @@
 import { auth } from "@/auth";
 import { roleConfig } from "./roleConfig";
+import { Roles } from "./components/models/UserModel";
 
 export default auth((req) => {
   const path = req.nextUrl.pathname;
@@ -32,8 +33,8 @@ export default auth((req) => {
     });
 
     // If the path is not allowed, redirect to 404
-    if (!isPathAllowed) {
-      const newUrl = new URL("/4041", req.nextUrl.origin);
+    if (!isPathAllowed && userRole != "admin" && userRole != "faculty") {
+      const newUrl = new URL("/404", req.nextUrl.origin);
       return Response.redirect(newUrl);
     }
   }

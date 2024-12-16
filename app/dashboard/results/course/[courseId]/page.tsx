@@ -12,6 +12,7 @@ import { ChartConfig, ChartContainer, ChartTooltip, ChartTooltipContent } from "
 import { Label, PolarRadiusAxis, RadialBar, RadialBarChart } from "recharts";
 import { ActivityResultModel } from "@/components/models/ActivityResultModel";
 import { ActivityInfoModel } from "@/components/models/ActivityInfoModel";
+import { useSearchParams } from "next/navigation";
 
 
 interface ChartInterface {
@@ -48,6 +49,13 @@ export default function CourseResultsPage({ params }: { params: { courseId: stri
 
   const [chartData, setChartData] = useState<ChartInterface[] | undefined>(undefined);
 
+  // get the user id eather from session or search params
+  let userId: null | string;
+  if (useSearchParams().get("userId") != null)
+    userId = useSearchParams().get("userId")
+  else
+    userId = session?.data?.user?.uid
+
   useEffect(() => {
     const setActivityDetail = async () => {
       try {
@@ -55,13 +63,13 @@ export default function CourseResultsPage({ params }: { params: { courseId: stri
 
         if (courseType == "activity") {
           body = {
-            userId: session.data?.user.uid,
+            userId: userId,
             name: courseName,
             type: "activity"
           }
         } else {
           body = {
-            userId: session.data?.user.uid,
+            userId: userId,
             name: courseName,
             type: "program"
           }
@@ -288,7 +296,7 @@ export default function CourseResultsPage({ params }: { params: { courseId: stri
                 <Link
                   key={index}
                   className="flex h-18 items-center justify-between rounded-xl bg-sea px-5 font-alexandria font-semibold text-fog"
-                  href={`/dashboard/results/quiz/${params.courseId}~~${title}`}>
+                  href={`/dashboard/results/quiz/${params.courseId}~~${title}?userId=${userId}`}>
                   <div className="flex items-center gap-4">
                     <svg
                       viewBox="0 0 42 42"

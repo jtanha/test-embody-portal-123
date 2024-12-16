@@ -25,6 +25,8 @@ import { useSession } from "next-auth/react";
 import { useEffect, useState } from "react";
 import { Bar, BarChart, CartesianGrid, XAxis, YAxis } from "recharts";
 import { ApplicationAPI } from "./EmbodyXRapps/page";
+import { chartDataInterface } from "./results/page";
+import { ActivityResultModel } from "@/components/models/ActivityResultModel";
 
 const chartData = [
   { month: "January", average: 37, progress: 27 },
@@ -43,11 +45,11 @@ const chartData = [
 
 const chartConfig = {
   average: {
-    label: "Industry Average",
+    label: "study",
     color: "#21527C",
   },
   progress: {
-    label: "Your Progress",
+    label: "test",
     color: "#9ACBEC",
   },
 } satisfies ChartConfig;
@@ -59,7 +61,61 @@ export default function DashboardPage() {
   const [courses, setCourses] = useState<Enrollments[]>([]);
   const [coursesCount, setCoursesCount] = useState(0);
   const [coursesCompleted, setCoursesCompleted] = useState(0);
-  // const [smallCourses, setSmallCourses] = useState<[{}]>([{}])
+  const [chartData, setChartData] = useState<chartDataInterface[]>([])
+  const [programNames, setProgramNames] = useState<Array<string>>()
+
+  let userId = session?.data?.user?.uid
+
+  useEffect(() => {
+    const getCourses = async () => {
+
+      const coursesData = await customFetch("/user/enrollments", { userId: userId });
+
+      if (coursesData != null) {
+        setCourses(coursesData.enrollments)
+
+        let userProgramNames = new Array<string>()
+        for (const course of coursesData.enrollments)
+          if (!userProgramNames.includes(course.program))
+            userProgramNames.push(course.program)
+
+        setProgramNames(userProgramNames)
+
+        setCoursesCount(coursesData.enrollments?.length)
+      }
+
+      // Activity and quiz data
+      const chartDataArray: chartDataInterface[] = []
+      const activityResults = await customFetch("/user/activity-results", { userId: userId });
+
+      if (activityResults !== null && activityResults?.results !== undefined) {
+
+        for (const activityResult of activityResults?.results) {
+          const d = activityResult as ActivityResultModel
+
+          let timeSpentOnQuiz = 0;
+
+          const quizResultsArray = Object.values(d.quiz_result)
+          quizResultsArray.forEach((quizResult) => {
+            timeSpentOnQuiz += parseInt(quizResult.spentTime)
+          })
+
+          if (d.activity_total_spent_time !== "" && d.activity_total_spent_time !== null && d.activity_total_spent_time !== undefined) {
+            const dd: chartDataInterface = {
+              title: d.activity_name,
+              study: Math.ceil(parseInt(d.activity_total_spent_time) / 60),
+              test: Math.ceil(timeSpentOnQuiz / 60)
+            }
+            chartDataArray.push(dd)
+          }
+        }
+      }
+
+      setChartData(chartDataArray)
+    }
+    getCourses()
+  }, [session])
+
 
   useEffect(() => {
     const getCourses = async () => {
@@ -69,8 +125,6 @@ export default function DashboardPage() {
 
       if (coursesData != null) {
         setCourses(coursesData.enrollments.slice(0, 4));
-        console.log(coursesData.enrollments);
-
         setCoursesCount(coursesData.enrollments.length);
       }
     };
@@ -226,9 +280,9 @@ export default function DashboardPage() {
         <section className="flex h-full grow flex-col gap-6 rounded-lg bg-white p-6 shadow-sm">
           {/* Header */}
           <div className="flex flex-col gap-1">
-            <h2 className="font-bold">Learning Activity</h2>
+            <h2 className="font-bold">Learning Overview</h2>
             <h3 className="text-sm text-gray-500">
-              Your program completion compared with industry peers.
+              Here is an overview of your learning activity.
             </h3>
           </div>
           {/* Chart */}
@@ -262,14 +316,14 @@ export default function DashboardPage() {
                 className="ps-5 [&>div>div]:size-3"
               />
               <Bar
-                dataKey="average"
-                stackId="hour"
+                dataKey="study"
+                stackId="minutes"
                 fill="var(--color-average)"
                 radius={[0, 0, 8, 8]}
               />
               <Bar
-                dataKey="progress"
-                stackId="hour"
+                dataKey="test"
+                stackId="minutes"
                 fill="var(--color-progress)"
                 radius={[8, 8, 0, 0]}
               />
@@ -281,37 +335,15 @@ export default function DashboardPage() {
           <h2 className="text-lg font-bold">My Programs</h2>
           {/* Content */}
           <div className="flex flex-col gap-4">
-            {[
-              { Icon: HeartIcon, object: "Oncology Research", progress: 100 },
-              {
-                Icon: BrainIcon,
-                object: "Central Nervous System",
-                progress: 100,
-              },
-              {
-                Icon: HexagonCellIcon,
-                object: "Mental Health First Aid",
-                progress: 100,
-              },
-              { Icon: BonesIcon, object: "Outpatient Training", progress: 100 },
-              // { Icon: BonesIcon, object: "In Patient Training", progress: 100 },
-            ].map(({ Icon, object, progress }, index) => (
+            {programNames?.map((object, index) => (
               <div
                 key={index}
                 className="group flex h-fit w-full gap-4.5 rounded-lg p-4 odd:bg-[#FCF4F5] even:bg-[#F1F9FA]"
               >
-                <div className="flex h-10 w-10 items-center justify-center rounded-full group-odd:bg-[#FAE6E7] group-even:bg-[#DBECF2]">
-                  <Icon className="h-5 w-5 group-odd:stroke-[#E58C93] group-even:stroke-[#3B86A4]" />
-                </div>
                 <div className="flex h-fit w-full flex-col justify-between gap-2">
                   <div className="flex justify-between text-sm group-odd:text-coral group-even:text-abyss">
                     <span className="font-medium">{object}</span>
-                    {/* <span>{progress}%</span> */}
                   </div>
-                  <ProgressBar
-                    progress={progress}
-                    className="group-odd:bg-[] group-odd:after:bg-coral group-even:after:bg-sea"
-                  />
                 </div>
               </div>
             ))}
