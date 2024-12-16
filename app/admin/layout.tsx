@@ -1,5 +1,6 @@
 "use client";
 
+import { LiveEventIcon } from "@/components/icons/LiveEventIcon";
 import { CertificateIcon } from "@/components/icons/CertificateIcon";
 import DownloadIcon from "@/components/icons/DownloadIcon";
 import NewsIcon from "@/components/icons/NewsIcon";
@@ -9,6 +10,7 @@ import wave_1 from "@/public/assets/dashboard/wave-1.svg";
 import { roleConfig } from "@/roleConfig";
 import {
   Book1,
+  DocumentCloud,
   CalendarSearch,
   ElementEqual,
   House,
