@@ -46,6 +46,7 @@ export const roleConfig = {
     "/dashboard/adminEventArchive",
     "/dashboard/adminEventArchive/*",
     "/dashboard/EmbodyXRapps",
+    "/dashboard/live-event",
   ],
   admin: [
     "/",
@@ -63,5 +64,6 @@ export const roleConfig = {
     "/dashboard/news/*",
     "/dashboard/users",
     "/dashboard/users/*",
+    "/dashboard/live-event",
   ],
 };

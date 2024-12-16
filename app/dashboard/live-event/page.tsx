@@ -36,7 +36,7 @@ export default function Page() {
   };
 
   return (
-    <div className="px-8">
+    <div className="px-8 w-full">
       <h2 className="mb-10 mt-12 text-2xl font-semibold text-midnight md:mt-19 md:text-3xl lg:text-5xl">
         Live Event
       </h2>

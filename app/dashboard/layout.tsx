@@ -17,6 +17,7 @@ import {
   Note,
   Notepad2,
   ProfileCircle,
+  VideoTime,
 } from "iconsax-react";
 import { NotebookIcon } from "lucide-react";
 import { signOut, useSession } from "next-auth/react";
@@ -119,6 +120,7 @@ export default function DashboardLayout({
         { Icon: NewsIcon, text: "News", path: "/dashboard/news", style: "fill-white" },
         { Icon: CalendarSearch, text: "Events Archive", path: "/dashboard/eventArchive" },
         { Icon: CalendarSearch, text: "Events Archive", path: "/dashboard/adminEventArchive" },
+        { Icon: VideoTime, text: "Live Event", path: "/dashboard/live-event" },
         { Icon: ElementEqual, text: "Asset Library", path: "/dashboard/assets-library" },
         { Icon: CertificateIcon, text: "Certificates", path: "/dashboard/certificate" },
         { Icon: DownloadIcon, text: "EmbodyXR apps", path: "/dashboard/EmbodyXRapps", style: "fill-white" },
