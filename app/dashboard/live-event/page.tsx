@@ -1,25 +1,46 @@
 "use client";
 
 import { UploadImageIcon } from "@/components/icons/UploadImageIcon";
-import { useCallback, useRef, useState } from "react";
+import MuxUploader from "@mux/mux-uploader-react";
+import { useCallback, useEffect, useRef, useState } from "react";
 
 export default function Page() {
   const [title, setTitle] = useState("");
   const [description, setDescription] = useState("");
-  const [datetime1, setDatetime1] = useState("");
-  const [datetime2, setDatetime2] = useState("");
+  const [startDatetime, setStartDatetime] = useState("");
+  const [endDatetime, setEndDatetime] = useState("");
   const [preview, setPreview] = useState<string | null>(null);
 
-  const fileInputRef = useRef<HTMLInputElement | null>(null);
+  const [message, setMessage] = useState("");
 
-  const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    const file = e.target.files?.[0];
-    if (file) {
-      const reader = new FileReader();
-      reader.onload = () => setPreview(reader.result as string);
-      reader.readAsDataURL(file);
-    }
-  };
+  const fileInputRef = useRef(null);
+
+  const [uploadUrl, setUploadUrl] = useState("");
+  const [asset, setAsset] = useState<any>(null);
+  const [isShow, setIsShow] = useState(false);
+  const [playbackId, setPlaybackId] = useState(null);
+
+  useEffect(() => {
+    const fetchUploadUrl = async () => {
+      try {
+        const response = await fetch("/api/upload-video", { method: "POST" });
+
+        if (response.ok) {
+          const data = await response.json();
+          setUploadUrl(data.url);
+          setAsset(data);
+        } else {
+          console.error(
+            `Failed to fetch upload URL. Status: ${response.status}`
+          );
+        }
+      } catch (error) {
+        console.error("Error fetching upload URL:", error);
+      }
+    };
+
+    fetchUploadUrl();
+  }, []);
 
   const handleDrop = useCallback((e: React.DragEvent<HTMLDivElement>) => {
     e.preventDefault();
@@ -33,10 +54,42 @@ export default function Page() {
 
   const handleButtonClick = () => {
     fileInputRef.current?.click();
+    setIsShow(!isShow);
+  };
+
+  const handleSchedule = async (e) => {
+    e.preventDefault();
+
+    try {
+
+      console.log(asset);
+      
+      const response = await fetch("/api/create-live", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({
+          id: asset.id,
+        }),
+      });
+
+      const data = await response.json();
+
+      if (response.ok) {
+        setMessage(`Live stream "${name}" scheduled successfully!`);
+        console.log("Scheduled Stream:", data);
+      } else {
+        throw new Error(data.error || "Failed to schedule the live stream.");
+      }
+    } catch (error) {
+      setMessage("Error scheduling live stream. Please try again.");
+      console.error(error);
+    }
   };
 
   return (
-    <div className="px-8 w-full">
+    <div className="w-full px-8">
       <h2 className="mb-10 mt-12 text-2xl font-semibold text-midnight md:mt-19 md:text-3xl lg:text-5xl">
         Live Event
       </h2>
@@ -45,7 +98,6 @@ export default function Page() {
           className="px-4 py-5"
           onSubmit={(e) => {
             e.preventDefault();
-            // console.log({ title, description, datetime1, datetime2, preview });
           }}
         >
           <div
@@ -88,14 +140,16 @@ export default function Page() {
                 </div>
               )}
             </label>
-            <input
-              type="file"
-              id="imageUpload"
-              ref={fileInputRef}
-              className="hidden"
-              accept="image/*"
-              onChange={handleFileChange}
-            />
+            {uploadUrl ? (
+              <MuxUploader
+                className={`${isShow ? "" : "hidden"}`}
+                ref={fileInputRef}
+                endpoint={uploadUrl}
+                onError={(error) => console.error("Upload error:", error)}
+              />
+            ) : (
+              <p>Loading upload URL...</p>
+            )}
           </div>
 
           <div className="mb-8 flex flex-col">
@@ -127,7 +181,7 @@ export default function Page() {
               placeholder="11/28/2024"
               className="rounded-md border border-neutral-200 p-2 text-midnight placeholder-neutral-200 focus:outline-none"
               required
-              onChange={(e) => setDatetime1(e.target.value)}
+              onChange={(e) => setStartDatetime(e.target.value)}
             />
           </div>
 
@@ -142,7 +196,7 @@ export default function Page() {
               placeholder="10:00 AM"
               className="rounded-md border border-neutral-200 p-2 text-midnight placeholder-neutral-200 focus:outline-none"
               required
-              onChange={(e) => setDatetime2(e.target.value)}
+              onChange={(e) => setEndDatetime(e.target.value)}
             />
           </div>
 
@@ -161,7 +215,10 @@ export default function Page() {
           </div>
 
           <div className="flex justify-end">
-            <button className="flex rounded-md bg-gradient-to-b from-sea to-abyss px-14 py-2 text-white md:px-20">
+            <button
+              onClick={handleSchedule}
+              className="flex rounded-md bg-gradient-to-b from-sea to-abyss px-14 py-2 text-white md:px-20"
+            >
               Save
             </button>
           </div>
