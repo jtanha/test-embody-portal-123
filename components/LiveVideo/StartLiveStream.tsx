@@ -2,13 +2,12 @@
 
 import MuxPlayer from "@mux/mux-player-react";
 
-function StartLiveStream({playId}) {
+function StartLiveStream({ playId, type}) {
   return (
     <div>
-      {/* <button onClick={createStream}>Start Live Stream</button> */}
       {playId && (
         <MuxPlayer
-          streamType="live"
+          streamType={type == "stream" ? "live" : "on-demand"}
           playbackId={playId}
           metadataVideoTitle="Placeholder (optional)"
           metadataViewerUserId="Placeholder (optional)"

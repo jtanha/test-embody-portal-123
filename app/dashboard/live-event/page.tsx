@@ -105,6 +105,7 @@ export default function Page() {
       const data = await response.json();
 
       const liveVideo = new LiveVideo(data.asset_id);
+      liveVideo.assetId = data.asset_id;
       liveVideo.title = title;
       liveVideo.description = description;
       liveVideo.startTime = Timestamp.fromMillis(

@@ -35,11 +35,9 @@ export async function POST(req) {
 
     const asset = await muxClient.video.uploads.retrieve(id)
 
-    if (!asset) {
-      return NextResponse.json({ error: "Playback ID not found." }, { status: 500 });
-    }
+    const playId = await muxClient.video.assets.retrieve(asset.asset_id);
 
-    return NextResponse.json({ asset_id: asset.asset_id });
+    return NextResponse.json({ asset_id: playId.playback_ids[0].id });
   } catch (error) {
     console.error("Error creating video asset:", error);
     return NextResponse.json({ error: "Failed to create video asset." }, { status: 500 });
