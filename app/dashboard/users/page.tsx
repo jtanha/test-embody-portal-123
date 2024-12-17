@@ -343,62 +343,11 @@ export default function QuizResultsPage() {
                   </td>
                   {userRole == "admin" || userRole == "faculty" ? (
                     <td>
-                      <Dialog>
-                        <DialogTrigger className="size-10 rounded-lg border border-[#CED4DA] bg-white p-2.5">
-                          <ClipboardText size="20" color="#FF8A65" />
-                        </DialogTrigger>
-                        <DialogContent className="gap-9 p-8">
-                          <DialogHeader className="gap-4">
-                            <DialogTitle className="text-center">
-                              Are you sure you want to delete this account?
-                            </DialogTitle>
-                            <DialogDescription className="text-center">
-                              Note: Please note that deleting your account is
-                              permanent and cannot be undone. All your data,
-                              including personal information and history, will
-                              be permanently removed. If you have any concerns
-                              or need assistance, please contact our support
-                              team before proceeding.
-                            </DialogDescription>
-                          </DialogHeader>
-                          <DialogFooter className="gap-6 px-4">
-                            <DialogClose className="flex grow items-center justify-center gap-2 rounded-xl bg-sea px-5 py-3.5">
-                              <svg
-                                viewBox="0 0 21 20"
-                                className="size-5 fill-none stroke-fog"
-                                xmlns="http://www.w3.org/2000/svg"
-                              >
-                                <path
-                                  d="M14.875 5.625L6.125 14.375M6.125 5.625L14.875 14.375"
-                                  strokeWidth="1.5"
-                                  strokeLinecap="round"
-                                  strokeLinejoin="round"
-                                />
-                              </svg>
-                              <span className="text-sm/6 font-medium uppercase text-fog">
-                                Cancel
-                              </span>
-                            </DialogClose>
-                            <DialogClose className="flex grow items-center justify-center gap-2 rounded-xl border-2 border-midnight px-5 py-3.5">
-                              <svg
-                                viewBox="0 0 20 20"
-                                className="size-5 fill-none stroke-midnight"
-                                xmlns="http://www.w3.org/2000/svg"
-                              >
-                                <path
-                                  d="M5.62484 6.45825L6.3258 14.5193C6.40069 15.3806 7.12169 16.0416 7.9862 16.0416H12.0135C12.878 16.0416 13.599 15.3806 13.6738 14.5193L14.3748 6.45825M8.12484 6.24992V5.62492C8.12484 4.70444 8.871 3.95825 9.7915 3.95825H10.2082C11.1287 3.95825 11.8748 4.70444 11.8748 5.62492V6.24992M4.1665 6.45825H15.8332"
-                                  strokeWidth="1.5"
-                                  strokeLinecap="round"
-                                  strokeLinejoin="round"
-                                />
-                              </svg>
-                              <span className="text-sm/6 font-medium uppercase">
-                                Delete !
-                              </span>
-                            </DialogClose>
-                          </DialogFooter>
-                        </DialogContent>
-                      </Dialog>
+                      <Link
+                        href={`/dashboard/results?userId=${row.cmeId}`}
+                        className="block w-max rounded-lg border border-[#CED4DA] bg-white p-2.5">
+                        <ClipboardText  className="text-[#FF8A65] size-5"  />
+                      </Link>
                     </td>
                   ) : (
                     ""
@@ -476,7 +425,7 @@ export default function QuizResultsPage() {
                   ) : (
                     ""
                   )}
-                  
+
                 </tr>
               ))}
             </tbody>

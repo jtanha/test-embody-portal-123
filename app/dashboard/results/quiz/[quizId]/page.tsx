@@ -5,6 +5,7 @@ import { customFetch } from "@/components/providers/customFetch";
 import { cn } from "@/lib/utils";
 import { Timestamp } from "firebase/firestore";
 import { useSession } from "next-auth/react";
+import { useSearchParams } from "next/navigation";
 import { useEffect, useState } from "react";
 
 export default function QuizResultsPage({ params }: { params: { quizId: string } }) {
@@ -17,6 +18,12 @@ export default function QuizResultsPage({ params }: { params: { quizId: string }
 
   const [quizes, setQuizes] = useState<QuizResultModel[] | undefined>(undefined);
 
+  let userId: null | string;
+  if (useSearchParams().get("userId") != null)
+    userId = useSearchParams().get("userId")
+  else
+    userId = session?.data?.user?.uid
+
   useEffect(() => {
 
     const setQuizez = async () => {
@@ -26,7 +33,7 @@ export default function QuizResultsPage({ params }: { params: { quizId: string }
 
       if (courseType == "activity") {
         body = {
-          userId: session.data?.user.uid,
+          userId: userId,
           testType: testType,
           activityName: courseName,
         }
@@ -36,7 +43,7 @@ export default function QuizResultsPage({ params }: { params: { quizId: string }
       }
       else {
         body = {
-          userId: session.data?.user.uid,
+          userId: userId,
           testType: testType,
           programName: courseName,
         }
