@@ -1,7 +1,14 @@
 "use client";
 
+import { Dialog, DialogContent } from "@/components/Dialog";
 import { UploadImageIcon } from "@/components/icons/UploadImageIcon";
+import LiveVideo from "@/components/models/LiveVideo";
 import MuxUploader from "@mux/mux-uploader-react";
+import { Timestamp } from "firebase/firestore";
+import { Add, CloseCircle, CloseSquare, Verify } from "iconsax-react";
+import moment from "moment";
+import { useSession } from "next-auth/react";
+import Link from "next/link";
 import { useCallback, useEffect, useRef, useState } from "react";
 
 export default function Page() {
@@ -11,14 +18,20 @@ export default function Page() {
   const [endDatetime, setEndDatetime] = useState("");
   const [preview, setPreview] = useState<string | null>(null);
 
-  const [message, setMessage] = useState("");
-
   const fileInputRef = useRef(null);
 
   const [uploadUrl, setUploadUrl] = useState("");
-  const [asset, setAsset] = useState<any>(null);
-  const [isShow, setIsShow] = useState(false);
-  const [playbackId, setPlaybackId] = useState(null);
+  const [asset, setAsset] = useState<any | null>(null);
+  const [isShow, setIsShow] = useState<boolean>(false);
+
+  const [isLoading, setIsLoading] = useState<boolean>(false);
+  const [isError, setIsError] = useState<boolean>(false);
+  const [askCreate, setAskCreate] = useState<boolean>(false);
+  const [isCreated, setIsCreated] = useState<boolean>(false);
+  const [isBug, setIsBug] = useState<boolean>(false);
+  const [uploading, setUploading] = useState<boolean>(false);
+
+  const session = useSession();
 
   useEffect(() => {
     const fetchUploadUrl = async () => {
@@ -57,13 +70,28 @@ export default function Page() {
     setIsShow(!isShow);
   };
 
-  const handleSchedule = async (e) => {
+  const handleCreate = (e) => {
     e.preventDefault();
 
-    try {
+    if (
+      title == "" ||
+      description == "" ||
+      startDatetime == "" ||
+      endDatetime == "" ||
+      !asset
+    ) {
+      setIsError(true);
+    }
+    else{
+      setAskCreate(true);
+    }
+  };
 
-      console.log(asset);
-      
+  const handleSchedule = async () => {
+    setIsLoading(true);
+    setAskCreate(false);
+    setUploading(true);
+    try {
       const response = await fetch("/api/create-live", {
         method: "POST",
         headers: {
@@ -76,20 +104,220 @@ export default function Page() {
 
       const data = await response.json();
 
-      if (response.ok) {
-        setMessage(`Live stream "${name}" scheduled successfully!`);
-        console.log("Scheduled Stream:", data);
-      } else {
-        throw new Error(data.error || "Failed to schedule the live stream.");
-      }
+      const liveVideo = new LiveVideo(data.asset_id);
+      liveVideo.title = title;
+      liveVideo.description = description;
+      liveVideo.startTime = Timestamp.fromMillis(
+        moment(startDatetime).valueOf()
+      );
+      liveVideo.endTime = Timestamp.fromMillis(moment(endDatetime).valueOf());
+      liveVideo.recordedVideoUrl = asset.url;
+      liveVideo.status = "idle";
+      liveVideo.hostId = session?.data?.user?.id;
+
+      await liveVideo.create();
+      setIsLoading(false);
+      setUploading(false);
+      setIsCreated(true);
     } catch (error) {
-      setMessage("Error scheduling live stream. Please try again.");
       console.error(error);
+      setIsBug(true);
+      setUploading(false);
+      setIsLoading(false);
     }
   };
 
   return (
     <div className="w-full px-8">
+      {/* Error Dialog */}
+      <Dialog open={isError}>
+        <DialogContent className="-gap-y-3 grid h-fit w-full justify-items-center gap-9 border-0 bg-[#21527CCC]">
+          <div className="m-auto flex h-32 w-32 items-center justify-center rounded-full bg-[#F1F9FA4D]">
+            <CloseCircle size={50} />
+          </div>
+          <h1 className="-mt-5 text-center text-2xl text-white">
+            Please Complete Data for{" "}
+            <span className="font-extrabold text-[#951818]">
+              Live Video Event
+            </span>
+          </h1>
+          <button
+            onClick={() => setIsError(false)}
+            className="m-auto flex w-1/3 cursor-pointer items-center justify-center gap-x-2 rounded-md bg-[#01C07D] py-3 text-white"
+          >
+            Close <CloseCircle size={20} />
+          </button>
+        </DialogContent>
+      </Dialog>
+      {/* Ask To Create Event Dialog */}
+      <Dialog open={askCreate}>
+        <DialogContent className="-gap-y-3 grid h-1/2 w-full justify-items-center gap-9 border-0 bg-[#21527CCC]">
+          <div className="m-auto flex h-32 w-32 items-center justify-center rounded-full bg-[#F1F9FA4D]">
+            <Add size={42} />
+          </div>
+          <h1 className="text-center text-2xl text-white">
+            Create Live Event ?
+          </h1>
+          <p className="text-center text-sm text-white">
+            You have scheduled an event titled
+            <span className="font-extrabold text-red-700">{title}</span> on{" "}
+            <span className="font-extrabold text-red-700">
+              {startDatetime.split("T")[0]}
+            </span>
+            , at{" "}
+            <span className="font-extrabold text-red-700">
+              {endDatetime.split("T")[1]}
+            </span>{" "}
+            with{" "}
+          </p>
+          <button
+            onClick={handleSchedule}
+            className="m-auto flex w-1/3 cursor-pointer justify-center gap-x-2 rounded-md bg-[#01C07D] py-3 text-white"
+          >
+            {isLoading ? (
+              <>
+                <svg
+                  className="mr-3 h-5 w-5 animate-spin text-white"
+                  xmlns="http://www.w3.org/2000/svg"
+                  fill="none"
+                  viewBox="0 0 24 24"
+                >
+                  <circle
+                    className="opacity-25"
+                    cx="12"
+                    cy="12"
+                    r="10"
+                    stroke="currentColor"
+                    strokeWidth="4"
+                  ></circle>
+                  <path
+                    className="opacity-75"
+                    fill="currentColor"
+                    d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"
+                  ></path>
+                </svg>
+                saving...
+              </>
+            ) : (
+              <div className="flex cursor-pointer items-center justify-center gap-x-2">
+                Yes <Verify size={20} />
+              </div>
+            )}
+          </button>
+          <button
+            onClick={() => setAskCreate(false)}
+            className="m-auto -mt-5 flex cursor-pointer items-center justify-center gap-x-2 rounded-md bg-transparent text-white"
+          >
+            No <CloseSquare size={20} />
+          </button>
+        </DialogContent>
+      </Dialog>
+      {/* Dialog for Success*/}
+      <Dialog open={isCreated}>
+        <DialogContent className="-gap-y-3 grid h-fit w-full justify-items-center gap-9 border-0 bg-[#21527CCC]">
+          <div className="m-auto flex h-32 w-32 items-center justify-center rounded-full bg-[#F1F9FA4D]">
+            <Verify size={50} />
+          </div>
+          <h1 className="-mt-3 text-center text-2xl text-white">
+            Your Event{" "}
+            <span className="font-extrabold text-[#01C07D]">Created</span>
+          </h1>
+          <Link
+            href={"/dashboard/live-event"}
+            onClick={() => setIsCreated(false)}
+            className="m-auto -mt-5 flex w-1/3 cursor-pointer justify-center gap-x-2 rounded-md bg-[#01C07D] py-3 text-white"
+          >
+            Ok <Verify size={20} />
+          </Link>
+        </DialogContent>
+      </Dialog>
+      {/* unHandled Error Dialog */}
+      <Dialog open={isBug}>
+        <DialogContent className="-gap-y-3 grid h-fit w-full justify-items-center gap-9 border-0 bg-[#21527CCC]">
+          <div className="m-auto flex h-32 w-32 items-center justify-center rounded-full bg-[#F1F9FA4D]">
+            <CloseCircle size={50} />
+          </div>
+          <h1 className="-mt-5 text-center text-2xl text-white">
+            There is a problem to{" "}
+            <span className="font-extrabold text-[#951818]">Create Live Event</span>
+          </h1>
+          <button
+            onClick={() => setIsBug(false)}
+            className="m-auto flex w-1/3 cursor-pointer items-center justify-center gap-x-2 rounded-md bg-[#01C07D] py-3 text-white"
+          >
+            Close <CloseCircle size={20} />
+          </button>
+        </DialogContent>
+      </Dialog>
+      {/* Uploading Dialog */}
+      <Dialog open={uploading}>
+        <DialogContent className="-gap-y-3 grid h-fit w-full justify-items-center gap-9 border-0 bg-[#21527CCC]">
+          <div className="m-auto flex h-32 w-32 items-center justify-center rounded-full bg-[#F1F9FA4D]">
+            <svg
+              width="120"
+              height="120"
+              viewBox="0 0 120 120"
+              xmlns="http://www.w3.org/2000/svg"
+              fill="none"
+            >
+              <circle
+                cx="60"
+                cy="60"
+                r="50"
+                stroke="#4fa1f0"
+                stroke-width="10"
+                stroke-linecap="round"
+                stroke-dasharray="314"
+                stroke-dashoffset="314"
+              >
+                <animate
+                  attributeName="stroke-dashoffset"
+                  values="314;0"
+                  dur="2s"
+                  repeatCount="indefinite"
+                />
+              </circle>
+              <circle
+                cx="60"
+                cy="60"
+                r="40"
+                stroke="#93dbe9"
+                stroke-width="6"
+                stroke-linecap="round"
+                stroke-dasharray="251"
+                stroke-dashoffset="251"
+              >
+                <animate
+                  attributeName="stroke-dashoffset"
+                  values="251;0"
+                  dur="2s"
+                  repeatCount="indefinite"
+                />
+              </circle>
+              <circle
+                cx="60"
+                cy="60"
+                r="30"
+                stroke="#e6a23c"
+                stroke-width="4"
+                stroke-linecap="round"
+                stroke-dasharray="188"
+                stroke-dashoffset="188"
+              >
+                <animate
+                  attributeName="stroke-dashoffset"
+                  values="188;0"
+                  dur="2s"
+                  repeatCount="indefinite"
+                />
+              </circle>
+            </svg>
+          </div>
+          <h1 className="-mt-5 text-center text-2xl text-white">
+            Uploading...
+          </h1>
+        </DialogContent>
+      </Dialog>
       <h2 className="mb-10 mt-12 text-2xl font-semibold text-midnight md:mt-19 md:text-3xl lg:text-5xl">
         Live Event
       </h2>
@@ -216,8 +444,10 @@ export default function Page() {
 
           <div className="flex justify-end">
             <button
-              onClick={handleSchedule}
-              className="flex rounded-md bg-gradient-to-b from-sea to-abyss px-14 py-2 text-white md:px-20"
+              onClick={handleCreate}
+              className={`flex rounded-md bg-gradient-to-b from-sea to-abyss px-14 py-2 text-white md:px-20 ${
+                isLoading ? "justify-center bg-gray-400" : ""
+              }`}
             >
               Save
             </button>
