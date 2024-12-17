@@ -68,7 +68,7 @@ export default function LivePage() {
   }, [fetchLive]);
 
   if (loading) {
-    // return <Loading />;
+    return <Loading />;
   }
 
   return (
