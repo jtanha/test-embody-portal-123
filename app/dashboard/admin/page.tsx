@@ -1,5 +1,10 @@
 "use client";
 
+import { ProgramModel } from "@/components/models/ProgramModel";
+import User from "@/components/models/UserModel";
+import { customFetch } from "@/components/providers/customFetch";
+import { useEffect, useState } from "react";
+
 function TeacherIcon() {
   return (
     <svg
@@ -108,6 +113,56 @@ function LiveIcon() {
 }
 
 export default function DashboardPage() {
+
+  const [programsCount, setProgramsCount] = useState<number>(0)
+  const [activitiesCount, setActivitiesCount] = useState<number>(0)
+  const [studentsCount, setStudentsCount] = useState<number>(0)
+  const [liveProgramsCount, setLiveProgramsCount] = useState<number>(0)
+  const [facultiesCount, setFacultiesCount] = useState<number>(0)
+
+  useEffect(() => {
+    async function fetchStats() {
+
+      // Get all of the users
+      const users = await User.query()
+
+      // Set tmp student count and faculty count
+      let sc = 0
+      let fc = 0
+
+      // Loop through the users and count the number of each role
+      for await (const [id, user] of users) {
+        if (user.role == "user") {
+          sc += 1;
+        } else if (user.role == "faculty") {
+          fc += 1;
+        }
+      }
+
+      // Set the counts for student and faculty
+      setStudentsCount(sc)
+      setFacultiesCount(fc)
+
+      // Get all of the programs
+      const programs = (await customFetch("/programs/all")).Programs as ProgramModel[]
+
+      // Set the program count
+      if (programs != undefined) {
+        setProgramsCount(programs.length)
+
+        let ac = 0;
+        for (const program of programs)
+          for (const activity of program.activities)
+            ac++;
+
+        setActivitiesCount(ac);
+      }
+
+    }
+
+    fetchStats()
+  }, [])
+
   return (
     <main className="flex h-screen w-full flex-col gap-6 overflow-hidden sm:overflow-y-scroll px-4 pb-8 pt-6 md:p-8">
       <div className="flex flex-col items-center justify-between gap-12">
@@ -116,14 +171,14 @@ export default function DashboardPage() {
         </h1>
         <ul className="flex flex-wrap sm:flex-nowrap gap-12">
           {[
-            { icon: CourseIcon, key: "Programs", value: "932" },
-            { icon: SolarCourseIcon, key: "Activities", value: "1,032" },
-            { icon: StudentIcon, key: "Learners", value: "1.1M" },
-            { icon: LiveIcon, key: "Live Programs", value: "321" },
+            { icon: CourseIcon, key: "Programs", value: programsCount },
+            { icon: SolarCourseIcon, key: "Activities", value: activitiesCount },
+            { icon: StudentIcon, key: "Learners", value: studentsCount },
+            { icon: LiveIcon, key: "Live Programs", value: 0 },
             {
               icon: TeacherIcon,
               key: "Faculties",
-              value: "321",
+              value: facultiesCount,
             },
           ].map(({ icon: Icon, key, value }) => (
             <li key={key} className="flex gap-4">
@@ -153,7 +208,7 @@ export default function DashboardPage() {
           <foreignObject x={350} y={288} width={121} height={86}>
             <div className="gap-6">
               <p>Programs</p>
-              <h2>37,123</h2>
+              <h2>0</h2>
             </div>
           </foreignObject>
           <g filter="url(#filter1_i_480_2362)">
@@ -163,7 +218,7 @@ export default function DashboardPage() {
           <foreignObject x={587} y={77} width={121} height={86}>
             <div className="gap-6">
               <p>VR</p>
-              <h2>37,123</h2>
+              <h2>0</h2>
             </div>
           </foreignObject>
           <g filter="url(#filter2_i_480_2362)">
@@ -173,7 +228,7 @@ export default function DashboardPage() {
           <foreignObject x={427} y={594} width={121} height={86}>
             <div className="gap-6">
               <p>Simulation</p>
-              <h2>37,123</h2>
+              <h2>0</h2>
             </div>
           </foreignObject>
           <g filter="url(#filter3_i_480_2362)">
@@ -183,7 +238,7 @@ export default function DashboardPage() {
           <foreignObject x={60} y={180} width={121} height={86}>
             <div className="gap-6">
               <p>Video</p>
-              <h2>37,123</h2>
+              <h2>0</h2>
             </div>
           </foreignObject>
           <g filter="url(#filter4_i_480_2362)">
@@ -193,7 +248,8 @@ export default function DashboardPage() {
           <foreignObject x={80} y={426} width={100} height={64}>
             <div className="gap-2">
               <small>Per</small>
-              <h3>1200</h3>
+              <h3>0</h3>
+              
               <small>Users</small>
             </div>
           </foreignObject>
@@ -204,7 +260,7 @@ export default function DashboardPage() {
           <foreignObject x={623} y={406} width={100} height={64}>
             <div className="gap-2">
               <small>Per</small>
-              <h3>1200</h3>
+              <h3>0</h3>
               <small>Users</small>
             </div>
           </foreignObject>
@@ -215,7 +271,7 @@ export default function DashboardPage() {
           <foreignObject x={317} y={53} width={100} height={64}>
             <div className="gap-2">
               <small>Per</small>
-              <h3>1200</h3>
+              <h3>0</h3>
               <small>Users</small>
             </div>
           </foreignObject>

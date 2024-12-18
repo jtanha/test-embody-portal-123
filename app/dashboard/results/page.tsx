@@ -58,8 +58,10 @@ export default function ResultsPage() {
   const [loading, setLoading] = useState(true);
 
   let userId: null | string;
-  if (useSearchParams().get("userId") != null)
-    userId = useSearchParams().get("userId")
+  const userIdParams = useSearchParams().get("userId")
+  
+  if (userIdParams != null)
+    userId = userIdParams
   else
     userId = session?.data?.user?.uid
 
