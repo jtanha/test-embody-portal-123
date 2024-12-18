@@ -19,7 +19,7 @@ import ArrowIcon from "@/components/icons/ArrowIcon";
 import { HeartIcon } from "@/components/icons/HealthIconSet";
 import neon_xray from "@/public/assets/auth/neon-xray.jpg";
 import coral_hair_vr from "./coral_hair_vr.png";
-import { useEffect, useState } from "react";
+import { Suspense, useEffect, useState } from "react";
 import { customFetch } from "@/components/providers/customFetch";
 import { EventsModel } from "@/components/models/EventsModel";
 import { useSession } from "next-auth/react";
@@ -27,6 +27,7 @@ import { Enrollments } from "@/components/models/ProgramModel";
 import Link from "next/link";
 import { ActivityResultModel, QuizResultModel } from "@/components/models/ActivityResultModel";
 import Loading from "@/components/Loading/Loading";
+import { useSearchParams } from "next/navigation";
 
 export interface chartDataInterface { title: string, study: number, test: number }
 
@@ -42,6 +43,14 @@ const chartConfig = {
 } satisfies ChartConfig;
 
 export default function ResultsPage() {
+  return (
+    <Suspense>
+      <Results />
+    </Suspense>
+  )
+}
+
+const Results = () => {
 
   const session = useSession()
   const [courses, setCourses] = useState<Enrollments[]>([])
@@ -56,9 +65,18 @@ export default function ResultsPage() {
   const [coursesPerPage] = useState(5);
   const [loading, setLoading] = useState(true);
 
+  let userId: null | string;
+  const userIdParams = useSearchParams().get("userId")
+
+  if (userIdParams != null)
+    userId = userIdParams
+  else
+    userId = session?.data?.user?.uid
+
   useEffect(() => {
     const getCourses = async () => {
-      const coursesData = await customFetch("/user/enrollments", { userId: session.data?.user.uid });
+
+      const coursesData = await customFetch("/user/enrollments", { userId: userId });
 
       if (coursesData != null) {
         setCourses(coursesData.enrollments)
@@ -69,7 +87,7 @@ export default function ResultsPage() {
 
       // Activity and quiz data
       const chartDataArray: chartDataInterface[] = []
-      const activityResults = await customFetch("/user/activity-results", { userId: session.data?.user.uid });
+      const activityResults = await customFetch("/user/activity-results", { userId: userId });
 
       if (activityResults !== null && activityResults?.results !== undefined) {
 
@@ -93,7 +111,7 @@ export default function ResultsPage() {
           }
         }
       }
-      
+
       setChartData(chartDataArray)
     }
     getCourses()
@@ -274,7 +292,7 @@ export default function ResultsPage() {
           </div>
           <ul className="flex gap-4 overflow-x-scroll px-1 py-3">
             {currentCourses?.map((k, index) => (
-              <CourseCard as="li" key={index} className="w-72 shadow-md" link={k.activity != undefined ? `/dashboard/results/course/activity~~${k.activity}` : `/dashboard/results/course/program~~${k.program}`}>
+              <CourseCard as="li" key={index} className="w-72 shadow-md" link={k.activity != undefined ? `/dashboard/results/course/activity~~${k.activity}?userId=${userId}` : `/dashboard/results/course/program~~${k.program}?userId=${userId}`}>
                 <CourseCard.Cover cover={k.activity != undefined ? k.activityInfo.thumbnail : k.programInfo.thumbnail} alt="xray" />
                 <div className="inline-flex gap-2.5">
                   <CourseCard.Tag>{k.activity != undefined ? "ACTIVITY" : "PROGRAM"}</CourseCard.Tag>
@@ -443,7 +461,6 @@ export default function ResultsPage() {
     </main>
   );
 }
-
 
 const quizez = () => {
   return (

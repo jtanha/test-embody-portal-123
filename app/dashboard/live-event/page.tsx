@@ -1,172 +1,205 @@
 "use client";
 
-import { UploadImageIcon } from "@/components/icons/UploadImageIcon";
-import { useCallback, useRef, useState } from "react";
+import Loading from "@/components/Loading/Loading";
+import LiveVideo, { LiveVideoData } from "@/components/models/LiveVideo";
+import User from "@/components/models/UserModel";
+import { customFetch } from "@/components/providers/customFetch";
+import userAvatar from "@/public/assets/avatars/user.png";
+import eventProfile from "@/public/assets/event/prof.jpg";
+import { PresentionChart } from "iconsax-react";
+import moment from "moment";
+import Link from "next/link";
+import { useEffect, useState } from "react";
+
+// set the Time Status in three state - (Ongoing | On Hold | Held)
+function getTimeStatus(startTime, endTime) {
+  const startMoment = moment.unix(startTime.seconds);
+  const endMoment = moment.unix(endTime.seconds);
+
+  const now = moment();
+
+  // Held Status
+  if (now.isAfter(endMoment)) {
+    return 0;
+  }
+
+  // On Hold Status
+  if (now.isBefore(startMoment)) {
+    return 1;
+  }
+
+  // Ongoing Status
+  return 2;
+}
 
 export default function Page() {
-  const [title, setTitle] = useState("");
-  const [description, setDescription] = useState("");
-  const [datetime1, setDatetime1] = useState("");
-  const [datetime2, setDatetime2] = useState("");
-  const [preview, setPreview] = useState<string | null>(null);
+  const [liveVideos, setLiveVideos] = useState<LiveVideoData | null>(null);
+  const [newEvents, setNewEvents] = useState([]);
+  const [currentPage, setCurrentPage] = useState(1);
+  const [totalPages, setTotalPages] = useState(1);
+  const [loading, setLoading] = useState(true);
 
-  const fileInputRef = useRef<HTMLInputElement | null>(null);
+  const eventsPerPage = 6; // Number of events per page
 
-  const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    const file = e.target.files?.[0];
-    if (file) {
-      const reader = new FileReader();
-      reader.onload = () => setPreview(reader.result as string);
-      reader.readAsDataURL(file);
-    }
-  };
+  useEffect(() => {
+    const fetchEvents = async () => {
+      try {
+        const response = await LiveVideo.query();
+        setNewEvents(response.values().toArray());
+        setTotalPages(Math.ceil(response.values().toArray().length / eventsPerPage));
+        console.log(response.values().toArray());
 
-  const handleDrop = useCallback((e: React.DragEvent<HTMLDivElement>) => {
-    e.preventDefault();
-    const file = e.dataTransfer.files?.[0];
-    if (file) {
-      const reader = new FileReader();
-      reader.onload = () => setPreview(reader.result as string);
-      reader.readAsDataURL(file);
-    }
+        setLoading(false);
+      } catch (error) {
+        console.error("Error fetching events:", error);
+      }
+    };
+
+    fetchEvents();
   }, []);
+//     const getUsersProfile = async () => {
+//       const users = await User.query();
+//       let updatedEvents = []; // This will hold all updated events with the users
 
-  const handleButtonClick = () => {
-    fileInputRef.current?.click();
+//       // Loop through all events and assign users based on the attendees
+//       for (const event of events) {
+//         const getUsers = [];
+
+//         Object.keys(event.attendees).forEach((email) => {
+//           users.forEach((user) => {
+//             if (email === user.email) {
+//               getUsers.push(user); // Add matching user to getUsers
+//             }
+//           });
+//         });
+
+//         // Create the updated event with the users attached and push it into the array
+//         updatedEvents.push({ ...event, users: getUsers });
+//       }
+
+//       // Update state with all the updated events at once
+//       setNewEvents(updatedEvents);
+//     };
+
+//     getUsersProfile();
+//   }, [events]);
+
+  const handlePageChange = (pageNumber) => {
+    setCurrentPage(pageNumber);
   };
+
+  if (loading) {
+    return <Loading />;
+  }
+
+  const indexOfLastEvent = currentPage * eventsPerPage;
+  const indexOfFirstEvent = indexOfLastEvent - eventsPerPage;
+  const currentEvents = newEvents.slice(indexOfFirstEvent, indexOfLastEvent);
 
   return (
-    <div className="px-8">
-      <h2 className="mb-10 mt-12 text-2xl font-semibold text-midnight md:mt-19 md:text-3xl lg:text-5xl">
-        Live Event
-      </h2>
-      <div className="rounded-lg bg-white">
-        <form
-          className="px-4 py-5"
-          onSubmit={(e) => {
-            e.preventDefault();
-            // console.log({ title, description, datetime1, datetime2, preview });
-          }}
-        >
-          <div
-            onDrop={handleDrop}
-            onDragOver={(e) => e.preventDefault()}
-            className="mb-8 flex w-full cursor-pointer flex-col items-center justify-center rounded-lg border-2 border-dashed border-neutral-200 px-4 py-6 text-center transition hover:border-[#0EA5E9]"
+    <main className="h-screen w-full px-10 pt-10">
+      {/* Header */}
+      <div className="flex items-center justify-between">
+        <h1 className="text-4xl font-bold">Live Videos</h1>
+        <div className="flex items-center gap-3">
+          <Link
+            href="/dashboard/live-event/create"
+            className="flex gap-x-1 rounded-md bg-[#3B86A4] px-5 py-3 font-semibold text-white shadow-md"
           >
-            <label htmlFor="imageUpload" className="h-full w-full">
-              {!preview ? (
-                <div className="flex flex-col items-center justify-center">
-                  <UploadImageIcon />
-                  <div>
-                    <label htmlFor="imageUpload">
-                      <button
-                        type="button"
-                        onClick={handleButtonClick}
-                        className="mt-3 font-medium text-[#0EA5E9]"
-                      >
-                        Click to upload
-                      </button>
-                    </label>
-                    <span className="font mb-2 mt-1 font-medium text-gray-500">
-                      {" "}
-                      or drag and drop
-                    </span>
-
-                    <p className="mt-1 text-base text-gray-400">
-                      MP4 less than 20MB
-                    </p>
-                  </div>
-                </div>
-              ) : (
-                <div className="w-full">
-                  <img
-                    src={preview}
-                    alt="Preview"
-                    className="mx-auto max-h-40 rounded-md"
-                  />
-                  <p className="mt-2 text-gray-500">Drag and drop to replace</p>
-                </div>
-              )}
-            </label>
-            <input
-              type="file"
-              id="imageUpload"
-              ref={fileInputRef}
-              className="hidden"
-              accept="image/*"
-              onChange={handleFileChange}
-            />
-          </div>
-
-          <div className="mb-8 flex flex-col">
-            <label htmlFor="title" className="mb-1 text-sm text-midnight">
-              Title <span className="text-red-500">*</span>
-            </label>
-            <input
-              type="text"
-              id="title"
-              name="title"
-              placeholder="Title"
-              className="rounded-md border border-neutral-200 p-2 text-midnight placeholder-neutral-400 focus:outline-none"
-              required
-              onChange={(e) => setTitle(e.target.value)}
-            />
-          </div>
-
-          <div className="mb-8 flex flex-col">
-            <label
-              htmlFor="startDateAndTime"
-              className="mb-1 text-sm text-midnight"
-            >
-              Start Date/Time <span className="text-red-500">*</span>
-            </label>
-            <input
-              type="datetime-local"
-              id="date1"
-              name="startDateAndTime"
-              placeholder="11/28/2024"
-              className="rounded-md border border-neutral-200 p-2 text-midnight placeholder-neutral-200 focus:outline-none"
-              required
-              onChange={(e) => setDatetime1(e.target.value)}
-            />
-          </div>
-
-          <div className="mb-8 flex flex-col">
-            <label htmlFor="time" className="mb-1 text-sm text-midnight">
-              End Date/Time <span className="text-red-500">*</span>
-            </label>
-            <input
-              type="datetime-local"
-              id="date2"
-              name="time"
-              placeholder="10:00 AM"
-              className="rounded-md border border-neutral-200 p-2 text-midnight placeholder-neutral-200 focus:outline-none"
-              required
-              onChange={(e) => setDatetime2(e.target.value)}
-            />
-          </div>
-
-          <div className="mb-8 flex flex-col">
-            <label htmlFor="description" className="mb-1 text-sm text-midnight">
-              Description <span className="text-red-500">*</span>
-            </label>
-            <textarea
-              id="description"
-              name="description"
-              placeholder="Description"
-              className="h-[145px] resize-none rounded-md border border-neutral-200 p-2 text-midnight placeholder-neutral-400 focus:outline-none"
-              required
-              onChange={(e) => setDescription(e.target.value)}
-            />
-          </div>
-
-          <div className="flex justify-end">
-            <button className="flex rounded-md bg-gradient-to-b from-sea to-abyss px-14 py-2 text-white md:px-20">
-              Save
-            </button>
-          </div>
-        </form>
+            <PresentionChart />
+            Add Live Video
+          </Link>
+        </div>
       </div>
-    </div>
+
+      {/* Table */}
+      <div className="mt-10 w-full overflow-hidden rounded-lg border border-[#21527C] shadow-lg">
+        <table className="border-5 w-full border-collapse divide-y-2 rounded-lg border-[#21527C]">
+          <thead className="bg-[#21527C]">
+            <tr className="text-white">
+              <th className="w-1/4 px-6 py-3 text-center font-semibold">
+                Live Video
+              </th>
+              <th className="px-6 py-3 text-center font-semibold">
+                Publishing Date
+              </th>
+              <th className="px-6 py-3 text-center font-semibold">Time</th>
+              <th className="px-6 py-3 text-center font-semibold">Status</th>
+              <th className="px-6 py-3 text-center font-semibold">Created By</th>
+            </tr>
+          </thead>
+          <tbody className="text-gray-700">
+            {currentEvents.map((event, index) => (
+              <tr key={index} className="border-b border-gray-200">
+                <td className="flex items-center space-x-3 px-6 py-4">
+                  <img
+                    className="h-10 w-10 rounded-full"
+                    src={eventProfile.src}
+                    alt="Program Image"
+                  />
+                  <div>
+                    <div className="font-bold">{event.title}</div>
+                  </div>
+                </td>
+                <td className="px-6 py-4 font-semibold text-center">
+                  {moment(event.startTime.seconds * 1000).format("YYYY-MM-DD")}
+                </td>
+                <td className="px-6 py-4 text-center">
+                  {moment(event.startTime.seconds * 1000).format("HH:mm")} -{" "}
+                  {moment(event.endTime.seconds * 1000).format("HH:mm")}
+                </td>
+                <td className="px-6 text-center py-4">
+                  <span
+                    className={`rounded-full px-3 py-1 text-sm font-semibold text-center ${getTimeStatus(event.startTime, event.endTime) == 0 ? "bg-[#FCC5C599] text-[#FF6969]" : getTimeStatus(event.startTime, event.endTime) !== 1 ? "bg-[#FFF3DD] text-[#AA8345]" : "bg-blue-100 text-blue-800"}`}
+                  >
+                    {getTimeStatus(event.startTime, event.endTime) == 0
+                      ? "Done"
+                      : getTimeStatus(event.startTime, event.endTime) == 1
+                        ? "Scheduled"
+                        : "In Progress"}
+                  </span>
+                </td>
+                <td className="flex items-center justify-center px-6 py-4">
+                  
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+
+      {/* Pagination */}
+      <div className="mt-10 flex justify-center space-x-2">
+        <button
+          onClick={() => handlePageChange(currentPage - 1)}
+          disabled={currentPage === 1}
+          className="flex h-10 w-10 cursor-pointer items-center justify-center rounded-md border-2 border-[#21527C] bg-blue-200 text-gray-700 hover:bg-blue-300 disabled:opacity-50"
+        >
+          &lt;
+        </button>
+
+        {[...Array(totalPages)].map((_, index) => (
+          <button
+            key={index}
+            onClick={() => handlePageChange(index + 1)}
+            className={`flex h-10 w-10 cursor-pointer items-center justify-center rounded-md ${
+              currentPage === index + 1
+                ? "bg-blue-700 text-white"
+                : "bg-blue-200 text-gray-700 hover:bg-blue-300"
+            }`}
+          >
+            {index + 1}
+          </button>
+        ))}
+
+        <button
+          onClick={() => handlePageChange(currentPage + 1)}
+          disabled={currentPage === totalPages}
+          className="flex h-10 w-10 cursor-pointer items-center justify-center rounded-md border-2 border-[#21527C] bg-blue-200 text-gray-700 hover:bg-blue-300 disabled:opacity-50"
+        >
+          &gt;
+        </button>
+      </div>
+    </main>
   );
 }

@@ -22,10 +22,12 @@ export interface LiveVideoData {
   thumbnailUrl: StorageReference;
   status: "active" | "idle" | "deleted";
   recordedVideoUrl: string;
+  assetId: string;
+  streamId: string;
 }
 
 export class LiveVideo {
-  static collectionName = "LiveVideos";
+  static collectionName = "liveVideos";
   static queryLimit = 10000;
 
   // Properties
@@ -38,6 +40,7 @@ export class LiveVideo {
   thumbnailUrl: StorageReference | null = null;
   status: "active" | "idle" | "deleted";
   recordedVideoUrl: string | null = null;
+  assetId: string;
 
   private docRef: DocumentReference;
   private static Ref: any = collection(db, LiveVideo.collectionName);
@@ -68,6 +71,7 @@ export class LiveVideo {
         : null;
       this.status = data.status;
       this.recordedVideoUrl = data.recordedVideoUrl;
+      this.assetId = data.assetId;
     }
   }
 
@@ -83,6 +87,7 @@ export class LiveVideo {
       thumbnailUrl: this.thumbnailUrl,
       status: this.status,
       recordedVideoUrl: this.recordedVideoUrl,
+      assetId: this.assetId
     };
 
     setDoc(this.docRef, data, { merge: true })
@@ -102,6 +107,7 @@ export class LiveVideo {
       thumbnailUrl: this.thumbnailUrl ? this.thumbnailUrl.fullPath : null,
       status: this.status,
       recordedVideoUrl: this.recordedVideoUrl,
+      assetId: this.assetId
     };
     return await setDoc(this.docRef, data);
   }

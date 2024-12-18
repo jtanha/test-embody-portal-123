@@ -5,6 +5,13 @@ import {
   ChartTooltip,
   ChartTooltipContent,
 } from "@/components/Chart";
+import { CertificateModel } from "@/components/models/CertificateModel";
+import { EventsModel } from "@/components/models/EventsModel";
+import User from "@/components/models/UserModel";
+import { customFetch } from "@/components/providers/customFetch";
+import { cn, getRandomColor } from "@/lib/utils";
+import { where } from "firebase/firestore";
+import { useEffect, useState } from "react";
 import {
   Bar,
   BarChart,
@@ -24,7 +31,7 @@ const pie_data = [
 ];
 
 // Define custom colors for each segment
-const PIE_COLORS = ["#21527C", "#3B86A4", "#9ACBEC"];
+const PIE_COLORS = ["#21527C", "#3B86A4", "#9ACBEC", "#E58C93", "#000000", "#0088FE", "#00C49F", "#FFBB28", "#FF8042"];
 
 const CustomTooltip = ({
   active,
@@ -117,26 +124,26 @@ const chartConfig = {
   },
 } satisfies ChartConfig;
 
-const categoryChartData = [
-  { category: "oncology", percent: 45, fill: "var(--color-oncology)" },
-  { category: "cardiology", percent: 30, fill: "var(--color-cardiology)" },
-  { category: "neurology", percent: 25, fill: "var(--color-neurology)" },
-];
+// const categoryChartData = [
+//   { category: "oncology", percent: 45, fill: "var(--color-oncology)" },
+//   { category: "cardiology", percent: 30, fill: "var(--color-cardiology)" },
+//   { category: "neurology", percent: 25, fill: "var(--color-neurology)" },
+// ];
 // Degree Data
-const DegreeData = [
-  { name: "Group A", value: 400 },
-  { name: "Group B", value: 300 },
-  { name: "Group C", value: 300 },
-  // { name: "Group D", value: 200 },
-  // { name: "Group D", value: 200 },
-];
+// const DegreeData = [
+//   { name: "Group A", value: 400 },
+//   { name: "Group B", value: 300 },
+//   { name: "Group C", value: 300 },
+// { name: "Group D", value: 200 },
+// { name: "Group D", value: 200 },
+// ];
 // Speciality Data
-const SpecialityData = [
-  { name: "Group A", value: 400 },
-  { name: "Group B", value: 300 },
-  { name: "Group C", value: 300 },
-  // { name: "Group D", value: 200 },
-];
+// const SpecialityData = [
+//   { name: "Group A", value: 400 },
+//   { name: "Group B", value: 300 },
+//   { name: "Group C", value: 300 },
+// { name: "Group D", value: 200 },
+// ];
 
 const COLORS = ["#0088FE", "#00C49F", "#FFBB28", "#FF8042", "#000000"];
 
@@ -212,7 +219,137 @@ const renderCustomizedLabel = ({
   );
 };
 
+type FinishedCoursesChartConfig = { category: string; percent: number, fill: string };
+type BorderedPieChartConfig = { name: string, value: number };
+type BarChartConfig = { name: string, participated: number, finished: number };
+
 export default function AdminResultsPage() {
+
+  const [totalCourses, setTotalCourses] = useState<number>(0);
+  const [finishedCourses, setFinishedCourses] = useState<number>(0);
+  const [finishedCoursesChartConfig, setFinishedCoursesChartConfig] = useState<FinishedCoursesChartConfig[]>([]);
+  const [allUsers, setAllUsers] = useState<number>(0);
+  const [learnersBasedOnDegree, setLearnersBasedOnDegree] = useState<BorderedPieChartConfig[]>([]);
+  const [learnerSpecialty, setLearnerSpecialty] = useState<BorderedPieChartConfig[]>([]);
+  const [learnerPracticeSetting, setLearnerPracticeSetting] = useState<BorderedPieChartConfig[]>([]);
+  const [coursesOverview, setCoursesOverview] = useState<BarChartConfig[]>([]);
+
+  useEffect(() => {
+
+    const getResults = async () => {
+
+      // Get Total Courses
+      const events = (await customFetch("/event/list")).events as EventsModel[];
+      let tempEnrolled = 0;
+      let tempBarChartConfigs: BarChartConfig[] = [];
+
+      // Add Programs and participants to bar chart temp
+      for (const event of events) {
+        if (event.program != undefined) {
+          let attendeesLength = Object.values(event.attendees).length
+          let doesEventExist = false;
+
+          for (const tempBarChartConfig of tempBarChartConfigs) {
+            if (tempBarChartConfig.name === event.program) {
+              doesEventExist = true;
+              tempBarChartConfig.participated += attendeesLength;
+            }
+          }
+          if (!doesEventExist) {
+            tempBarChartConfigs.push({ name: event.program, participated: attendeesLength, finished: 0 });
+          }
+
+          tempEnrolled += attendeesLength;
+        }
+      }
+
+      setTotalCourses(tempEnrolled);
+
+      // Get Finished Courses
+      const certificates = (await customFetch("/certificates"))
+      const videoActivityCertificates = certificates.video_activity_certificates as CertificateModel[];
+      const activityCertificates = certificates.activity_certificates as CertificateModel[];
+      setFinishedCourses(videoActivityCertificates.length + activityCertificates.length);
+
+      // Get Finished Courses Chart Config
+      const tempfinishedCourses: CertificateModel[] = [].concat(activityCertificates).concat(videoActivityCertificates);
+      let tempfinishedCoursesChartConfigs: FinishedCoursesChartConfig[] = [];
+      for (const tempFinishedCourse of tempfinishedCourses) {
+        let doesExist = false;
+        tempfinishedCoursesChartConfigs.forEach((tempfinishedCoursesChartConfig) => {
+          if (tempfinishedCoursesChartConfig.category === tempFinishedCourse.program_name) {
+            tempfinishedCoursesChartConfig.percent++;
+            doesExist = true;
+          }
+        })
+        if (!doesExist) {
+          tempfinishedCoursesChartConfigs.push({ category: tempFinishedCourse.program_name, percent: 1, fill: getRandomColor() });
+        }
+      }
+
+      let counter = 1;
+      for (const tempfinishedCoursesChartConfig of tempfinishedCoursesChartConfigs) {
+        tempBarChartConfigs.forEach((tempBarChartConfig) => {
+          if (tempBarChartConfig.name == tempfinishedCoursesChartConfig.category) {
+            tempBarChartConfig.finished = tempfinishedCoursesChartConfig.percent;
+          }
+        })
+        tempfinishedCoursesChartConfig.percent = (tempfinishedCoursesChartConfig.percent / tempfinishedCourses.length) * 100;
+      }
+
+      setCoursesOverview(tempBarChartConfigs);
+      setFinishedCoursesChartConfig(tempfinishedCoursesChartConfigs);
+
+      // Get Learners Based on Degree
+      const users = await User.query(where("role", "==", "user"));
+      setAllUsers(users.size)
+
+      let tempLearnersBasedOnDegree: BorderedPieChartConfig[] = [];
+      let tempLearnersSpecialty: BorderedPieChartConfig[] = [];
+      let tempPracticeSettings: BorderedPieChartConfig[] = [];
+
+      for (const [id, user] of users) {
+        let doesDegreeExist = false;
+        for (const degree of tempLearnersBasedOnDegree) {
+          if (degree.name == user.credentials) {
+            degree.value++;
+            doesDegreeExist = true;
+          }
+        }
+        if (!doesDegreeExist)
+          tempLearnersBasedOnDegree.push({ name: user.credentials, value: 1 });
+
+
+        let doesSpecialtyExist = false;
+        for (const specialty of tempLearnersSpecialty) {
+          if (specialty.name == user.medicalspecialties) {
+            specialty.value++;
+            doesSpecialtyExist = true;
+          }
+        }
+        if (!doesSpecialtyExist)
+          tempLearnersSpecialty.push({ name: user.medicalspecialties, value: 1 });
+
+        let doesPracticeExist = false;
+        for (const practice of tempPracticeSettings) {
+          if (practice.name == user.practicesetting) {
+            practice.value++;
+            doesPracticeExist = true;
+          }
+        }
+        if (!doesPracticeExist)
+          tempPracticeSettings.push({ name: user.practicesetting, value: 1 });
+
+      }
+      setLearnersBasedOnDegree(tempLearnersBasedOnDegree);
+      setLearnerSpecialty(tempLearnersSpecialty);
+      setLearnerPracticeSetting(tempPracticeSettings);
+
+    }
+
+    getResults();
+  }, [])
+
   const totalParticipants = PracticeSettingData.reduce(
     (acc, item) => acc + item.participated,
     0
@@ -239,7 +376,7 @@ export default function AdminResultsPage() {
                 />
               </svg>
               <div className="space-y-2 font-semibold text-fog">
-                <p className="text-sm">23,940</p>
+                <p className="text-sm">{totalCourses}</p>
                 <p className="text-xs">Total Courses</p>
               </div>
             </div>
@@ -268,7 +405,7 @@ export default function AdminResultsPage() {
                 />
               </svg>
               <div className="space-y-2 font-semibold text-fog">
-                <p className="text-sm">23,940</p>
+                <p className="text-sm">{finishedCourses}</p>
                 <p className="text-xs">Finished Courses</p>
               </div>
             </div>
@@ -287,7 +424,7 @@ export default function AdminResultsPage() {
                 />
               </svg>
               <div className="space-y-2 font-semibold text-fog">
-                <p className="text-sm">23,940</p>
+                <p className="text-sm">{totalCourses - finishedCourses}</p>
                 <p className="text-xs">Unfinished Courses</p>
               </div>
             </div>
@@ -310,7 +447,7 @@ export default function AdminResultsPage() {
               </div>
             </div>
             <ChartContainer config={chartConfig} className="max-h-64">
-              <BarChart accessibilityLayer data={chartData} layout="vertical">
+              <BarChart accessibilityLayer data={coursesOverview} layout="vertical">
                 <CartesianGrid
                   horizontal={false}
                   strokeWidth={2}
@@ -326,7 +463,8 @@ export default function AdminResultsPage() {
                 />
                 <YAxis
                   type="category"
-                  dataKey="week"
+                  dataKey="name"
+                  width={100}
                   tick={{ fontWeight: 600 }}
                   tickMargin={15}
                   tickLine={false}
@@ -355,25 +493,25 @@ export default function AdminResultsPage() {
                 content={<ChartTooltipContent hideLabel />}
               />
               <Pie
-                data={categoryChartData}
+                data={finishedCoursesChartConfig}
                 dataKey="percent"
-                nameKey="category"
+                nameKey="program"
               />
             </PieChart>
           </ChartContainer>
           <div className="flex flex-col gap-4 text-[#C5C0CE]">
-            <div className="flex items-center gap-2">
-              <div className="size-4 rounded-sm bg-abyss" />
-              <span className="text-xs font-semibold">Oncology (45%)</span>
-            </div>
-            <div className="flex items-center gap-2">
-              <div className="size-4 rounded-sm bg-coral" />
-              <span className="text-xs font-semibold">Cardiology (30%)</span>
-            </div>
-            <div className="flex items-center gap-2">
-              <div className="size-4 rounded-sm bg-sea" />
-              <span className="text-xs font-semibold">Neurology (25%)</span>
-            </div>
+            {
+              finishedCoursesChartConfig.map((config, index) => {
+                return (
+                  <div key={index}  className="flex items-center gap-2">
+                    <div
+                      style={{ backgroundColor: config.fill }}
+                      className={cn(`size-4 rounded-sm`)} />
+                    <span className="text-xs font-semibold">{config.category.slice(0, 1).toLocaleUpperCase() + config.category.slice(1)} ({config.percent.toFixed(0)}%)</span>
+                  </div>
+                )
+              })
+            }
           </div>
         </section>
       </div>
@@ -383,118 +521,28 @@ export default function AdminResultsPage() {
         <div className="flex items-center justify-between">
           <h2 className="text-xl font-bold">Learner Demographics</h2>
         </div>
-        {/* <div
-          style={{
-            display: "flex",
-            justifyContent: "center",
-            alignItems: "center",
-          }}
-        >
-          <PieChart width={400} height={300}>
-            <Pie
-              data={pie_data}
-              cx="50%"
-              cy="50%"
-              innerRadius={80} // Inner radius to create a doughnut effect
-              outerRadius={100} // Outer radius
-              labelLine = {true}
-              fill="#8884d8"
-              paddingAngle={0} // Ensures no space between the slices
-              dataKey="value"
-              stroke="#111111" // Stroke color between the slices
-              strokeWidth={3} // Stroke width between the slices
-              animationDuration={1000}
-              animationEasing="ease-out"
-            >
-              {pie_data.map((entry, index) => (
-                <Cell
-                  key={`cell-${index}`}
-                  fill={PIE_COLORS[index % PIE_COLORS.length]}
-                />
-              ))}
-            </Pie>
-            <Tooltip />
-            <Legend
-              iconType="diamond"
-              payload={pie_data.map((item, index) => ({
-                value: item.name,
-                type: "diamond",
-                color: PIE_COLORS[index % PIE_COLORS.length],
-              }))}
-            />
-          </PieChart>
-        </div> */}
-        {/* <ChartContainer config={revenueConfig} className="max-h-64">
-          <BarChart accessibilityLayer data={revenueData}>
-            <ChartTooltip
-              content={<ChartTooltipContent hideLabel color="black" />}
-            />
-            <CartesianGrid
-              vertical={false}
-              strokeDashoffset={3.27}
-              strokeDasharray={7}
-              strokeLinecap="round"
-            />
-            <YAxis tickLine={false} axisLine={false} tickMargin={16} />
-            <XAxis
-              dataKey="month"
-              tickLine={false}
-              tickMargin={5}
-              axisLine={false}
-              tickFormatter={(value) => value.slice(0, 3)}
-            />
-            <Bar
-              z={2}
-              dataKey="sale"
-              fill="url(#fillSale)"
-              radius={[999, 999, 0, 0]}
-            />
-            <Bar
-              dataKey="visit"
-              fill="url(#fillVisit)"
-              transform="translate(-15)"
-              radius={[999, 999, 0, 0]}
-            />
-            <defs>
-              <linearGradient id="fillSale" x1="0" y1="0" x2="0" y2="1">
-                <stop offset="5%" stopColor="var(--color-sale)" />
-                <stop offset="95%" stopColor="#232323" />
-              </linearGradient>
-              <linearGradient id="fillVisit" x1="0" y1="0" x2="0" y2="1">
-                <stop offset="5%" stopColor="var(--color-visit)" />
-                <stop offset="95%" stopColor="#3B86A4" />
-              </linearGradient>
-            </defs>
-          </BarChart>
-        </ChartContainer> */}
+
         <div className="sm:flex">
           <div className="grid basis-1/2 grid-cols-2">
             <div className="col-span-1 grid grid-rows-2">
               <div className="">
                 <p className="text-black">Degree</p>
-                <p className="text-sm text-[#C5C0CE]">n=435</p>
+                <p className="text-sm text-[#C5C0CE]">n={allUsers}</p>
               </div>
               <div className="flex flex-col gap-4 text-[#C5C0CE]">
-                <div className="flex items-center gap-2">
-                  <div className="size-4 rounded-sm bg-[#21527C]" />
-                  <span className="text-xs font-semibold">MD/Do (45%)</span>
-                </div>
-                <div className="flex items-center gap-2">
-                  <div className="size-4 rounded-sm bg-[#3B86A4]" />
-                  <span className="text-xs font-semibold">NP/PA (30%)</span>
-                </div>
-                <div className="flex items-center gap-2">
-                  <div className="size-4 rounded-sm bg-[#9ACBEC]" />
-                  <span className="text-xs font-semibold">RN/PharmD (25%)</span>
-                </div>
-                {/* <div className="flex items-center gap-2">
-                  <div className="size-4 rounded-sm bg-[#FF8042]" />
-                  <span className="text-xs font-semibold">PhD (25%)</span>
-                </div>
-                <div className="flex items-center gap-2">
-                  <div className="size-4 rounded-sm bg-[#000000]" />
-                  <span className="text-xs font-semibold">Other HCP (25%)</span>
-                </div> */}
+                {
+                  learnersBasedOnDegree.map((config, index) => {
+                    return (
+                      <div className="flex items-center gap-2" key={index}>
+                        <div className={"size-4 rounded-sm bg-[" + PIE_COLORS[index % PIE_COLORS.length] + "]"} />
+                        <span className="text-xs font-semibold">{config.name} ({(config.value / allUsers * 100).toFixed(0)}%)</span>
+                      </div>
+                    )
+                  })
+                }
+
+
+
               </div>
             </div>
             <ChartContainer
@@ -507,7 +555,7 @@ export default function AdminResultsPage() {
                   content={<ChartTooltipContent hideLabel />}
                 />
                 <Pie
-                  data={DegreeData}
+                  data={learnersBasedOnDegree}
                   cx="50%"
                   cy="50%"
                   labelLine={false}
@@ -519,7 +567,7 @@ export default function AdminResultsPage() {
                   strokeWidth={5}
                   dataKey="value"
                 >
-                  {DegreeData.map((entry, index) => (
+                  {learnersBasedOnDegree.map((entry, index) => (
                     <Cell
                       key={`cell-${index}`}
                       stroke={PIE_COLORS[index % PIE_COLORS.length]}
@@ -537,31 +585,21 @@ export default function AdminResultsPage() {
             <div className="col-span-1 grid grid-rows-2">
               <div className="">
                 <p className="text-black">Speciality</p>
-                <p className="text-sm text-[#C5C0CE]">n=435</p>
+                <p className="text-sm text-[#C5C0CE]">n={allUsers}</p>
               </div>
               <div className="flex flex-col gap-4 text-[#C5C0CE]">
-                <div className="flex items-center gap-2">
-                  <div className="size-4 rounded-sm bg-[#21527C]" />
-                  <span className="text-xs font-semibold">
-                    Psychiatry (45%)
-                  </span>
-                </div>
-                <div className="flex items-center gap-2">
-                  <div className="size-4 rounded-sm bg-[#3B86A4]" />
-                  <span className="text-xs font-semibold">Neurology (30%)</span>
-                </div>
-                <div className="flex items-center gap-2">
-                  <div className="size-4 rounded-sm bg-[#9ACBEC]" />
-                  <span className="text-xs font-semibold">
-                    Primary Care (25%)
-                  </span>
-                </div>
-                {/* <div className="flex items-center gap-2">
-                  <div className="size-4 rounded-sm bg-[#FF8042]" />
-                  <span className="text-xs font-semibold">
-                    Other Speciality (25%)
-                  </span>
-                </div> */}
+                {
+                  learnerSpecialty.map((config, index) => {
+                    return (
+                      <div className="flex items-center gap-2" key={index}>
+                        <div className={"size-4 rounded-sm bg-[" + PIE_COLORS[index % PIE_COLORS.length] + "]"} />
+                        <span className="text-xs font-semibold">
+                          {config.name} ({(config.value / allUsers * 100).toFixed(0)}%)
+                        </span>
+                      </div>
+                    )
+                  })
+                }
               </div>
             </div>
             <ChartContainer
@@ -574,7 +612,7 @@ export default function AdminResultsPage() {
                   content={<ChartTooltipContent hideLabel />}
                 />
                 <Pie
-                  data={SpecialityData}
+                  data={learnerSpecialty}
                   cx="50%"
                   cy="50%"
                   labelLine={false}
@@ -586,7 +624,7 @@ export default function AdminResultsPage() {
                   strokeWidth={5}
                   dataKey="value"
                 >
-                  {SpecialityData.map((entry, index) => (
+                  {learnerSpecialty.map((entry, index) => (
                     <Cell
                       key={`cell-${index}`}
                       stroke={PIE_COLORS[index % PIE_COLORS.length]}
@@ -603,6 +641,7 @@ export default function AdminResultsPage() {
           </div>
         </div>
       </section>
+
       {/* Cartesian Chart - Practice Setting - Years in Practice  */}
       <section className="flex flex-col gap-4.5 rounded-lg bg-white px-10 py-7">
         <div className="sm:flex">
@@ -617,7 +656,7 @@ export default function AdminResultsPage() {
               <BarChart
                 width={500}
                 height={300}
-                data={PracticeSettingData}
+                data={learnerPracticeSetting}
                 layout="vertical"
                 barCategoryGap="20%"
               >
@@ -635,7 +674,7 @@ export default function AdminResultsPage() {
                 />
                 <YAxis
                   type="category"
-                  dataKey="week"
+                  dataKey="name"
                   tick={{ fontWeight: 600 }}
                   tickMargin={0}
                   tickLine={false}
@@ -646,7 +685,7 @@ export default function AdminResultsPage() {
                   content={<CustomTooltip />}
                 />
                 <Bar
-                  dataKey="participated"
+                  dataKey="value"
                   radius={[11, 11, 11, 11]}
                   barSize={20}
                 >
@@ -712,9 +751,9 @@ export default function AdminResultsPage() {
       {/* Revenue */}
       <section className="flex flex-col gap-4.5 rounded-lg bg-white px-10 py-7">
         <div className="flex items-center justify-between">
-          <h2 className="text-xl font-bold">Enrollment</h2>
+          <h2 className="text-xl font-bold">Visits and Enrollments</h2>
           <div className="flex gap-4">
-            <div className="flex items-center gap-2">
+            {/* <div className="flex items-center gap-2">
               <div className="gradient-sea-sky size-4 rounded-sm bg-gradient-to-t" />
               <span className="text-xs font-semibold">
                 Overall Course Visit
@@ -723,10 +762,15 @@ export default function AdminResultsPage() {
             <div className="flex items-center gap-2">
               <div className="gradient-midnight-abyss size-4 rounded-sm bg-gradient-to-t" />
               <span className="text-xs font-semibold">Overall Course Enrolled</span>
-            </div>
+            </div> */}
           </div>
         </div>
-        <ChartContainer config={revenueConfig} className="max-h-64">
+
+        <div className="w-full flex items-center justify-center h-32">
+          <h2 className="text-2xl text-stone-300 font-bold">Coming Soon!</h2>
+        </div>
+
+        {/* <ChartContainer config={revenueConfig} className="max-h-64">
           <BarChart accessibilityLayer data={revenueData}>
             <ChartTooltip
               content={<ChartTooltipContent hideLabel color="black" />}
@@ -768,7 +812,7 @@ export default function AdminResultsPage() {
               </linearGradient>
             </defs>
           </BarChart>
-        </ChartContainer>
+        </ChartContainer> */}
       </section>
       <div className="h-fit w-full bg-white"></div>
     </main>

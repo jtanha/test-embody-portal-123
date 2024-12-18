@@ -252,8 +252,6 @@ export default function SignUp() {
                     name="organization"
                     title="Organization / Affiliation "
                     placeholder="Organization / Affiliation"
-                    maxLength={10}
-                    minLength={10}
                     onChange={(e) => {
                       npiHandler(e.target.value.length);
                     }}
