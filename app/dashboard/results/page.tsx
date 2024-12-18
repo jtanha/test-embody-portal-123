@@ -19,7 +19,7 @@ import ArrowIcon from "@/components/icons/ArrowIcon";
 import { HeartIcon } from "@/components/icons/HealthIconSet";
 import neon_xray from "@/public/assets/auth/neon-xray.jpg";
 import coral_hair_vr from "./coral_hair_vr.png";
-import { useEffect, useState } from "react";
+import { Suspense, useEffect, useState } from "react";
 import { customFetch } from "@/components/providers/customFetch";
 import { EventsModel } from "@/components/models/EventsModel";
 import { useSession } from "next-auth/react";
@@ -43,6 +43,14 @@ const chartConfig = {
 } satisfies ChartConfig;
 
 export default function ResultsPage() {
+  return (
+    <Suspense>
+      <Results />
+    </Suspense>
+  )
+}
+
+const Results = () => {
 
   const session = useSession()
   const [courses, setCourses] = useState<Enrollments[]>([])
@@ -59,7 +67,7 @@ export default function ResultsPage() {
 
   let userId: null | string;
   const userIdParams = useSearchParams().get("userId")
-  
+
   if (userIdParams != null)
     userId = userIdParams
   else
@@ -453,7 +461,6 @@ export default function ResultsPage() {
     </main>
   );
 }
-
 
 const quizez = () => {
   return (

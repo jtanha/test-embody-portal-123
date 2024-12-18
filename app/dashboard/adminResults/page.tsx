@@ -501,9 +501,9 @@ export default function AdminResultsPage() {
           </ChartContainer>
           <div className="flex flex-col gap-4 text-[#C5C0CE]">
             {
-              finishedCoursesChartConfig.map((config) => {
+              finishedCoursesChartConfig.map((config, index) => {
                 return (
-                  <div className="flex items-center gap-2">
+                  <div key={index}  className="flex items-center gap-2">
                     <div
                       style={{ backgroundColor: config.fill }}
                       className={cn(`size-4 rounded-sm`)} />
@@ -533,7 +533,7 @@ export default function AdminResultsPage() {
                 {
                   learnersBasedOnDegree.map((config, index) => {
                     return (
-                      <div className="flex items-center gap-2">
+                      <div className="flex items-center gap-2" key={index}>
                         <div className={"size-4 rounded-sm bg-[" + PIE_COLORS[index % PIE_COLORS.length] + "]"} />
                         <span className="text-xs font-semibold">{config.name} ({(config.value / allUsers * 100).toFixed(0)}%)</span>
                       </div>
@@ -591,7 +591,7 @@ export default function AdminResultsPage() {
                 {
                   learnerSpecialty.map((config, index) => {
                     return (
-                      <div className="flex items-center gap-2">
+                      <div className="flex items-center gap-2" key={index}>
                         <div className={"size-4 rounded-sm bg-[" + PIE_COLORS[index % PIE_COLORS.length] + "]"} />
                         <span className="text-xs font-semibold">
                           {config.name} ({(config.value / allUsers * 100).toFixed(0)}%)
