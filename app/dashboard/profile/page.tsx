@@ -100,6 +100,9 @@ export default function ProfilePage() {
   const [graduationyear, setGraduationYear] = useState<null | string>(null);
   const [credentials, setCredentials] = useState<null | string>(null);
   const [practicesetting, setPracticeSetting] = useState<null | string>(null);
+  const [ypractice, setYpractice] = useState<null | string>(null);
+  const [experience, setExperience] = useState<null | string>(null);
+  const [organization, setOrganization] = useState<null | string>(null);
   const [medicalspecialties, setMedicalSpecialties] = useState<null | string>(
     null
   );
@@ -145,6 +148,9 @@ export default function ProfilePage() {
           setState(user.state);
           setCountry(user.country);
           setCity(user.city);
+          setYpractice(user.ypractice);
+          setExperience(user.experience);
+          setOrganization(user.organization);
         }
       } catch (error) {
         throw error;
@@ -202,6 +208,9 @@ export default function ProfilePage() {
       user.credentials = credentials;
       user.practicesetting = practicesetting;
       user.medicalspecialties = medicalspecialties;
+      user.experience = experience;
+      user.organization = organization;
+      user.ypractice = ypractice;
 
       await user.mergeWithDB();
 
@@ -313,12 +322,12 @@ export default function ProfilePage() {
                 <span className="text-sm/6">HOW LONG HAVE YOU BEEN IN THIS HEALTH PROFESSION?</span>
                 <div className="flex h-12 w-1/3 items-center gap-2 rounded-lg border border-gray-100 px-4.5 has-[:focus]:border-abyss sm:w-full">
                   <input
-                    id="phone-number"
+                    id="experience"
                     type="text"
                     placeholder="HOW LONG HAVE YOU BEEN IN THIS HEALTH PROFESSION?"
                     className="text-base/6 focus:outline-none sm:grow"
-                    // onChange={(e) => setPhoneNumber(e.target.value)}
-                    // value={phoneNumber as any}
+                    onChange={(e) => setExperience(e.target.value)}
+                    value={experience as any}
                   />
                 </div>
               </label>
@@ -327,12 +336,12 @@ export default function ProfilePage() {
                 <span className="text-sm/6">Organization / Affiliation </span>
                 <div className="flex h-12 w-1/3 items-center gap-2 rounded-lg border border-gray-100 px-4.5 has-[:focus]:border-abyss sm:w-full">
                   <input
-                    id="phone-number"
+                    id="organization"
                     type="text"
                     placeholder="Organization / Affiliation "
                     className="text-base/6 focus:outline-none sm:grow"
-                    // onChange={(e) => setPhoneNumber(e.target.value)}
-                    // value={phoneNumber as any}
+                    onChange={(e) => setOrganization(e.target.value)}
+                    value={organization as any}
                   />
                 </div>
               </label>
@@ -602,10 +611,10 @@ export default function ProfilePage() {
                   <div className="flex w-1/3 items-center gap-2 rounded-lg border border-gray-100 px-4.5 has-[:focus]:border-abyss sm:w-full">
                     <select
                       className="h-12 grow text-base/6 focus:outline-none"
-                      id="credentials"
-                      name="credentials"
-                      onChange={(e) => setCredentials(e.target.value)}
-                      value={credentials}
+                      id="ypractice"
+                      name="ypractice"
+                      onChange={(e) => setYpractice(e.target.value)}
+                      value={ypractice}
                     >
                       {credentials ?? (
                         <option disabled selected value={undefined}>

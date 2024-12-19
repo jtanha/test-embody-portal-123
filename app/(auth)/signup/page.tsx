@@ -41,6 +41,11 @@ export default function SignUp() {
       medicalspecialties: formData.get("medicalspecialties"),
       career: formData.get("career"),
       state: formData.get("state"),
+      experience: formData.get("experience"),
+      organization: formData.get("organization"),
+      ypractice: formData.get("ypractice"),
+      phoneNumber: formData.get("phoneNumber"),
+      title: formData.get("title"),
     };
 
     setIsLoading(true);
@@ -63,7 +68,6 @@ export default function SignUp() {
 
         // Check Error Type
         if (errorMessage == "auth/email-already-in-use") {
-          //  Error (auth/email-already-in-use).
           setStatus("Email Already in use");
           setIsPopupOpen(true);
         } else {
@@ -242,9 +246,6 @@ export default function SignUp() {
                     placeholder="HEALTH PROFESSION YEAR/MONTH"
                     maxLength={2}
                     minLength={1}
-                    onChange={(e) => {
-                      npiHandler(e.target.value.length);
-                    }}
                   />
                   <Field
                     type="text"
@@ -252,9 +253,6 @@ export default function SignUp() {
                     name="organization"
                     title="Organization / Affiliation "
                     placeholder="Organization / Affiliation"
-                    onChange={(e) => {
-                      npiHandler(e.target.value.length);
-                    }}
                   />
                   <div className="flex flex-col gap-4 md:flex-row">
                     <Field
@@ -373,8 +371,8 @@ export default function SignUp() {
                   </div>
                   <div className="flex flex-col gap-4 md:flex-row">
                     <SelectField
-                      id="practice"
-                      name="practice"
+                      id="ypractice"
+                      name="ypractice"
                       title="Years in Practice "
                       placeholder="Years in Practice"
                       options={[
