@@ -1,0 +1,15 @@
+.muxPlayer {
+    --play-button: none;
+    --live-button: none;
+    --seek-backward-button: none;
+    --seek-forward-button: none;
+    --captions-button: none;
+    --airplay-button: none;
+    --pip-button: none;
+    --cast-button: none;
+    --playback-rate-button: none;
+    --time-range: none;
+    --time-display: none;
+    --title-display: none;
+    --duration-display: none;
+}

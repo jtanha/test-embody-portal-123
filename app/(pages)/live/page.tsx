@@ -11,10 +11,12 @@ import { ScrollArea } from "@/components/ui/scroll-area";
 import avatar from "@/public/assets/avatars/jamal.png";
 import Video_Png from "@/public/assets/live/Video.png";
 import { useEffect, useState } from "react";
+import User from "@/components/models/UserModel";
 
 export default function LivePage() {
   const [loading, setLoading] = useState(true);
   const [fetchLive, setFetchLive] = useState(false);
+  const [user, setUser] = useState<User | null>(null);
   const [data, setData] = useState({
     playbackId: "",
     creator: {
@@ -29,7 +31,7 @@ export default function LivePage() {
   const createStream = async () => {
     await customFetch("/livestream", {})
       .then((res) => {
-        setData(res.livestream);
+        // setData(res.livestream);
       })
       .catch((err) => console.log(err.message))
       .finally(() => {
@@ -67,6 +69,26 @@ export default function LivePage() {
     }
   }, [fetchLive]);
 
+  useEffect(() => {
+    if (activeLiveVideos) {
+      const getUser = new User({uid: activeLiveVideos.hostId, email: ""});
+      setUser(getUser);
+    }
+  }, [activeLiveVideos])
+
+  const calculateOffset = (startTime) => {
+    const currentTime = new Date().getTime(); // Current time in milliseconds
+    const startTimeMs = new Date(startTime).getTime(); // Convert startTime to milliseconds
+  
+    if (isNaN(startTimeMs)) {
+      console.error("Invalid startTime provided");
+      return 0; // Default offset
+    }
+  
+    const offset = (currentTime - startTimeMs) / 1000; // Offset in seconds
+    return offset > 0 ? offset : 0; // Ensure offset is not negative
+  };
+
   if (loading) {
     return <Loading />;
   }
@@ -77,7 +99,7 @@ export default function LivePage() {
       {data.playbackId !== "" ? (
         <section className="flex w-full flex-col gap-4 md:gap-6">
           {/* Video */}
-          <LiveStreamPlayer playId={data.playbackId} type="stream"/>
+          <LiveStreamPlayer playId={data.playbackId} type="stream" startTimeOffset={""}/>
 
           {/* Details */}
           <section className="space-y-3.5 md:space-y-4.5">
@@ -90,7 +112,7 @@ export default function LivePage() {
                 {/* Persona */}
                 <div className="flex gap-3">
                   <Image
-                    src={data.creator.profile ? data.creator.profile : avatar}
+                    src={data.creator.profile && data.creator.profile !== "" ? data.creator.profile : avatar}
                     alt="avatar"
                     className="size-10 rounded-full"
                   />
@@ -152,7 +174,7 @@ export default function LivePage() {
         </section>
       ) : (activeLiveVideos ? (<section className="flex w-full flex-col gap-4 md:gap-6">
         {/* Video */}
-        <LiveStreamPlayer playId={activeLiveVideos.streamId} type="asset"/>
+        <LiveStreamPlayer playId={activeLiveVideos.streamId} type="asset" startTimeOffset={calculateOffset(activeLiveVideos.startTime.toDate())}/>
 
         {/* Details */}
         <section className="space-y-3.5 md:space-y-4.5">
@@ -165,13 +187,13 @@ export default function LivePage() {
               {/* Persona */}
               <div className="flex gap-3">
                 <Image
-                  src={data.creator.profile ? data.creator.profile : avatar}
+                  src={user?.profile ? user?.profile : avatar}
                   alt="avatar"
                   className="size-10 rounded-full"
                 />
                 <div className="space-y-px">
                   <strong className="text-sm font-bold text-abyss">
-                    {data?.creator.firstName + " " + data?.creator.lastName}
+                    {user?.name?.first + " " + user?.name?.last}
                   </strong>
                   <p className="text-xs text-zinc-900/90">Teacher</p>
                 </div>
