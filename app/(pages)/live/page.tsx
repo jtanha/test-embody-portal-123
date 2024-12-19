@@ -31,7 +31,7 @@ export default function LivePage() {
   const createStream = async () => {
     await customFetch("/livestream", {})
       .then((res) => {
-        // setData(res.livestream);
+        setData(res.livestream);
       })
       .catch((err) => console.log(err.message))
       .finally(() => {
