@@ -9,7 +9,7 @@
     --cast-button: none;
     --playback-rate-button: none;
     --time-range: none;
-    --time-display: none;
+    /* --time-display: none; */
     --title-display: none;
     --duration-display: none;
 }

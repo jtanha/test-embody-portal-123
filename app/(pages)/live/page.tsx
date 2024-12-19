@@ -70,10 +70,16 @@ export default function LivePage() {
   }, [fetchLive]);
 
   useEffect(() => {
-    if (activeLiveVideos) {
-      const getUser = new User({uid: activeLiveVideos.hostId, email: ""});
-      setUser(getUser);
+    const fetchUser = async () => {
+      if (activeLiveVideos) {
+        const getUser = (await User.query()).values().toArray();
+        setUser(getUser.find(
+          (user) => user.uid === activeLiveVideos.hostId
+        ))
+      }
     }
+
+    fetchUser();
   }, [activeLiveVideos])
 
   const calculateOffset = (startTime) => {

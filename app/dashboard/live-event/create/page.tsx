@@ -371,7 +371,7 @@ export default function Page() {
             </label>
             {uploadUrl ? (
               <MuxUploader
-                className={`${isShow ? "" : "hidden"}`}
+                className={`${isShow ? "" : "hidden"} w-1/3 mt-3`}
                 ref={fileInputRef}
                 endpoint={uploadUrl}
                 onError={(error) => console.error("Upload error:", error)}

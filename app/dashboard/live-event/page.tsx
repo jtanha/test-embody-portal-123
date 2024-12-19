@@ -3,10 +3,9 @@
 import Loading from "@/components/Loading/Loading";
 import LiveVideo, { LiveVideoData } from "@/components/models/LiveVideo";
 import User from "@/components/models/UserModel";
-import { customFetch } from "@/components/providers/customFetch";
 import userAvatar from "@/public/assets/avatars/user.png";
 import eventProfile from "@/public/assets/event/prof.jpg";
-import { PresentionChart } from "iconsax-react";
+import { PresentionChart, VideoPlay } from "iconsax-react";
 import moment from "moment";
 import Link from "next/link";
 import { useEffect, useState } from "react";
@@ -38,6 +37,7 @@ export default function Page() {
   const [currentPage, setCurrentPage] = useState(1);
   const [totalPages, setTotalPages] = useState(1);
   const [loading, setLoading] = useState(true);
+  const [users, setUsers] = useState<User[] | null>(null);
 
   const eventsPerPage = 6; // Number of events per page
 
@@ -46,8 +46,13 @@ export default function Page() {
       try {
         const response = await LiveVideo.query();
         setNewEvents(response.values().toArray());
-        setTotalPages(Math.ceil(response.values().toArray().length / eventsPerPage));
+        setTotalPages(
+          Math.ceil(response.values().toArray().length / eventsPerPage)
+        );
         console.log(response.values().toArray());
+
+        const getUsers = await User.query();
+        setUsers(getUsers.values().toArray());
 
         setLoading(false);
       } catch (error) {
@@ -57,32 +62,6 @@ export default function Page() {
 
     fetchEvents();
   }, []);
-//     const getUsersProfile = async () => {
-//       const users = await User.query();
-//       let updatedEvents = []; // This will hold all updated events with the users
-
-//       // Loop through all events and assign users based on the attendees
-//       for (const event of events) {
-//         const getUsers = [];
-
-//         Object.keys(event.attendees).forEach((email) => {
-//           users.forEach((user) => {
-//             if (email === user.email) {
-//               getUsers.push(user); // Add matching user to getUsers
-//             }
-//           });
-//         });
-
-//         // Create the updated event with the users attached and push it into the array
-//         updatedEvents.push({ ...event, users: getUsers });
-//       }
-
-//       // Update state with all the updated events at once
-//       setNewEvents(updatedEvents);
-//     };
-
-//     getUsersProfile();
-//   }, [events]);
 
   const handlePageChange = (pageNumber) => {
     setCurrentPage(pageNumber);
@@ -100,13 +79,13 @@ export default function Page() {
     <main className="h-screen w-full px-10 pt-10">
       {/* Header */}
       <div className="flex items-center justify-between">
-        <h1 className="text-4xl font-bold">Live Videos</h1>
+        <h1 className="text-4xl font-bold">Live Events</h1>
         <div className="flex items-center gap-3">
           <Link
             href="/dashboard/live-event/create"
             className="flex gap-x-1 rounded-md bg-[#3B86A4] px-5 py-3 font-semibold text-white shadow-md"
           >
-            <PresentionChart />
+            <VideoPlay />
             Add Live Video
           </Link>
         </div>
@@ -125,7 +104,9 @@ export default function Page() {
               </th>
               <th className="px-6 py-3 text-center font-semibold">Time</th>
               <th className="px-6 py-3 text-center font-semibold">Status</th>
-              <th className="px-6 py-3 text-center font-semibold">Created By</th>
+              <th className="px-6 py-3 text-center font-semibold">
+                Created By
+              </th>
             </tr>
           </thead>
           <tbody className="text-gray-700">
@@ -141,16 +122,16 @@ export default function Page() {
                     <div className="font-bold">{event.title}</div>
                   </div>
                 </td>
-                <td className="px-6 py-4 font-semibold text-center">
+                <td className="px-6 py-4 text-center font-semibold">
                   {moment(event.startTime.seconds * 1000).format("YYYY-MM-DD")}
                 </td>
                 <td className="px-6 py-4 text-center">
                   {moment(event.startTime.seconds * 1000).format("HH:mm")} -{" "}
                   {moment(event.endTime.seconds * 1000).format("HH:mm")}
                 </td>
-                <td className="px-6 text-center py-4">
+                <td className="px-6 py-4 text-center">
                   <span
-                    className={`rounded-full px-3 py-1 text-sm font-semibold text-center ${getTimeStatus(event.startTime, event.endTime) == 0 ? "bg-[#FCC5C599] text-[#FF6969]" : getTimeStatus(event.startTime, event.endTime) !== 1 ? "bg-[#FFF3DD] text-[#AA8345]" : "bg-blue-100 text-blue-800"}`}
+                    className={`rounded-full px-3 py-1 text-center text-sm font-semibold ${getTimeStatus(event.startTime, event.endTime) == 0 ? "bg-[#FCC5C599] text-[#FF6969]" : getTimeStatus(event.startTime, event.endTime) !== 1 ? "bg-[#FFF3DD] text-[#AA8345]" : "bg-blue-100 text-blue-800"}`}
                   >
                     {getTimeStatus(event.startTime, event.endTime) == 0
                       ? "Done"
@@ -159,8 +140,31 @@ export default function Page() {
                         : "In Progress"}
                   </span>
                 </td>
-                <td className="flex items-center justify-center px-6 py-4">
-                  
+                <td className="flex gap-x-2 items-center justify-center px-6 py-4">
+                  {(() => {
+                    const user = users.find(
+                      (user) => user.uid === event.hostId
+                    );
+                    if (user) {
+                      return (
+                        <>
+                          <img
+                            className="h-10 w-10 rounded-full"
+                            src={user.profile || userAvatar.src}
+                            title={
+                              user.name.first + " " + user.name.last ||
+                              "User Avatar"
+                            }
+                          />
+                          <p>
+                            {user.name.first + " " + user.name.last ||
+                              "Unknown User"}
+                          </p>
+                        </>
+                      );
+                    }
+                    return <p>Not Found</p>;
+                  })()}
                 </td>
               </tr>
             ))}

@@ -1,10 +1,26 @@
 // components/StartLiveStream.js
 
-import React, { useEffect, useRef } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import MuxPlayer from "@mux/mux-player-react";
 import "./mux.css"
 
 function StartLiveStream({ playId, type, startTimeOffset }) {
+
+  const [canPlay, setCanPlay] = useState(startTimeOffset !== 0);
+
+  useEffect(() => {
+    if (startTimeOffset === 0) {
+      setCanPlay(false); // Prevent playback
+    }
+  }, [startTimeOffset]);
+
+  const handleEnded = () => {
+    setCanPlay(false); // Stop the video manually on end
+  };
+
+  if (!canPlay) {
+    return <p>Video playback is not available at this time.</p>;
+  }
 
   return (
     <div>
@@ -30,6 +46,7 @@ function StartLiveStream({ playId, type, startTimeOffset }) {
             startTime={startTimeOffset}
             autoPlay={true}
             className="muxPlayer"
+            onEnded={handleEnded}
           />
         ))}
     </div>
