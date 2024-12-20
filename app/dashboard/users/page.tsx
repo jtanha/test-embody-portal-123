@@ -29,19 +29,29 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from "@radix-ui/react-dropdown-menu";
-import { ClipboardText, Monitor, Profile2User, ProfileTick } from "iconsax-react";
+import {
+  ClipboardText,
+  CloseCircle,
+  Monitor,
+  Profile2User,
+  ProfileTick,
+  Verify,
+} from "iconsax-react";
 import { useSession } from "next-auth/react";
 import Link from "next/link";
-import { use, useEffect, useState } from "react";
+import { useEffect, useState } from "react";
 
 export default function QuizResultsPage() {
   const [users, setUsers] = useState<User[] | undefined>(undefined);
+  const [deleteduser, setDeleteduser] = useState<User | null>(null);
   const [currentPage, setCurrentPage] = useState(1);
   const [entriesPerPage] = useState(8);
   const [searchQuery, setSearchQuery] = useState<string>("");
   const [sortBy, setSortBy] = useState("Newest");
   const [userRole, setUserRole] = useState<Roles | null>(null);
   const [loading, setLoading] = useState(true);
+  const [isDeleted, setIsDeleted] = useState(false);
+  const [isBug, setIsBug] = useState(false);
 
   // Get the session
   const session = useSession();
@@ -93,14 +103,21 @@ export default function QuizResultsPage() {
   };
 
   const handleDelete = async (user: User) => {
-    const response = await customFetch("/user/delete", {
-      uid: user.cmeId,
-    });
-    
-    await user.delete();
+    try {
+      const response = await customFetch("/user/delete", {
+        uid: user.cmeId,
+      });
 
-    const updatedUsers = users?.filter((u) => u.cmeId !== user.cmeId);
-    setUsers(updatedUsers);
+      await user.delete();
+
+      const updatedUsers = users?.filter((u) => u.cmeId !== user.cmeId);
+      setUsers(updatedUsers);
+      setDeleteduser(user);
+      setIsDeleted(true);
+    } catch (error) {
+      console.log(error.message);
+      setIsBug(true);
+    }
   };
 
   if (loading) {
@@ -109,6 +126,45 @@ export default function QuizResultsPage() {
 
   return (
     <main className="flex max-h-dvh w-full flex-col gap-6 overflow-scroll px-4 pb-8 pt-6 md:p-8 lg:p-10">
+      {/* Dialog for Success*/}
+      <Dialog open={isDeleted}>
+        <DialogContent className="-gap-y-3 grid h-fit w-full justify-items-center gap-9 border-0 bg-[#21527CCC]">
+          <div className="m-auto flex h-32 w-32 items-center justify-center rounded-full bg-[#F1F9FA4D]">
+            <Verify size={50} />
+          </div>
+          <h1 className="-mt-3 text-center text-2xl text-white">
+            {deleteduser?.name.first + " " + deleteduser?.name.last}{" "}
+            <span className="font-extrabold text-[#01C07D]">Deleted</span>
+          </h1>
+          <Link
+            href={"/dashboard/users"}
+            onClick={() => setIsDeleted(false)}
+            className="m-auto -mt-5 flex w-1/3 cursor-pointer justify-center gap-x-2 rounded-md bg-[#01C07D] py-3 text-white"
+          >
+            Ok <Verify size={20} />
+          </Link>
+        </DialogContent>
+      </Dialog>
+      {/* unHandled Error Dialog */}
+      <Dialog open={isBug}>
+        <DialogContent className="-gap-y-3 grid h-fit w-full justify-items-center gap-9 border-0 bg-[#21527CCC]">
+          <div className="m-auto flex h-32 w-32 items-center justify-center rounded-full bg-[#F1F9FA4D]">
+            <CloseCircle size={50} />
+          </div>
+          <h1 className="-mt-5 text-center text-2xl text-white">
+            There is a problem to{" "}
+            <span className="font-extrabold text-[#951818]">
+              Delete User
+            </span>
+          </h1>
+          <button
+            onClick={() => setIsBug(false)}
+            className="m-auto flex w-1/3 cursor-pointer items-center justify-center gap-x-2 rounded-md bg-[#01C07D] py-3 text-white"
+          >
+            Close <CloseCircle size={20} />
+          </button>
+        </DialogContent>
+      </Dialog>
       {/* Header */}
       <section className="self-center rounded-3xl bg-white px-12 py-8 shadow-md">
         <div className="flex flex-wrap gap-y-5 sm:flex-nowrap sm:gap-12 sm:gap-y-0">
@@ -356,8 +412,9 @@ export default function QuizResultsPage() {
                     <td>
                       <Link
                         href={`/dashboard/results?userId=${row.cmeId}`}
-                        className="block w-max rounded-lg border border-[#CED4DA] bg-white p-2.5">
-                        <ClipboardText className="text-[#FF8A65] size-5" />
+                        className="block w-max rounded-lg border border-[#CED4DA] bg-white p-2.5"
+                      >
+                        <ClipboardText className="size-5 text-[#FF8A65]" />
                       </Link>
                     </td>
                   ) : (
@@ -414,7 +471,8 @@ export default function QuizResultsPage() {
                             </DialogClose>
                             <DialogClose
                               onClick={() => handleDelete(row)}
-                              className="flex grow items-center justify-center gap-2 rounded-xl border-2 border-midnight px-5 py-3.5">
+                              className="flex grow items-center justify-center gap-2 rounded-xl border-2 border-midnight px-5 py-3.5"
+                            >
                               <svg
                                 viewBox="0 0 20 20"
                                 className="size-5 fill-none stroke-midnight"
@@ -438,7 +496,6 @@ export default function QuizResultsPage() {
                   ) : (
                     ""
                   )}
-
                 </tr>
               ))}
             </tbody>
