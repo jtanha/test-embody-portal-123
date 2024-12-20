@@ -43,6 +43,9 @@ export default function QuizResultsPage() {
   const [userRole, setUserRole] = useState<Roles | null>(null);
   const [loading, setLoading] = useState(true);
 
+  const [activeUsersLength, setActiveUsersLength] = useState<number>(0);
+  const [deletedUsersLength, setDeletedUsersLength] = useState<number>(0);
+
   // Get the session
   const session = useSession();
 
@@ -61,6 +64,16 @@ export default function QuizResultsPage() {
       console.log(usersDb.values().toArray());
 
       setUsers(usersDb.values().toArray());
+
+      let tempDeletedUsers = 0;
+      for (const user of usersDb.values()) {
+        if (user.isDeleted == true) {
+          tempDeletedUsers += 1;
+        }
+      }
+      setDeletedUsersLength(tempDeletedUsers);
+      setActiveUsersLength(usersDb.size - tempDeletedUsers);
+      
       setLoading(false);
     };
 
@@ -158,7 +171,7 @@ export default function QuizResultsPage() {
             <div className="gap-1.5">
               <h3 className="text-[#ACACAC]">Active Users</h3>
               <strong className="text-4xl font-semibold">
-                {users ? users.length : 0}
+                {activeUsersLength}
               </strong>
               <div className="flex items-center gap-2.5">
                 <svg
@@ -190,8 +203,8 @@ export default function QuizResultsPage() {
               <Monitor className="size-10 text-coral" />
             </div>
             <div className="gap-1.5">
-              <h3 className="text-[#ACACAC]">Active Now</h3>
-              <strong className="text-4xl font-semibold">0</strong>
+              <h3 className="text-[#ACACAC]">Deleted Users</h3>
+              <strong className="text-4xl font-semibold">{deletedUsersLength}</strong>
             </div>
           </div>
         </div>

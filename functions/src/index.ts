@@ -164,3 +164,25 @@ export const getUsersCount = onRequest(
       size: userSnapshot.size,
     });
   });
+
+
+export const disableUser = onRequest(
+  {cors: true}, async (request: Request, response: Response) => {
+    if (request.method != "GET") {
+      throw new Error("Only GET requests are allowed");
+    }
+
+    if (request.body.uid === undefined) {
+      response.json({
+        message: "Wrong Request Body.",
+        status: false,
+      });
+    }
+
+    await getAuth().updateUser(request.body.uid, {disabled: true});
+
+    response.json({
+      message: "Success",
+      status: true,
+    });
+  });
