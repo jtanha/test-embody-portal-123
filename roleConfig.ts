@@ -66,7 +66,5 @@ export const roleConfig = {
     "/dashboard/users/*",
     "/dashboard/live-event",
     "/dashboard/live-event/*",
-    "/dashboard/results",
-    "/dashboard/results/*",
   ],
 };

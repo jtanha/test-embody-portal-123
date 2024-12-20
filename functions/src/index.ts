@@ -168,8 +168,8 @@ export const getUsersCount = onRequest(
 
 export const disableUser = onRequest(
   {cors: true}, async (request: Request, response: Response) => {
-    if (request.method != "GET") {
-      throw new Error("Only GET requests are allowed");
+    if (request.method != "POST") {
+      throw new Error("Only POST requests are allowed");
     }
 
     if (request.body.uid === undefined) {

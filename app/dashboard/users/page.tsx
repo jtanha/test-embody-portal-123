@@ -1,5 +1,6 @@
 "use client";
 
+import { disableUser } from "@/app/actions/disableUser";
 import {
   Dialog,
   DialogClose,
@@ -83,7 +84,7 @@ export default function QuizResultsPage() {
       }
       setDeletedUsersLength(tempDeletedUsers);
       setActiveUsersLength(usersDb.size - tempDeletedUsers);
-      
+
       setLoading(false);
     };
 
@@ -121,13 +122,16 @@ export default function QuizResultsPage() {
         uid: user.cmeId,
       });
 
+      await disableUser(user.uid);
       await user.delete();
 
       const updatedUsers = users?.filter((u) => u.cmeId !== user.cmeId);
       setUsers(updatedUsers);
       setDeleteduser(user);
       setIsDeleted(true);
-    } catch (error) {
+
+    }
+    catch (error) {
       console.log(error.message);
       setIsBug(true);
     }
