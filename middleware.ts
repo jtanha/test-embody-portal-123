@@ -33,7 +33,7 @@ export default auth((req) => {
     });
 
     // If the path is not allowed, redirect to 404
-    if (!isPathAllowed && userRole != "admin" && userRole != "faculty") {
+    if (!isPathAllowed) {
       const newUrl = new URL("/404", req.nextUrl.origin);
       return Response.redirect(newUrl);
     }
