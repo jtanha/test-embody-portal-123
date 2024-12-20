@@ -5,5 +5,6 @@ export interface QuizResultModel {
     userAnswer: string
     question: string
     correctAnswer: number
-    resultTime: Timestamp   
+    resultTime: Timestamp
+    confidence: string
 }

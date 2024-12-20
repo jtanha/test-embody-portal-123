@@ -103,7 +103,7 @@ export default function QuizResultsPage({ params }: { params: { quizId: string }
                 </td>
                 <td>{row.spentTime} Seconds</td>
                 <td>{row.userAnswer}</td>
-                <td>0</td>
+                <td>{row.confidence}</td>
                 <td>{row.correctAnswer}</td>
                 <td className="">
                   <div
