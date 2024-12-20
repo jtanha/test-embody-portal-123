@@ -7,10 +7,14 @@ import Checkbox from "@/components/form/Checkbox";
 import Field from "@/components/form/Field";
 import HDivider from "@/components/HDivider";
 import ArrowIcon from "@/components/icons/ArrowIcon";
+import { auth } from "@/firebase";
 import neon_xray from "@/public/assets/auth/neon-xray.jpg";
 import axios from "axios";
+import { sendPasswordResetEmail } from "firebase/auth";
+import { CloseCircle, CloseSquare, Key, Sms, Verify } from "iconsax-react";
 import { useSession } from "next-auth/react";
 import Image from "next/image";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 
@@ -20,7 +24,11 @@ export default function SignIn() {
     message: string;
   } | null>(null);
   const [isLoading, setIsLoading] = useState(false);
+  const [isForget, setIsForget] = useState(false);
+  const [showAlert, setShowAlert] = useState(false);
+  const [isError, setIsError] = useState<boolean>(false);
   const [email, setEmail] = useState<null | string>(null);
+  const [forgetEmail, setForgetEmail] = useState<null | string>(null);
   const [password, setPassword] = useState<null | string>(null);
   const router = useRouter();
   const session = useSession();
@@ -55,8 +63,7 @@ export default function SignIn() {
       case 0:
         if (sess.user.role == "admin" || sess.user.role == "faculty")
           router.push("/dashboard/admin");
-        else
-          router.push("/dashboard");
+        else router.push("/dashboard");
         setIsLoading(false);
 
         break;
@@ -106,8 +113,63 @@ export default function SignIn() {
     }
   }
 
+  const emailRegex = /^(([^<>()\[\]\\.,;:\s@"]+(\.[^<>()\[\]\\.,;:\s@"]+)*)|(".+"))@((\[[0-9]{1,3}\.[0-9]{1,3}\.[0-9]{1,3}\.[0-9]{1,3}])|(([a-zA-Z\-0-9]+\.)+[a-zA-Z]{2,}))$/;
+
+  const handleForget = () => {
+    setIsForget(false);
+    if (!emailRegex.test(forgetEmail)) {
+      setIsError(true);
+    } else {
+      sendPasswordResetEmail(auth, email)
+        .then(() => {
+          setShowAlert(true);
+        })
+        .catch((error) => {
+          console.log(error);
+        });
+    }
+  };
+
   return (
     <div className="flex">
+      {/* Dialog for Success*/}
+      <Dialog open={showAlert}>
+        <DialogContent className="-gap-y-3 grid h-fit w-full justify-items-center gap-9 border-0 bg-[#21527CCC]">
+          <div className="m-auto flex h-32 w-32 items-center justify-center rounded-full bg-[#F1F9FA4D]">
+            <Sms size={50} />
+          </div>
+          <h1 className="-mt-3 text-center text-2xl text-white">
+            Please Check{" "}
+            <span className="font-extrabold text-[#01C07D]">Your Email</span>
+          </h1>
+          <button
+            onClick={() => setShowAlert(false)}
+            className="m-auto -mt-5 flex w-1/3 cursor-pointer justify-center gap-x-2 rounded-md bg-[#01C07D] py-3 text-white"
+          >
+            Ok <Verify size={20} />
+          </button>
+        </DialogContent>
+      </Dialog>
+      {/* Error Dialog */}
+      <Dialog open={isError}>
+        <DialogContent className="-gap-y-3 grid h-fit w-full justify-items-center gap-9 border-0 bg-[#21527CCC]">
+          <div className="m-auto flex h-32 w-32 items-center justify-center rounded-full bg-[#F1F9FA4D]">
+            <CloseCircle size={50} />
+          </div>
+          <h1 className="-mt-5 text-center text-2xl text-white">
+            Please Complete Email for{" "}
+            <span className="font-extrabold text-[#951818]">
+              Reset Password
+            </span>
+          </h1>
+          <button
+            onClick={() => setIsError(false)}
+            className="m-auto flex w-1/3 cursor-pointer items-center justify-center gap-x-2 rounded-md bg-[#01C07D] py-3 text-white"
+          >
+            Close <CloseCircle size={20} />
+          </button>
+        </DialogContent>
+      </Dialog>
       {/* Dialog for Success/Error */}
       {dialog && (
         <Dialog open={true}>
@@ -126,6 +188,40 @@ export default function SignIn() {
           </DialogContent>
         </Dialog>
       )}
+
+      {/* Dialog for Forget Password*/}
+      <Dialog open={isForget}>
+        <DialogContent className="-gap-y-3 grid h-fit w-full justify-items-center gap-9 border-0 bg-[#21527CCC]">
+          <div className="m-auto flex h-32 w-32 items-center justify-center rounded-full bg-[#F1F9FA4D]">
+            <Key size={50} />
+          </div>
+          <h1 className="-mt-3 text-center text-2xl text-white">
+            Reset Your <span className="text-[#01C07D]">Password</span>
+          </h1>
+          <p className="-mt-5 text-center text-lg text-white">
+            please write your email to reset your password
+          </p>
+          <input
+            placeholder="Email Address"
+            type="text"
+            onChange={(e) => setForgetEmail(e.target.value)}
+            className="flex h-12 w-full border border-[#E9EAF0] bg-white px-3 py-2 placeholder:text-[#8C94A3]"
+          />
+          <Link
+            href={"/dashboard/live-event"}
+            onClick={handleForget}
+            className="m-auto -mt-5 flex w-1/3 cursor-pointer justify-center gap-x-2 rounded-md bg-[#01C07D] py-3 text-white"
+          >
+            Confirm <Verify size={20} />
+          </Link>
+          <button
+            onClick={() => setIsForget(false)}
+            className="m-auto -mt-5 flex cursor-pointer items-center justify-center gap-x-2 rounded-md bg-transparent text-white"
+          >
+            Close <CloseSquare size={20} />
+          </button>
+        </DialogContent>
+      </Dialog>
       <aside className="relative hidden h-full w-7/12 overflow-clip rounded-ee-2xl lg:block">
         <Image
           alt="Neon skeleton x-ray"
@@ -174,8 +270,9 @@ export default function SignIn() {
               </Checkbox>
               <button
                 onClick={handleSign}
-                className={`flex h-12 items-center justify-center gap-3 self-end whitespace-nowrap rounded-2xl bg-coral px-6 font-semibold text-white drop-shadow-mild ${isLoading ? "flex justify-center bg-gray-400" : ""
-                  }`}
+                className={`flex h-12 items-center justify-center gap-3 self-end whitespace-nowrap rounded-2xl bg-coral px-6 font-semibold text-white drop-shadow-mild ${
+                  isLoading ? "flex justify-center bg-gray-400" : ""
+                }`}
               >
                 {isLoading ? (
                   <>
@@ -209,6 +306,14 @@ export default function SignIn() {
                 )}
               </button>
             </div>
+            <p
+              onClick={() => {
+                setIsForget(!isForget);
+              }}
+              className="cursor-pointer text-blue-600"
+            >
+              Forget Password?
+            </p>
           </form>
 
           <div className="flex flex-col gap-6">
