@@ -12,23 +12,13 @@ import { useEffect, useState } from "react";
 
 // set the Time Status in three state - (Ongoing | On Hold | Held)
 function getTimeStatus(startTime, endTime) {
+  const now = moment();
   const startMoment = moment.unix(startTime._seconds);
   const endMoment = moment.unix(endTime._seconds);
 
-  const now = moment();
-
-  // Held Status
-  if (now.isAfter(endMoment)) {
-    return 0;
-  }
-
-  // On Hold Status
-  if (now.isBefore(startMoment)) {
-    return 1;
-  }
-
-  // Ongoing Status
-  return 2;
+  if (now.isAfter(endMoment)) return 0; // Held
+  if (now.isBefore(startMoment)) return 1; // On Hold
+  return 2; // Ongoing
 }
 
 export default function Page() {
@@ -129,8 +119,12 @@ export default function Page() {
                 Programs
               </th>
               <th className="px-6 py-3 text-center font-semibold">
+                Session Type
+              </th>
+              <th className="px-6 py-3 text-center font-semibold">
                 Publishing Date
               </th>
+              <th className="px-6 py-3 text-center font-semibold">End Date</th>
               <th className="px-6 py-3 text-center font-semibold">Time</th>
               <th className="px-6 py-3 text-center font-semibold">Status</th>
               <th className="px-6 py-3 text-center font-semibold">Attendees</th>
@@ -153,16 +147,26 @@ export default function Page() {
                     <div className="text-sm text-gray-500">{event.program}</div>
                   </div>
                 </td>
-                <td className="px-6 py-4 font-semibold text-center">
+                <td className="px-6 py-4 text-center font-semibold">
+                  <span
+                    className={`rounded-full bg-blue-100 px-3 py-1 text-center text-sm font-semibold text-blue-800`}
+                  >
+                    Live Stream
+                  </span>
+                </td>
+                <td className="px-6 py-4 text-center font-semibold">
                   {moment(event.startTime._seconds * 1000).format("YYYY-MM-DD")}
+                </td>
+                <td className="px-6 py-4 text-center font-semibold">
+                  {moment(event.endTime._seconds * 1000).format("YYYY-MM-DD")}
                 </td>
                 <td className="px-6 py-4 text-center">
                   {moment(event.startTime._seconds * 1000).format("HH:mm")} -{" "}
                   {moment(event.endTime._seconds * 1000).format("HH:mm")}
                 </td>
-                <td className="px-6 text-center py-4">
+                <td className="px-6 py-4 text-center">
                   <span
-                    className={`rounded-full px-3 py-1 text-sm font-semibold text-center ${getTimeStatus(event.startTime, event.endTime) == 0 ? "bg-[#FCC5C599] text-[#FF6969]" : getTimeStatus(event.startTime, event.endTime) !== 1 ? "bg-[#FFF3DD] text-[#AA8345]" : "bg-blue-100 text-blue-800"}`}
+                    className={`rounded-full px-3 py-1 text-center text-sm font-semibold ${getTimeStatus(event.startTime, event.endTime) == 0 ? "bg-[#FCC5C599] text-[#FF6969]" : getTimeStatus(event.startTime, event.endTime) !== 1 ? "bg-[#FFF3DD] text-[#AA8345]" : "bg-blue-100 text-blue-800"}`}
                   >
                     {getTimeStatus(event.startTime, event.endTime) == 0
                       ? "Done"
@@ -209,7 +213,7 @@ export default function Page() {
                     </span>
                   )}
                 </td>
-                <td className="pl-12 py-4 text-right">
+                <td className="py-4 pl-12 text-right">
                   <a href={""} className="text-blue-500 hover:text-blue-700">
                     <svg
                       xmlns="http://www.w3.org/2000/svg"

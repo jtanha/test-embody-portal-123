@@ -89,11 +89,20 @@ export default function Page() {
         <table className="w-full border-collapse divide-y-2 border-[#21527C]">
           <thead className="bg-[#21527C]">
             <tr className="text-white">
-              <th className="w-1/4 px-6 py-3 text-center font-semibold">Live Video</th>
-              <th className="px-6 py-3 text-center font-semibold">Publishing Date</th>
+              <th className="w-1/4 px-6 py-3 text-center font-semibold">
+                Live Video
+              </th>
+              <th className="w-1/4 px-6 py-3 text-center font-semibold">
+                Session Type
+              </th>
+              <th className="px-6 py-3 text-center font-semibold">
+                Publishing Date
+              </th>
               <th className="px-6 py-3 text-center font-semibold">Time</th>
               <th className="px-6 py-3 text-center font-semibold">Status</th>
-              <th className="px-6 py-3 text-center font-semibold">Created By</th>
+              <th className="px-6 py-3 text-center font-semibold">
+                Created By
+              </th>
             </tr>
           </thead>
           <tbody className="text-gray-700">
@@ -112,10 +121,20 @@ export default function Page() {
                     <div className="font-bold">{event.title}</div>
                   </td>
                   <td className="px-6 py-4 text-center font-semibold">
-                    {moment(event.startTime.seconds * 1000).format("YYYY-MM-DD")}
+                    <span
+                      className={`rounded-full bg-blue-100 px-3 py-1 text-center text-sm font-semibold text-blue-800`}
+                    >
+                      Video Live
+                    </span>
+                  </td>
+                  <td className="px-6 py-4 text-center font-semibold">
+                    {moment(event.startTime.seconds * 1000).format(
+                      "YYYY-MM-DD"
+                    )}
                   </td>
                   <td className="px-6 py-4 text-center">
-                    {moment(event.startTime.seconds * 1000).format("HH:mm")} - {moment(event.endTime.seconds * 1000).format("HH:mm")}
+                    {moment(event.startTime.seconds * 1000).format("HH:mm")} -{" "}
+                    {moment(event.endTime.seconds * 1000).format("HH:mm")}
                   </td>
                   <td className="px-6 py-4 text-center">
                     <span
@@ -123,18 +142,18 @@ export default function Page() {
                         eventStatus === 0
                           ? "bg-[#FCC5C599] text-[#FF6969]"
                           : eventStatus === 1
-                          ? "bg-[#FFF3DD] text-[#AA8345]"
-                          : "bg-blue-100 text-blue-800"
+                            ? "bg-[#FFF3DD] text-[#AA8345]"
+                            : "bg-blue-100 text-blue-800"
                       }`}
                     >
                       {eventStatus === 0
                         ? "Done"
                         : eventStatus === 1
-                        ? "Scheduled"
-                        : "In Progress"}
+                          ? "Scheduled"
+                          : "In Progress"}
                     </span>
                   </td>
-                  <td className="flex items-center gap-x-2 justify-center px-6 py-4">
+                  <td className="flex items-center justify-center gap-x-2 px-6 py-4">
                     {user ? (
                       <>
                         <img
@@ -142,7 +161,9 @@ export default function Page() {
                           src={user.profile || userAvatar.src}
                           title={`${user.name.first} ${user.name.last}`}
                         />
-                        <p>{user.name.first} {user.name.last}</p>
+                        <p>
+                          {user.name.first} {user.name.last}
+                        </p>
                       </>
                     ) : (
                       <p>Not Found</p>
