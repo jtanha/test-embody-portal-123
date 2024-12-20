@@ -13,6 +13,7 @@ import { Label, PolarRadiusAxis, RadialBar, RadialBarChart } from "recharts";
 import { ActivityResultModel } from "@/components/models/ActivityResultModel";
 import { ActivityInfoModel } from "@/components/models/ActivityInfoModel";
 import { useSearchParams } from "next/navigation";
+import { QuizResultModel } from "@/components/models/QuizResultModel";
 
 
 interface ChartInterface {
@@ -42,12 +43,17 @@ export default function CourseResultsPage({ params }: { params: { courseId: stri
 
   const courseType = params.courseId.split("~~")[0]
   const courseName = params.courseId.split("~~")[1]
+  const testType = params.courseId.split("~~")[2]
+
 
   const [title, setTitle] = useState<string | undefined>(undefined);
   const [instructor, setInstructor] = useState<string | undefined>(undefined);
   const [description, setDescription] = useState<string | undefined>(undefined);
 
   const [chartData, setChartData] = useState<ChartInterface[] | undefined>(undefined);
+  const [quizes, setQuizes] = useState<QuizResultModel[] | undefined>(undefined);
+  const [quizes1, setQuizes1] = useState<QuizResultModel[] | undefined>(undefined);
+
 
   // get the user id eather from session or search params
   let userId: null | string;
@@ -87,7 +93,7 @@ export default function CourseResultsPage({ params }: { params: { courseId: stri
 
           setInstructor(programInfo.instructorName);
           setDescription(programInfo.description)
-          console.log(programInfo);
+          // console.log(programInfo);
 
 
         } else {
@@ -116,8 +122,8 @@ export default function CourseResultsPage({ params }: { params: { courseId: stri
             if (d.activity_total_spent_time !== "" && d.activity_total_spent_time !== null && d.activity_total_spent_time !== undefined)
               timeSpentOnActivity += parseInt(d.activity_total_spent_time)
 
-            console.log(d);
-            console.log(timeSpentOnActivity);
+            // console.log(d);
+            // console.log(timeSpentOnActivity);
 
 
           }
@@ -130,7 +136,7 @@ export default function CourseResultsPage({ params }: { params: { courseId: stri
         }
 
         chartDataArray.push(dd)
-        console.log(chartDataArray);
+        // console.log(chartDataArray);
 
         setChartData(chartDataArray)
       } catch (error) {
@@ -142,6 +148,49 @@ export default function CourseResultsPage({ params }: { params: { courseId: stri
 
 
   }, [session.data?.user.id, courseType, courseName])
+
+  useEffect(() => {
+
+    const setQuizez = async () => {
+
+      let link = "";
+      let link1 = "";
+      let body = {};
+      let body1 = {};
+
+      body = {
+        userId: userId,
+        testType: "pretest",
+        activityName: courseName,
+      }
+      console.log(body);
+      
+      link = "/user/activity-test-and-results"
+      
+      body1 = {
+        userId: userId,
+        testType: "PostTest",
+        programName: courseName,
+      }
+      link1 = "/user/activity-test-and-results"
+
+      const qs = (await customFetch(link, body))
+      const qs1 = (await customFetch(link1, body1))
+      console.log(qs);
+      console.log(qs1);
+      
+
+      if (qs != null && qs1 != null) {
+        if ((qs.quizes as QuizResultModel[]).length > 0 && (qs1.quizes as QuizResultModel[]).length > 0) {
+          setQuizes(qs?.quizes as QuizResultModel[])
+          setQuizes1(qs1?.quizes as QuizResultModel[])
+        }
+      }
+
+    }
+
+    setQuizez()
+  }, [session.data?.user])
 
   return (
     <main className="flex max-h-dvh w-full flex-col gap-6 overflow-y-scroll px-4 pb-8 pt-6 md:p-8 lg:flex-row lg:flex-wrap lg:p-10">
@@ -274,6 +323,14 @@ export default function CourseResultsPage({ params }: { params: { courseId: stri
       <div className="flex flex-col gap-4 md:max-lg:flex-row lg:order-1">
         <section className="flex flex-col gap-3 rounded-lg border border-[#E4E4E4] bg-white px-6 py-3 md:order-last">
           <h2 className="text-xl font-bold leading-6">Minutes Spent</h2>
+          <div className="flex flex-col gap-3 ">
+            {chartData && (
+              <RadialChart chartData={chartData} />
+            )}
+          </div>
+        </section>
+        <section className="flex flex-col gap-3 rounded-lg border border-[#E4E4E4] bg-white px-6 py-3 md:order-last">
+          <h2 className="text-xl font-bold leading-6">Avarage Score</h2>
           <div className="flex flex-col gap-3 ">
             {chartData && (
               <RadialChart chartData={chartData} />
