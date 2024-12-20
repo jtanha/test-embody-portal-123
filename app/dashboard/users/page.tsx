@@ -32,7 +32,7 @@ import {
 import { ClipboardText, Monitor, Profile2User, ProfileTick } from "iconsax-react";
 import { useSession } from "next-auth/react";
 import Link from "next/link";
-import { useEffect, useState } from "react";
+import { use, useEffect, useState } from "react";
 
 export default function QuizResultsPage() {
   const [users, setUsers] = useState<User[] | undefined>(undefined);
@@ -90,6 +90,17 @@ export default function QuizResultsPage() {
       userId: user.cmeId,
     });
     await user.mergeWithDB();
+  };
+
+  const handleDelete = async (user: User) => {
+    const response = await customFetch("/user/delete", {
+      uid: user.cmeId,
+    });
+    
+    await user.delete();
+
+    const updatedUsers = users?.filter((u) => u.cmeId !== user.cmeId);
+    setUsers(updatedUsers);
   };
 
   if (loading) {
@@ -291,7 +302,7 @@ export default function QuizResultsPage() {
                 <th>Full Name</th>
                 <th>Role</th>
                 <th>Username</th>
-                <th>Number of Courses</th>
+                <th>Activies</th>
                 <th>Email</th>
                 <th>Country</th>
                 <th>Status</th>
@@ -335,10 +346,10 @@ export default function QuizResultsPage() {
                   <td>{row?.country ? row.country : "N-A"}</td>
                   <td>
                     <button
-                      data-active={true}
+                      data-active={!row.isDeleted}
                       className="w-20 rounded-lg border border-[#F14747] bg-[#F14747]/30 px-3 py-1 data-[active=true]:border-[#2FD74A] data-[active=true]:bg-[#2FD74A]/30"
                     >
-                      {true ? "Active" : "Inactive"}
+                      {!row.isDeleted ? "Active" : "Inactive"}
                     </button>
                   </td>
                   {userRole == "admin" || userRole == "faculty" ? (
@@ -346,7 +357,7 @@ export default function QuizResultsPage() {
                       <Link
                         href={`/dashboard/results?userId=${row.cmeId}`}
                         className="block w-max rounded-lg border border-[#CED4DA] bg-white p-2.5">
-                        <ClipboardText  className="text-[#FF8A65] size-5"  />
+                        <ClipboardText className="text-[#FF8A65] size-5" />
                       </Link>
                     </td>
                   ) : (
@@ -401,7 +412,9 @@ export default function QuizResultsPage() {
                                 Cancel
                               </span>
                             </DialogClose>
-                            <DialogClose className="flex grow items-center justify-center gap-2 rounded-xl border-2 border-midnight px-5 py-3.5">
+                            <DialogClose
+                              onClick={() => handleDelete(row)}
+                              className="flex grow items-center justify-center gap-2 rounded-xl border-2 border-midnight px-5 py-3.5">
                               <svg
                                 viewBox="0 0 20 20"
                                 className="size-5 fill-none stroke-midnight"

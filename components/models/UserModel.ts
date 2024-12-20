@@ -45,6 +45,7 @@ export interface UserData {
   experience: string | null;
   organization: string | null;
   ypractice: string | null;
+  isDeleted: boolean;
 }
 
 export class User {
@@ -74,6 +75,7 @@ export class User {
   experience: string | null = null;
   organization: string | null = null;
   ypractice: string | null = null;
+  isDeleted: boolean = false;
 
   static queryLimit = 10000;
 
@@ -122,6 +124,7 @@ export class User {
       this.experience = user.experience;
       this.organization = user.organization;
       this.ypractice = user.ypractice;
+      this.isDeleted = user.isDeleted;
     }
   }
 
@@ -156,6 +159,7 @@ export class User {
         experience: this.experience,
         organization: this.organization,
         ypractice: this.ypractice,
+        isDeleted: this.isDeleted,
       };
 
       merge = false;
@@ -196,6 +200,7 @@ export class User {
       experience: this.experience,
       organization: this.organization,
       ypractice: this.ypractice,
+      isDeleted: this.isDeleted,
     };
 
     return await setDoc(this.docRef, data);
@@ -246,6 +251,7 @@ export class User {
       user.experience = data.experience;
       user.organization = data.organization;
       user.ypractice = data.ypractice;
+      user.isDeleted = data.isDeleted;
 
       users.set(user.uid, user);
     });
