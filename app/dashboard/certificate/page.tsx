@@ -13,6 +13,7 @@ import {
 import { ArrowLeft2, ArrowRight2 } from "iconsax-react";
 import { useSession } from "next-auth/react";
 import Link from "next/link";
+import { useSearchParams } from "next/navigation";
 import { useEffect, useState } from "react";
 
 export default function DashboardPage() {
@@ -22,7 +23,7 @@ export default function DashboardPage() {
   const [activityCertificates, setActivityCertificates] = useState<
     CertificateModel[] | null
   >(null);
-  const [userId, setUserId] = useState(null);
+  
   const [loading, setLoading] = useState(true);
   const [searchTerm, setSearchTerm] = useState("");
   const [currentPage, setCurrentPage] = useState(1);
@@ -30,6 +31,16 @@ export default function DashboardPage() {
 
   // Get the session
   const session = useSession();
+
+   // get the user id eather from session or search params
+   let userId: null | string;
+   const userIdParams = useSearchParams().get("userId")
+ 
+   if (userIdParams != null)
+     userId = userIdParams
+   else
+     userId = session?.data?.user?.uid
+ 
 
   useEffect(() => {
     const getCertificates = async () => {
@@ -46,12 +57,6 @@ export default function DashboardPage() {
     };
     userId !== null && getCertificates();
   }, [userId]);
-
-  useEffect(() => {
-    if (session != null) {
-      setUserId(session.data?.user.uid as string);
-    }
-  }, [session]);
 
   // Handle search input change
   const handleSearchChange = (event: React.ChangeEvent<HTMLInputElement>) => {
