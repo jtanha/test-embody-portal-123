@@ -5,6 +5,15 @@ import * as RechartsPrimitive from "recharts";
 
 import { cn } from "@/lib/utils";
 
+export const ChartColors = {
+  primary: "#3b86a4",
+  secondary: "#9acbec",
+  tertiary: "#6fb3d2",
+  quaternary: "#c1e4f6",
+  correct: "#4caf50",
+  wrong: "#f44336",
+}
+
 // Format: { THEME_NAME: CSS_SELECTOR }
 const THEMES = { light: "", dark: ".dark" } as const;
 
