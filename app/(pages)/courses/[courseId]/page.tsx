@@ -42,6 +42,7 @@ import { cn } from "../../../../lib/utils";
 import { redirect } from "next/navigation";
 import { CourseEnrollCard } from "@/components/courses/CourseEnrollCard";
 import CourseImage from "@/public/assets/courses/course.webp";
+import VisitActivity from "@/components/pages/courses/[courseId]/Logic/VisitActivity";
 
 export interface UserParticipate {
   userId?: string;
@@ -145,22 +146,18 @@ export default async function ProgramDetailPage({
     // Set the activity name for when the user wants to enroll in some activity
     body.activityName = activityName;
 
-    console.log("------------------");
-    
-    console.log(activityName);
-    
     const activityInfoData = await customFetch(
       "/activities?activityName=" + activityName
     );
 
-    console.log(activityInfoData);
-    
     const acInfo = activityInfoData.activity as ActivityInfoModel;
     page = Object.values(acInfo.page);
     shortDesc = acInfo.description;
     thumbnail = acInfo.thumbnail;
 
-    // console.log(page)
+    // Visit the activity
+    await VisitActivity(activityName)
+
   } else {
     body.activityName = "All";
     shortDesc = program.program_info.description;

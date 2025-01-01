@@ -11,11 +11,11 @@ import { ProgramInfoModel } from "@/components/models/ProgramModel";
 import { ActivityResultModel } from "@/components/models/ActivityResultModel";
 import { ActivityInfoModel } from "@/components/models/ActivityInfoModel";
 import { useSearchParams } from "next/navigation";
-import RadialChart, { RadialChartInterface } from "@/components/pages/course/[courseId]/Components/RadialChart";
-import OveralQuizScoresHorizentalBarChart, { OveralQuizScoresHorizentalBarChartData } from "@/components/pages/course/[courseId]/Components/OveralQuizScoresHorizentalBarChart";
+import RadialChart, { RadialChartInterface } from "@/components/dashboard/results/course/[courseId]/Components/RadialChart";
+import OveralQuizScoresHorizentalBarChart, { OveralQuizScoresHorizentalBarChartData } from "@/components/dashboard/results/course/[courseId]/Components/OveralQuizScoresHorizentalBarChart";
 import UserTestScoreIcon from "@/components/icons/UserTestScoreIcon";
 import ChevronRightIcon from "@/components/icons/ChevronRightIcon";
-import getQuizCorrectAndWrongCount from "@/components/pages/course/[courseId]/Logic/getQuizCorrectAndWrongCount";
+import getQuizCorrectAndWrongCount from "@/components/dashboard/results/course/[courseId]/Logic/getQuizCorrectAndWrongCount";
 
 
 export default function CourseResultsPage({ params }: { params: { courseId: string } }) {
