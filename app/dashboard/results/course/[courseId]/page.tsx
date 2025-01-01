@@ -8,17 +8,14 @@ import { useEffect, useState } from "react";
 import { customFetch } from "@/components/providers/customFetch";
 import { useSession } from "next-auth/react";
 import { ProgramInfoModel } from "@/components/models/ProgramModel";
-import { ChartConfig, ChartContainer, ChartTooltip, ChartTooltipContent } from "@/components/Chart";
-import { Bar, BarChart, CartesianGrid, Label, PolarRadiusAxis, RadialBar, RadialBarChart, XAxis, YAxis } from "recharts";
 import { ActivityResultModel } from "@/components/models/ActivityResultModel";
 import { ActivityInfoModel } from "@/components/models/ActivityInfoModel";
 import { useSearchParams } from "next/navigation";
-import { QuizResultModel } from "@/components/models/QuizResultModel";
-import RadialChart, { RadialChartInterface } from "./Components/RadialChart";
-import OveralQuizScoresHorizentalBarChart, { OveralQuizScoresHorizentalBarChartData } from "./Components/OveralQuizScoresHorizentalBarChart";
+import RadialChart, { RadialChartInterface } from "@/components/pages/course/[courseId]/Components/RadialChart";
+import OveralQuizScoresHorizentalBarChart, { OveralQuizScoresHorizentalBarChartData } from "@/components/pages/course/[courseId]/Components/OveralQuizScoresHorizentalBarChart";
 import UserTestScoreIcon from "@/components/icons/UserTestScoreIcon";
 import ChevronRightIcon from "@/components/icons/ChevronRightIcon";
-import getQuizCorrectAndWrongCount from "./Logic/getQuizCorrectAndWrongCount";
+import getQuizCorrectAndWrongCount from "@/components/pages/course/[courseId]/Logic/getQuizCorrectAndWrongCount";
 
 
 export default function CourseResultsPage({ params }: { params: { courseId: string } }) {

@@ -5,8 +5,36 @@ import { customFetch } from "@/components/providers/customFetch";
 import { SignupFormSchema } from "@/lib/definitions";
 import axios from "axios";
 import { redirect } from "next/navigation";
+import { useState } from "react";
 
 export default function SignupPage() {
+
+
+
+  const [npiLength, setNpiLength] = useState(0);
+  const [gyearLength, setGyearLength] = useState(0);
+
+  const [gyear, setGyear] = useState(false);
+  const [npiShow, setNpiShow] = useState(false);
+
+  function npiHandler(length: number) {
+    setNpiLength(length);
+    if (length == 10) {
+      setNpiShow(false);
+    } else {
+      setNpiShow(true);
+    }
+  }
+  function gyearHandler(length: number) {
+    setGyearLength(length);
+    if (length == 4) {
+      setGyear(false);
+    } else {
+      setGyear(true);
+    }
+  }
+
+
   const signup = async (formData: FormData) => {
     "use server";
     try {
@@ -18,6 +46,20 @@ export default function SignupPage() {
         email: formData.get("email"),
         password: formData.get("password"),
         confirmPassword: formData.get("confirmPassword"),
+        country: formData.get("country"),
+        city: formData.get("city"),
+        npi: formData.get("npi"),
+        graduationyear: formData.get("graduationyear"),
+        credentials: formData.get("credentials"),
+        practicesetting: formData.get("practicesetting"),
+        medicalspecialties: formData.get("medicalspecialties"),
+        career: formData.get("career"),
+        state: formData.get("state"),
+        experience: formData.get("experience"),
+        organization: formData.get("organization"),
+        ypractice: formData.get("ypractice"),
+        phoneNumber: formData.get("phoneNumber"),
+        title: formData.get("title"),
       });
 
       if (validatedFields.success) {
@@ -58,6 +100,20 @@ export default function SignupPage() {
         });
 
         user.cmeId = portalResponse.uid;
+        user.career = validatedFields.data.career;
+        user.city = validatedFields.data.city;
+        user.country = validatedFields.data.country;
+        user.credentials = validatedFields.data.credentials;
+        user.experience = validatedFields.data.experience;
+        user.graduationyear = validatedFields.data.graduationyear;
+        user.medicalspecialties = validatedFields.data.medicalspecialties;
+        user.npi = validatedFields.data.npi;
+        user.organization = validatedFields.data.organization;
+        user.practicesetting = validatedFields.data.practicesetting;
+        user.state = validatedFields.data.state;
+        user.ypractice = validatedFields.data.ypractice;
+        user.phoneNumber = validatedFields.data.phoneNumber;
+        user.title = validatedFields.data.title;
 
         await user.create();
       }
@@ -185,9 +241,9 @@ export default function SignupPage() {
               placeholder="4568795421"
               maxLength={10}
               minLength={10}
-              // onChange={(e) => {
-              //   npiHandler(e.target.value.length);
-              // }}
+              onChange={(e) => {
+                npiHandler(e.target.value.length);
+              }}
             />
             {/* <p
                     className={`text-xs font-bold text-red-600 ${npiShow ? "inline-block" : "hidden"}`}
@@ -220,9 +276,9 @@ export default function SignupPage() {
                 maxLength={4}
                 minLength={4}
                 min={1900}
-                // onChange={(e) => {
-                //   gyearHandler(e.target.value.length);
-                // }}
+              // onChange={(e) => {
+              //   gyearHandler(e.target.value.length);
+              // }}
               />
               <SelectField
                 id="credentials"
