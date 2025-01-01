@@ -3,27 +3,20 @@
 import SearchIcon from "@/components/icons/SearchIcon";
 import { CertificateModel } from "@/components/models/CertificateModel";
 import { customFetch } from "@/components/providers/customFetch";
-import {
-  Carousel,
-  CarouselContent,
-  CarouselItem,
-  CarouselNext,
-  CarouselPrevious,
-} from "@/components/ui/carousel";
 import { ArrowLeft2, ArrowRight2 } from "iconsax-react";
 import { useSession } from "next-auth/react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
-import { useEffect, useState } from "react";
+import { Suspense, useEffect, useState } from "react";
 
-export default function DashboardPage() {
+const CerteficatePage = () => {
   const [videoActivityCertificates, setVideoActivityCertificates] = useState<
     CertificateModel[] | null
   >(null);
   const [activityCertificates, setActivityCertificates] = useState<
     CertificateModel[] | null
   >(null);
-  
+
   const [loading, setLoading] = useState(true);
   const [searchTerm, setSearchTerm] = useState("");
   const [currentPage, setCurrentPage] = useState(1);
@@ -32,15 +25,15 @@ export default function DashboardPage() {
   // Get the session
   const session = useSession();
 
-   // get the user id eather from session or search params
-   let userId: null | string;
-   const userIdParams = useSearchParams().get("userId")
- 
-   if (userIdParams != null)
-     userId = userIdParams
-   else
-     userId = session?.data?.user?.uid
- 
+  // get the user id eather from session or search params
+  let userId: null | string;
+  const userIdParams = useSearchParams().get("userId")
+
+  if (userIdParams != null)
+    userId = userIdParams
+  else
+    userId = session?.data?.user?.uid
+
 
   useEffect(() => {
     const getCertificates = async () => {
@@ -231,4 +224,12 @@ export default function DashboardPage() {
       )}
     </main>
   );
+}
+
+export default function DashboardPage() {
+  return (
+    <Suspense>
+      <CerteficatePage />
+    </Suspense>
+  )
 }
