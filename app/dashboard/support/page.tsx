@@ -132,7 +132,7 @@ export default function AdminSupportPage() {
   const sendResponse = async (ticket) => {
     try {
       await respondToTicket(ticket.email, res, ticket.ticketId);
-      await sendEmailResponse(ticket.name, ticket.email, res, ticket.subject);
+      await sendEmailResponse(ticket.name, ticket.email, ticket.description, res);
       router.refresh();
     } catch (error) {
       console.log(error.message);
