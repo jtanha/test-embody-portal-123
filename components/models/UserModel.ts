@@ -1,3 +1,4 @@
+import { db } from "@/firebase";
 import {
   DocumentReference,
   QueryFieldFilterConstraint,
@@ -8,17 +9,14 @@ import {
   limit,
   query,
   setDoc,
-  where,
 } from "firebase/firestore";
-import { db } from "@/firebase";
-import { UserCredential } from "firebase/auth";
 
 export enum Roles {
   admin = "admin",
   user = "user",
   faculty = "faculty",
   mlr = "mlr",
-  observer = "observer"
+  observer = "observer",
 }
 
 // Define an interface for the user data structure
@@ -44,10 +42,13 @@ export interface UserData {
   practicesetting: string | null;
   medicalspecialties: string | null;
   career: string | null;
+  experience: string | null;
+  organization: string | null;
+  ypractice: string | null;
+  isDeleted: boolean;
 }
 
 export class User {
-
   // Initializing values
   uid = "";
   static collectionName = "users";
@@ -59,9 +60,9 @@ export class User {
   email: string | null = null;
   cmeId: string | null = null;
   username: string | null = null;
-  profile: string | null = null
-  title: string | null = null
-  phoneNumber: string | null = null
+  profile: string | null = null;
+  title: string | null = null;
+  phoneNumber: string | null = null;
   country: string | null = null;
   city: string | null = null;
   state: string | null = null;
@@ -71,6 +72,10 @@ export class User {
   practicesetting: string | null = null;
   medicalspecialties: string | null = null;
   career: string | null = null;
+  experience: string | null = null;
+  organization: string | null = null;
+  ypractice: string | null = null;
+  isDeleted: boolean = false;
 
   static queryLimit = 10000;
 
@@ -83,16 +88,14 @@ export class User {
   private static Ref: any = collection(db, User.collectionName);
 
   // User Model Constructor
-  constructor(userCredentials: { uid: string, email: string | null }) {
+  constructor(userCredentials: { uid: string; email: string | null }) {
     this.uid = userCredentials.uid;
     if (userCredentials.email != undefined) {
       this.email = userCredentials.email;
     }
 
     this.docRef = doc(db, User.collectionName, this.uid);
-
   }
-
 
   // Setting an existing user's data from firestore
   async setUserData() {
@@ -118,22 +121,24 @@ export class User {
       this.credentials = user.credentials;
       this.practicesetting = user.practicesetting;
       this.medicalspecialties = user.medicalspecialties;
-
+      this.experience = user.experience;
+      this.organization = user.organization;
+      this.ypractice = user.ypractice;
+      this.isDeleted = user.isDeleted;
     }
   }
 
   // Merging an existing user's data with new data
-  async mergeWithDB(newData: Partial<UserData> | {} | null = null): Promise<void> {
-
+  async mergeWithDB(
+    newData: Partial<UserData> | {} | null = null
+  ): Promise<void> {
     let merge = true;
 
-    if (newData as Partial<UserData> == null) {
-
+    if ((newData as Partial<UserData>) == null) {
       newData = {
-
         name: {
           first: this.name.first,
-          last: this.name.last
+          last: this.name.last,
         },
         role: this.role,
         email: this.email,
@@ -150,8 +155,12 @@ export class User {
         graduationyear: this.graduationyear,
         credentials: this.credentials,
         practicesetting: this.practicesetting,
-        medicalspecialties: this.medicalspecialties
-      }
+        medicalspecialties: this.medicalspecialties,
+        experience: this.experience,
+        organization: this.organization,
+        ypractice: this.ypractice,
+        isDeleted: this.isDeleted,
+      };
 
       merge = false;
     }
@@ -167,11 +176,10 @@ export class User {
   }
 
   async create() {
-
     const data = {
       name: {
         first: this.name.first,
-        last: this.name.last
+        last: this.name.last,
       },
       role: this.role,
       email: this.email,
@@ -188,7 +196,11 @@ export class User {
       graduationyear: this.graduationyear,
       credentials: this.credentials,
       practicesetting: this.practicesetting,
-      medicalspecialties: this.medicalspecialties
+      medicalspecialties: this.medicalspecialties,
+      experience: this.experience,
+      organization: this.organization,
+      ypractice: this.ypractice,
+      isDeleted: this.isDeleted,
     };
 
     return await setDoc(this.docRef, data);
@@ -208,14 +220,9 @@ export class User {
   static async query(
     ...args: QueryFieldFilterConstraint[]
   ): Promise<Map<string, User>> {
+    let q = query(User.Ref, ...args, limit(User.queryLimit));
 
-    let q = query(
-      User.Ref,
-      ...args,
-      limit(User.queryLimit),
-    );
-
-    const querySnapShots = await getDocs(q)
+    const querySnapShots = await getDocs(q);
 
     const users = new Map<string, User>();
 
@@ -227,10 +234,10 @@ export class User {
       });
       user.name = data.name;
       user.role = data.role;
-      user.cmeId = data.cmeId
-      user.username = data.username
-      user.profile = data.profile
-      user.title = data.title
+      user.cmeId = data.cmeId;
+      user.username = data.username;
+      user.profile = data.profile;
+      user.title = data.title;
       user.phoneNumber = data.phoneNumber;
       user.career = data.career;
       user.country = data.country;
@@ -241,6 +248,10 @@ export class User {
       user.credentials = data.credentials;
       user.practicesetting = data.practicesetting;
       user.medicalspecialties = data.medicalspecialties;
+      user.experience = data.experience;
+      user.organization = data.organization;
+      user.ypractice = data.ypractice;
+      user.isDeleted = data.isDeleted;
 
       users.set(user.uid, user);
     });

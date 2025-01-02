@@ -323,7 +323,7 @@ const Results = () => {
                 request and download your certificate from the course dashboard.
               </p>
             </div>
-            <Link href="/dashboard/certificate" className="flex h-8 items-center gap-3 rounded-lg bg-abyss px-6 text-fog drop-shadow-mild md:h-12">
+            <Link href={userIdParams != null ? `/dashboard/certificate?userId=${userIdParams}` : "/dashboard/certificate"} className="flex h-8 items-center gap-3 rounded-lg bg-abyss px-6 text-fog drop-shadow-mild md:h-12">
               <span>Claim !</span>
               <ArrowIcon direction="right" className="size-5 stroke-fog" />
             </Link>

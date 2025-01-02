@@ -6,6 +6,7 @@ import {
   getDoc,
   getDocs,
   limit,
+  orderBy,
   query,
   QueryFieldFilterConstraint,
   setDoc,
@@ -113,7 +114,7 @@ export class LiveVideo {
   }
 
   static async query(...args: QueryFieldFilterConstraint[]) {
-    const q = query(LiveVideo.Ref, ...args, limit(LiveVideo.queryLimit));
+    const q = query(LiveVideo.Ref, ...args, orderBy("startTime", "desc") );
     const querySnapShots = await getDocs(q);
     const streams = new Map<string, LiveVideo>();
 

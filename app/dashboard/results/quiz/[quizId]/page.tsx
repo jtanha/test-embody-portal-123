@@ -53,6 +53,8 @@ export default function QuizResultsPage({ params }: { params: { quizId: string }
       }
 
       const qs = (await customFetch(link, body))
+      console.log(qs);
+      
 
       if (qs != null) {
         if ((qs.quizes as QuizResultModel[]).length > 0) {
@@ -84,6 +86,7 @@ export default function QuizResultsPage({ params }: { params: { quizId: string }
                 <th>Questions</th>
                 <th>Time Spent</th>
                 <th>Your Answer</th>
+                <th>Confidence Level</th>
                 <th>Correct Answer</th>
                 <th>Result</th>
             </tr>
@@ -100,6 +103,7 @@ export default function QuizResultsPage({ params }: { params: { quizId: string }
                 </td>
                 <td>{row.spentTime} Seconds</td>
                 <td>{row.userAnswer}</td>
+                <td>{row.confidence}</td>
                 <td>{row.correctAnswer}</td>
                 <td className="">
                   <div

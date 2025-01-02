@@ -1,6 +1,8 @@
 "use client";
 
 import Loading from "@/components/Loading/Loading";
+import { ActivityInfoModel } from "@/components/models/ActivityInfoModel";
+import { EventsModel, EventTypes } from "@/components/models/EventsModel";
 import User from "@/components/models/UserModel";
 import { customFetch } from "@/components/providers/customFetch";
 import userAvatar from "@/public/assets/avatars/user.png";
@@ -10,6 +12,7 @@ import moment from "moment";
 import { useSession } from "next-auth/react";
 import Link from "next/link";
 import { useEffect, useState } from "react";
+import CourseImage from "@/public/assets/courses/course.webp";
 
 // set the Time Status in three state - (Ongoing | On Hold | Held)
 function getTimeStatus(startTime, endTime) {
@@ -33,8 +36,8 @@ function getTimeStatus(startTime, endTime) {
 }
 
 export default function Page() {
-  const [events, setEvents] = useState([]);
-  const [newEvents, setNewEvents] = useState([]);
+  const [events, setEvents] = useState<EventsModel[]>([]);
+  const [newEvents, setNewEvents] = useState<any[]>([]);
   const [currentPage, setCurrentPage] = useState(1);
   const [totalPages, setTotalPages] = useState(1);
   const [loading, setLoading] = useState(true);
@@ -72,8 +75,21 @@ export default function Page() {
           });
         });
 
+        let thumb = "";
+
+        if (event.type == EventTypes.presentation) {
+          thumb = eventProfile.src
+        } else {
+          // const activityInfoData = await customFetch(
+          //   "/activities?activityName=" + event.activity
+          // );
+          // const acInfo = activityInfoData.activity as ActivityInfoModel;
+          thumb = CourseImage.src;
+        }
+
+
         // Create the updated event with the users attached and push it into the array
-        updatedEvents.push({ ...event, users: getUsers });
+        updatedEvents.push({ ...event, users: getUsers, thumbnail: thumb });
       }
 
       // Update state with all the updated events at once
@@ -136,7 +152,7 @@ export default function Page() {
                 <td className="flex items-center space-x-3 px-6 py-4">
                   <img
                     className="h-10 w-10 rounded-full"
-                    src={eventProfile.src}
+                    src={event.thumbnail}
                     alt="Program Image"
                   />
                   <div>
@@ -165,35 +181,35 @@ export default function Page() {
                 <td className="flex items-center justify-center px-6 py-4">
                   {event.users.length > 3
                     ? event?.users?.slice(0, 3).map((user) => {
-                        return (
-                          <img
-                            key={user.id}
-                            className={`z-50 ml-[-10px] h-8 w-8 rounded-full`}
-                            src={
-                              user && user.profile
-                                ? user.profile
-                                : userAvatar.src
-                            }
-                            alt="Attendee Image"
-                            title={user.name.first + " " + user.name.last}
-                          />
-                        );
-                      })
+                      return (
+                        <img
+                          key={user.id}
+                          className={`z-50 ml-[-10px] h-8 w-8 rounded-full`}
+                          src={
+                            user && user.profile
+                              ? user.profile
+                              : userAvatar.src
+                          }
+                          alt="Attendee Image"
+                          title={user.name.first + " " + user.name.last}
+                        />
+                      );
+                    })
                     : event?.users?.map((user) => {
-                        return (
-                          <img
-                            key={user.id}
-                            className={`z-50 ml-[-10px] h-8 w-8 rounded-full`}
-                            src={
-                              user && user.profile
-                                ? user.profile
-                                : userAvatar.src
-                            }
-                            alt="Attendee Image"
-                            title={user.name.first + " " + user.name.last}
-                          />
-                        );
-                      })}
+                      return (
+                        <img
+                          key={user.id}
+                          className={`z-50 ml-[-10px] h-8 w-8 rounded-full`}
+                          src={
+                            user && user.profile
+                              ? user.profile
+                              : userAvatar.src
+                          }
+                          alt="Attendee Image"
+                          title={user.name.first + " " + user.name.last}
+                        />
+                      );
+                    })}
                   {event.users.length > 3 && (
                     <span className="z-40 -ml-2 rounded-full bg-[#ECECED] px-2 py-1 font-semibold text-[#35353A]">
                       +{event.users.length - 3}
@@ -253,11 +269,10 @@ export default function Page() {
           <button
             key={index}
             onClick={() => handlePageChange(index + 1)}
-            className={`flex h-10 w-10 cursor-pointer items-center justify-center rounded-md ${
-              currentPage === index + 1
-                ? "bg-blue-700 text-white"
-                : "bg-blue-200 text-gray-700 hover:bg-blue-300"
-            }`}
+            className={`flex h-10 w-10 cursor-pointer items-center justify-center rounded-md ${currentPage === index + 1
+              ? "bg-blue-700 text-white"
+              : "bg-blue-200 text-gray-700 hover:bg-blue-300"
+              }`}
           >
             {index + 1}
           </button>

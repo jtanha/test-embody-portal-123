@@ -2,7 +2,7 @@
 
 import { MailtrapClient } from "mailtrap";
 
-export async function sendEmailResponse(firstName, recieverEmail, text, subject) {
+export async function sendEmailResponse(firstName, recieverEmail, created_at, question, answer) {
     const TOKEN = "bd5d9e6837742c057e4ab8157c653864";
 
     const client = new MailtrapClient({
@@ -11,7 +11,7 @@ export async function sendEmailResponse(firstName, recieverEmail, text, subject)
 
     const sender = {
       email: "info@embodyxr.com",
-      name: "EmbodyXR.ai",
+      name: "EmbodyXR",
     };
 
     const recipients = [
@@ -24,17 +24,14 @@ export async function sendEmailResponse(firstName, recieverEmail, text, subject)
       const result = await client.send({
         from: sender,
         to: recipients,
-        subject: subject,
-        text: text,
-        // template_uuid: "e1cbb31c-eb00-4d0e-bbc6-7923f8418dfb",
-        // template_variables: {
-        //   "company_info_name": "EmbodyXR",
-        //   "name": firstName,
-        //   "company_info_address": "118 Bay Lane Centerville, MA 02632, USA",
-        //   "company_info_city": "Boston",
-        //   "company_info_zip_code": "Test_Company_info_zip_code",
-        //   "company_info_country": "USA",
-        // },
+        template_uuid: "7aa5000d-526c-43c0-81a4-8d6b0d249ffe",
+        template_variables: {
+          "name": firstName,
+          "question": question,
+          "answer": answer,
+          "created_at": created_at,
+          "response_at": (new Date(Date.now())).toDateString()
+        },
       });
       console.log("Email sent successfully:", result);
     } catch (error) {

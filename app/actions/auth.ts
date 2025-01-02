@@ -23,6 +23,11 @@ interface signupInterface {
   medicalspecialties: string;
   career: string;
   state: string;
+  experience: string;
+  organization: string;
+  ypractice: string;
+  title: string;
+  phoneNumber: string;
 }
 
 export async function anonymousSignup(data: any) {
@@ -44,7 +49,12 @@ export async function anonymousSignup(data: any) {
       practicesetting: data.practicesetting,
       medicalspecialties: data.medicalspecialties,
       career: data.career,
-      state: data.state
+      state: data.state,
+      experience: data.experience,
+      organization: data.organization,
+      ypractice: data.ypractice,
+      phoneNumber: data.phoneNumber,
+      title: data.title
     });
 
     if (validatedFields) {
@@ -75,6 +85,11 @@ export async function anonymousSignup(data: any) {
       user.medicalspecialties = validatedFields.data.medicalspecialties;
       user.career = validatedFields.data.career;
       user.state = validatedFields.data.state;
+      user.experience= validatedFields.data.experience;
+      user.organization= validatedFields.data.organization;
+      user.ypractice= validatedFields.data.ypractice;
+      user.phoneNumber= validatedFields.data.phoneNumber;
+      user.title= validatedFields.data.title;
 
       // Create the data in The embody Portal
       const portalResponse = await customFetch("/user", {

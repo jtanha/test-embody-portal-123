@@ -7,10 +7,10 @@ import ArrowIcon from "@/components/icons/ArrowIcon";
 import { useState } from "react";
 
 import { anonymousSignup } from "@/app/actions/auth";
-import SelectField from "@/components/form/SelectField";
-import { useRouter } from "next/navigation";
 import OAuth from "@/components/auth/OAuth";
+import SelectField from "@/components/form/SelectField";
 import HDivider from "@/components/HDivider";
+import { useRouter } from "next/navigation";
 
 export default function SignUp() {
   const router = useRouter();
@@ -23,58 +23,65 @@ export default function SignUp() {
   const [confirmPass, setConfirmPass] = useState(null);
   const [npiLength, setNpiLength] = useState(0);
   const [gyearLength, setGyearLength] = useState(0);
-
+  
   async function handleSignup(formData: FormData) {
-    const data1 = {
-      firstName: formData.get("firstName"),
-      lastName: formData.get("lastName"),
-      username: formData.get("username"),
-      email: formData.get("email"),
-      password: formData.get("password"),
-      confirmPassword: formData.get("confirmPassword"),
-      country: formData.get("country"),
-      city: formData.get("city"),
-      npi: formData.get("npi"),
-      graduationyear: formData.get("graduationyear"),
-      credentials: formData.get("credentials"),
-      practicesetting: formData.get("practicesetting"),
-      medicalspecialties: formData.get("medicalspecialties"),
-      career: formData.get("career"),
-      state: formData.get("state"),
-    };
-
-    setIsLoading(true);
-    if (pass == null || pass !== confirmPass) {
-      setStatus("Password Not Match");
-      setIsPopupOpen(true);
-    } else if (gyearLength !== 4) {
-      setStatus("Graduationyear Length most be 4");
-      setIsPopupOpen(true);
-    } else if (npiLength !== 10) {
-      setStatus("NPI Length most be 10");
-      setIsPopupOpen(true);
-    } else {
-      const isSignedUp: string = (await anonymousSignup(data1)).toString();
-
-      if (isSignedUp == "true") {
-        router.push("/signin");
+    try {
+      setIsLoading(true);
+      const data1 = {
+        firstName: formData.get("firstName"),
+        lastName: formData.get("lastName"),
+        username: formData.get("username"),
+        email: formData.get("email"),
+        password: formData.get("password"),
+        confirmPassword: formData.get("confirmPassword"),
+        country: formData.get("country"),
+        city: formData.get("city"),
+        npi: formData.get("npi"),
+        graduationyear: formData.get("graduationyear"),
+        credentials: formData.get("credentials"),
+        practicesetting: formData.get("practicesetting"),
+        medicalspecialties: formData.get("medicalspecialties"),
+        career: formData.get("career"),
+        state: formData.get("state"),
+        experience: formData.get("experience"),
+        organization: formData.get("organization"),
+        ypractice: formData.get("ypractice"),
+        phoneNumber: formData.get("phoneNumber"),
+        title: formData.get("title"),
+      };
+  
+      if (pass == null || pass !== confirmPass) {
+        setStatus("Password Not Match");
+        setIsPopupOpen(true);
+      } else if (gyearLength !== 4) {
+        setStatus("Graduationyear Length most be 4");
+        setIsPopupOpen(true);
+      } else if (npiLength !== 10) {
+        setStatus("NPI Length most be 10");
+        setIsPopupOpen(true);
       } else {
-        let errorMessage = isSignedUp.slice(24, -2);
-
-        // Check Error Type
-        if (errorMessage == "auth/email-already-in-use") {
-          //  Error (auth/email-already-in-use).
-          setStatus("Email Already in use");
-          setIsPopupOpen(true);
+        const isSignedUp: string = (await anonymousSignup(data1)).toString();
+  
+        if (isSignedUp == "true") {
+          router.push("/signin");
         } else {
-          setStatus(errorMessage);
-          setIsPopupOpen(true);
+          let errorMessage = isSignedUp.slice(24, -2);
+  
+          // Check Error Type
+          if (errorMessage == "auth/email-already-in-use") {
+            setStatus("Email Already in use");
+            setIsPopupOpen(true);
+          } else {
+            setStatus(errorMessage);
+            setIsPopupOpen(true);
+          }
         }
       }
-    }
-    setTimeout(() => {
+    } catch (error) {
+      console.log(error.message);
+    } finally {
       setIsLoading(false);
-    }, 2000);
+    }
   }
 
   const [gyear, setGyear] = useState(false);
@@ -114,9 +121,9 @@ export default function SignUp() {
           </div>
         </div>
       )}
-      <main className="flex h-full w-full justify-center px-5 sm:px-8 xl:px-16 py-8">
+      <main className="flex h-full w-full justify-center px-5 py-8 sm:px-8 xl:px-16">
         <div className="flex max-w-full flex-col items-center gap-10">
-          <h2 className="text-center font-alexandria text-xl sm:text-5xl/[2.75rem] font-bold">
+          <h2 className="text-center font-alexandria text-xl font-bold sm:text-5xl/[2.75rem]">
             Create your account
           </h2>
           {
@@ -124,7 +131,10 @@ export default function SignUp() {
               <div className="w-full gap-8">
                 <div className="flex flex-col gap-4">
                   {/* Full Name & */}
-                  <div id="fullName" className="flex sm:flex-nowrap flex-wrap grow items-end gap-4">
+                  <div
+                    id="fullName"
+                    className="flex grow flex-wrap items-end gap-4 sm:flex-nowrap"
+                  >
                     <Field
                       id="firstName"
                       name="firstName"
@@ -140,7 +150,10 @@ export default function SignUp() {
                     />
                   </div>
                   {/* Phone Number */}
-                  <div id="fullName" className="flex sm:flex-nowrap flex-wrap grow items-end gap-4">
+                  <div
+                    id="fullName"
+                    className="flex grow flex-wrap items-end gap-4 sm:flex-nowrap"
+                  >
                     <Field
                       id="phoneNumber"
                       name="phoneNumber"
@@ -215,7 +228,9 @@ export default function SignUp() {
                     />
                   </div>
                 </div>
-                <h1 className="text-xl sm:text-5xl py-10 font-bold text-center">CME User Information</h1>
+                <h1 className="py-10 text-center text-xl font-bold sm:text-5xl">
+                  CME User Information
+                </h1>
                 <div className="flex flex-col gap-4">
                   <Field
                     type="number"
@@ -242,9 +257,6 @@ export default function SignUp() {
                     placeholder="HEALTH PROFESSION YEAR/MONTH"
                     maxLength={2}
                     minLength={1}
-                    onChange={(e) => {
-                      npiHandler(e.target.value.length);
-                    }}
                   />
                   <Field
                     type="text"
@@ -252,9 +264,6 @@ export default function SignUp() {
                     name="organization"
                     title="Organization / Affiliation "
                     placeholder="Organization / Affiliation"
-                    onChange={(e) => {
-                      npiHandler(e.target.value.length);
-                    }}
                   />
                   <div className="flex flex-col gap-4 md:flex-row">
                     <Field
@@ -373,22 +382,16 @@ export default function SignUp() {
                   </div>
                   <div className="flex flex-col gap-4 md:flex-row">
                     <SelectField
-                      id="practice"
-                      name="practice"
+                      id="ypractice"
+                      name="ypractice"
                       title="Years in Practice "
                       placeholder="Years in Practice"
-                      options={[
-                        "0 - 1",
-                        "2 - 5",
-                        "6 - 10",
-                        "11 - 20",
-                        "20+"
-                      ]}
+                      options={["0 - 1", "2 - 5", "6 - 10", "11 - 20", "20+"]}
                     />
                   </div>
                 </div>
               </div>
-              <div className="mt-10 flex justify-center flex-col items-center gap-10 sm:flex-row sm:items-center">
+              <div className="mt-10 flex flex-col items-center justify-center gap-10 sm:flex-row sm:items-center">
                 <Checkbox id="termsOfService" name="termsOfService">
                   {"I Agree with all of your "}
                   <span className="text-[#564FFD]">Terms & Conditions</span>
@@ -396,31 +399,33 @@ export default function SignUp() {
                 <button
                   type="submit"
                   disabled={isLoading}
-                  className={`flex h-12 w-full sm:w-1/3 items-center justify-center gap-3 self-end whitespace-nowrap rounded-lg bg-coral px-4 py-2 font-semibold text-white drop-shadow-mild ${
+                  className={`flex h-12 w-full items-center justify-center gap-1 self-end whitespace-nowrap rounded-lg bg-coral px-4 py-2 font-semibold text-white drop-shadow-mild sm:w-1/3 ${
                     isLoading ? "bg-gray-400" : "hover:bg-blue-600"
                   }`}
                 >
                   {isLoading ? (
-                    <svg
-                      className="mx-auto h-5 w-5 animate-spin text-white"
-                      xmlns="http://www.w3.org/2000/svg"
-                      fill="none"
-                      viewBox="0 0 24 24"
-                    >
-                      <circle
-                        className="opacity-25"
-                        cx="12"
-                        cy="12"
-                        r="10"
-                        stroke="currentColor"
-                        strokeWidth="4"
-                      ></circle>
-                      <path
-                        className="opacity-75"
-                        fill="currentColor"
-                        d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.963 7.963 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"
-                      ></path>
-                    </svg>
+                    <>
+                      <svg
+                        className="mx-auto h-5 w-5 animate-spin text-white"
+                        xmlns="http://www.w3.org/2000/svg"
+                        fill="none"
+                        viewBox="0 0 24 24"
+                      >
+                        <circle
+                          className="opacity-25"
+                          cx="12"
+                          cy="12"
+                          r="10"
+                          stroke="currentColor"
+                          strokeWidth="4"
+                        ></circle>
+                        <path
+                          className="opacity-75"
+                          fill="currentColor"
+                          d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.963 7.963 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"
+                        ></path>
+                      </svg>
+                    </>
                   ) : (
                     <>
                       <span>Create Account</span>

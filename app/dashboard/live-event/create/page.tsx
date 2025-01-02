@@ -12,6 +12,7 @@ import Link from "next/link";
 import { useCallback, useEffect, useRef, useState } from "react";
 
 export default function Page() {
+  // State variables for form fields, modals, and upload progress
   const [title, setTitle] = useState("");
   const [description, setDescription] = useState("");
   const [startDatetime, setStartDatetime] = useState("");
@@ -33,6 +34,7 @@ export default function Page() {
 
   const session = useSession();
 
+  // Fetch the upload URL on component mount
   useEffect(() => {
     const fetchUploadUrl = async () => {
       try {
@@ -55,6 +57,7 @@ export default function Page() {
     fetchUploadUrl();
   }, []);
 
+  // Handle file drop for previewing the uploaded file
   const handleDrop = useCallback((e: React.DragEvent<HTMLDivElement>) => {
     e.preventDefault();
     const file = e.dataTransfer.files?.[0];
@@ -65,28 +68,30 @@ export default function Page() {
     }
   }, []);
 
+  // Toggle file input modal
   const handleButtonClick = () => {
     fileInputRef.current?.click();
     setIsShow(!isShow);
   };
 
+  // Validate input fields and show confirmation dialog
   const handleCreate = (e) => {
     e.preventDefault();
 
     if (
-      title == "" ||
-      description == "" ||
-      startDatetime == "" ||
-      endDatetime == "" ||
+      title === "" ||
+      description === "" ||
+      startDatetime === "" ||
+      endDatetime === "" ||
       !asset
     ) {
       setIsError(true);
-    }
-    else{
+    } else {
       setAskCreate(true);
     }
   };
 
+  // Submit the live event to the backend
   const handleSchedule = async () => {
     setIsLoading(true);
     setAskCreate(false);
@@ -117,12 +122,11 @@ export default function Page() {
       liveVideo.hostId = session?.data?.user?.id;
 
       await liveVideo.create();
-      setIsLoading(false);
-      setUploading(false);
       setIsCreated(true);
     } catch (error) {
       console.error(error);
       setIsBug(true);
+    } finally {
       setUploading(false);
       setIsLoading(false);
     }
@@ -240,7 +244,9 @@ export default function Page() {
           </div>
           <h1 className="-mt-5 text-center text-2xl text-white">
             There is a problem to{" "}
-            <span className="font-extrabold text-[#951818]">Create Live Event</span>
+            <span className="font-extrabold text-[#951818]">
+              Create Live Event
+            </span>
           </h1>
           <button
             onClick={() => setIsBug(false)}
@@ -371,7 +377,7 @@ export default function Page() {
             </label>
             {uploadUrl ? (
               <MuxUploader
-                className={`${isShow ? "" : "hidden"}`}
+                className={`${isShow ? "" : "hidden"} mt-3 w-1/3`}
                 ref={fileInputRef}
                 endpoint={uploadUrl}
                 onError={(error) => console.error("Upload error:", error)}

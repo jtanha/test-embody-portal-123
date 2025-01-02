@@ -1,6 +1,8 @@
 "use client";
 
 import Loading from "@/components/Loading/Loading";
+import { ActivityInfoModel } from "@/components/models/ActivityInfoModel";
+import { EventsModel, EventTypes } from "@/components/models/EventsModel";
 import User from "@/components/models/UserModel";
 import { customFetch } from "@/components/providers/customFetch";
 import userAvatar from "@/public/assets/avatars/user.png";
@@ -9,31 +11,22 @@ import { PresentionChart } from "iconsax-react";
 import moment from "moment";
 import Link from "next/link";
 import { useEffect, useState } from "react";
+import CourseImage from "@/public/assets/courses/course.webp";
 
 // set the Time Status in three state - (Ongoing | On Hold | Held)
 function getTimeStatus(startTime, endTime) {
+  const now = moment();
   const startMoment = moment.unix(startTime._seconds);
   const endMoment = moment.unix(endTime._seconds);
 
-  const now = moment();
-
-  // Held Status
-  if (now.isAfter(endMoment)) {
-    return 0;
-  }
-
-  // On Hold Status
-  if (now.isBefore(startMoment)) {
-    return 1;
-  }
-
-  // Ongoing Status
-  return 2;
+  if (now.isAfter(endMoment)) return 0; // Held
+  if (now.isBefore(startMoment)) return 1; // On Hold
+  return 2; // Ongoing
 }
 
 export default function Page() {
-  const [events, setEvents] = useState([]);
-  const [newEvents, setNewEvents] = useState([]);
+  const [events, setEvents] = useState<EventsModel[]>([]);
+  const [newEvents, setNewEvents] = useState<any[]>([]);
   const [currentPage, setCurrentPage] = useState(1);
   const [totalPages, setTotalPages] = useState(1);
   const [loading, setLoading] = useState(true);
@@ -74,8 +67,21 @@ export default function Page() {
           });
         });
 
+        let thumb = "";
+
+        if (event.type == EventTypes.presentation) {
+          thumb = eventProfile.src
+        } else {
+          // const activityInfoData = await customFetch(
+          //   "/activities?activityName=" + event.activity
+          // );
+          // const acInfo = activityInfoData.activity as ActivityInfoModel;
+          thumb = CourseImage.src;
+        }
+        
+        
         // Create the updated event with the users attached and push it into the array
-        updatedEvents.push({ ...event, users: getUsers });
+        updatedEvents.push({ ...event, users: getUsers, thumbnail: thumb });
       }
 
       // Update state with all the updated events at once
@@ -129,8 +135,12 @@ export default function Page() {
                 Programs
               </th>
               <th className="px-6 py-3 text-center font-semibold">
+                Session Type
+              </th>
+              <th className="px-6 py-3 text-center font-semibold">
                 Publishing Date
               </th>
+              <th className="px-6 py-3 text-center font-semibold">End Date</th>
               <th className="px-6 py-3 text-center font-semibold">Time</th>
               <th className="px-6 py-3 text-center font-semibold">Status</th>
               <th className="px-6 py-3 text-center font-semibold">Attendees</th>
@@ -145,7 +155,7 @@ export default function Page() {
                 <td className="flex items-center space-x-3 px-6 py-4">
                   <img
                     className="h-10 w-10 rounded-full"
-                    src={eventProfile.src}
+                    src={event.thumbnail}
                     alt="Program Image"
                   />
                   <div>
@@ -153,16 +163,26 @@ export default function Page() {
                     <div className="text-sm text-gray-500">{event.program}</div>
                   </div>
                 </td>
-                <td className="px-6 py-4 font-semibold text-center">
+                <td className="px-6 py-4 text-center font-semibold">
+                  <span
+                    className={`rounded-full bg-blue-100 px-3 py-1 text-center text-sm font-semibold text-blue-800`}
+                  >
+                    {event.type}
+                  </span>
+                </td>
+                <td className="px-6 py-4 text-center font-semibold">
                   {moment(event.startTime._seconds * 1000).format("YYYY-MM-DD")}
+                </td>
+                <td className="px-6 py-4 text-center font-semibold">
+                  {moment(event.endTime._seconds * 1000).format("YYYY-MM-DD")}
                 </td>
                 <td className="px-6 py-4 text-center">
                   {moment(event.startTime._seconds * 1000).format("HH:mm")} -{" "}
                   {moment(event.endTime._seconds * 1000).format("HH:mm")}
                 </td>
-                <td className="px-6 text-center py-4">
+                <td className="px-6 py-4 text-center">
                   <span
-                    className={`rounded-full px-3 py-1 text-sm font-semibold text-center ${getTimeStatus(event.startTime, event.endTime) == 0 ? "bg-[#FCC5C599] text-[#FF6969]" : getTimeStatus(event.startTime, event.endTime) !== 1 ? "bg-[#FFF3DD] text-[#AA8345]" : "bg-blue-100 text-blue-800"}`}
+                    className={`rounded-full px-3 py-1 text-center text-sm font-semibold ${getTimeStatus(event.startTime, event.endTime) == 0 ? "bg-[#FCC5C599] text-[#FF6969]" : getTimeStatus(event.startTime, event.endTime) !== 1 ? "bg-[#FFF3DD] text-[#AA8345]" : "bg-blue-100 text-blue-800"}`}
                   >
                     {getTimeStatus(event.startTime, event.endTime) == 0
                       ? "Done"
@@ -174,42 +194,42 @@ export default function Page() {
                 <td className="flex items-center justify-center px-6 py-4">
                   {event.users.length > 3
                     ? event?.users?.slice(0, 3).map((user) => {
-                        return (
-                          <img
-                            key={user.id}
-                            className={`z-50 ml-[-10px] h-8 w-8 rounded-full`}
-                            src={
-                              user && user.profile
-                                ? user.profile
-                                : userAvatar.src
-                            }
-                            alt="Attendee Image"
-                            title={user.name.first + " " + user.name.last}
-                          />
-                        );
-                      })
+                      return (
+                        <img
+                          key={user.id}
+                          className={`z-50 ml-[-10px] h-8 w-8 rounded-full`}
+                          src={
+                            user && user.profile
+                              ? user.profile
+                              : userAvatar.src
+                          }
+                          alt="Attendee Image"
+                          title={user.name.first + " " + user.name.last}
+                        />
+                      );
+                    })
                     : event?.users?.map((user) => {
-                        return (
-                          <img
-                            key={user.id}
-                            className={`z-50 ml-[-10px] h-8 w-8 rounded-full`}
-                            src={
-                              user && user.profile
-                                ? user.profile
-                                : userAvatar.src
-                            }
-                            alt="Attendee Image"
-                            title={user.name.first + " " + user.name.last}
-                          />
-                        );
-                      })}
+                      return (
+                        <img
+                          key={user.id}
+                          className={`z-50 ml-[-10px] h-8 w-8 rounded-full`}
+                          src={
+                            user && user.profile
+                              ? user.profile
+                              : userAvatar.src
+                          }
+                          alt="Attendee Image"
+                          title={user.name.first + " " + user.name.last}
+                        />
+                      );
+                    })}
                   {event.users.length > 3 && (
                     <span className="z-40 -ml-2 rounded-full bg-[#ECECED] px-2 py-1 font-semibold text-[#35353A]">
                       +{event.users.length - 3}
                     </span>
                   )}
                 </td>
-                <td className="pl-12 py-4 text-right">
+                <td className="py-4 pl-12 text-right">
                   <a href={""} className="text-blue-500 hover:text-blue-700">
                     <svg
                       xmlns="http://www.w3.org/2000/svg"
@@ -262,11 +282,10 @@ export default function Page() {
           <button
             key={index}
             onClick={() => handlePageChange(index + 1)}
-            className={`flex h-10 w-10 cursor-pointer items-center justify-center rounded-md ${
-              currentPage === index + 1
-                ? "bg-blue-700 text-white"
-                : "bg-blue-200 text-gray-700 hover:bg-blue-300"
-            }`}
+            className={`flex h-10 w-10 cursor-pointer items-center justify-center rounded-md ${currentPage === index + 1
+              ? "bg-blue-700 text-white"
+              : "bg-blue-200 text-gray-700 hover:bg-blue-300"
+              }`}
           >
             {index + 1}
           </button>

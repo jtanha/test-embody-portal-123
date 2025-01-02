@@ -8,32 +8,14 @@ import { useEffect, useState } from "react";
 import { customFetch } from "@/components/providers/customFetch";
 import { useSession } from "next-auth/react";
 import { ProgramInfoModel } from "@/components/models/ProgramModel";
-import { ChartConfig, ChartContainer, ChartTooltip, ChartTooltipContent } from "@/components/Chart";
-import { Label, PolarRadiusAxis, RadialBar, RadialBarChart } from "recharts";
 import { ActivityResultModel } from "@/components/models/ActivityResultModel";
 import { ActivityInfoModel } from "@/components/models/ActivityInfoModel";
 import { useSearchParams } from "next/navigation";
-
-
-interface ChartInterface {
-  title: string
-  learning: number
-  quizes: number
-}
-
-const chartData: ChartInterface[] = [{ title: "Time Spent", learning: 2, quizes: 5 }]
-
-const chartConfig = {
-  desktop: {
-    label: "Learning",
-    color: "#3b86a4",
-  },
-  mobile: {
-    label: "Quizes",
-    color: "#9acbec",
-  },
-} satisfies ChartConfig
-
+import RadialChart, { RadialChartInterface } from "@/components/dashboard/results/course/[courseId]/Components/RadialChart";
+import OveralQuizScoresHorizentalBarChart, { OveralQuizScoresHorizentalBarChartData } from "@/components/dashboard/results/course/[courseId]/Components/OveralQuizScoresHorizentalBarChart";
+import UserTestScoreIcon from "@/components/icons/UserTestScoreIcon";
+import ChevronRightIcon from "@/components/icons/ChevronRightIcon";
+import getQuizCorrectAndWrongCount from "@/components/dashboard/results/course/[courseId]/Logic/getQuizCorrectAndWrongCount";
 
 
 export default function CourseResultsPage({ params }: { params: { courseId: string } }) {
@@ -47,12 +29,13 @@ export default function CourseResultsPage({ params }: { params: { courseId: stri
   const [instructor, setInstructor] = useState<string | undefined>(undefined);
   const [description, setDescription] = useState<string | undefined>(undefined);
 
-  const [chartData, setChartData] = useState<ChartInterface[] | undefined>(undefined);
+  const [radialChartData, setRadialChartData] = useState<RadialChartInterface[] | undefined>(undefined);
+  const [barChartData, setBarChartData] = useState<OveralQuizScoresHorizentalBarChartData[] | undefined>(undefined);
 
   // get the user id eather from session or search params
   let userId: null | string;
   const userIdParams = useSearchParams().get("userId")
-  
+
   if (userIdParams != null)
     userId = userIdParams
   else
@@ -78,7 +61,7 @@ export default function CourseResultsPage({ params }: { params: { courseId: stri
         }
 
         const activityResults = await customFetch("/user/single-activity-results", body);
-        const chartDataArray: ChartInterface[] = [];
+        const chartDataArray: RadialChartInterface[] = [];
 
         if (courseType == "program") {
           setTitle(courseName);
@@ -87,7 +70,7 @@ export default function CourseResultsPage({ params }: { params: { courseId: stri
 
           setInstructor(programInfo.instructorName);
           setDescription(programInfo.description)
-          console.log(programInfo);
+          // console.log(programInfo);
 
 
         } else {
@@ -116,23 +99,18 @@ export default function CourseResultsPage({ params }: { params: { courseId: stri
             if (d.activity_total_spent_time !== "" && d.activity_total_spent_time !== null && d.activity_total_spent_time !== undefined)
               timeSpentOnActivity += parseInt(d.activity_total_spent_time)
 
-            console.log(d);
-            console.log(timeSpentOnActivity);
-
-
           }
         }
 
-        const dd: ChartInterface = {
+        const dd: RadialChartInterface = {
           title: "time",
           learning: Math.ceil(timeSpentOnActivity / 60),
           quizes: Math.ceil(timeSpentOnQuizez / 60)
         }
 
         chartDataArray.push(dd)
-        console.log(chartDataArray);
 
-        setChartData(chartDataArray)
+        setRadialChartData(chartDataArray)
       } catch (error) {
         console.log(error)
       }
@@ -142,6 +120,46 @@ export default function CourseResultsPage({ params }: { params: { courseId: stri
 
 
   }, [session.data?.user.id, courseType, courseName])
+
+  useEffect(() => {
+
+    const setQuizez = async () => {
+
+      let barChartDataArray: OveralQuizScoresHorizentalBarChartData[] = []
+
+      const preTest = await getQuizCorrectAndWrongCount(userId, courseName, "PreTest")
+      const midTest = await getQuizCorrectAndWrongCount(userId, courseName, "MidTest")
+      const postTest = await getQuizCorrectAndWrongCount(userId, courseName, "PostTest")
+
+      if (preTest.correctCount != 0 || preTest.wrongCount != 0) {
+        barChartDataArray.push({
+          name: "PreTest",
+          correct: preTest.correctCount,
+          wrong: preTest.wrongCount
+        })
+      }
+
+      if (midTest.correctCount != 0 || midTest.wrongCount != 0) {
+        barChartDataArray.push({
+          name: "MidTest",
+          correct: midTest.correctCount,
+          wrong: midTest.wrongCount
+        })
+      }
+
+      if (postTest.correctCount != 0 || postTest.wrongCount != 0) {
+        barChartDataArray.push({
+          name: "PostTest",
+          correct: postTest.correctCount,
+          wrong: postTest.wrongCount
+        })
+      }
+
+      setBarChartData(barChartDataArray)
+    }
+
+    setQuizez()
+  }, [])
 
   return (
     <main className="flex max-h-dvh w-full flex-col gap-6 overflow-y-scroll px-4 pb-8 pt-6 md:p-8 lg:flex-row lg:flex-wrap lg:p-10">
@@ -176,7 +194,52 @@ export default function CourseResultsPage({ params }: { params: { courseId: stri
           </p>
         </div>
       </section>
-      {/* <section className="flex w-full flex-col gap-6 rounded-lg border border-[#E4E4E4] bg-white px-12 py-6 shadow-sm lg:order-2">
+
+      <div className="flex flex-col gap-4 md:max-lg:flex-row lg:order-1 lg:w-[calc(382px-32px)]">
+
+        <section className="flex flex-col gap-3 rounded-lg border border-[#E4E4E4] bg-white px-6 py-3 md:order-last">
+          <h2 className="text-xl font-bold leading-6">Minutes Spent</h2>
+          <div className="flex flex-col gap-3 ">
+            {radialChartData && (
+              <RadialChart chartData={radialChartData} />
+            )}
+          </div>
+        </section>
+
+        <section className="flex flex-col gap-3 rounded-lg border border-[#E4E4E4] bg-white px-6 py-3 md:order-last">
+          <h2 className="text-xl font-bold leading-6">Test Scores Overview</h2>
+          <OveralQuizScoresHorizentalBarChart chartData={barChartData} />
+        </section>
+
+        {/* Scores */}
+        <section className="flex h-fit w-full flex-col gap-6 rounded-lg border border-[#E4E4E4] bg-[#FDFDFD] p-5 md:order-4">
+          <h2 className="text-xl font-bold leading-6">User Test Scores</h2>
+          <div className="flex flex-col gap-4 ps-1">
+            <ul className="flex flex-col gap-2.5">
+              {["PreTest", "MidTest", "PostTest"].map((title, index) => (
+                <Link
+                  key={index}
+                  className="flex h-18 items-center justify-between rounded-xl bg-sea px-5 font-alexandria font-semibold text-fog"
+                  href={`/dashboard/results/quiz/${params.courseId}~~${title}?userId=${userId}`}>
+                  <div className="flex items-center gap-4">
+                    <UserTestScoreIcon className="size-[42px] fill-fog" />
+                    <span className="text-sm">{title}</span>
+                  </div>
+                  <ChevronRightIcon className="size-6 fill-white" />
+                </Link>
+              ))}
+            </ul>
+          </div>
+        </section>
+      </div>
+    </main>
+  );
+}
+
+
+function ResoursesSection() {
+  return (
+    {/* <section className="flex w-full flex-col gap-6 rounded-lg border border-[#E4E4E4] bg-white px-12 py-6 shadow-sm lg:order-2">
         <h2 className="text-xl font-bold leading-6">Your Resources</h2>
         <div className="flex flex-col gap-3">
           <div className="flex items-center gap-6">
@@ -271,125 +334,5 @@ export default function CourseResultsPage({ params }: { params: { courseId: stri
           </div>
         </div>
       </section> */}
-      <div className="flex flex-col gap-4 md:max-lg:flex-row lg:order-1">
-        <section className="flex flex-col gap-3 rounded-lg border border-[#E4E4E4] bg-white px-6 py-3 md:order-last">
-          <h2 className="text-xl font-bold leading-6">Minutes Spent</h2>
-          <div className="flex flex-col gap-3 ">
-            {chartData && (
-              <RadialChart chartData={chartData} />
-            )}
-          </div>
-        </section>
-        {/* Scores */}
-        <section className="flex h-fit w-full flex-col gap-6 rounded-lg border border-[#E4E4E4] bg-[#FDFDFD] p-5 md:order-4">
-          <h2 className="text-xl font-bold leading-6">User Test Scores</h2>
-          <div className="flex flex-col gap-4 ps-1">
-            {/* Topic */}
-            <div className="flex gap-4">
-              <div className="flex size-10 min-w-10 items-center justify-center rounded-full bg-[#FAE6E7]">
-                <HeartIcon className="size-5 stroke-[#E58C93]" />
-              </div>
-              <h3 className="max-w-64 text-wrap font-alexandria text-sm/4 font-semibold flex items-center">
-                {courseName}
-              </h3>
-            </div>
-            <ul className="flex flex-col gap-2.5">
-              {["PreTest", "MidTest", "PostTest"].map((title, index) => (
-                <Link
-                  key={index}
-                  className="flex h-18 items-center justify-between rounded-xl bg-sea px-5 font-alexandria font-semibold text-fog"
-                  href={`/dashboard/results/quiz/${params.courseId}~~${title}?userId=${userId}`}>
-                  <div className="flex items-center gap-4">
-                    <svg
-                      viewBox="0 0 42 42"
-                      className="size-[42px] fill-fog"
-                      xmlns="http://www.w3.org/2000/svg"
-                    >
-                      <path d="M24.5 26.25C24.9958 26.25 25.4263 26.068 25.7915 25.704C26.1567 25.34 26.3387 24.9095 26.3375 24.4125C26.3363 23.9155 26.1543 23.4856 25.7915 23.1228C25.4287 22.7599 24.9982 22.5773 24.5 22.575C24.0018 22.5727 23.5719 22.7553 23.2102 23.1228C22.8486 23.4903 22.666 23.9202 22.6625 24.4125C22.659 24.9048 22.8416 25.3353 23.2102 25.704C23.5789 26.0727 24.0088 26.2547 24.5 26.25ZM23.1875 20.65H25.8125C25.8125 19.8042 25.9 19.1847 26.075 18.7915C26.25 18.3983 26.6583 17.8803 27.3 17.2375C28.175 16.3625 28.7583 15.6555 29.05 15.1165C29.3417 14.5775 29.4875 13.9428 29.4875 13.2125C29.4875 11.9 29.0278 10.8284 28.1085 9.99775C27.1892 9.16708 25.9863 8.75117 24.5 8.75C23.3042 8.75 22.2618 9.08542 21.3728 9.75625C20.4838 10.4271 19.8637 11.3167 19.5125 12.425L21.875 13.3875C22.1375 12.6583 22.4951 12.1117 22.9477 11.7477C23.4004 11.3837 23.9178 11.2012 24.5 11.2C25.2 11.2 25.7688 11.3972 26.2063 11.7915C26.6438 12.1858 26.8625 12.7178 26.8625 13.3875C26.8625 13.7958 26.7458 14.1826 26.5125 14.5477C26.2792 14.9129 25.8708 15.372 25.2875 15.925C24.325 16.7708 23.7347 17.4347 23.5165 17.9165C23.2983 18.3983 23.1887 19.3095 23.1875 20.65ZM14 31.5C13.0375 31.5 12.2138 31.1576 11.529 30.4728C10.8442 29.7879 10.5012 28.9637 10.5 28V7C10.5 6.0375 10.843 5.21383 11.529 4.529C12.215 3.84417 13.0387 3.50117 14 3.5H35C35.9625 3.5 36.7868 3.843 37.4728 4.529C38.1588 5.215 38.5012 6.03867 38.5 7V28C38.5 28.9625 38.1576 29.7868 37.4728 30.4728C36.7879 31.1588 35.9637 31.5012 35 31.5H14ZM7 38.5C6.0375 38.5 5.21383 38.1576 4.529 37.4728C3.84417 36.7879 3.50117 35.9637 3.5 35V10.5H7V35H31.5V38.5H7Z" />
-                    </svg>
-                    <span className="text-sm">{title}</span>
-                  </div>
-                  <svg
-                    viewBox="0 0 24 24"
-                    className="size-6 fill-white"
-                    xmlns="http://www.w3.org/2000/svg"
-                  >
-                    <path d="M8.4007 1.2002L6.7207 3.0002L15.6007 12.0002L6.7207 21.0002L8.4007 22.8002L19.2007 12.0002L8.4007 1.2002Z" />
-                  </svg>
-                </Link>
-              ))}
-            </ul>
-          </div>
-        </section>
-      </div>
-    </main>
-  );
-}
-
-
-function RadialChart({ chartData }: { chartData: ChartInterface[] }) {
-  if (chartData[0] == undefined) {
-
-  } else {
-
-    const totleTimeSpent = chartData[0].learning + chartData[0].quizes
-    return (
-      <ChartContainer
-        config={chartConfig}
-        className=" aspect-square -mb-20 w-full"
-      >
-        <RadialBarChart
-          data={chartData}
-          endAngle={180}
-          innerRadius={80}
-          outerRadius={130}
-        >
-          <ChartTooltip
-            cursor={false}
-            content={<ChartTooltipContent hideLabel />}
-          />
-          <PolarRadiusAxis tick={false} tickLine={false} axisLine={false}>
-            <Label
-              content={({ viewBox }) => {
-                if (viewBox && "cx" in viewBox && "cy" in viewBox) {
-                  return (
-                    <text x={viewBox.cx} y={viewBox.cy} textAnchor="middle">
-                      <tspan
-                        x={viewBox.cx}
-                        y={(viewBox.cy || 0) - 16}
-                        className="fill-foreground text-2xl font-bold"
-                      >
-                        {totleTimeSpent}
-                      </tspan>
-                      <tspan
-                        x={viewBox.cx}
-                        y={(viewBox.cy || 0) + 4}
-                        className="fill-muted-foreground"
-                      >
-                        Totle Time Spent
-                      </tspan>
-                    </text>
-                  )
-                }
-              }}
-            />
-          </PolarRadiusAxis>
-          <RadialBar
-            dataKey="learning"
-            stackId="a"
-            cornerRadius={5}
-            fill="var(--color-desktop)"
-            className="stroke-transparent stroke-2"
-          />
-          <RadialBar
-            dataKey="quizes"
-            fill="var(--color-mobile)"
-            stackId="a"
-            cornerRadius={5}
-            className="stroke-transparent stroke-2"
-          />
-        </RadialBarChart>
-      </ChartContainer>
-    )
-  }
+  )
 }

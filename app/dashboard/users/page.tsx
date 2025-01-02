@@ -1,5 +1,6 @@
 "use client";
 
+import { disableUser } from "@/app/actions/disableUser";
 import {
   Dialog,
   DialogClose,
@@ -29,19 +30,32 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from "@radix-ui/react-dropdown-menu";
-import { ClipboardText, Monitor, Profile2User, ProfileTick } from "iconsax-react";
+import {
+  ClipboardText,
+  CloseCircle,
+  Monitor,
+  Profile2User,
+  ProfileTick,
+  Verify,
+} from "iconsax-react";
 import { useSession } from "next-auth/react";
 import Link from "next/link";
 import { useEffect, useState } from "react";
 
 export default function QuizResultsPage() {
   const [users, setUsers] = useState<User[] | undefined>(undefined);
+  const [deleteduser, setDeleteduser] = useState<User | null>(null);
   const [currentPage, setCurrentPage] = useState(1);
   const [entriesPerPage] = useState(8);
   const [searchQuery, setSearchQuery] = useState<string>("");
   const [sortBy, setSortBy] = useState("Newest");
   const [userRole, setUserRole] = useState<Roles | null>(null);
   const [loading, setLoading] = useState(true);
+  const [isDeleted, setIsDeleted] = useState(false);
+  const [isBug, setIsBug] = useState(false);
+
+  const [activeUsersLength, setActiveUsersLength] = useState<number>(0);
+  const [deletedUsersLength, setDeletedUsersLength] = useState<number>(0);
 
   // Get the session
   const session = useSession();
@@ -61,6 +75,16 @@ export default function QuizResultsPage() {
       console.log(usersDb.values().toArray());
 
       setUsers(usersDb.values().toArray());
+
+      let tempDeletedUsers = 0;
+      for (const user of usersDb.values()) {
+        if (user.isDeleted == true) {
+          tempDeletedUsers += 1;
+        }
+      }
+      setDeletedUsersLength(tempDeletedUsers);
+      setActiveUsersLength(usersDb.size - tempDeletedUsers);
+
       setLoading(false);
     };
 
@@ -92,12 +116,72 @@ export default function QuizResultsPage() {
     await user.mergeWithDB();
   };
 
+  const handleDelete = async (user: User) => {
+    try {
+      const response = await customFetch("/user/delete", {
+        uid: user.cmeId,
+      });
+
+      await disableUser(user.uid);
+      await user.delete();
+
+      const updatedUsers = users?.filter((u) => u.cmeId !== user.cmeId);
+      setUsers(updatedUsers);
+      setDeleteduser(user);
+      setIsDeleted(true);
+
+    }
+    catch (error) {
+      console.log(error.message);
+      setIsBug(true);
+    }
+  };
+
   if (loading) {
     return <Loading />;
   }
 
   return (
     <main className="flex max-h-dvh w-full flex-col gap-6 overflow-scroll px-4 pb-8 pt-6 md:p-8 lg:p-10">
+      {/* Dialog for Success*/}
+      <Dialog open={isDeleted}>
+        <DialogContent className="-gap-y-3 grid h-fit w-full justify-items-center gap-9 border-0 bg-[#21527CCC]">
+          <div className="m-auto flex h-32 w-32 items-center justify-center rounded-full bg-[#F1F9FA4D]">
+            <Verify size={50} />
+          </div>
+          <h1 className="-mt-3 text-center text-2xl text-white">
+            {deleteduser?.name.first + " " + deleteduser?.name.last}{" "}
+            <span className="font-extrabold text-[#01C07D]">Deleted</span>
+          </h1>
+          <Link
+            href={"/dashboard/users"}
+            onClick={() => setIsDeleted(false)}
+            className="m-auto -mt-5 flex w-1/3 cursor-pointer justify-center gap-x-2 rounded-md bg-[#01C07D] py-3 text-white"
+          >
+            Ok <Verify size={20} />
+          </Link>
+        </DialogContent>
+      </Dialog>
+      {/* unHandled Error Dialog */}
+      <Dialog open={isBug}>
+        <DialogContent className="-gap-y-3 grid h-fit w-full justify-items-center gap-9 border-0 bg-[#21527CCC]">
+          <div className="m-auto flex h-32 w-32 items-center justify-center rounded-full bg-[#F1F9FA4D]">
+            <CloseCircle size={50} />
+          </div>
+          <h1 className="-mt-5 text-center text-2xl text-white">
+            There is a problem to{" "}
+            <span className="font-extrabold text-[#951818]">
+              Delete User
+            </span>
+          </h1>
+          <button
+            onClick={() => setIsBug(false)}
+            className="m-auto flex w-1/3 cursor-pointer items-center justify-center gap-x-2 rounded-md bg-[#01C07D] py-3 text-white"
+          >
+            Close <CloseCircle size={20} />
+          </button>
+        </DialogContent>
+      </Dialog>
       {/* Header */}
       <section className="self-center rounded-3xl bg-white px-12 py-8 shadow-md">
         <div className="flex flex-wrap gap-y-5 sm:flex-nowrap sm:gap-12 sm:gap-y-0">
@@ -147,7 +231,7 @@ export default function QuizResultsPage() {
             <div className="gap-1.5">
               <h3 className="text-[#ACACAC]">Active Users</h3>
               <strong className="text-4xl font-semibold">
-                {users ? users.length : 0}
+                {activeUsersLength}
               </strong>
               <div className="flex items-center gap-2.5">
                 <svg
@@ -179,8 +263,8 @@ export default function QuizResultsPage() {
               <Monitor className="size-10 text-coral" />
             </div>
             <div className="gap-1.5">
-              <h3 className="text-[#ACACAC]">Active Now</h3>
-              <strong className="text-4xl font-semibold">0</strong>
+              <h3 className="text-[#ACACAC]">Deleted Users</h3>
+              <strong className="text-4xl font-semibold">{deletedUsersLength}</strong>
             </div>
           </div>
         </div>
@@ -291,7 +375,7 @@ export default function QuizResultsPage() {
                 <th>Full Name</th>
                 <th>Role</th>
                 <th>Username</th>
-                <th>Number of Courses</th>
+                <th>Activies</th>
                 <th>Email</th>
                 <th>Country</th>
                 <th>Status</th>
@@ -335,18 +419,19 @@ export default function QuizResultsPage() {
                   <td>{row?.country ? row.country : "N-A"}</td>
                   <td>
                     <button
-                      data-active={true}
+                      data-active={!row.isDeleted}
                       className="w-20 rounded-lg border border-[#F14747] bg-[#F14747]/30 px-3 py-1 data-[active=true]:border-[#2FD74A] data-[active=true]:bg-[#2FD74A]/30"
                     >
-                      {true ? "Active" : "Inactive"}
+                      {!row.isDeleted ? "Active" : "Inactive"}
                     </button>
                   </td>
                   {userRole == "admin" || userRole == "faculty" ? (
                     <td>
                       <Link
                         href={`/dashboard/results?userId=${row.cmeId}`}
-                        className="block w-max rounded-lg border border-[#CED4DA] bg-white p-2.5">
-                        <ClipboardText  className="text-[#FF8A65] size-5"  />
+                        className="block w-max rounded-lg border border-[#CED4DA] bg-white p-2.5"
+                      >
+                        <ClipboardText className="size-5 text-[#FF8A65]" />
                       </Link>
                     </td>
                   ) : (
@@ -401,7 +486,10 @@ export default function QuizResultsPage() {
                                 Cancel
                               </span>
                             </DialogClose>
-                            <DialogClose className="flex grow items-center justify-center gap-2 rounded-xl border-2 border-midnight px-5 py-3.5">
+                            <DialogClose
+                              onClick={() => handleDelete(row)}
+                              className="flex grow items-center justify-center gap-2 rounded-xl border-2 border-midnight px-5 py-3.5"
+                            >
                               <svg
                                 viewBox="0 0 20 20"
                                 className="size-5 fill-none stroke-midnight"
@@ -425,7 +513,6 @@ export default function QuizResultsPage() {
                   ) : (
                     ""
                   )}
-
                 </tr>
               ))}
             </tbody>

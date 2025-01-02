@@ -41,6 +41,11 @@ export const SignupFormSchema = z.object({
   medicalspecialties: z.string().trim(),
   career: z.string().trim(),
   state: z.string().min(1, { message: 'Please select a state.' }).trim(),
+  experience: z.string().min(1, { message: 'Please select a experience.' }).trim(),
+  organization: z.string().min(1, { message: 'Please select a organization.' }).trim(),
+  ypractice: z.string().min(1, { message: 'Please select a years of practice.' }).trim(),
+  title: z.string().min(1, { message: 'Please select a title.' }).trim(),
+  phoneNumber: z.string().min(10, { message: 'Please select a phoneNumber.' }).trim(),
 })
 
 export const SigninFormSchema = z.object({
