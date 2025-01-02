@@ -12,6 +12,7 @@ import moment from "moment";
 import { useSession } from "next-auth/react";
 import Link from "next/link";
 import { useEffect, useState } from "react";
+import CourseImage from "@/public/assets/courses/course.webp";
 
 // set the Time Status in three state - (Ongoing | On Hold | Held)
 function getTimeStatus(startTime, endTime) {
@@ -79,11 +80,11 @@ export default function Page() {
         if (event.type == EventTypes.presentation) {
           thumb = eventProfile.src
         } else {
-          const activityInfoData = await customFetch(
-            "/activities?activityName=" + event.activity
-          );
-          const acInfo = activityInfoData.activity as ActivityInfoModel;
-          thumb = acInfo.thumbnail;
+          // const activityInfoData = await customFetch(
+          //   "/activities?activityName=" + event.activity
+          // );
+          // const acInfo = activityInfoData.activity as ActivityInfoModel;
+          thumb = CourseImage.src;
         }
 
 
