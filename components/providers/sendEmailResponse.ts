@@ -2,7 +2,7 @@
 
 import { MailtrapClient } from "mailtrap";
 
-export async function sendEmailResponse(firstName, recieverEmail, question, answer) {
+export async function sendEmailResponse(firstName, recieverEmail, created_at, question, answer) {
     const TOKEN = "bd5d9e6837742c057e4ab8157c653864";
 
     const client = new MailtrapClient({
@@ -29,6 +29,8 @@ export async function sendEmailResponse(firstName, recieverEmail, question, answ
           "name": firstName,
           "question": question,
           "answer": answer,
+          "created_at": created_at,
+          "response_at": (new Date(Date.now())).toDateString()
         },
       });
       console.log("Email sent successfully:", result);

@@ -11,7 +11,7 @@ import {
 import ChevronIcon from "@/components/icons/ChevronIcon";
 import SearchIcon from "@/components/icons/SearchIcon";
 import Loading from "@/components/Loading/Loading";
-import { respondToTicket } from "@/components/models/TicketModel";
+import Ticket, { respondToTicket } from "@/components/models/TicketModel";
 import { getTickets } from "@/components/providers/getTickets";
 import { sendEmailResponse } from "@/components/providers/sendEmailResponse";
 import { cn } from "@/lib/utils";
@@ -132,7 +132,7 @@ export default function AdminSupportPage() {
   const sendResponse = async (ticket) => {
     try {
       await respondToTicket(ticket.email, res, ticket.ticketId);
-      await sendEmailResponse(ticket.name, ticket.email, ticket.description, res);
+      await sendEmailResponse(ticket.name, ticket.email, ticket.created_at, ticket.description, res);
       router.refresh();
     } catch (error) {
       console.log(error.message);

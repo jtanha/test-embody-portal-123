@@ -33,7 +33,8 @@ export const getTickets = async (): Promise<any[]> => {
             name: `${user.name.first} ${user.name.last}`,
             username: user.username,
             email: user.email,
-            ticketId: ticket.uid
+            ticketId: ticket.uid,
+            created_at: ticket.createdAt.toDate().toDateString()
           });
         }
       });
