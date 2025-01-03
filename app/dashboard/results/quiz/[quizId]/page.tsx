@@ -1,6 +1,6 @@
 "use client"
 
-import { QuizResultModel } from "@/components/models/QuizResultModel";
+import { getConfidence, QuizResultModel } from "@/components/models/QuizResultModel";
 import { customFetch } from "@/components/providers/customFetch";
 import { cn } from "@/lib/utils";
 import { Timestamp } from "firebase/firestore";
@@ -103,7 +103,7 @@ export default function QuizResultsPage({ params }: { params: { quizId: string }
                 </td>
                 <td>{row.spentTime} Seconds</td>
                 <td>{row.userAnswer}</td>
-                <td>{row.confidence}</td>
+                <td>{getConfidence(row.confidence)}</td>
                 <td>{row.correctAnswer}</td>
                 <td className="">
                   <div
