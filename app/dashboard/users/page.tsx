@@ -398,14 +398,14 @@ export default function QuizResultsPage() {
                         </SelectTrigger>
                         <SelectContent>
                           <SelectItem value={Roles.faculty}>
-                            {Roles.faculty}
+                            Faculty
                           </SelectItem>
-                          <SelectItem value={Roles.mlr}>{Roles.mlr}</SelectItem>
+                          <SelectItem value={Roles.mlr}>MLR</SelectItem>
                           <SelectItem value={Roles.observer}>
-                            {Roles.observer}
+                            Observer
                           </SelectItem>
                           <SelectItem value={Roles.user}>
-                            {Roles.user}
+                            User
                           </SelectItem>
                         </SelectContent>
                       </Select>
