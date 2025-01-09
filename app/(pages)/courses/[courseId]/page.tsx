@@ -258,12 +258,12 @@ export default async function ProgramDetailPage({
             >
               Overview
             </TabsTrigger>
-            {/* <TabsTrigger
+            <TabsTrigger
               value="curriculum"
               className="h-10 w-40 rounded-t-2xl pb-5 data-[state=active]:border-b-2 data-[state=active]:border-abyss data-[state=active]:bg-white data-[state=active]:text-sea"
             >
               Curriculum
-            </TabsTrigger> */}
+            </TabsTrigger>
             <TabsTrigger
               value="faculty"
               className="h-10 w-40 rounded-t-2xl pb-5 data-[state=active]:border-b-2 data-[state=active]:border-abyss data-[state=active]:bg-white data-[state=active]:text-sea"
@@ -298,9 +298,9 @@ export default async function ProgramDetailPage({
               );
             })} */}
           </TabsContent>
-          {/* <TabsContent value="curriculum">
-
-          </TabsContent> */}
+          <TabsContent value="curriculum">
+            <SecondSection />
+          </TabsContent>
           <TabsContent value="faculty">
             <div className="flex flex-col *:py-4 divide-y">
               {/* Header Section */}
