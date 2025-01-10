@@ -206,27 +206,18 @@ export default function EditNewsPage() {
                     "export",
                     "formatpainter",
                     "pageembed",
-                    "a11ychecker",
-                    "tinymcespellchecker",
                     "permanentpen",
-                    "powerpaste",
                     "advtable",
                     "advcode",
                     "editimage",
                     "advtemplate",
-                    "ai",
                     "mentions",
                     "tinycomments",
                     "tableofcontents",
                     "footnotes",
                     "mergetags",
-                    "autocorrect",
-                    "typography",
                     "inlinecss",
                     "markdown",
-                    "importword",
-                    "exportword",
-                    "exportpdf",
                   ],
                   toolbar:
                     "undo redo | blocks fontfamily fontsize | bold italic underline strikethrough | link image media table mergetags | addcomment showcomments | spellcheckdialog a11ycheck typography | align lineheight | checklist numlist bullist indent outdent | emoticons charmap | removeformat",
@@ -262,9 +253,8 @@ export default function EditNewsPage() {
 
           {/* Submit Button */}
           <button
-            className={`rounded-full bg-abyss px-10 py-2.5 font-bold text-white drop-shadow-mild ${
-              isLoading ? "bg-gray-400 flex justify-center" : ""
-            }`}
+            className={`rounded-full bg-abyss px-10 py-2.5 font-bold text-white drop-shadow-mild ${isLoading ? "bg-gray-400 flex justify-center" : ""
+              }`}
           >
             {isLoading ? (
               <>

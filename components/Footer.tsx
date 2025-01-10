@@ -12,6 +12,7 @@ import FooterLogo from "@/public/assets/landing/IANCL-logo.jpg";
 
 import location_pin from "@/public/assets/icons/location_pin.svg";
 import mail from "@/public/assets/icons/mail.svg";
+import Logo from "./Logo";
 
 const footer_links: Record<
   string,
@@ -76,11 +77,7 @@ export default function Footer({ className }: FooterProps) {
       <div className="flex flex-col justify-between gap-10">
         <div className="grid-cols grid gap-14">
           <Link href="/" className="w-fit">
-            <Image
-              src={FooterLogo}
-              alt={"footer logo"}
-              className="w-10/12 lg:w-auto"
-            />
+            <Logo/>
           </Link>
           <p className="max-w-80 text-lg text-fog lg:text-xl/6">
             EmbodyXR revolutionizes healthcare education and training with
