@@ -30,10 +30,10 @@ export default function EditNewsPage() {
     e.preventDefault();
     setIsLoading(true);
 
-    if (!value || !title || !photo){
+    if (!value || !title || !photo) {
       setIsLoading(false);
       return;
-    } 
+    }
 
     const photoTitle = title.replaceAll(" ", "_");
     const storageRef = `news/${photoTitle}.${photo.type.split("/")[1]}`;
@@ -178,27 +178,18 @@ export default function EditNewsPage() {
                   "export",
                   "formatpainter",
                   "pageembed",
-                  "a11ychecker",
-                  "tinymcespellchecker",
                   "permanentpen",
-                  "powerpaste",
                   "advtable",
                   "advcode",
                   "editimage",
                   "advtemplate",
-                  "ai",
                   "mentions",
                   "tinycomments",
                   "tableofcontents",
                   "footnotes",
                   "mergetags",
-                  "autocorrect",
-                  "typography",
                   "inlinecss",
                   "markdown",
-                  "importword",
-                  "exportword",
-                  "exportpdf",
                 ],
                 toolbar:
                   "undo redo | blocks fontfamily fontsize | bold italic underline strikethrough | link image media table mergetags | addcomment showcomments | spellcheckdialog a11ycheck typography | align lineheight | checklist numlist bullist indent outdent | emoticons charmap | removeformat",
@@ -234,9 +225,8 @@ export default function EditNewsPage() {
 
           {/* Submit Button */}
           <button
-            className={`rounded-full bg-abyss px-10 py-2.5 font-bold text-white drop-shadow-mild ${
-              isLoading ? "bg-gray-400 flex justify-center" : ""
-            }`}
+            className={`rounded-full bg-abyss px-10 py-2.5 font-bold text-white drop-shadow-mild ${isLoading ? "bg-gray-400 flex justify-center" : ""
+              }`}
           >
             {isLoading ? (
               <>

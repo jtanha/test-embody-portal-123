@@ -27,8 +27,7 @@ import {
   wave_3,
 } from "@/public/assets/landing/background";
 import header from "@/public/assets/landing/header.png";
-import opexLogo from "@/public/assets/landing/opexLogo.png";
-import uabLogo from "@/public/assets/landing/uablogo.jpg";
+import opexLogo from "@/public/assets/landing/opexLogo.jpg";
 import video from "@/public/assets/landing/Video.png";
 import axios from "axios";
 import CommunityInvite from "../components/landing/CommunityInvite";
@@ -81,17 +80,11 @@ export default async function Home() {
               </div>
             </div>
             <div className="relative mt-[179px] hidden w-fit flex-col xl:flex">
-              <Image
-                className="hidden xl:inline-block"
-                height={100}
-                width={250}
-                src={uabLogo}
-                alt={"UAB-Logo"}
-              />
+              
               <Image
                 className="hidden xl:inline-block"
                 height={250}
-                width={250}
+                width={500}
                 src={opexLogo}
                 alt={"opxe-Logo"}
               />
