@@ -27,6 +27,7 @@ import { Enrollments } from "@/components/models/ProgramModel";
 import Link from "next/link";
 import { ActivityResultModel, QuizResultModel } from "@/components/models/ActivityResultModel";
 import Loading from "@/components/Loading/Loading";
+import AcPic from "@/public/assets/courses/course.webp"
 import { useSearchParams } from "next/navigation";
 
 export interface chartDataInterface { title: string, study: number, test: number }
@@ -293,14 +294,14 @@ const Results = () => {
           <ul className="flex gap-4 overflow-x-scroll px-1 py-3">
             {currentCourses?.map((k, index) => (
               <CourseCard as="li" key={index} className="w-72 shadow-md" link={k.activity != undefined ? `/dashboard/results/course/activity~~${k.activity}?userId=${userId}` : `/dashboard/results/course/program~~${k.program}?userId=${userId}`}>
-                <CourseCard.Cover cover={k.activity != undefined ? k.activityInfo.thumbnail : k.programInfo.thumbnail} alt="xray" />
+                <CourseCard.Cover cover={AcPic} alt="xray" />
                 <div className="inline-flex gap-2.5">
                   <CourseCard.Tag>{k.activity != undefined ? "ACTIVITY" : "PROGRAM"}</CourseCard.Tag>
                 </div>
                 <CourseCard.Title className="text-sm">
                   {k.activity != undefined ? k.activity + " from " + k.program : k.program + " - Full Program"}
                 </CourseCard.Title>
-                <ProgressBar progress={30} />
+                {/* <ProgressBar progress={30} /> */}
                 <CourseCard.Footer
                   avatar={neon_xray}
                   title={k.activityInfo?.activityName != undefined ? k.programInfo.instructorName : k.activityInfo?.instructorName + ""}

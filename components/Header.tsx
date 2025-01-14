@@ -93,7 +93,6 @@ export default function Header({ className }: HeaderProps) {
             <div className="p-4">
               <Link href="/" className="flex items-center gap-1">
                 <Logo className="" />
-                <p className="inline text-white sm:hidden">University</p>
               </Link>
               <div className="mt-10 flex flex-col justify-between">
                 <div className="flex flex-col xl:gap-4">

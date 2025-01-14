@@ -200,7 +200,7 @@ export default function Users() {
             <div className="gap-1.5">
               <h3 className="text-[#ACACAC]">Total Users</h3>
               <strong className="text-4xl font-semibold">
-                {users ? users.length : 0}
+                {users ? users.length - 1 : 0}
               </strong>
               <div className="flex items-center gap-2.5">
                 <svg

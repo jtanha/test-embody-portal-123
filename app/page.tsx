@@ -56,31 +56,8 @@ export default async function Home() {
             role="banner"
             className="stack relative h-fit text-abyss sm:mx-24 sm:mb-[113px]"
           >
-            <div className="mt-20 w-full p-5 sm:mr-10 sm:pr-60 xl:hidden">
-              <h1 className="text-2xl font-bold text-[#21527C] xl:hidden">
-                Where Virtual Reality{" "}
-                <span className="block text-[#232323]">
-                  Meets Real Education
-                </span>
-              </h1>
-              <p className="mt-5">
-                Welcome to Emboxy XR University, where VR technology transforms
-                traditional learning into an immersive, real-world educational
-                experience.
-              </p>
-              <div className="mt-10 flex w-fit flex-row gap-2">
-                <Button className="gradient-abyss-sea h-10">
-                  <Image src={redirect} alt="enroll" />
-                  <span className="leading-[19px]">Enroll</span>
-                </Button>
-                <Button secondary className="gradient-abyss-sea h-10">
-                  <Image src={play_icon} alt="how it works" />
-                  <span className="leading-[19px] text-abyss">Experience</span>
-                </Button>
-              </div>
-            </div>
-            <div className="relative mt-[179px] hidden w-fit flex-col xl:flex">
-              
+            <div className="relative my-16 px-8 xl:mt-44 w-full flex flex-col lg:w-3/5">
+
               <Image
                 className="hidden xl:inline-block"
                 height={250}
@@ -90,13 +67,13 @@ export default async function Home() {
               />
               <h2
                 className={cn(
-                  `max-w-[470px] font-alexandria text-5xl/[59px] font-bold`,
+                  `font-alexandria text-5xl/[59px] font-bold`,
                   "gradient-midnight-abyss mt-8 bg-gradient-to-t bg-clip-text text-transparent"
                 )}
               >
                 Welcome!
               </h2>
-              <div className="mt-8 max-w-[590px] font-inter text-md font-medium">
+              <div className="mt-8 font-inter text-md font-medium w-full">
                 <p className="mb-2 font-bold">
                   Evaluation, Diagnosis, and Treatment of Alzheimer&apos;s Dementia
                   (Major Neurocognitive Disorder Due to Alzheimer&apos;s Disease) and
@@ -115,36 +92,14 @@ export default async function Home() {
                   neurocognitive disorders.
                 </p>
               </div>
-              {/* <div className="mt-4">
-                <span className="font-bold">You’ll Experience…</span>
-                <ul className="list-inside list-disc">
-                  <li className="list-item">
-                    <b>Hands-on simulations</b> for practical learning
-                  </li>
-                  <li className="list-item">
-                    <b>Anywhere, anytime</b> access to training
-                  </li>
-                  <li className="list-item">
-                    Confidence building with <b>risk-free practice</b>
-                  </li>
-                </ul>
-              </div> */}
-              {/* <p className="mt-2">
-                Enroll <b className="underline">now</b> and step into the{" "}
-                <b>future of nurse training</b>.
-              </p>
-              <p className="mt-2 text-sm italic">
-                An OPXE Development and Training Innovation
-              </p> */}
+
               <div className="mt-10 flex w-fit flex-row gap-4">
-                <Button className="gradient-abyss-sea h-12 w-[212px]">
-                  <Image src={redirect} alt="enroll" />
-                  <span className="leading-[19px]">Enroll</span>
-                </Button>
-                <Button secondary className="gradient-abyss-sea h-12 w-[212px]">
-                  <Image src={play_icon} alt="how it works" />
-                  <span className="leading-[19px] text-abyss">Experience</span>
-                </Button>
+                <a href="/signup">
+                  <Button className="gradient-abyss-sea h-12">
+                    <Image src={redirect} alt="enroll" />
+                    <span className="leading-[19px]">Enroll</span>
+                  </Button>
+                </a>
               </div>
             </div>
             <div className="stack absolute -right-[113px] top-[37px] -z-30">
@@ -156,7 +111,7 @@ export default async function Home() {
                 placeholder="empty"
                 draggable={false}
                 // className="absolute left-[195.26px] top-[318px]"
-                className="relative right-5 top-12 hidden max-h-[820px] w-full sm:inline-block"
+                className="relative right-5 top-12 hidden max-h-[820px] w-full lg:inline-block"
               />
             </div>
           </section>

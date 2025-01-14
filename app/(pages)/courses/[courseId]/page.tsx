@@ -189,57 +189,16 @@ export default async function ProgramDetailPage({
       <section className="flex w-full flex-col gap-10 xl:w-8/12">
         <div className="flex flex-col gap-5 sm:gap-10">
           <h1 className="text-xl font-semibold mb-6 sm:text-3xl">
-            {activityName != "" ? activityName : programName}
+            {/* {activityName != "" ? activityName : programName} */}
+            Evaluation, Diagnosis, and Treatment of Alzheimer's Disease and Mild Cognitive Impairment (MCI)
           </h1>
           <p className="text-md text-[#4E5566] sm:text-xl/8">
             Evaluation, Diagnosis, and Treatment of Alzheimer’s Dementia (Major
             Neurocognitive Disorder Due to Alzheimer’s Disease) and Minor
             Neurocognitive Disorder
-            {shortDesc}
+            {/* {shortDesc} */}
           </p>
-          <div className="sx:flex-nowrap flex flex-wrap items-center justify-between">
-            <div className="flex gap-x-10 sm:gap-3">
-              {/* Avatars */}
-              <div className="flex -space-x-6">
-                <Image
-                  src={avatar}
-                  alt="jamal"
-                  width={50}
-                  height={50}
-                  className="rounded-full object-cover ring-2 ring-white"
-                />
-                <Image
-                  src={avatar}
-                  alt="jamal"
-                  width={50}
-                  height={50}
-                  className="rounded-full object-cover ring-2 ring-white"
-                />
-              </div>
-              <div className="space-y-1">
-                <span className="h-[22px] text-xs text-[#6E7485] sm:text-sm">
-                  Created by:
-                </span>
-                <p className="h-[22px] font-medium">
-                  <span>Vako Shvili</span> • <span>Nima Tahami</span>
-                </p>
-              </div>
-            </div>
-            <div className="mt-5 flex items-center gap-2 sm:mt-0">
-              <div className="flex">
-                {[1, 2, 3, 4, 5].map((_, index) => (
-                  <StarIcon key={index} className="size-6" />
-                ))}
-              </div>
-              <p className="h-[22px] font-medium">
-                4.8
-                <span className="text-sm font-normal text-[#6E7485]">
-                  {" "}
-                  (451,444 Rating)
-                </span>
-              </p>
-            </div>
-          </div>
+          
         </div>
         <div className="border-gradient-to-t gradient-abyss-sea w-ful relative h-fit overflow-clip rounded-2xl">
           <Image
@@ -777,7 +736,7 @@ export default async function ProgramDetailPage({
               {program.program_info.courseDifficulty}
             </span>
           </div>
-          <div className="flex items-center justify-between">
+          {/* <div className="flex items-center justify-between">
             <div className="flex items-center gap-2 text-sm">
               <UsersIcon />
               <span>Learners Enrolled</span>
@@ -785,7 +744,7 @@ export default async function ProgramDetailPage({
             <span className="text-sm text-[#6E7485]">
               {Math.floor(Math.random() * 10000)}
             </span>
-          </div>
+          </div> */}
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-2 text-sm">
               <LanguageIcon />

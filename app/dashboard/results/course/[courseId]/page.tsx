@@ -16,6 +16,7 @@ import OveralQuizScoresHorizentalBarChart, { OveralQuizScoresHorizentalBarChartD
 import UserTestScoreIcon from "@/components/icons/UserTestScoreIcon";
 import ChevronRightIcon from "@/components/icons/ChevronRightIcon";
 import getQuizCorrectAndWrongCount from "@/components/dashboard/results/course/[courseId]/Logic/getQuizCorrectAndWrongCount";
+import Pic from "@/public/assets/courses/course.webp"
 
 
 export default function CourseResultsPage({ params }: { params: { courseId: string } }) {
@@ -166,10 +167,10 @@ export default function CourseResultsPage({ params }: { params: { courseId: stri
       {/* Course */}
       <section className="rounded-lg border border-[#E4E4E4] bg-white shadow-sm lg:order-none lg:w-[calc(100%-382px)]">
         <Image
-          src={doctor_desk}
+          src={Pic}
           alt="alt"
           height={450}
-          className="max-h-[450px] min-h-[450px] w-full rounded-t-lg object-cover"
+          className="max-h-[450px] min-h-[450px] w-full rounded-t-lg object-fill"
         />
         <div className="flex flex-col gap-6 px-8 pb-6 pt-4">
           <div className="flex items-center justify-between">
@@ -180,9 +181,6 @@ export default function CourseResultsPage({ params }: { params: { courseId: stri
               <div className="flex items-center gap-2">
                 <span className="font-bold text-[#696974]">{instructor}</span>
                 <div className="size-1.5 rounded-full bg-[#E2E2EA]" />
-                <span className="text-sm text-[#7B8392]">
-                  Sr. Clinic Doctor
-                </span>
               </div>
             </div>
             <div className="flex size-10 min-w-10 items-center justify-center rounded-full bg-[#FAE6E7]">

@@ -27,7 +27,7 @@ export default async function Page() {
           <SearchIcon className="h-6 w-6" />
           <input
             type="text"
-            placeholder="Type Something here..."
+            placeholder="Search..."
             className="w-full leading-6 outline-none"
           />
         </div>
@@ -66,15 +66,15 @@ export default async function Page() {
         <div className="border-gradient-to-t gradient-sea-sky flex h-12 w-full items-center justify-between rounded-2xl bg-white px-6 py-4">
           <div className="flex items-center gap-3 text-sm">
             <span>Suggestion:</span>
-            {["Brain", "Kidney", "Heart", "Lungs", "Liver"].map((category) => (
+            <span className="text-stone-400">Nothing for now...</span>
+            {/* {["Nothing Yet"].map((category) => (
               <button key={category} className="text-sea">
                 {category}
               </button>
-            ))}
+            ))} */}
           </div>
           <p className="hidden whitespace-nowrap text-sm text-gray-700 sm:inline-block">
-            <span className="font-medium text-midnight">3,145,684</span> results
-            found for “ui/ux design”
+            <span className="font-medium text-midnight">{programs?.length}</span> results
           </p>
         </div>
       </div>
@@ -90,8 +90,6 @@ export default async function Page() {
                 activity={activity}
                 title={activity}
                 imageUrl={CourseImage.src}
-                studentCount={Math.floor(Math.random() * 1000)}
-                avrageScore={(Math.random() * 5).toFixed(1)}
                 type="Activity"
                 price={program.program_info.price}
               />
