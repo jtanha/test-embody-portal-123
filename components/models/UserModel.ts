@@ -274,8 +274,6 @@ export class User {
 
   async getActivities(): Promise<number> {
     const coursesData = await customFetch("/user/enrollments", { userId: this.cmeId });
-    console.log(coursesData);
-    
     return coursesData.enrollments?.length;
   }
 
