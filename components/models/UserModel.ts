@@ -10,6 +10,7 @@ import {
   query,
   setDoc,
 } from "firebase/firestore";
+import { customFetch } from "../providers/customFetch";
 
 export enum Roles {
   admin = "admin",
@@ -269,6 +270,13 @@ export class User {
       console.log(error);
       return false;
     }
+  }
+
+  async getActivities(): Promise<number> {
+    const coursesData = await customFetch("/user/enrollments", { userId: this.cmeId });
+    console.log(coursesData);
+    
+    return coursesData.enrollments?.length;
   }
 
   getDocumentReference(): DocumentReference {
