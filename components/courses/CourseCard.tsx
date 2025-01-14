@@ -8,8 +8,8 @@ type CourseCardProps = {
     title: string;
     key: number;
     imageUrl: string;
-    studentCount: number;
-    avrageScore: string;
+    studentCount?: number;
+    avrageScore?: string;
     type: string;
     price: string | number;
     program: string;
@@ -57,22 +57,31 @@ export default function CourseCard({
                     <span className="text-lg font-medium text-abyss">{price}<span className="text-sm text-gray-400">Credits</span></span>
                 </div>
                 <h3 className="text-base/ font-medium">
-                    {title}
+                Evaluation, Diagnosis, and Treatment of Alzheimer&apos;s Disease and Mild Cognitive Impairment (MCI)
                 </h3>
-                <p className="text-sm text-gray-500">Evaluation, Diagnosis, and Treatment of Alzhei...</p>
+                {/* <p className="text-sm text-gray-500">Evaluation, Diagnosis, and Treatment of Alzhei...</p> */}
             </div>
             <div className="flex justify-between px-4.5 py-3.5">
-                <div className="flex gap-1.5">
-                    <StarIcon className="h-5 w-5" />
-                    <span className="text font-medium">{avrageScore}</span>
-                </div>
-                <div className="flex gap-1.5">
-                    <UserIcon className="h-5 w-5" />
-                    <p className="text-gray-500">
-                        <span className="font-medium text-gray-700">{studentCount}</span>{" "}
-                        students
-                    </p>
-                </div>
+                {
+                    avrageScore && (
+                        <div className="flex gap-1.5">
+                            <StarIcon className="h-5 w-5" />
+                            <span className="text font-medium">{avrageScore}</span>
+                        </div>
+                    )
+                }
+                {
+                    studentCount && (
+
+                        <div className="flex gap-1.5">
+                            <UserIcon className="h-5 w-5" />
+                            <p className="text-gray-500">
+                                <span className="font-medium text-gray-700">{studentCount}</span>{" "}
+                                students
+                            </p>
+                        </div>
+                    )
+                }
             </div>
         </a>
     );

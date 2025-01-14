@@ -162,7 +162,7 @@ function AdminCoursesTableSection({ programs }: Props) {
               <th>Course Name</th>
               <th>Course Audience</th>
               <th>Course Level</th>
-              <th>Course Price</th>
+              <th>Course Credit</th>
               <th>Attendees</th>
               <th>Status</th>
             </tr>

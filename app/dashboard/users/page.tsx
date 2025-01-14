@@ -42,8 +42,9 @@ import { useSession } from "next-auth/react";
 import Link from "next/link";
 import { useEffect, useState } from "react";
 
-export default function QuizResultsPage() {
+export default function Users() {
   const [users, setUsers] = useState<User[] | undefined>(undefined);
+  const [usersActivityCount, setUsersActivityCount] = useState<number[]>([]);
   const [deleteduser, setDeleteduser] = useState<User | null>(null);
   const [currentPage, setCurrentPage] = useState(1);
   const [entriesPerPage] = useState(8);
@@ -72,9 +73,16 @@ export default function QuizResultsPage() {
   useEffect(() => {
     const usersInDatabase = async () => {
       const usersDb = await User.query();
-      console.log(usersDb.values().toArray());
+      const userActivities: number[] = []; 
+
+      // Get activities count for each user
+      for (const user of usersDb.values()) {
+        let temp = await user.getActivities()
+        userActivities.push(temp);
+      }
 
       setUsers(usersDb.values().toArray());
+      setUsersActivityCount(userActivities);
 
       let tempDeletedUsers = 0;
       for (const user of usersDb.values()) {
@@ -192,7 +200,7 @@ export default function QuizResultsPage() {
             <div className="gap-1.5">
               <h3 className="text-[#ACACAC]">Total Users</h3>
               <strong className="text-4xl font-semibold">
-                {users ? users.length : 0}
+                {users ? users.length - 1 : 0}
               </strong>
               <div className="flex items-center gap-2.5">
                 <svg
@@ -414,7 +422,7 @@ export default function QuizResultsPage() {
                     )}
                   </td>
                   <td>{row.username}</td>
-                  <td>{0}</td>
+                  <td>{usersActivityCount[Y]}</td>
                   <td>{row.email}</td>
                   <td>{row?.country ? row.country : "N-A"}</td>
                   <td>

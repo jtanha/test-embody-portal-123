@@ -10,6 +10,7 @@ import {
   query,
   setDoc,
 } from "firebase/firestore";
+import { customFetch } from "../providers/customFetch";
 
 export enum Roles {
   admin = "admin",
@@ -37,14 +38,14 @@ export interface UserData {
   city: string | null;
   state: string | null;
   npi: string | null;
-  graduationyear: string | null;
-  credentials: string | null;
-  practicesetting: string | null;
-  medicalspecialties: string | null;
-  career: string | null;
-  experience: string | null;
-  organization: string | null;
-  ypractice: string | null;
+  graduationyear: string | null | undefined;
+  credentials: string | null | undefined;
+  practicesetting: string | null | undefined;
+  medicalspecialties: string | null | undefined;
+  career: string | null | undefined;
+  experience: string | null | undefined;
+  organization: string | null | undefined;
+  ypractice: string | null | undefined;
   isDeleted: boolean;
 }
 
@@ -67,14 +68,14 @@ export class User {
   city: string | null = null;
   state: string | null = null;
   npi: string | null = null;
-  graduationyear: string | null = null;
-  credentials: string | null = null;
-  practicesetting: string | null = null;
-  medicalspecialties: string | null = null;
-  career: string | null = null;
-  experience: string | null = null;
-  organization: string | null = null;
-  ypractice: string | null = null;
+  graduationyear: string | null | undefined = null;
+  credentials: string | null | undefined = null;
+  practicesetting: string | null | undefined = null;
+  medicalspecialties: string | null | undefined = null;
+  career: string | null | undefined = null;
+  experience: string | null | undefined = null;
+  organization: string | null | undefined = null;
+  ypractice: string | null | undefined = null;
   isDeleted: boolean = false;
 
   static queryLimit = 10000;
@@ -152,14 +153,14 @@ export class User {
         city: this.city,
         state: this.state,
         npi: this.npi,
-        graduationyear: this.graduationyear,
-        credentials: this.credentials,
-        practicesetting: this.practicesetting,
-        medicalspecialties: this.medicalspecialties,
-        experience: this.experience,
-        organization: this.organization,
-        ypractice: this.ypractice,
-        isDeleted: this.isDeleted,
+        graduationyear: this.graduationyear ?? null,
+        credentials: this.credentials ?? null,
+        practicesetting: this.practicesetting ?? null,
+        medicalspecialties: this.medicalspecialties ?? null,
+        experience: this.experience ?? null,
+        organization: this.organization ?? null,
+        ypractice: this.ypractice ?? null,
+        isDeleted: this.isDeleted ?? false,
       };
 
       merge = false;
@@ -269,6 +270,11 @@ export class User {
       console.log(error);
       return false;
     }
+  }
+
+  async getActivities(): Promise<number> {
+    const coursesData = await customFetch("/user/enrollments", { userId: this.cmeId });
+    return coursesData.enrollments?.length;
   }
 
   getDocumentReference(): DocumentReference {

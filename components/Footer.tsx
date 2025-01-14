@@ -8,7 +8,6 @@ import React from "react";
 
 import FacebookIcon from "@/components/icons/FacebookIcon";
 import LinkedInIcon from "@/components/icons/LinkedInIcon";
-import FooterLogo from "@/public/assets/landing/IANCL-logo.jpg";
 
 import location_pin from "@/public/assets/icons/location_pin.svg";
 import mail from "@/public/assets/icons/mail.svg";
@@ -29,10 +28,10 @@ const footer_links: Record<
   company: {
     title: "Company",
     links: [
-      { name: "Feature", href: "#" },
-      { name: "Course", href: "#" },
-      { name: "Support", href: "#" },
-      { name: "Forum", href: "#" },
+      { name: "News", href: "/news" },
+      { name: "Programs", href: "/courses" },
+      { name: "Support", href: "/support" },
+      { name: "Forum", href: "/forum" },
     ],
   },
   // courses: {

@@ -144,7 +144,7 @@ export default function DashboardPage() {
       setFacultiesCount(fc)
 
       // Get all of the programs
-      const programs = (await customFetch("/programs/all")).Programs as ProgramModel[]
+      const programs = (await customFetch("/programs/all")).programs as ProgramModel[]
 
       // Set the program count
       if (programs != undefined) {

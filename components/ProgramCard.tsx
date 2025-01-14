@@ -25,7 +25,7 @@ export default function ProgramCard({
   return (
     <Link href={"/courses/" + program_info.programName + "~" + activities[0]} className="group h-fit w-fit rounded-xl overflow-hidden">
       <div className="relative sm:h-[270px] h-[110px] w-[300px] overflow-hidden">
-        <Image src={"/assets/landing/heart.jpg"} alt={"title"} fill className="object-cover" />
+        <Image src={"/assets/courses/course.webp"} alt={"title"} fill className="object-cover" />
       </div>
       <div className="flex flex-col sm:gap-10 p-4 pb-6 group-odd:bg-coral group-even:bg-abyss">
         <div className="flex flex-col gap-5">
@@ -53,7 +53,7 @@ export default function ProgramCard({
         </div>
         <div className="flex items-center justify-between gap-6">
           <p className="ms-4 text-2xl/[150%] font-bold text-fog">
-            ${program_info.price.toLocaleString()}
+            {program_info.price.toLocaleString()} Credit
           </p>
           <button className="h-11 w-fit rounded-xl px-3 text-base/[150%] font-bold text-fog drop-shadow-mild group-odd:bg-abyss group-even:bg-coral">
             Enroll Now !
