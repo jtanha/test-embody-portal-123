@@ -217,7 +217,7 @@ const Results = () => {
           </div>
           <span className="text-lg text-gray-500 lg:text-xl">{coursesCompleted}</span>
         </div>
-        <div className="grow space-y-3 rounded-lg bg-white p-8 pb-6">
+        {/* <div className="grow space-y-3 rounded-lg bg-white p-8 pb-6">
           <div className="flex items-center justify-between">
             <span className="text-xl font-semibold lg:text-2xl">
               Score Average
@@ -243,7 +243,7 @@ const Results = () => {
             </div>
           </div>
           <span className="text-lg text-gray-500 lg:text-xl">78</span>
-        </div>
+        </div> */}
       </section>
 
       <div className="flex flex-col gap-6 md:flex-row md:flex-wrap">
