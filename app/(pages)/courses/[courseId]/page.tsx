@@ -190,7 +190,7 @@ export default async function ProgramDetailPage({
         <div className="flex flex-col gap-5 sm:gap-10">
           <h1 className="text-xl font-semibold mb-6 sm:text-3xl">
             {/* {activityName != "" ? activityName : programName} */}
-            Evaluation, Diagnosis, and Treatment of Alzheimer's Disease and Mild Cognitive Impairment (MCI)
+            Evaluation, Diagnosis, and Treatment of Alzheimer&apos;s Disease and Mild Cognitive Impairment (MCI)
           </h1>
           <p className="text-md text-[#4E5566] sm:text-xl/8">
             Evaluation, Diagnosis, and Treatment of Alzheimer’s Dementia (Major

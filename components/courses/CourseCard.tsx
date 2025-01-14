@@ -57,7 +57,7 @@ export default function CourseCard({
                     <span className="text-lg font-medium text-abyss">{price}<span className="text-sm text-gray-400">Credits</span></span>
                 </div>
                 <h3 className="text-base/ font-medium">
-                Evaluation, Diagnosis, and Treatment of Alzheimer's Disease and Mild Cognitive Impairment (MCI)
+                Evaluation, Diagnosis, and Treatment of Alzheimer&apos;s Disease and Mild Cognitive Impairment (MCI)
                 </h3>
                 {/* <p className="text-sm text-gray-500">Evaluation, Diagnosis, and Treatment of Alzhei...</p> */}
             </div>
