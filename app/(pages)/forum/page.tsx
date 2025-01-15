@@ -238,12 +238,14 @@ export default function ForumPage() {
       </Dialog>
       <main className="flex sm:basis-2/3 xl:basis-3/4 basis-full flex-col gap-4">
         {/* Search */}
-        <div className="flex gap-2.5 rounded-full border border-sea bg-white px-5 py-2.5">
+        <div className="flex gap-2.5 rounded-full border border-sea bg-white px-5 py-2.5 items-center">
           <SearchIcon className="h-8 w-8" />
+          <label htmlFor="search" className="border-r border-stone-700 pe-2">Search</label>
           <input
+            id="search"
             type="text"
             className="w-full focus:outline-none"
-            placeholder="Find your problem..."
+            placeholder="Search discussions, topics, or posts..."
             onChange={(e) => setSearchQuery(e.target.value)}
           />
         </div>

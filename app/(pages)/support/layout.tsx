@@ -97,8 +97,8 @@ const SearchSection = () => (
       <SearchIcon className="h-6 w-6" />
       <input
         type="text"
-        className="w-full text-lg/6 font-semibold focus:outline-none"
-        placeholder="Search"
+        className="w-full text-lg/6 font-semibold focus:outline-none placeholder:text-sm"
+        placeholder="Search FAQs, support topics, or troubleshooting guides..."
       />
     </div>
     <button className="h-full w-fit rounded-e-full bg-abyss px-7 py-2.5 text-lg font-semibold text-fog md:rounded-e-2xl">

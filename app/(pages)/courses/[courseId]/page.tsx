@@ -27,7 +27,6 @@ import {
   WhatsappIcon,
 } from "@/components/icons/SocialIcons";
 import StarIcon from "@/components/icons/StartIcon";
-// import { ActivityInfoModel, PageSection } from "@/components/models/ActivityInfoModel";
 import {
   ActivityInfoModel,
   PageSection,
@@ -39,10 +38,10 @@ import avatar from "@/public/assets/avatars/jamal.png";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@radix-ui/react-tabs";
 import React from "react";
 import { cn } from "../../../../lib/utils";
-import { redirect } from "next/navigation";
 import { CourseEnrollCard } from "@/components/courses/CourseEnrollCard";
 import CourseImage from "@/public/assets/courses/course.webp";
 import VisitActivity from "@/components/pages/courses/[courseId]/Logic/VisitActivity";
+import Doc from "@/public/assets/avatars/math.jpg"
 
 export interface UserParticipate {
   userId?: string;
@@ -198,7 +197,7 @@ export default async function ProgramDetailPage({
             Neurocognitive Disorder
             {/* {shortDesc} */}
           </p>
-          
+
         </div>
         <div className="border-gradient-to-t gradient-abyss-sea w-ful relative h-fit overflow-clip rounded-2xl">
           <Image
@@ -649,7 +648,7 @@ export default async function ProgramDetailPage({
                 {[1].map((_, index) => (
                   <li key={index} className="flex gap-4 py-5">
                     <Image
-                      src={avatar}
+                      src={Doc}
                       alt="person"
                       width={40}
                       height={40}
@@ -658,9 +657,13 @@ export default async function ProgramDetailPage({
                     <div className="flex flex-col gap-3">
                       <div className="flex flex-col gap-2">
                         <div className="flex items-center gap-2 text-sm/4">
-                          <span className="font-medium leading-5">
-                            Dr. Tahami
-                          </span>
+                          <div className="flex flex-col">
+                            <span className="font-medium leading-5">
+                              Dr. Matthew Macaluso
+                            </span>
+                            <span className="text-xs">Bee McWane Reid Professor & Endowed Chair in Mood DisordersVice Chair for Clinical Affairs, UAB Department of Psychiatry and Behavioral Neurobiology</span>
+
+                          </div>
                           <span className="text-[#6E7485]">•</span>
                           <span className="text-[#6E7485]">1 week ago</span>
                         </div>
@@ -672,11 +675,7 @@ export default async function ProgramDetailPage({
                       </div>
                       {/* Feedback */}
                       <p className="text-sm/5 text-[#4E5566]">
-                        I appreciate the precise short videos (10 mins or less
-                        each) because overly long videos tend to make me lose
-                        focus. The instructor is very knowledgeable in Web
-                        Design and it shows as he shares his knowledge. These
-                        were my best 6 months of training. Thanks, Vako.
+                        As the lead physician investigator of this inaugural CME program, I have found the experience inspiring and transformative. Presenting topics such as Alzheimer’s dementia, early diagnosis, and biomarker advancements through VR is driving innovation in immersive, lifelong medical education and holds the potential to revolutionize how complex clinical concepts are taught and understood.
                       </p>
                     </div>
                   </li>
@@ -689,28 +688,40 @@ export default async function ProgramDetailPage({
       <aside className="divide h-max w-full divide-y-2 divide-[#9ACBEC] rounded-2xl border border-[#3B86A4] bg-white xl:w-4/12">
         {/* Course Price and Offers */}
         <div className="space-y-4 p-6">
-          <div className="flex items-center justify-between text-2xl">
-            <div>
+          <div className="flex flex-col text-2xl">
+            {/* <span>
               {program.program_info.price} Credits
-              {/* <del className="text-[#6E7485]">$26.00</del> */}
+            </span> */}
+            <span>
+              Credit:
+            </span>
+            <div className="flex flex-col ms-2 ps-2 mt-2 text-sm border-l-2 border-stone-400">
+              <span>Program: 5.5</span>
+              <span>Per Activity: 0.25</span>
+              <span>Type: ACCME-accredited</span>
             </div>
-            {/* <div className="text-[#21527C] text-sm bg-[#9ACBEC4D] bg-opacity-30 px-3 py-2">56% OFF</div> */}
           </div>
-          {/* <div className="text-[#3B86A4] flex space-x-2 items-center">
-            <AlarmClock />
-            <span>2 days left at this price!</span>
-          </div> */}
+
         </div>
 
         {/* Course Details */}
         <div className="space-y-4 p-6">
-          <div className="flex items-center justify-between">
-            <div className="flex items-center gap-2 text-sm">
-              <ClockIcon />
-              <span>Course Duration</span>
+
+          {/* MultiSection Detail */}
+          <div className="space-y-2">
+            <div className="flex items-center justify-between">
+              <div className="flex items-center gap-2 text-sm">
+                <ClockIcon />
+                <span>Duration</span>
+              </div>
             </div>
-            <span className="text-sm text-[#6E7485]">15 Minutes</span>
+            <div className="flex flex-col ms-2 ps-2 text-sm border-l-2 border-stone-400 text-[#6E7485]">
+              <span>Program: 1h 12m</span>
+              <span>Activities: 12-15 minutes each</span>
+            </div>
           </div>
+
+          {/* Detail */}
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-2 text-sm">
               <BaseLineMergeIcon />
@@ -720,12 +731,18 @@ export default async function ProgramDetailPage({
               {activityName != "" ? "Activity" : "Program"}
             </span>
           </div>
-          <div className="flex items-center justify-between">
+          <div className="flex flex-col">
             <div className="flex items-center gap-2 text-sm">
               <CategoryLightIcon />
               <span>Course Category</span>
             </div>
-            <span className="text-sm text-[#6E7485]">Neurology</span>
+            <div className="flex flex-col ms-2 ps-2 text-sm mt-2 border-l-2 border-stone-400 text-[#6E7485]">
+              <span>CNS</span>
+              <span>Psychiatry</span>
+              <span>Neurology</span>
+              <span>Family Medicine</span>
+              <span>Nursing</span>
+            </div>
           </div>
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-2 text-sm">
@@ -733,18 +750,10 @@ export default async function ProgramDetailPage({
               <span>Course Level</span>
             </div>
             <span className="text-sm text-[#6E7485]">
-              {program.program_info.courseDifficulty}
+              Introductory
             </span>
           </div>
-          {/* <div className="flex items-center justify-between">
-            <div className="flex items-center gap-2 text-sm">
-              <UsersIcon />
-              <span>Learners Enrolled</span>
-            </div>
-            <span className="text-sm text-[#6E7485]">
-              {Math.floor(Math.random() * 10000)}
-            </span>
-          </div> */}
+
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-2 text-sm">
               <LanguageIcon />
@@ -755,11 +764,26 @@ export default async function ProgramDetailPage({
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-2 text-sm">
               <LanguageIcon />
-              <span>Platform</span>
+              <span>Modality</span>
             </div>
             <span className="text-sm text-[#6E7485]">
-              3D Interactive (VR,PC)
+              VR, Live Streaming, Event-Based.
             </span>
+          </div>
+
+          {/* MultiSection Detail */}
+          <div className="space-y-2">
+            <div className="flex items-center justify-between">
+              <div className="flex items-center gap-2 text-sm">
+                <ClockIcon />
+                <span>Physician Investigator (PI)</span>
+              </div>
+            </div>
+            <div className="flex flex-col ms-2 ps-2 text-sm border-l-2 border-stone-400 text-[#6E7485]">
+              <span>Name: Dr. Matthew Macaluso</span>
+              <span>Title: Bee McWane Reid Professor & Endowed Chair in Mood Disorders</span>
+              <span>Affiliation: University of Alabama, Medical School</span>
+            </div>
           </div>
         </div>
 
@@ -987,7 +1011,7 @@ const SecondSection = () => {
               />
             </svg>
             <span className="text-sm/6 text-[#4E5566]">
-              6 Activities
+              5 Activities
             </span>
           </div>
           <div className="flex items-center gap-1.5">
@@ -1009,7 +1033,7 @@ const SecondSection = () => {
               />
             </svg>
 
-            <span className="text-sm/6 text-[#4E5566]">19h 37m</span>
+            <span className="text-sm/6 text-[#4E5566]">1h 12m</span>
           </div>
         </div>
       </div>
@@ -1021,7 +1045,7 @@ const SecondSection = () => {
             <div className="flex gap-2">
               <ChevronIcon className="h-6 w-6 transition-transform group-data-[state=open]:rotate-180" />
               <h3 className="text-lg font-medium uppercase">
-                Getting Started
+                Overview of Alzheimer's Dementia (AD) and Mild Cognitive Impairment (MCI)
               </h3>
             </div>
             <div className="flex items-center gap-1.5">
@@ -1043,84 +1067,11 @@ const SecondSection = () => {
                 />
               </svg>
 
-              <span className="text-sm/6 text-[#4E5566]">51m</span>
+              <span className="text-sm/6 text-[#4E5566]">12m - 15m</span>
             </div>
           </CollapsibleTrigger>
           <CollapsibleContent className="flex flex-col px-6">
-            <ul className="flex flex-col gap-3.5">
-              {[
-                {
-                  type: "video",
-                  title: "What’s is Webflow?",
-                  weight: "07:31",
-                },
-                {
-                  type: "video",
-                  title: "Sign up in Webflow",
-                  weight: "07:31",
-                },
-                {
-                  type: "file",
-                  title: "Webflow Terms & Conditions",
-                  weight: "5.3 MB",
-                },
-                {
-                  type: "video",
-                  title: "Teaser of Webflow",
-                  weight: "07:31",
-                },
-                {
-                  type: "file",
-                  title: "Practice Project",
-                  weight: "5.3 MB",
-                },
-              ].map(({ type, title, weight }, index) => (
-                <li
-                  key={index}
-                  className="flex items-center justify-between"
-                >
-                  <div className="flex items-center gap-2">
-                    {type === "video" && (
-                      <svg
-                        viewBox="0 0 16 16"
-                        className="size-4 fill-[#1D2026]"
-                        xmlns="http://www.w3.org/2000/svg"
-                      >
-                        <path d="M13.5933 7.57363L4.59472 2.07434C4.51892 2.02802 4.43216 2.00273 4.34335 2.00106C4.25453 1.9994 4.16688 2.02143 4.08941 2.06488C4.01193 2.10833 3.94743 2.17163 3.90254 2.24828C3.85765 2.32493 3.83398 2.41215 3.83398 2.50098V13.4996C3.83398 13.5884 3.85765 13.6756 3.90254 13.7523C3.94743 13.8289 4.01193 13.8922 4.08941 13.9357C4.16688 13.9791 4.25453 14.0011 4.34335 13.9995C4.43216 13.9978 4.51892 13.9725 4.59472 13.9262L13.5933 8.4269C13.6663 8.38224 13.7267 8.31955 13.7686 8.24484C13.8105 8.17014 13.8325 8.08592 13.8325 8.00027C13.8325 7.91461 13.8105 7.8304 13.7686 7.75569C13.7267 7.68098 13.6663 7.61829 13.5933 7.57363Z" />
-                      </svg>
-                    )}
-                    {type === "file" && (
-                      <svg
-                        viewBox="0 0 16 16"
-                        className="size-4 fill-none"
-                        xmlns="http://www.w3.org/2000/svg"
-                      >
-                        <path
-                          d="M12.5 14H3.49998C3.36737 14 3.2402 13.9473 3.14643 13.8535C3.05267 13.7598 3 13.6326 3 13.5V2.5C3 2.3674 3.05267 2.24022 3.14643 2.14645C3.2402 2.05268 3.36737 2 3.49998 2H9.50017L13 5.5V13.5C13 13.6326 12.9473 13.7598 12.8536 13.8535C12.7598 13.9473 12.6326 14 12.5 14Z"
-                          fill="white"
-                          stroke="#1D2026"
-                          strokeLinecap="round"
-                          strokeLinejoin="round"
-                        />
-                        <path d="M9.5 2V5.5H13.0005" fill="#1D2026" />
-                        <path
-                          d="M9.5 2V5.5H13.0005"
-                          stroke="#1D2026"
-                          strokeLinecap="round"
-                          strokeLinejoin="round"
-                        />
-                      </svg>
-                    )}
-                    <span className="h-[22px] text-sm text-[#4E5566]">
-                      {title}
-                    </span>
-                  </div>
-                  <span className="h-[22px] text-sm text-[#4E5566]">
-                    {weight}
-                  </span>
-                </li>
-              ))}
-            </ul>
+
           </CollapsibleContent>
         </Collapsible>
 
@@ -1130,7 +1081,7 @@ const SecondSection = () => {
             <div className="flex gap-2">
               <ChevronIcon className="h-6 w-6 transition-transform group-data-[state=open]:rotate-180" />
               <h3 className="text-lg font-medium uppercase">
-                Secret of Good Design
+                Early Diagnosis and Screening Tests
               </h3>
             </div>
             <div className="flex items-center gap-1.5">
@@ -1152,10 +1103,13 @@ const SecondSection = () => {
                 />
               </svg>
 
-              <span className="text-sm/6 text-[#4E5566]">5h 49m</span>
+              <span className="text-sm/6 text-[#4E5566]">12m - 15m</span>
             </div>
           </CollapsibleTrigger>
-          <CollapsibleContent className="flex flex-col px-6"></CollapsibleContent>
+          <CollapsibleContent className="flex flex-col px-6">
+            <span>Section One: Diagnosing Patients with Mild Cognitive Impairment or Mild Alzheimer’s Dementia 2B</span>
+            <span>Section Two: Mild Cognitive Impairment due to Alzheimer’s Disease</span>
+          </CollapsibleContent>
         </Collapsible>
         <Collapsible className="flex flex-col rounded-2xl data-[state=open]:pb-4">
           {/* Heading */}
@@ -1163,7 +1117,7 @@ const SecondSection = () => {
             <div className="flex gap-2">
               <ChevronIcon className="h-6 w-6 transition-transform group-data-[state=open]:rotate-180" />
               <h3 className="text-lg font-medium uppercase">
-                Practice Design Like an Artist
+                Recent Advances in Screening for Alzheimer’s Disease and Mild Cognitive Impairment
               </h3>
             </div>
             <div className="flex items-center gap-1.5">
@@ -1185,10 +1139,20 @@ const SecondSection = () => {
                 />
               </svg>
 
-              <span className="text-sm/6 text-[#4E5566]">53m</span>
+              <span className="text-sm/6 text-[#4E5566]">12m - 15m</span>
             </div>
           </CollapsibleTrigger>
-          <CollapsibleContent className="flex flex-col px-6"></CollapsibleContent>
+          <CollapsibleContent className="flex flex-col px-6">
+            <span>
+              Section One: Diagnostic Imaging 3B. Activity Three
+            </span>
+            <span>
+              Section Two: Biomarkers 3C.
+            </span>
+            <span>
+              Section Three: Blood Biomarker Analysis
+            </span>
+          </CollapsibleContent>
         </Collapsible>
         <Collapsible className="flex flex-col rounded-2xl data-[state=open]:pb-4">
           {/* Heading */}
@@ -1196,7 +1160,7 @@ const SecondSection = () => {
             <div className="flex gap-2">
               <ChevronIcon className="h-6 w-6 transition-transform group-data-[state=open]:rotate-180" />
               <h3 className="text-lg font-medium uppercase">
-                Web Development (webflow)
+                Recent Findings in Alzheimer's Disease (AD) and Mild Cognitive Impairment (MCI)
               </h3>
             </div>
             <div className="flex items-center gap-1.5">
@@ -1218,74 +1182,7 @@ const SecondSection = () => {
                 />
               </svg>
 
-              <span className="text-sm/6 text-[#4E5566]">10h 6m</span>
-            </div>
-          </CollapsibleTrigger>
-          <CollapsibleContent className="flex flex-col px-6"></CollapsibleContent>
-        </Collapsible>
-        <Collapsible className="flex flex-col rounded-2xl data-[state=open]:pb-4">
-          {/* Heading */}
-          <CollapsibleTrigger className="group flex items-center justify-between p-5">
-            <div className="flex gap-2">
-              <ChevronIcon className="h-6 w-6 transition-transform group-data-[state=open]:rotate-180" />
-              <h3 className="text-lg font-medium uppercase">
-                Secrets of Making Money Freelancing
-              </h3>
-            </div>
-            <div className="flex items-center gap-1.5">
-              <svg
-                viewBox="0 0 20 20"
-                className="size-5 fill-none stroke-[#FD8E1F]"
-                xmlns="http://www.w3.org/2000/svg"
-              >
-                <path
-                  d="M10 17.5C14.1421 17.5 17.5 14.1421 17.5 10C17.5 5.85786 14.1421 2.5 10 2.5C5.85786 2.5 2.5 5.85786 2.5 10C2.5 14.1421 5.85786 17.5 10 17.5Z"
-                  strokeWidth="1.3"
-                  strokeMiterlimit="10"
-                />
-                <path
-                  d="M10 5.625V10H14.375"
-                  strokeWidth="1.3"
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                />
-              </svg>
-
-              <span className="text-sm/6 text-[#4E5566]">38m</span>
-            </div>
-          </CollapsibleTrigger>
-          <CollapsibleContent className="flex flex-col px-6"></CollapsibleContent>
-        </Collapsible>
-
-        <Collapsible className="flex flex-col rounded-b-2xl data-[state=open]:pb-4">
-          {/* Heading */}
-          <CollapsibleTrigger className="group flex items-center justify-between p-5">
-            <div className="flex gap-2">
-              <ChevronIcon className="h-6 w-6 transition-transform group-data-[state=open]:rotate-180" />
-              <h3 className="text-lg font-medium uppercase">
-                Advanced
-              </h3>
-            </div>
-            <div className="flex items-center gap-1.5">
-              <svg
-                viewBox="0 0 20 20"
-                className="size-5 fill-none stroke-[#FD8E1F]"
-                xmlns="http://www.w3.org/2000/svg"
-              >
-                <path
-                  d="M10 17.5C14.1421 17.5 17.5 14.1421 17.5 10C17.5 5.85786 14.1421 2.5 10 2.5C5.85786 2.5 2.5 5.85786 2.5 10C2.5 14.1421 5.85786 17.5 10 17.5Z"
-                  strokeWidth="1.3"
-                  strokeMiterlimit="10"
-                />
-                <path
-                  d="M10 5.625V10H14.375"
-                  strokeWidth="1.3"
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                />
-              </svg>
-
-              <span className="text-sm/6 text-[#4E5566]">91m</span>
+              <span className="text-sm/6 text-[#4E5566]">12m - 15m</span>
             </div>
           </CollapsibleTrigger>
           <CollapsibleContent className="flex flex-col px-6"></CollapsibleContent>
