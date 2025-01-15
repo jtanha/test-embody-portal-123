@@ -1045,7 +1045,7 @@ const SecondSection = () => {
             <div className="flex gap-2">
               <ChevronIcon className="h-6 w-6 transition-transform group-data-[state=open]:rotate-180" />
               <h3 className="text-lg font-medium uppercase">
-                Overview of Alzheimer's Dementia (AD) and Mild Cognitive Impairment (MCI)
+                Overview of Alzheimer&apos;s Dementia (AD) and Mild Cognitive Impairment (MCI)
               </h3>
             </div>
             <div className="flex items-center gap-1.5">
@@ -1160,7 +1160,7 @@ const SecondSection = () => {
             <div className="flex gap-2">
               <ChevronIcon className="h-6 w-6 transition-transform group-data-[state=open]:rotate-180" />
               <h3 className="text-lg font-medium uppercase">
-                Recent Findings in Alzheimer's Disease (AD) and Mild Cognitive Impairment (MCI)
+                Recent Findings in Alzheimer&apos;s Disease (AD) and Mild Cognitive Impairment (MCI)
               </h3>
             </div>
             <div className="flex items-center gap-1.5">
