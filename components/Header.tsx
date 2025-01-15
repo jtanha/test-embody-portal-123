@@ -161,7 +161,6 @@ export default function Header({ className }: HeaderProps) {
         </svg>
         <Link href="/" className="flex items-center gap-1 pl-2 md:pl-6">
           <Logo className="" />
-          <p className="inline text-[#21527C] sm:hidden">University</p>
         </Link>
       </h1>
 
