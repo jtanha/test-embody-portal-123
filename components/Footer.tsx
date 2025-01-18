@@ -76,12 +76,10 @@ export default function Footer({ className }: FooterProps) {
       <div className="flex flex-col justify-between gap-10">
         <div className="grid-cols grid gap-14">
           <Link href="/" className="w-fit">
-            <Logo/>
+            <Logo />
           </Link>
-          <p className="max-w-80 text-lg text-fog lg:text-xl/6">
-            EmbodyXR revolutionizes healthcare education and training with
-            immersive VR and simulation programs, peer-reviewed for clinical
-            accuracy and aligned with INACSL® guidelines.
+          <p className=" text-lg text-fog lg:text-xl/6">
+            EmbodyXR transforms healthcare education and training through immersive VR and simulation programs, rigorously peer-reviewed for clinical accuracy and designed to align with ACCME and INACSL® standards, ensuring evidence-based and impactful learning experiences.
           </p>
         </div>
         <div className="mb-20 flex gap-4 md:mb-0">

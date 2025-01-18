@@ -29,7 +29,7 @@ export default function AssetsPage() {
   const [selectedAsset, setSelectedAsset] = useState(null);
   const [loading, setLoading] = useState<boolean>(true);
   const [isDeleting, setIsDeleting] = useState<boolean>(false);
-  
+
   const router = useRouter();
 
   useEffect(() => {
@@ -218,7 +218,10 @@ export default function AssetsPage() {
       </Dialog>
       {/* Header */}
       <section className="flex items-center justify-between p-5">
-        <h1 className="text-4xl font-extrabold">Asset Library</h1>
+        <div className="flex flex-col">
+          <h1 className="text-4xl font-extrabold">Asset Library</h1>
+          <p className="text-sm">Access a curated collection of resources, tools, and materials to support and enhance your clinical education journey.</p>
+        </div>
         <div className="mt-5 flex items-center gap-10 sm:mt-0">
           <div className="flex h-[38px] items-center gap-2 rounded-xl border border-[#E7E7E7] bg-white p-2">
             <SearchIcon className="h-6 w-6 stroke-[#7E7E7E]" />

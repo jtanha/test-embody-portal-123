@@ -77,8 +77,8 @@ export async function anonymousSignup(data: any) {
       user.role = Roles.user;
       user.username = validatedFields.data.username;
       user.country = validatedFields.data.country;
-      user.city = validatedFields.data.city;
-      user.npi = validatedFields.data.npi;
+      user.city = validatedFields.data.city ?? null;
+      user.npi = validatedFields.data.npi ?? null;
       user.graduationyear = validatedFields.data.graduationyear;
       user.credentials = validatedFields.data.credentials;
       user.practicesetting = validatedFields.data.practicesetting;
@@ -89,7 +89,7 @@ export async function anonymousSignup(data: any) {
       user.organization= validatedFields.data.organization;
       user.ypractice= validatedFields.data.ypractice;
       user.phoneNumber= validatedFields.data.phoneNumber;
-      user.title= validatedFields.data.title;
+      user.title= validatedFields.data.title ?? null;
 
       // Create the data in The embody Portal
       const portalResponse = await customFetch("/user", {

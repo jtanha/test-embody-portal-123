@@ -91,7 +91,10 @@ const CerteficatePage = () => {
     <main className="flex h-dvh w-full flex-col gap-6 p-10">
       {/* Header */}
       <div className="flex flex-wrap justify-between sm:flex-nowrap">
-        <h2 className="text-[2rem] font-bold">Download Certificate ! ✨</h2>
+        <div className="flex flex-col">
+          <h2 className="text-[2rem] font-bold">Download Certificate ! ✨</h2>
+          <p className="text-sm">Access and save your certificates of achievement and credit.</p>
+        </div>
         <div className="flex items-center gap-16">
           <div className="flex h-[38px] items-center gap-2 rounded-xl border border-[#E7E7E7] bg-white p-2">
             <SearchIcon className="h-6 w-6 stroke-[#7E7E7E]" />

@@ -83,9 +83,8 @@ const Header = () => (
     <h1 className="text-center font-alexandria text-4xl/[3.25rem] font-bold">
       Support Center
     </h1>
-    <p className="max-w-[555px] px-4 text-center text-base/7">
-      Browse through our frequently asked questions, tutorials, and other
-      self-help resources to find the answers you need.
+    <p className="max-w-[770px] px-4 text-center text-base/7">
+      Explore our detailed FAQs, step-by-step tutorials, and a range of self-help resources designed to assist you and provide the answers you need. We’re here to support you every step of the way.
     </p>
   </div>
 );
@@ -97,8 +96,8 @@ const SearchSection = () => (
       <SearchIcon className="h-6 w-6" />
       <input
         type="text"
-        className="w-full text-lg/6 font-semibold focus:outline-none"
-        placeholder="Search"
+        className="w-full text-lg/6 font-semibold focus:outline-none placeholder:text-sm"
+        placeholder="Search FAQs, support topics, or troubleshooting guides..."
       />
     </div>
     <button className="h-full w-fit rounded-e-full bg-abyss px-7 py-2.5 text-lg font-semibold text-fog md:rounded-e-2xl">

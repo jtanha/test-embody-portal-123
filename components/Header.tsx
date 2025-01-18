@@ -161,7 +161,6 @@ export default function Header({ className }: HeaderProps) {
         </svg>
         <Link href="/" className="flex items-center gap-1 pl-2 md:pl-6">
           <Logo className="" />
-          <p className="inline text-[#21527C] sm:hidden">University</p>
         </Link>
       </h1>
 
@@ -183,7 +182,7 @@ export default function Header({ className }: HeaderProps) {
 
       <div className="flex items-center gap-2 md:gap-4">
         {isLoggedIn ? (
-          userRole == "admin" ? (
+          userRole == "admin" || userRole == "faculty" ? (
             <Link href="/dashboard/admin">
               <Image
                 loading="eager"
