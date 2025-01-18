@@ -11,6 +11,13 @@ import OAuth from "@/components/auth/OAuth";
 import SelectField from "@/components/form/SelectField";
 import HDivider from "@/components/HDivider";
 import { useRouter } from "next/navigation";
+import { organizationOptions } from "@/components/ui/OrganizationInput";
+import { credentialsOptions } from "@/components/ui/CredentialsInput";
+import { countryOptions } from "@/components/ui/CountryInput";
+import { medicalspecialtiesOptions } from "@/components/ui/MedicalSpecialtyInput";
+import { industryOptions } from "@/components/ui/IndustryInput";
+import { yearsOfPracticeOptions } from "@/components/ui/YearsOfPractice";
+import { experienceOptions } from "@/components/ui/ExperienceInput";
 
 export default function SignUp() {
   const router = useRouter();
@@ -23,7 +30,7 @@ export default function SignUp() {
   const [confirmPass, setConfirmPass] = useState(null);
   const [npiLength, setNpiLength] = useState(0);
   const [gyearLength, setGyearLength] = useState(0);
-  
+
   async function handleSignup(formData: FormData) {
     try {
       setIsLoading(true);
@@ -49,7 +56,7 @@ export default function SignUp() {
         phoneNumber: formData.get("phoneNumber"),
         title: formData.get("title"),
       };
-  
+
       if (pass == null || pass !== confirmPass) {
         setStatus("Password Not Match");
         setIsPopupOpen(true);
@@ -61,12 +68,12 @@ export default function SignUp() {
         setIsPopupOpen(true);
       } else {
         const isSignedUp: string = (await anonymousSignup(data1)).toString();
-  
+
         if (isSignedUp == "true") {
           router.push("/signin");
         } else {
           let errorMessage = isSignedUp.slice(24, -2);
-  
+
           // Check Error Type
           if (errorMessage == "auth/email-already-in-use") {
             setStatus("Email Already in use");
@@ -146,6 +153,7 @@ export default function SignUp() {
                       id="lastName"
                       name="lastName"
                       type="text"
+                      title="Last Name"
                       placeholder="Last name"
                     />
                   </div>
@@ -212,12 +220,12 @@ export default function SignUp() {
 
                   {/* Providence & City */}
                   <div className="flex flex-col gap-4 md:flex-row">
-                    <Field
-                      type="text"
+                    <SelectField
                       id="country"
                       name="country"
                       title="Country"
                       placeholder="United States"
+                      options={countryOptions}
                     />
                     <Field
                       type="text"
@@ -236,7 +244,7 @@ export default function SignUp() {
                     type="number"
                     id="npi"
                     name="npi"
-                    title="NPI"
+                    title="NPI (National Provider Identifier)"
                     placeholder="4568795421"
                     maxLength={10}
                     minLength={10}
@@ -249,21 +257,19 @@ export default function SignUp() {
                   >
                     npi length should be 10
                   </p>
-                  <Field
-                    type="text"
+                  <SelectField
                     id="experience"
                     name="experience"
                     title="HOW LONG HAVE YOU BEEN IN THIS HEALTH PROFESSION?"
                     placeholder="HEALTH PROFESSION YEAR/MONTH"
-                    maxLength={2}
-                    minLength={1}
+                    options={experienceOptions}
                   />
-                  <Field
-                    type="text"
+                  <SelectField
                     id="organization"
                     name="organization"
-                    title="Organization / Affiliation "
+                    title="Organization / Affiliation"
                     placeholder="Organization / Affiliation"
+                    options={organizationOptions}
                   />
                   <div className="flex flex-col gap-4 md:flex-row">
                     <Field
@@ -284,17 +290,7 @@ export default function SignUp() {
                       name="credentials"
                       title="Credentials"
                       placeholder="Choose..."
-                      options={[
-                        "MD",
-                        "DO",
-                        "PA",
-                        "NP",
-                        "PharmD",
-                        "PhD",
-                        "RN",
-                        "None",
-                        "Other",
-                      ]}
+                      options={credentialsOptions}
                     />
                   </div>
                   <p
@@ -322,37 +318,9 @@ export default function SignUp() {
                     <SelectField
                       id="medicalspecialties"
                       name="medicalspecialties"
-                      title="Medical Specialties"
+                      title="Medical Specialty"
                       placeholder="Cardiology"
-                      options={[
-                        "Cardiology",
-                        "Clinical Neuropsychology",
-                        "Counseling - Addiction",
-                        "Counseling - Mental Health",
-                        "Developmental Therapy",
-                        "Emergency Medicine",
-                        "Endocrinology",
-                        "Internal Medicine",
-                        "Naturopath",
-                        "Nephrology",
-                        "Neurology",
-                        "Neuropsychiatry",
-                        "Neuropsychology",
-                        "Nursing",
-                        "Obstetrics/Gynecology",
-                        "Oncology",
-                        "Pediatrics",
-                        "Pharmacy",
-                        "Primary Care/Family Practice",
-                        "Psychiatry",
-                        "Psychiatry - Addiction",
-                        "Psychiatry - Child/Adolescent",
-                        "Psychiatry - Geriatric",
-                        "Psychology",
-                        "Surgery",
-                        "None",
-                        "Other",
-                      ]}
+                      options={medicalspecialtiesOptions}
                     />
                   </div>
                   <div className="flex flex-col gap-4 md:flex-row">
@@ -361,16 +329,7 @@ export default function SignUp() {
                       name="career"
                       title="Career/Industry"
                       placeholder="Student - Medical"
-                      options={[
-                        "Social Worker",
-                        "Journalist",
-                        "Attorney",
-                        "Student - Medical",
-                        "Student - Other",
-                        "Pharmaceutical/Industry",
-                        "Practicing Clinician",
-                        "Other Career",
-                      ]}
+                      options={industryOptions}
                     />
                     <Field
                       type="text"
@@ -386,7 +345,7 @@ export default function SignUp() {
                       name="ypractice"
                       title="Years in Practice "
                       placeholder="Years in Practice"
-                      options={["0 - 1", "2 - 5", "6 - 10", "11 - 20", "20+"]}
+                      options={yearsOfPracticeOptions}
                     />
                   </div>
                 </div>
@@ -399,9 +358,8 @@ export default function SignUp() {
                 <button
                   type="submit"
                   disabled={isLoading}
-                  className={`flex h-12 w-full items-center justify-center gap-1 self-end whitespace-nowrap rounded-lg bg-coral px-4 py-2 font-semibold text-white drop-shadow-mild sm:w-1/3 ${
-                    isLoading ? "bg-gray-400" : "hover:bg-blue-600"
-                  }`}
+                  className={`flex h-12 w-full items-center justify-center gap-1 self-end whitespace-nowrap rounded-lg bg-coral px-4 py-2 font-semibold text-white drop-shadow-mild sm:w-1/3 ${isLoading ? "bg-gray-400" : "hover:bg-blue-600"
+                    }`}
                 >
                   {isLoading ? (
                     <>
@@ -436,10 +394,6 @@ export default function SignUp() {
               </div>
             </form>
           }
-          <div className="flex w-min flex-col gap-6">
-            <HDivider>Sign up with</HDivider>
-            <OAuth />
-          </div>
         </div>
       </main>
     </div>

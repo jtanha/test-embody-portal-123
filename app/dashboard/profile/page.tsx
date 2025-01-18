@@ -7,6 +7,13 @@ import Loading from "@/components/Loading/Loading";
 import User from "@/components/models/UserModel";
 import { FirebaseStorage } from "@/components/providers/FirebaseStorage";
 import { createRandomString } from "@/components/providers/randomString";
+import { countryOptions } from "@/components/ui/CountryInput";
+import { credentialsOptions } from "@/components/ui/CredentialsInput";
+import { experienceOptions } from "@/components/ui/ExperienceInput";
+import { industryOptions } from "@/components/ui/IndustryInput";
+import { medicalspecialtiesOptions } from "@/components/ui/MedicalSpecialtyInput";
+import { OrganizationInput } from "@/components/ui/OrganizationInput";
+import { yearsOfPracticeOptions } from "@/components/ui/YearsOfPractice";
 import { useSession } from "next-auth/react";
 import { useEffect, useRef, useState } from "react";
 
@@ -317,34 +324,38 @@ export default function ProfilePage() {
                   />
                 </div>
               </label>
-              {/* Phone number */}
-              <label className="flex flex-col gap-1.5" htmlFor="phone-number">
-                <span className="text-sm/6">HOW LONG HAVE YOU BEEN IN THIS HEALTH PROFESSION?</span>
-                <div className="flex h-12 w-1/3 items-center gap-2 rounded-lg border border-gray-100 px-4.5 has-[:focus]:border-abyss sm:w-full">
-                  <input
+
+              {/* Experience */}
+              <div className="flex w-full flex-col gap-1.5">
+                <label htmlFor="experience" className="text-sm/6">
+                  HOW LONG HAVE YOU BEEN IN THIS HEALTH PROFESSION?
+                </label>
+                <div className="flex w-1/3 items-center gap-2 rounded-lg border border-gray-100 px-4.5 has-[:focus]:border-abyss sm:w-full">
+                  <select
+                    className="h-12 grow text-base/6 focus:outline-none"
                     id="experience"
-                    type="text"
-                    placeholder="HOW LONG HAVE YOU BEEN IN THIS HEALTH PROFESSION?"
-                    className="text-base/6 focus:outline-none sm:grow"
+                    name="experience"
                     onChange={(e) => setExperience(e.target.value)}
                     value={experience as any}
-                  />
+                  >
+                    {experience ?? (
+                      <option disabled selected value={undefined}>
+                        {" "}
+                        -- select an option --{" "}
+                      </option>
+                    )}
+                    {experienceOptions.map((option) => (
+                      <option key={option} value={option}>
+                        {option}
+                      </option>
+                    ))}
+                  </select>
                 </div>
-              </label>
-              {/* Phone number */}
-              <label className="flex flex-col gap-1.5" htmlFor="phone-number">
-                <span className="text-sm/6">Organization / Affiliation </span>
-                <div className="flex h-12 w-1/3 items-center gap-2 rounded-lg border border-gray-100 px-4.5 has-[:focus]:border-abyss sm:w-full">
-                  <input
-                    id="organization"
-                    type="text"
-                    placeholder="Organization / Affiliation "
-                    className="text-base/6 focus:outline-none sm:grow"
-                    onChange={(e) => setOrganization(e.target.value)}
-                    value={organization as any}
-                  />
-                </div>
-              </label>
+              </div>
+
+              {/* Organization */}
+              <OrganizationInput organization={organization} setOrganization={setOrganization} />
+
               {/* Title */}
               <CountedField
                 id="title"
@@ -356,7 +367,7 @@ export default function ProfilePage() {
                 value={title as string}
               />
               <label className="flex flex-col gap-1.5" htmlFor="phone-number">
-                <span className="text-sm/6">NPI</span>
+                <span className="text-sm/6">NPI (National Provider Identifier)</span>
                 <div className="flex h-12 w-1/3 items-center gap-2 rounded-lg border border-gray-100 px-4.5 has-[:focus]:border-abyss sm:w-full">
                   <input
                     className="grow text-base/6 focus:outline-none"
@@ -405,17 +416,7 @@ export default function ProfilePage() {
                           -- select an option --{" "}
                         </option>
                       )}
-                      {[
-                        "MD",
-                        "DO",
-                        "PA",
-                        "NP",
-                        "PharmD",
-                        "PhD",
-                        "RN",
-                        "None",
-                        "Other",
-                      ].map((option) => (
+                      {credentialsOptions.map((option) => (
                         <option key={option} value={option}>
                           {option}
                         </option>
@@ -424,7 +425,7 @@ export default function ProfilePage() {
                   </div>
                 </div>
               </div>
-                
+
 
               <div className="flex flex-col gap-4 md:flex-row">
                 <div className="flex w-[624px] flex-col gap-1.5">
@@ -463,7 +464,7 @@ export default function ProfilePage() {
                 </div>
                 <div className="flex w-[624px] flex-col gap-1.5">
                   <label htmlFor="medicalspecialties" className="text-sm/6">
-                    Medical Specialties
+                    Medical Specialty
                   </label>
                   <div className="flex w-1/3 items-center gap-2 rounded-lg border border-gray-100 px-4.5 has-[:focus]:border-abyss sm:w-full">
                     <select
@@ -479,35 +480,7 @@ export default function ProfilePage() {
                           -- select an option --{" "}
                         </option>
                       )}
-                      {[
-                        "Cardiology",
-                        "Clinical Neuropsychology",
-                        "Counseling - Addiction",
-                        "Counseling - Mental Health",
-                        "Developmental Therapy",
-                        "Emergency Medicine",
-                        "Endocrinology",
-                        "Internal Medicine",
-                        "Naturopath",
-                        "Nephrology",
-                        "Neurology",
-                        "Neuropsychiatry",
-                        "Neuropsychology",
-                        "Nursing",
-                        "Obstetrics/Gynecology",
-                        "Oncology",
-                        "Pediatrics",
-                        "Pharmacy",
-                        "Primary Care/Family Practice",
-                        "Psychiatry",
-                        "Psychiatry - Addiction",
-                        "Psychiatry - Child/Adolescent",
-                        "Psychiatry - Geriatric",
-                        "Psychology",
-                        "Surgery",
-                        "None",
-                        "Other",
-                      ].map((option) => (
+                      {medicalspecialtiesOptions.map((option) => (
                         <option key={option} value={option}>
                           {option}
                         </option>
@@ -515,7 +488,7 @@ export default function ProfilePage() {
                     </select>
                   </div>
                 </div>
-               </div>
+              </div>
               <div className="flex flex-col gap-4 md:flex-row">
                 <div className="flex w-[624px] flex-col gap-1.5">
                   <label htmlFor="career" className="text-sm/6">
@@ -535,16 +508,7 @@ export default function ProfilePage() {
                           -- select an option --{" "}
                         </option>
                       )}
-                      {[
-                        "Social Worker",
-                        "Journalist",
-                        "Attorney",
-                        "Student - Medical",
-                        "Student - Other",
-                        "Pharmaceutical/Industry",
-                        "Practicing Clinician",
-                        "Other Career",
-                      ].map((option) => (
+                      {industryOptions.map((option) => (
                         <option key={option} value={option}>
                           {option}
                         </option>
@@ -570,22 +534,34 @@ export default function ProfilePage() {
                 </div>
               </div>
               <div className="flex flex-col gap-4 md:flex-row">
+                {/* Country */}
                 <div className="flex w-[624px] flex-col gap-1.5">
                   <label htmlFor="country" className="text-sm/6">
-                    Country
+                    County
                   </label>
                   <div className="flex w-1/3 items-center gap-2 rounded-lg border border-gray-100 px-4.5 has-[:focus]:border-abyss sm:w-full">
-                    <input
-                      type="text"
+                    <select
                       className="h-12 grow text-base/6 focus:outline-none"
                       id="country"
                       name="country"
-                      placeholder="United States"
-                      value={country}
                       onChange={(e) => setCountry(e.target.value)}
-                    />
+                      value={country}
+                    >
+                      {country ?? (
+                        <option disabled selected value={undefined}>
+                          {" "}
+                          -- select an option --{" "}
+                        </option>
+                      )}
+                      {countryOptions.map((option) => (
+                        <option key={option} value={option}>
+                          {option}
+                        </option>
+                      ))}
+                    </select>
                   </div>
                 </div>
+
 
                 <div className="flex w-[624px] flex-col gap-1.5">
                   <label htmlFor="city" className="text-sm/6">
@@ -605,37 +581,31 @@ export default function ProfilePage() {
                 </div>
               </div>
               <div className="flex w-[624px] flex-col gap-1.5">
-                  <label htmlFor="credentials" className="text-sm/6">
-                    Years In Practice
-                  </label>
-                  <div className="flex w-1/3 items-center gap-2 rounded-lg border border-gray-100 px-4.5 has-[:focus]:border-abyss sm:w-full">
-                    <select
-                      className="h-12 grow text-base/6 focus:outline-none"
-                      id="ypractice"
-                      name="ypractice"
-                      onChange={(e) => setYpractice(e.target.value)}
-                      value={ypractice}
-                    >
-                      {credentials ?? (
-                        <option disabled selected value={undefined}>
-                          {" "}
-                          -- select an option --{" "}
-                        </option>
-                      )}
-                      {[
-                        "0 - 1",
-                        "2 - 5",
-                        "6 - 10",
-                        "11 - 20",
-                        "20+"
-                      ].map((option) => (
-                        <option key={option} value={option}>
-                          {option}
-                        </option>
-                      ))}
-                    </select>
-                  </div>
+                <label htmlFor="credentials" className="text-sm/6">
+                  Years In Practice
+                </label>
+                <div className="flex w-1/3 items-center gap-2 rounded-lg border border-gray-100 px-4.5 has-[:focus]:border-abyss sm:w-full">
+                  <select
+                    className="h-12 grow text-base/6 focus:outline-none"
+                    id="ypractice"
+                    name="ypractice"
+                    onChange={(e) => setYpractice(e.target.value)}
+                    value={ypractice}
+                  >
+                    {credentials ?? (
+                      <option disabled selected value={undefined}>
+                        {" "}
+                        -- select an option --{" "}
+                      </option>
+                    )}
+                    {yearsOfPracticeOptions.map((option) => (
+                      <option key={option} value={option}>
+                        {option}
+                      </option>
+                    ))}
+                  </select>
                 </div>
+              </div>
             </div>
           </div>
           {/* Avatar */}
@@ -702,9 +672,8 @@ export default function ProfilePage() {
         {/* Submit Button */}
         <button
           onClick={handleFormSubmit}
-          className={`w-fit rounded-md bg-abyss px-10 py-2.5 font-bold text-white drop-shadow-mild ${
-            isLoading ? "flex justify-center bg-gray-400" : ""
-          }`}
+          className={`w-fit rounded-md bg-abyss px-10 py-2.5 font-bold text-white drop-shadow-mild ${isLoading ? "flex justify-center bg-gray-400" : ""
+            }`}
         >
           {isLoading ? (
             <>

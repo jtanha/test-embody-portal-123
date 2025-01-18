@@ -135,7 +135,13 @@ export default function DashboardLayout({
         <Link href={"/"} className="row-span-1">
           <Logo className="w-50 fill-fog" />
         </Link>
-        <div className="mt-16 flex flex-col justify-between">
+
+        <p className="text-xs mt-8 text-white">
+          Ready to Advance Your Medical Expertise?
+          <br />
+          Let’s Continue Your Learning Journey!
+        </p>
+        <div className="mt-8 flex flex-col justify-between">
           <div className="flex flex-col gap-4">
             {filteredNavLinks.map(({ Icon, text, path, style }, index) => (
                 <Link key={index} href={path}>

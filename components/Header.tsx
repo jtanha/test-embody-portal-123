@@ -182,7 +182,7 @@ export default function Header({ className }: HeaderProps) {
 
       <div className="flex items-center gap-2 md:gap-4">
         {isLoggedIn ? (
-          userRole == "admin" ? (
+          userRole == "admin" || userRole == "faculty" ? (
             <Link href="/dashboard/admin">
               <Image
                 loading="eager"

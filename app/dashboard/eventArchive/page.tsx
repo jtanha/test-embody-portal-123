@@ -46,6 +46,7 @@ export default function Page() {
   const eventsPerPage = 6; // Number of events per page
 
   useEffect(() => {
+
     const fetchEvents = async () => {
       const email = session?.data?.user?.email;
       const response = await customFetch(`/user/events/list`, { email: email });
@@ -115,7 +116,10 @@ export default function Page() {
     <main className="h-screen w-full px-10 pt-10">
       {/* Header */}
       <div className="flex items-center justify-between">
-        <h1 className="text-4xl font-bold">Events Archive</h1>
+        <div className="flex flex-col">
+          <h1 className="text-4xl font-bold">Events Archive</h1>
+          <p className="text-sm">Explore past events, sessions, and resources to continue learning and growing your clinical expertise.</p>
+        </div>
         <div className="flex items-center gap-3">
           <Link
             href="/dashboard/eventArchive/presentation"

@@ -369,7 +369,7 @@ export default function ForumPage() {
               Loading...
             </>
           ) : (
-            "Give Answer"
+            "Submit"
           )}
         </button>
         <HDivider className="bg-abyss" />

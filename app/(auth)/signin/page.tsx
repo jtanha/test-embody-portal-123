@@ -1,11 +1,9 @@
 "use client";
 
 import { SignInResponseModel } from "@/app/api/login/route";
-import OAuth from "@/components/auth/OAuth";
 import { Dialog, DialogContent, DialogHeader } from "@/components/Dialog";
 import Checkbox from "@/components/form/Checkbox";
 import Field from "@/components/form/Field";
-import HDivider from "@/components/HDivider";
 import ArrowIcon from "@/components/icons/ArrowIcon";
 import { auth } from "@/firebase";
 import neon_xray from "@/public/assets/auth/neon-xray.jpg";
@@ -235,12 +233,12 @@ export default function SignIn() {
         />
       </aside>
       <main className="flex h-full w-full justify-center px-16 py-8">
-        <div className="flex max-w-full flex-col gap-10">
+        <div className="flex w-1/2 flex-col gap-10">
           <h2 className="hidden text-center font-alexandria text-4xl/[2.75rem] font-bold sm:block">
             Sign in to your account
           </h2>
 
-          <form className="flex flex-col gap-6">
+          <form className="flex flex-col gap-6 ">
             <div className="flex flex-col gap-4">
               {/* Email */}
               <Field
@@ -315,11 +313,6 @@ export default function SignIn() {
               Forget Password?
             </p>
           </form>
-
-          <div className="flex flex-col gap-6">
-            <HDivider>Sign in with</HDivider>
-            <OAuth />
-          </div>
         </div>
       </main>
     </div>

@@ -5,6 +5,13 @@ import Field from "@/components/form/Field";
 import SelectField from "@/components/form/SelectField";
 import User, { Roles } from "@/components/models/UserModel";
 import { customFetch } from "@/components/providers/customFetch";
+import { countryOptions } from "@/components/ui/CountryInput";
+import { credentialsOptions } from "@/components/ui/CredentialsInput";
+import { experienceOptions } from "@/components/ui/ExperienceInput";
+import { industryOptions } from "@/components/ui/IndustryInput";
+import { medicalspecialtiesOptions } from "@/components/ui/MedicalSpecialtyInput";
+import { organizationOptions } from "@/components/ui/OrganizationInput";
+import { yearsOfPracticeOptions } from "@/components/ui/YearsOfPractice";
 import { SignupFormSchema } from "@/lib/definitions";
 import axios from "axios";
 import { redirect, useRouter } from "next/navigation";
@@ -74,6 +81,7 @@ export default function SignupPage() {
               id="lastName"
               name="lastName"
               type="text"
+              title="Last Name"
               placeholder="Last name"
               className="rounded-lg"
             />
@@ -143,12 +151,12 @@ export default function SignupPage() {
 
           {/* Providence & City */}
           <div className="flex flex-col gap-4 md:flex-row">
-            <Field
-              type="text"
+            <SelectField
               id="country"
               name="country"
               title="Country"
               placeholder="United States"
+              options={countryOptions}
             />
             <Field
               type="text"
@@ -166,7 +174,7 @@ export default function SignupPage() {
               type="number"
               id="npi"
               name="npi"
-              title="NPI"
+              title="NPI (National Provider Identifier)"
               placeholder="4568795421"
               maxLength={10}
               minLength={10}
@@ -179,21 +187,20 @@ export default function SignupPage() {
                   >
                     npi length should be 10
                   </p> */}
-            <Field
-              type="text"
+            <SelectField
               id="experience"
               name="experience"
               title="HOW LONG HAVE YOU BEEN IN THIS HEALTH PROFESSION?"
               placeholder="HEALTH PROFESSION YEAR/MONTH"
-              maxLength={2}
-              minLength={1}
+              options={experienceOptions}
             />
-            <Field
-              type="text"
+
+            <SelectField
               id="organization"
               name="organization"
-              title="Organization / Affiliation "
+              title="Organization / Affiliation"
               placeholder="Organization / Affiliation"
+              options={organizationOptions}
             />
             <div className="flex flex-col gap-4 md:flex-row">
               <Field
@@ -214,17 +221,7 @@ export default function SignupPage() {
                 name="credentials"
                 title="Credentials"
                 placeholder="Choose..."
-                options={[
-                  "MD",
-                  "DO",
-                  "PA",
-                  "NP",
-                  "PharmD",
-                  "PhD",
-                  "RN",
-                  "None",
-                  "Other",
-                ]}
+                options={credentialsOptions}
               />
             </div>
             <div className="flex flex-col gap-4 md:flex-row">
@@ -234,49 +231,46 @@ export default function SignupPage() {
                 title="Practice Setting"
                 placeholder="Academic Full-Time"
                 options={[
-                  "Academic Full-Time",
-                  "Community Mental Health Care",
-                  "Federal or Government Agency (e.g. VA, NIH)",
-                  "Long term care facility",
-                  "Manager Care facility",
-                  "Private Practice or Office Based",
-                  "Other",
+                  "Primary Care",
+                  "Cardiology (Specialty Care)",
+                  "Oncology (Specialty Care)",
+                  "Neurology (Specialty Care)",
+                  "Endocrinology (Specialty Care)",
+                  "Gastroenterology (Specialty Care)",
+                  "Dermatology (Specialty Care)",
+                  "Rheumatology (Specialty Care)",
+                  "Emergency Department (ED) (Hospital Settings)",
+                  "Intensive Care Unit (ICU) (Hospital Settings)",
+                  "General Inpatient (Hospital Settings)",
+                  "Surgical Units (Hospital Settings)",
+                  "Ambulatory Care",
+                  "Rehabilitation Centers (Post-Acute Care)",
+                  "Skilled Nursing Facilities (Post-Acute Care)",
+                  "Long-Term Care Facilities (Post-Acute Care)",
+                  "Home Health Care",
+                  "Pediatrics",
+                  "Obstetrics (Women's Health)",
+                  "Gynecology (Women's Health)",
+                  "Mental Health & Psychiatry",
+                  "Geriatrics",
+                  "Hospice & Palliative Care",
+                  "Academic & Research Settings",
+                  "Public Health & Community Medicine",
+                  "Occupational Health",
+                  "Sports Medicine",
+                  "Telemedicine/Virtual Care",
+                  "Pharmacy Practice",
+                  "Military & Veteran Care",
+                  "Correctional Health",
+                  "Urgent Care"
                 ]}
               />
               <SelectField
                 id="medicalspecialties"
                 name="medicalspecialties"
-                title="Medical Specialties"
+                title="Medical Specialty"
                 placeholder="Cardiology"
-                options={[
-                  "Cardiology",
-                  "Clinical Neuropsychology",
-                  "Counseling - Addiction",
-                  "Counseling - Mental Health",
-                  "Developmental Therapy",
-                  "Emergency Medicine",
-                  "Endocrinology",
-                  "Internal Medicine",
-                  "Naturopath",
-                  "Nephrology",
-                  "Neurology",
-                  "Neuropsychiatry",
-                  "Neuropsychology",
-                  "Nursing",
-                  "Obstetrics/Gynecology",
-                  "Oncology",
-                  "Pediatrics",
-                  "Pharmacy",
-                  "Primary Care/Family Practice",
-                  "Psychiatry",
-                  "Psychiatry - Addiction",
-                  "Psychiatry - Child/Adolescent",
-                  "Psychiatry - Geriatric",
-                  "Psychology",
-                  "Surgery",
-                  "None",
-                  "Other",
-                ]}
+                options={medicalspecialtiesOptions}
               />
             </div>
             <div className="flex flex-col gap-4 md:flex-row">
@@ -285,16 +279,7 @@ export default function SignupPage() {
                 name="career"
                 title="Career/Industry"
                 placeholder="Student - Medical"
-                options={[
-                  "Social Worker",
-                  "Journalist",
-                  "Attorney",
-                  "Student - Medical",
-                  "Student - Other",
-                  "Pharmaceutical/Industry",
-                  "Practicing Clinician",
-                  "Other Career",
-                ]}
+                options={industryOptions}
               />
               <Field
                 type="text"
@@ -310,7 +295,7 @@ export default function SignupPage() {
                 name="ypractice"
                 title="Years in Practice "
                 placeholder="Years in Practice"
-                options={["0 - 1", "2 - 5", "6 - 10", "11 - 20", "20+"]}
+                options={yearsOfPracticeOptions}
               />
             </div>
           </div>

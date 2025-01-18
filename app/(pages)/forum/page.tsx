@@ -487,88 +487,96 @@ export default function ForumPage() {
 
         {/* Filters */}
         <aside className="flex mt-5 xl:mt-0 h-fit w-full basis-1/4 items-start justify-center gap-4 rounded-xl border border-midnight bg-white sm:p-4">
-          <div className="w-fit flex-col gap-6 px-2 xl:flex">
-            <h3 className="font-semibold">Filtered by:</h3>
-            <form className="flex flex-col gap-2.5">
-              <FilterButton
-                id="allDiscussions"
-                name="filter1"
-                label="All discussions"
-                checked={filters.filter1 === "allDiscussions"}
-                onChange={() => handleFilterChange("filter1", "allDiscussions")}
-              />
-              <FilterButton
-                id="myDiscussions"
-                name="filter1"
-                label="My discussions"
-                checked={filters.filter1 === "myDiscussions"}
-                onChange={() => handleFilterChange("filter1", "myDiscussions")}
-              />
-              <FilterButton
-                id="myParticipation"
-                name="filter1"
-                label="My participation"
-                checked={filters.filter1 === "myParticipation"}
-                onChange={() =>
-                  handleFilterChange("filter1", "myParticipation")
-                }
-              />
-              <FilterButton
-                id="myAnswers"
-                name="filter1"
-                label="My answers"
-                checked={filters.filter1 === "myAnswers"}
-                onChange={() => handleFilterChange("filter1", "myAnswers")}
-              />
-            </form>
-            <HDivider />
-            <form className="flex flex-col gap-2.5">
-              <FilterButton
-                id="completed"
-                name="filter2"
-                label="Completed discussions"
-                checked={filters.filter2 === "completed"}
-                onChange={() => handleFilterChange("filter2", "completed")}
-              />
-              <FilterButton
-                id="ongoing"
-                name="filter2"
-                label="Ongoing discussions"
-                checked={filters.filter2 === "ongoing"}
-                onChange={() => handleFilterChange("filter2", "ongoing")}
-              />
-            </form>
-            <HDivider />
-            <form className="flex flex-col gap-2.5">
-              <FilterButton
-                id="oldest"
-                name="filter3"
-                label="Oldest discussions"
-                checked={filters.filter3 === "oldest"}
-                onChange={() => handleFilterChange("filter3", "oldest")}
-              />
-              <FilterButton
-                id="newest"
-                name="filter3"
-                label="Newest discussions"
-                checked={filters.filter3 === "newest"}
-                onChange={() => handleFilterChange("filter3", "newest")}
-              />
-            </form>
-            <HDivider />
-            <form className="flex flex-col gap-2.5">
-              <FilterButton
-                id="noReplies"
-                name="filter4"
-                label="No replies yet"
-                type="checkbox"
-                checked={filters.noReplies}
-                onChange={() =>
-                  handleFilterChange("noReplies", !filters.noReplies)
-                }
-              />
-            </form>
-          </div>
+          {session.status == "authenticated" ? (
+            <div className="w-fit flex-col gap-6 px-2 xl:flex">
+              <h3 className="font-semibold">Filtered by:</h3>
+              <form className="flex flex-col gap-2.5">
+                <FilterButton
+                  id="allDiscussions"
+                  name="filter1"
+                  label="All discussions"
+                  checked={filters.filter1 === "allDiscussions"}
+                  onChange={() => handleFilterChange("filter1", "allDiscussions")}
+                />
+                <FilterButton
+                  id="myDiscussions"
+                  name="filter1"
+                  label="My discussions"
+                  checked={filters.filter1 === "myDiscussions"}
+                  onChange={() => handleFilterChange("filter1", "myDiscussions")}
+                />
+                <FilterButton
+                  id="myParticipation"
+                  name="filter1"
+                  label="My participation"
+                  checked={filters.filter1 === "myParticipation"}
+                  onChange={() =>
+                    handleFilterChange("filter1", "myParticipation")
+                  }
+                />
+                <FilterButton
+                  id="myAnswers"
+                  name="filter1"
+                  label="My answers"
+                  checked={filters.filter1 === "myAnswers"}
+                  onChange={() => handleFilterChange("filter1", "myAnswers")}
+                />
+              </form>
+              <HDivider />
+              <form className="flex flex-col gap-2.5">
+                <FilterButton
+                  id="completed"
+                  name="filter2"
+                  label="Completed discussions"
+                  checked={filters.filter2 === "completed"}
+                  onChange={() => handleFilterChange("filter2", "completed")}
+                />
+                <FilterButton
+                  id="ongoing"
+                  name="filter2"
+                  label="Ongoing discussions"
+                  checked={filters.filter2 === "ongoing"}
+                  onChange={() => handleFilterChange("filter2", "ongoing")}
+                />
+              </form>
+              <HDivider />
+              <form className="flex flex-col gap-2.5">
+                <FilterButton
+                  id="oldest"
+                  name="filter3"
+                  label="Oldest discussions"
+                  checked={filters.filter3 === "oldest"}
+                  onChange={() => handleFilterChange("filter3", "oldest")}
+                />
+                <FilterButton
+                  id="newest"
+                  name="filter3"
+                  label="Newest discussions"
+                  checked={filters.filter3 === "newest"}
+                  onChange={() => handleFilterChange("filter3", "newest")}
+                />
+              </form>
+              <HDivider />
+              <form className="flex flex-col gap-2.5">
+                <FilterButton
+                  id="noReplies"
+                  name="filter4"
+                  label="No replies yet"
+                  type="checkbox"
+                  checked={filters.noReplies}
+                  onChange={() =>
+                    handleFilterChange("noReplies", !filters.noReplies)
+                  }
+                />
+              </form>
+            </div>
+          ) : (
+            <div className="flex flex-col items-center space-y-4 p-6">
+              <h3 className="text-base md:text-xl font-bold">Filters</h3>
+              <p className="text-center">For the best experience please login to your account</p>
+            </div>
+          )}
+
         </aside>
       </aside>
     </div>

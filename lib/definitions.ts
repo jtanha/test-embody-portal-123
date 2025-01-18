@@ -17,24 +17,14 @@ export const SignupFormSchema = z.object({
   password: z
     .string()
     .min(8, { message: 'Be at least 8 characters long' })
-    // .regex(/[a-zA-Z]/, { message: 'Contain at least one letter.' })
-    // .regex(/[0-9]/, { message: 'Contain at least one number.' })
-    // .regex(/[^a-zA-Z0-9]/, {
-    //   message: 'Contain at least one special character.',
-    // })
     .trim(),
   confirmPassword: z
     .string()
     .min(8, { message: 'Be at least 8 characters long' })
-    // .regex(/[a-zA-Z]/, { message: 'Contain at least one letter.' })
-    // .regex(/[0-9]/, { message: 'Contain at least one number.' })
-    // .regex(/[^a-zA-Z0-9]/, {
-    //   message: 'Contain at least one special character.',
-    // })
     .trim(),
   country: z.string().min(1, { message: 'Please select a country.' }).trim(),
-  city: z.string().min(1, { message: 'Please select a city.' }).trim(),
-  npi: z.string().length(10, { message: 'Please enter a valid NPI.' }).trim(),
+  city: z.string().min(1, { message: 'Please select a city.' }).trim().optional(),
+  npi: z.string().length(10, { message: 'Please enter a valid NPI.' }).trim().optional(),
   graduationyear: z.string().length(4, { message: 'Please enter a valid year.' }).trim(),
   credentials: z.string().trim(),
   practicesetting: z.string().trim(),
@@ -44,7 +34,7 @@ export const SignupFormSchema = z.object({
   experience: z.string().min(1, { message: 'Please select a experience.' }).trim(),
   organization: z.string().min(1, { message: 'Please select a organization.' }).trim(),
   ypractice: z.string().min(1, { message: 'Please select a years of practice.' }).trim(),
-  title: z.string().min(1, { message: 'Please select a title.' }).trim(),
+  title: z.string().min(1, { message: 'Please select a title.' }).trim().optional(),
   phoneNumber: z.string().min(10, { message: 'Please select a phoneNumber.' }).trim(),
 })
 
@@ -53,9 +43,6 @@ export const SigninFormSchema = z.object({
   password: z
     .string()
     .min(8, { message: 'Be at least 8 characters long' })
-    // .regex(/[a-zA-Z]/, { message: 'Contain at least one letter.' })
-    // .regex(/[0-9]/, { message: 'Contain at least one number.' })
-    // .regex(/[^a-zA-Z0-9]/, {message: 'Contain at least one special character.',})
     .trim(),
 })
 

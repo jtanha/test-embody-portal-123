@@ -271,12 +271,12 @@ export default function LivePage() {
               alt="Live Program"
               className="h-auto w-full"
             />
-            <h1 className="absolute bottom-20 z-10 bg-opacity-50 p-4 text-2xl font-bold text-[#5194AF]">
+            {/* <h1 className="absolute bottom-20 z-10 bg-opacity-50 p-4 text-2xl font-bold text-[#5194AF]">
               Oops! There’s nothing live at the moment.
-            </h1>
-            <h1 className="absolute bottom-5 z-10 bg-opacity-50 p-4 text-2xl font-bold text-white">
-              Don’t worry—new sessions are coming soon!
-            </h1>
+            </h1> */}
+            <p className="absolute bottom-20 z-10 bg-opacity-50 p-4 text-2xl font-bold text-white">
+              There’s nothing live right now, but exciting new sessions are on the way. Check back soon to join in!
+            </p>
           </div>
         </section>
       )}
