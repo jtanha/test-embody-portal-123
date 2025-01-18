@@ -328,7 +328,7 @@ export default function ProfilePage() {
               {/* Experience */}
               <div className="flex w-full flex-col gap-1.5">
                 <label htmlFor="experience" className="text-sm/6">
-                  HOW LONG HAVE YOU BEEN IN THIS HEALTH PROFESSION?
+                  How long have you been in this health proffession?
                 </label>
                 <div className="flex w-1/3 items-center gap-2 rounded-lg border border-gray-100 px-4.5 has-[:focus]:border-abyss sm:w-full">
                   <select

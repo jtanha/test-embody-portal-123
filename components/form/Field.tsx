@@ -28,6 +28,7 @@ export default function Field({
       {title && (
         <label className="font-bold" htmlFor={id}>
           {title}
+          {props.required == true ? "*" : ""}
         </label>
       )}
       <div

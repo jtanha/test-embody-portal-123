@@ -25,6 +25,7 @@ export default function SelectField({
             {title && (
                 <label className="font-bold" htmlFor={id}>
                     {title}
+                    {props.required == true ? "*" : ""}
                 </label>
             )}
             <div

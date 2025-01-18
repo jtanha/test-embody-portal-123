@@ -172,12 +172,12 @@ export default function DashboardPage() {
         <ul className="flex flex-wrap sm:flex-nowrap gap-12">
           {[
             { icon: CourseIcon, key: "Program", value: programsCount },
-            { icon: SolarCourseIcon, key: "Activitغ", value: activitiesCount },
+            { icon: SolarCourseIcon, key: "Activity", value: activitiesCount },
             { icon: StudentIcon, key: "Learner", value: studentsCount },
             { icon: LiveIcon, key: "Live Program", value: 0 },
             {
               icon: TeacherIcon,
-              key: "Facultie",
+              key: "Faculty",
               value: facultiesCount,
             },
           ].map(({ icon: Icon, key, value }) => (

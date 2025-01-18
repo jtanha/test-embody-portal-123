@@ -148,6 +148,7 @@ export default function SignUp() {
                       type="text"
                       title="First Name"
                       placeholder="First name"
+                      required={true}
                     />
                     <Field
                       id="lastName"
@@ -155,6 +156,7 @@ export default function SignUp() {
                       type="text"
                       title="Last Name"
                       placeholder="Last name"
+                      required={true}
                     />
                   </div>
                   {/* Phone Number */}
@@ -168,6 +170,7 @@ export default function SignUp() {
                       type="number"
                       title="Phone Number"
                       placeholder="your phone number"
+                      required={true}
                     />
                     <Field
                       id="title"
@@ -186,6 +189,7 @@ export default function SignUp() {
                     title="Username"
                     placeholder="Username"
                     autoComplete="username"
+                    required={true}
                   />
 
                   {/* Email */}
@@ -196,6 +200,7 @@ export default function SignUp() {
                     title="Email"
                     placeholder="Email address"
                     autoComplete="email"
+                    required={true}
                   />
 
                   {/* Password */}
@@ -205,6 +210,7 @@ export default function SignUp() {
                       id="password"
                       name="password"
                       title="Password"
+                      required={true}
                       placeholder="Password"
                       onChange={(e) => setPass(e.target.value)}
                     />
@@ -214,6 +220,7 @@ export default function SignUp() {
                       name="confirmPassword"
                       title="Confirm Password"
                       placeholder="Confirm password"
+                      required={true}
                       onChange={(e) => setConfirmPass(e.target.value)}
                     />
                   </div>
@@ -223,11 +230,13 @@ export default function SignUp() {
                     <SelectField
                       id="country"
                       name="country"
+                      required={true}
                       title="Country"
                       placeholder="United States"
                       options={countryOptions}
                     />
                     <Field
+                      required={true}
                       type="text"
                       id="city"
                       name="city"
@@ -260,9 +269,10 @@ export default function SignUp() {
                   <SelectField
                     id="experience"
                     name="experience"
-                    title="HOW LONG HAVE YOU BEEN IN THIS HEALTH PROFESSION?"
-                    placeholder="HEALTH PROFESSION YEAR/MONTH"
+                    title="How long have you been in this health proffession?"
+                    placeholder="Health Professional year/month"
                     options={experienceOptions}
+                    required={true}
                   />
                   <SelectField
                     id="organization"
@@ -270,12 +280,14 @@ export default function SignUp() {
                     title="Organization / Affiliation"
                     placeholder="Organization / Affiliation"
                     options={organizationOptions}
+                    required={true}
                   />
                   <div className="flex flex-col gap-4 md:flex-row">
                     <Field
                       type="number"
                       id="graduationyear"
                       name="graduationyear"
+                      required={true}
                       title="Graduation Year"
                       placeholder="1995"
                       maxLength={4}
@@ -289,6 +301,7 @@ export default function SignUp() {
                       id="credentials"
                       name="credentials"
                       title="Credentials"
+                      required={true}
                       placeholder="Choose..."
                       options={credentialsOptions}
                     />
@@ -305,6 +318,7 @@ export default function SignUp() {
                       name="practicesetting"
                       title="Practice Setting"
                       placeholder="Academic Full-Time"
+                      required={true}
                       options={[
                         "Academic Full-Time",
                         "Community Mental Health Care",
@@ -318,6 +332,7 @@ export default function SignUp() {
                     <SelectField
                       id="medicalspecialties"
                       name="medicalspecialties"
+                      required={true}
                       title="Medical Specialty"
                       placeholder="Cardiology"
                       options={medicalspecialtiesOptions}
@@ -328,6 +343,7 @@ export default function SignUp() {
                       id="career"
                       name="career"
                       title="Career/Industry"
+                      required={true}
                       placeholder="Student - Medical"
                       options={industryOptions}
                     />
@@ -335,6 +351,7 @@ export default function SignUp() {
                       type="text"
                       id="state"
                       name="state"
+                      required={true}
                       title="State"
                       placeholder="New York"
                     />
@@ -344,6 +361,7 @@ export default function SignUp() {
                       id="ypractice"
                       name="ypractice"
                       title="Years in Practice "
+                      required={true}
                       placeholder="Years in Practice"
                       options={yearsOfPracticeOptions}
                     />
