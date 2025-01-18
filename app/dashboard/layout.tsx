@@ -236,7 +236,6 @@ export default function DashboardLayout({
                 </defs>
               </svg>
             </Link>
-            <p className="mt-1 text-lg font-bold">Uneversity</p>
           </div>
           <div className="flex flex-col justify-between">
             <div className="flex flex-col gap-4">
