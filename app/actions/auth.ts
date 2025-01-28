@@ -31,7 +31,8 @@ interface signupInterface {
 }
 
 export async function anonymousSignup(data: any) {
-
+  console.log(data);
+  
   try {
     // Validate form fields
     const validatedFields = SignupFormSchema.safeParse({
@@ -42,7 +43,6 @@ export async function anonymousSignup(data: any) {
       password: data.password,
       confirmPassword: data.confirmPassword,
       country: data.country,
-      city: data.city,
       npi: data.npi,
       graduationyear: data.graduationyear,
       credentials: data.credentials,
@@ -54,8 +54,13 @@ export async function anonymousSignup(data: any) {
       organization: data.organization,
       ypractice: data.ypractice,
       phoneNumber: data.phoneNumber,
-      title: data.title
+
+      // Conditionally include optional fields
+      ...(data.city !== "" && { city: data.city }),
+      ...(data.npi !== "" && { npi: data.npi }),
+      ...(data.title !== "" && { title: data.title }),
     });
+    
 
     if (validatedFields) {
       const userCred = await createUserWithEmailAndPassword(
@@ -107,7 +112,7 @@ export async function anonymousSignup(data: any) {
       return "true";
     }
   } catch (error) {
-    console.log(error.message);
+    console.log(error);
     
     return new Error(error.message);
   }

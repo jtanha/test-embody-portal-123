@@ -111,13 +111,13 @@ export class User {
       this.cmeId = user.cmeId;
       this.username = user.username;
       this.profile = user.profile;
-      this.title = user.title;
+      this.title = user.title ?? "";
       this.phoneNumber = user.phoneNumber;
       this.career = user.career;
       this.country = user.country;
-      this.city = user.city;
+      this.city = user.city ?? "";
       this.state = user.state;
-      this.npi = user.npi;
+      this.npi = user.npi ?? "";
       this.graduationyear = user.graduationyear;
       this.credentials = user.credentials;
       this.practicesetting = user.practicesetting;
@@ -146,13 +146,13 @@ export class User {
         cmeId: this.cmeId,
         username: this.username,
         profile: this.profile,
-        title: this.title,
+        title: this.title  ?? "",
         phoneNumber: this.phoneNumber,
         career: this.career,
         country: this.country,
-        city: this.city,
+        city: this.city ?? "",
         state: this.state,
-        npi: this.npi,
+        npi: this.npi ?? "",
         graduationyear: this.graduationyear ?? null,
         credentials: this.credentials ?? null,
         practicesetting: this.practicesetting ?? null,
@@ -187,13 +187,13 @@ export class User {
       cmeId: this.cmeId,
       username: this.username,
       profile: this.profile,
-      title: this.title,
+      title: this.title ?? "",
       phoneNumber: this.phoneNumber,
       career: this.career,
       country: this.country,
-      city: this.city,
+      city: this.city ?? "",
       state: this.state,
-      npi: this.npi,
+      npi: this.npi ?? "",
       graduationyear: this.graduationyear,
       credentials: this.credentials,
       practicesetting: this.practicesetting,
