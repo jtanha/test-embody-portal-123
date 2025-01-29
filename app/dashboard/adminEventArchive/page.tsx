@@ -70,13 +70,15 @@ export default function Page() {
         let thumb = "";
 
         if (event.type == EventTypes.presentation) {
-          thumb = eventProfile.src
+          // thumb = eventProfile.src
+          thumb = "https://firebasestorage.googleapis.com/v0/b/embodyxr-7d310.appspot.com/o/temp%2Fcourse.jpg?alt=media&token=36dba653-00ad-49df-bd74-e29db4adccf7"
         } else {
           // const activityInfoData = await customFetch(
           //   "/activities?activityName=" + event.activity
           // );
           // const acInfo = activityInfoData.activity as ActivityInfoModel;
-          thumb = CourseImage.src;
+          // thumb = CourseImage.src;
+          thumb = "https://firebasestorage.googleapis.com/v0/b/embodyxr-7d310.appspot.com/o/temp%2Fcourse.jpg?alt=media&token=36dba653-00ad-49df-bd74-e29db4adccf7";
         }
 
 

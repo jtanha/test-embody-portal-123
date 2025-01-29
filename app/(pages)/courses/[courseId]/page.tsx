@@ -201,7 +201,7 @@ export default async function ProgramDetailPage({
         </div>
         <div className="border-gradient-to-t gradient-abyss-sea w-ful relative h-fit overflow-clip rounded-2xl">
           <Image
-            src={CourseImage}
+            src={"https://firebasestorage.googleapis.com/v0/b/embodyxr-7d310.appspot.com/o/temp%2Fcourse.jpg?alt=media&token=36dba653-00ad-49df-bd74-e29db4adccf7"}
             width={1039}
             height={700}
             alt="course"

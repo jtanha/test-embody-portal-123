@@ -167,7 +167,7 @@ export default function CourseResultsPage({ params }: { params: { courseId: stri
       {/* Course */}
       <section className="rounded-lg border border-[#E4E4E4] bg-white shadow-sm lg:order-none lg:w-[calc(100%-382px)]">
         <Image
-          src={Pic}
+          src={"https://firebasestorage.googleapis.com/v0/b/embodyxr-7d310.appspot.com/o/temp%2Fcourse.jpg?alt=media&token=36dba653-00ad-49df-bd74-e29db4adccf7"}
           alt="alt"
           height={450}
           className="max-h-[450px] min-h-[450px] w-full rounded-t-lg object-fill"

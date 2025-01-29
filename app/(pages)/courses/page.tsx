@@ -89,7 +89,7 @@ export default async function Page() {
                 program={program.program_info.programName}
                 activity={activity}
                 title={activity}
-                imageUrl={CourseImage.src}
+                imageUrl={"https://firebasestorage.googleapis.com/v0/b/embodyxr-7d310.appspot.com/o/temp%2Fcourse.jpg?alt=media&token=36dba653-00ad-49df-bd74-e29db4adccf7"}
                 type="Activity"
                 price={program.program_info.price}
               />
