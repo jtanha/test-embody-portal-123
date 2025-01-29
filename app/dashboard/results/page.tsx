@@ -10,7 +10,6 @@ import {
 } from "@/components/Chart";
 import CourseCard from "@/components/CourseCard";
 import SearchIcon from "@/components/icons/SearchIcon";
-import ProgressBar from "@/components/ProgressBar";
 import { ArrowLeft2, ArrowRight2 } from "iconsax-react";
 import Image from "next/image";
 import { Bar, BarChart, CartesianGrid, XAxis, YAxis } from "recharts";
@@ -21,13 +20,12 @@ import neon_xray from "@/public/assets/auth/neon-xray.jpg";
 import coral_hair_vr from "./coral_hair_vr.png";
 import { Suspense, useEffect, useState } from "react";
 import { customFetch } from "@/components/providers/customFetch";
-import { EventsModel } from "@/components/models/EventsModel";
 import { useSession } from "next-auth/react";
 import { Enrollments } from "@/components/models/ProgramModel";
 import Link from "next/link";
-import { ActivityResultModel, QuizResultModel } from "@/components/models/ActivityResultModel";
+import { ActivityResultModel } from "@/components/models/ActivityResultModel";
 import Loading from "@/components/Loading/Loading";
-import AcPic from "@/public/assets/courses/course.webp"
+import AcPic from "@/public/assets/courses/course.jpg"
 import { useSearchParams } from "next/navigation";
 
 export interface chartDataInterface { title: string, study: number, test: number }

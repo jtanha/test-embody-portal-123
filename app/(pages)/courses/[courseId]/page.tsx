@@ -39,7 +39,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@radix-ui/react-tabs";
 import React from "react";
 import { cn } from "../../../../lib/utils";
 import { CourseEnrollCard } from "@/components/courses/CourseEnrollCard";
-import CourseImage from "@/public/assets/courses/course.webp";
+import CourseImage from "@/public/assets/courses/course.jpg";
 import VisitActivity from "@/components/pages/courses/[courseId]/Logic/VisitActivity";
 import Doc from "@/public/assets/avatars/math.jpg"
 

@@ -11,7 +11,7 @@ import { PresentionChart } from "iconsax-react";
 import moment from "moment";
 import Link from "next/link";
 import { useEffect, useState } from "react";
-import CourseImage from "@/public/assets/courses/course.webp";
+import CourseImage from "@/public/assets/courses/course.jpg";
 
 // set the Time Status in three state - (Ongoing | On Hold | Held)
 function getTimeStatus(startTime, endTime) {

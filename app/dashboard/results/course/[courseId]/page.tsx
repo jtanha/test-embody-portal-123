@@ -16,7 +16,7 @@ import OveralQuizScoresHorizentalBarChart, { OveralQuizScoresHorizentalBarChartD
 import UserTestScoreIcon from "@/components/icons/UserTestScoreIcon";
 import ChevronRightIcon from "@/components/icons/ChevronRightIcon";
 import getQuizCorrectAndWrongCount from "@/components/dashboard/results/course/[courseId]/Logic/getQuizCorrectAndWrongCount";
-import Pic from "@/public/assets/courses/course.webp"
+import Pic from "@/public/assets/courses/course.jpg"
 
 
 export default function CourseResultsPage({ params }: { params: { courseId: string } }) {

@@ -6,7 +6,7 @@ import SearchIcon from "@/components/icons/SearchIcon";
 import SettingsIcon from "@/components/icons/SettingsIcon";
 import { customFetch } from "@/components/providers/customFetch";
 import { cn } from "@/lib/utils";
-import CourseImage from "@/public/assets/courses/course.webp";
+import CourseImage from "@/public/assets/courses/course.jpg";
 
 export default async function Page() {
   // Fetch programs data server-side
