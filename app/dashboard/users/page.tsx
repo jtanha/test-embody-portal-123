@@ -1,6 +1,9 @@
 "use client";
 
 import { disableUser } from "@/app/actions/disableUser";
+import UsersPageErrorDialog from "@/components/dashboard/users/UsersPageErrorDialog";
+import UsersPageHeader from "@/components/dashboard/users/UsersPageHeader";
+import UsersPageSuccessDialog from "@/components/dashboard/users/UsersPageSuccessDialog";
 import {
   Dialog,
   DialogClose,
@@ -24,23 +27,12 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { cn } from "@/lib/utils";
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuTrigger,
-} from "@radix-ui/react-dropdown-menu";
-import {
-  ClipboardText,
-  CloseCircle,
-  Monitor,
-  Profile2User,
-  ProfileTick,
-  Verify,
-} from "iconsax-react";
+import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger, } from "@radix-ui/react-dropdown-menu";
+import { ClipboardText } from "iconsax-react";
 import { useSession } from "next-auth/react";
 import Link from "next/link";
 import { useEffect, useState } from "react";
+
 
 export default function Users() {
   const [users, setUsers] = useState<User[] | undefined>(undefined);
@@ -53,7 +45,7 @@ export default function Users() {
   const [userRole, setUserRole] = useState<Roles | null>(null);
   const [loading, setLoading] = useState(true);
   const [isDeleted, setIsDeleted] = useState(false);
-  const [isBug, setIsBug] = useState(false);
+  const [isError, setIsError] = useState(false);
 
   const [activeUsersLength, setActiveUsersLength] = useState<number>(0);
   const [deletedUsersLength, setDeletedUsersLength] = useState<number>(0);
@@ -73,12 +65,14 @@ export default function Users() {
   useEffect(() => {
     const usersInDatabase = async () => {
       const usersDb = await User.query();
-      const userActivities: number[] = []; 
+      const userActivities: number[] = [];
+
+      const enrollments = (await customFetch("/users/enrollments/count")).data.enrollments as {uid:string, count: number}[];
 
       // Get activities count for each user
       for (const user of usersDb.values()) {
-        let temp = await user.getActivities()
-        userActivities.push(temp);
+        const temp = enrollments.find((enrollment) => enrollment.uid === user.cmeId);
+        userActivities.push(temp.count);
       }
 
       setUsers(usersDb.values().toArray());
@@ -91,7 +85,7 @@ export default function Users() {
         }
       }
       setDeletedUsersLength(tempDeletedUsers);
-      setActiveUsersLength(usersDb.size - tempDeletedUsers);
+      setActiveUsersLength(usersDb.size - 1 - tempDeletedUsers);
 
       setLoading(false);
     };
@@ -141,7 +135,7 @@ export default function Users() {
     }
     catch (error) {
       console.log(error.message);
-      setIsBug(true);
+      setIsError(true);
     }
   };
 
@@ -152,131 +146,14 @@ export default function Users() {
   return (
     <main className="flex max-h-dvh w-full flex-col gap-6 overflow-scroll px-4 pb-8 pt-6 md:p-8 lg:p-10">
       {/* Dialog for Success*/}
-      <Dialog open={isDeleted}>
-        <DialogContent className="-gap-y-3 grid h-fit w-full justify-items-center gap-9 border-0 bg-[#21527CCC]">
-          <div className="m-auto flex h-32 w-32 items-center justify-center rounded-full bg-[#F1F9FA4D]">
-            <Verify size={50} />
-          </div>
-          <h1 className="-mt-3 text-center text-2xl text-white">
-            {deleteduser?.name.first + " " + deleteduser?.name.last}{" "}
-            <span className="font-extrabold text-[#01C07D]">Deleted</span>
-          </h1>
-          <Link
-            href={"/dashboard/users"}
-            onClick={() => setIsDeleted(false)}
-            className="m-auto -mt-5 flex w-1/3 cursor-pointer justify-center gap-x-2 rounded-md bg-[#01C07D] py-3 text-white"
-          >
-            Ok <Verify size={20} />
-          </Link>
-        </DialogContent>
-      </Dialog>
+      <UsersPageSuccessDialog isDeleted={isDeleted} setIsDeleted={setIsDeleted} deleteduser={deleteduser} />
+
       {/* unHandled Error Dialog */}
-      <Dialog open={isBug}>
-        <DialogContent className="-gap-y-3 grid h-fit w-full justify-items-center gap-9 border-0 bg-[#21527CCC]">
-          <div className="m-auto flex h-32 w-32 items-center justify-center rounded-full bg-[#F1F9FA4D]">
-            <CloseCircle size={50} />
-          </div>
-          <h1 className="-mt-5 text-center text-2xl text-white">
-            There is a problem to{" "}
-            <span className="font-extrabold text-[#951818]">
-              Delete User
-            </span>
-          </h1>
-          <button
-            onClick={() => setIsBug(false)}
-            className="m-auto flex w-1/3 cursor-pointer items-center justify-center gap-x-2 rounded-md bg-[#01C07D] py-3 text-white"
-          >
-            Close <CloseCircle size={20} />
-          </button>
-        </DialogContent>
-      </Dialog>
+      <UsersPageErrorDialog isError={isError} setIsError={setIsError} />
+
       {/* Header */}
-      <section className="self-center rounded-3xl bg-white px-12 py-8 shadow-md">
-        <div className="flex flex-wrap gap-y-5 sm:flex-nowrap sm:gap-12 sm:gap-y-0">
-          <div className="flex gap-5">
-            <div className="flex size-20 items-center justify-center rounded-full bg-gradient-to-bl from-[#9ACBEC]/40 to-[#9ACBEC]/10">
-              <Profile2User className="size-10 text-coral" />
-            </div>
-            <div className="gap-1.5">
-              <h3 className="text-[#ACACAC]">Total Users</h3>
-              <strong className="text-4xl font-semibold">
-                {users ? users.length - 1 : 0}
-              </strong>
-              <div className="flex items-center gap-2.5">
-                <svg
-                  width="20"
-                  height="20"
-                  viewBox="0 0 20 20"
-                  fill="none"
-                  stroke="#00AC4F"
-                  xmlns="http://www.w3.org/2000/svg"
-                >
-                  <path
-                    d="M10 17L10 5"
-                    strokeWidth="2"
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                  />
-                  <path
-                    d="M4.16699 10.0001L10.0003 4.16675L15.8337 10.0001"
-                    strokeWidth="2"
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                  />
-                </svg>
-                <small className="flex items-center">
-                  {/* <span className="font-bold text-[#00AC4F]">16%</span> this
-                  month */}
-                </small>
-              </div>
-            </div>
-          </div>
-          <div className="h-20 w-px bg-[#F0F0F0]" />
-          <div className="flex gap-5">
-            <div className="flex size-20 items-center justify-center rounded-full bg-gradient-to-bl from-[#9ACBEC]/40 to-[#9ACBEC]/10">
-              <ProfileTick className="size-10 text-coral" />
-            </div>
-            <div className="gap-1.5">
-              <h3 className="text-[#ACACAC]">Active Users</h3>
-              <strong className="text-4xl font-semibold">
-                {activeUsersLength - 1}
-              </strong>
-              <div className="flex items-center gap-2.5">
-                <svg
-                  width="20"
-                  height="20"
-                  viewBox="0 0 20 20"
-                  fill="none"
-                  stroke="#D0004B"
-                  strokeWidth="2"
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                  xmlns="http://www.w3.org/2000/svg"
-                >
-                  <path d="M10 3L10 15" />
-                  <path d="M15.833 9.99992L9.99967 15.8333L4.16634 9.99992" />
-                </svg>
+      <UsersPageHeader userCount={users.length - 1} activeUsersLength={activeUsersLength} deletedUsersCount={deletedUsersLength} />
 
-                <small className="flex items-center">
-                  {/* <span className="font-bold text-[#D0004B]">1%</span> this
-                  month */}
-                </small>
-              </div>
-            </div>
-          </div>
-          <div className="h-20 w-px bg-[#F0F0F0]" />
-
-          <div className="flex gap-5">
-            <div className="flex size-20 items-center justify-center rounded-full bg-gradient-to-bl from-[#9ACBEC]/40 to-[#9ACBEC]/10">
-              <Monitor className="size-10 text-coral" />
-            </div>
-            <div className="gap-1.5">
-              <h3 className="text-[#ACACAC]">Deleted Users</h3>
-              <strong className="text-4xl font-semibold">{deletedUsersLength}</strong>
-            </div>
-          </div>
-        </div>
-      </section>
       <section className="flex w-full flex-col gap-11 rounded-3xl bg-white px-11 py-12 shadow-sm">
         <div className="flex flex-wrap items-center justify-between sm:flex-nowrap">
           <div className="flex flex-col gap-4">
