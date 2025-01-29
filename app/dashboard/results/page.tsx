@@ -10,7 +10,6 @@ import {
 } from "@/components/Chart";
 import CourseCard from "@/components/CourseCard";
 import SearchIcon from "@/components/icons/SearchIcon";
-import ProgressBar from "@/components/ProgressBar";
 import { ArrowLeft2, ArrowRight2 } from "iconsax-react";
 import Image from "next/image";
 import { Bar, BarChart, CartesianGrid, XAxis, YAxis } from "recharts";
@@ -21,13 +20,12 @@ import neon_xray from "@/public/assets/auth/neon-xray.jpg";
 import coral_hair_vr from "./coral_hair_vr.png";
 import { Suspense, useEffect, useState } from "react";
 import { customFetch } from "@/components/providers/customFetch";
-import { EventsModel } from "@/components/models/EventsModel";
 import { useSession } from "next-auth/react";
 import { Enrollments } from "@/components/models/ProgramModel";
 import Link from "next/link";
-import { ActivityResultModel, QuizResultModel } from "@/components/models/ActivityResultModel";
+import { ActivityResultModel } from "@/components/models/ActivityResultModel";
 import Loading from "@/components/Loading/Loading";
-import AcPic from "@/public/assets/courses/course.webp"
+import AcPic from "@/public/assets/courses/course.jpg"
 import { useSearchParams } from "next/navigation";
 
 export interface chartDataInterface { title: string, study: number, test: number }
@@ -299,7 +297,7 @@ const Results = () => {
           <ul className="flex gap-4 overflow-x-scroll px-1 py-3">
             {currentCourses?.map((k, index) => (
               <CourseCard as="li" key={index} className="w-72 shadow-md" link={k.activity != undefined ? `/dashboard/results/course/activity~~${k.activity}?userId=${userId}` : `/dashboard/results/course/program~~${k.program}?userId=${userId}`}>
-                <CourseCard.Cover cover={AcPic} alt="xray" />
+                <CourseCard.Cover cover={"https://firebasestorage.googleapis.com/v0/b/embodyxr-7d310.appspot.com/o/temp%2Fcourse.jpg?alt=media&token=36dba653-00ad-49df-bd74-e29db4adccf7"} alt="xray" />
                 <div className="inline-flex gap-2.5">
                   <CourseCard.Tag>{k.activity != undefined ? "ACTIVITY" : "PROGRAM"}</CourseCard.Tag>
                 </div>

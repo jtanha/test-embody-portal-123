@@ -25,7 +25,7 @@ export default function RadialChart({ chartData }: { chartData: RadialChartInter
 
     } else {
 
-        const totleTimeSpent = chartData[0].learning + chartData[0].quizes
+        const totalTimeSpent = chartData[0].learning + chartData[0].quizes
         return (
             <ChartContainer
                 config={chartConfig}
@@ -52,14 +52,14 @@ export default function RadialChart({ chartData }: { chartData: RadialChartInter
                                                 y={(viewBox.cy || 0) - 16}
                                                 className="fill-foreground text-2xl font-bold"
                                             >
-                                                {totleTimeSpent}
+                                                {totalTimeSpent}
                                             </tspan>
                                             <tspan
                                                 x={viewBox.cx}
                                                 y={(viewBox.cy || 0) + 4}
                                                 className="fill-muted-foreground"
                                             >
-                                                Totle Time Spent
+                                                Total Time Spent
                                             </tspan>
                                         </text>
                                     )

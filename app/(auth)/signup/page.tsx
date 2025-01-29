@@ -42,8 +42,9 @@ export default function SignUp() {
         password: formData.get("password"),
         confirmPassword: formData.get("confirmPassword"),
         country: formData.get("country"),
-        city: formData.get("city"),
-        npi: formData.get("npi"),
+        city: formData.get("city") != "" ? formData.get("city") : undefined,
+        npi: formData.get("npi").toString().trim() != "" ? formData.get("npi") : undefined,
+        title: formData.get("title") != "" ? formData.get("title") : undefined,
         graduationyear: formData.get("graduationyear"),
         credentials: formData.get("credentials"),
         practicesetting: formData.get("practicesetting"),
@@ -54,7 +55,6 @@ export default function SignUp() {
         organization: formData.get("organization"),
         ypractice: formData.get("ypractice"),
         phoneNumber: formData.get("phoneNumber"),
-        title: formData.get("title"),
       };
 
       if (pass == null || pass !== confirmPass) {
@@ -63,10 +63,8 @@ export default function SignUp() {
       } else if (gyearLength !== 4) {
         setStatus("Graduationyear Length most be 4");
         setIsPopupOpen(true);
-      } else if (npiLength !== 10) {
-        setStatus("NPI Length most be 10");
-        setIsPopupOpen(true);
       } else {
+        
         const isSignedUp: string = (await anonymousSignup(data1)).toString();
 
         if (isSignedUp == "true") {
@@ -92,16 +90,7 @@ export default function SignUp() {
   }
 
   const [gyear, setGyear] = useState(false);
-  const [npiShow, setNpiShow] = useState(false);
 
-  function npiHandler(length: number) {
-    setNpiLength(length);
-    if (length == 10) {
-      setNpiShow(false);
-    } else {
-      setNpiShow(true);
-    }
-  }
   function gyearHandler(length: number) {
     setGyearLength(length);
     if (length == 4) {
@@ -236,7 +225,6 @@ export default function SignUp() {
                       options={countryOptions}
                     />
                     <Field
-                      required={true}
                       type="text"
                       id="city"
                       name="city"
@@ -257,15 +245,7 @@ export default function SignUp() {
                     placeholder="4568795421"
                     maxLength={10}
                     minLength={10}
-                    onChange={(e) => {
-                      npiHandler(e.target.value.length);
-                    }}
                   />
-                  <p
-                    className={`text-xs font-bold text-red-600 ${npiShow ? "inline-block" : "hidden"}`}
-                  >
-                    npi length should be 10
-                  </p>
                   <SelectField
                     id="experience"
                     name="experience"
