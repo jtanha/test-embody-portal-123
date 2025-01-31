@@ -1,17 +1,15 @@
 "use client";
 
 import Loading from "@/components/Loading/Loading";
-import { ActivityInfoModel } from "@/components/models/ActivityInfoModel";
 import { EventsModel, EventTypes } from "@/components/models/EventsModel";
 import User from "@/components/models/UserModel";
 import { customFetch } from "@/components/providers/customFetch";
 import userAvatar from "@/public/assets/avatars/user.png";
-import eventProfile from "@/public/assets/event/prof.jpg";
 import { PresentionChart } from "iconsax-react";
 import moment from "moment";
 import Link from "next/link";
 import { useEffect, useState } from "react";
-import CourseImage from "@/public/assets/courses/course.jpg";
+import { EditIcon } from "lucide-react";
 
 // set the Time Status in three state - (Ongoing | On Hold | Held)
 function getTimeStatus(startTime, endTime) {
@@ -154,6 +152,7 @@ export default function Page() {
               <th className="w-1/12 px-6 py-3 text-left font-semibold">
                 Transcript
               </th>
+              <th className="px-6 py-3 text-center font-semibold">Actions</th>
             </tr>
           </thead>
           <tbody className="text-gray-700">
@@ -268,6 +267,11 @@ export default function Page() {
                       ></path>
                     </svg>
                   </a>
+                </td>
+                <td className="py-4 pl-12 text-right">
+                  <Link href={"/dashboard/adminEventArchive/edit-" + event.type + "?eid=" + event.eid} className="text-blue-500 hover:text-blue-700">
+                    <EditIcon/>
+                  </Link>
                 </td>
               </tr>
             ))}
