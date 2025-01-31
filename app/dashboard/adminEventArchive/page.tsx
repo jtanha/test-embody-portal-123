@@ -12,6 +12,7 @@ import moment from "moment";
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import CourseImage from "@/public/assets/courses/course.jpg";
+import { EditIcon } from "lucide-react";
 
 // set the Time Status in three state - (Ongoing | On Hold | Held)
 function getTimeStatus(startTime, endTime) {
@@ -154,6 +155,7 @@ export default function Page() {
               <th className="w-1/12 px-6 py-3 text-left font-semibold">
                 Transcript
               </th>
+              <th className="px-6 py-3 text-center font-semibold">Actions</th>
             </tr>
           </thead>
           <tbody className="text-gray-700">
@@ -268,6 +270,11 @@ export default function Page() {
                       ></path>
                     </svg>
                   </a>
+                </td>
+                <td className="py-4 pl-12 text-right">
+                  <Link href={"/dashboard/adminEventArchive/edit-classroom?eid=" + event.eid} className="text-blue-500 hover:text-blue-700">
+                    <EditIcon/>
+                  </Link>
                 </td>
               </tr>
             ))}
