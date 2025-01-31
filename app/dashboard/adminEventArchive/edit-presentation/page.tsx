@@ -5,14 +5,22 @@ import { EventsModel } from "@/components/models/EventsModel";
 import User from "@/components/models/UserModel";
 import { customFetch } from "@/components/providers/customFetch";
 import { where } from "firebase/firestore";
-import {  Add, CloseSquare, Verify } from "iconsax-react";
+import { Add, CloseSquare, Verify } from "iconsax-react";
 import moment from "moment";
 import { useSession } from "next-auth/react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
-import { useEffect, useState } from "react";
+import { Suspense, useEffect, useState } from "react";
 
 function Page() {
+  return (
+    <Suspense>
+      <EditPresentationPage />
+    </Suspense>
+  )
+}
+
+const EditPresentationPage = () => {
 
   const eventId = useSearchParams().get("eid");
 
@@ -66,7 +74,7 @@ function Page() {
     const fetchEvent = async () => {
       const eventResponse = await customFetch("/event", { eid: eventId });
       const event = eventResponse.data as EventsModel
-      
+
       const startTime = moment((new Date(event.startTime["_seconds"] * 1000))).format("YYYY-MM-DDTHH:mm")
       const endTime = moment((new Date(event.endTime["_seconds"] * 1000))).format("YYYY-MM-DDTHH:mm")
 
@@ -76,15 +84,15 @@ function Page() {
       setDatetime2(endTime);
 
       const users: User[] = []
-      
-      for(const [email,r] of Object.entries(event.attendees)) {
+
+      for (const [email, r] of Object.entries(event.attendees)) {
         const usersQuery = await User.query(where("email", "==", email));
         const user = usersQuery.values().toArray()[0];
         users.push(user);
       }
 
       setAddedUsers(users);
-      if (users.length >  0) {
+      if (users.length > 0) {
         setIsVisibale(true)
       }
 
@@ -403,5 +411,4 @@ function Page() {
     </div>
   );
 }
-
 export default Page;

@@ -12,10 +12,18 @@ import moment from "moment";
 import { useSession } from "next-auth/react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
-import { useEffect, useState } from "react";
+import { Suspense, useEffect, useState } from "react";
 
 function Page() {
+return(
+  <Suspense>
+    <EditClassroomPage/>
+  </Suspense>
+)
+}
 
+const EditClassroomPage = () => {
+  
   const eventId = useSearchParams().get("eid");
 
   const [userData, setUserData] = useState(null);
@@ -520,5 +528,4 @@ function Page() {
     </div>
   );
 }
-
 export default Page;
