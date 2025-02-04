@@ -38,5 +38,6 @@ export const medicalspecialtiesOptions = [
     "Orthopedic Surgery",
     "Plastic & Reconstructive Surgery",
     "Vascular Surgery",
-    "Urology"
+    "Urology",
+    "None applicable"
 ]

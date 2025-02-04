@@ -133,14 +133,8 @@ export default function DashboardLayout({
     <div className="min-h-dvh xl:flex xl:grid-cols-4">
       <aside className="relative hidden gap-12 bg-abyss px-6 py-12 xl:inline-block">
         <Link href={"/"} className="row-span-1">
-          <Logo className="w-50 fill-fog" />
+          <Logo className=" w-56 fill-fog" />
         </Link>
-
-        <p className="text-xs mt-8 text-white">
-          Ready to Advance Your Medical Expertise?
-          <br />
-          Let’s Continue Your Learning Journey!
-        </p>
         <div className="mt-8 flex flex-col justify-between">
           <div className="flex flex-col gap-4">
             {filteredNavLinks.map(({ Icon, text, path, style }, index) => (

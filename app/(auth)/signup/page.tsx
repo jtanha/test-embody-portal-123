@@ -306,6 +306,7 @@ export default function SignUp() {
                         "Long term care facility",
                         "Manager Care facility",
                         "Private Practice or Office Based",
+                        "None applicable",
                         "Other",
                       ]}
                     />
