@@ -65,9 +65,28 @@ export default function EvaluationActivityPage({
 
     useEffect(() => {
         const setData = async () => {
-            const evalQuestionResponses = (await customFetch("/evaluation/activity", { activityName: params.activityName })).response as evalQuestionResponseModel[];
-            setEvalQuestionResponses(evalQuestionResponses);
-            setNumberOfPages(evalQuestionResponses.length)
+            let length = 0;
+            let result = []
+
+            const evalQuestionResponsesReq = await customFetch("/evaluation/activity", { activityName: params.activityName });
+            console.log("-------------");
+            console.log(evalQuestionResponsesReq);
+            if (evalQuestionResponsesReq != null && evalQuestionResponsesReq.response != undefined) {
+                length += evalQuestionResponsesReq.response.length;
+                result = evalQuestionResponsesReq.response;
+            }
+
+
+            const newEvalQuestionResponsesRqe = await customFetch("/evaluation/activitynew", { activityName: params.activityName });
+            console.log("-------------");
+            console.log(newEvalQuestionResponsesRqe);
+            if (newEvalQuestionResponsesRqe.data != undefined) {
+                length += newEvalQuestionResponsesRqe.data.length;
+                result = [...result, ...newEvalQuestionResponsesRqe.data];
+            }
+
+            setEvalQuestionResponses(result);
+            setNumberOfPages(length)
         }
 
         setData();
