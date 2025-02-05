@@ -111,14 +111,9 @@ export class User {
       this.cmeId = user.cmeId;
       this.username = user.username;
       this.profile = user.profile;
-      this.title = user.title ?? "";
-      this.phoneNumber = user.phoneNumber;
       this.career = user.career;
       this.country = user.country;
-      this.city = user.city ?? "";
       this.state = user.state;
-      this.npi = user.npi ?? "";
-      this.graduationyear = user.graduationyear;
       this.credentials = user.credentials;
       this.practicesetting = user.practicesetting;
       this.medicalspecialties = user.medicalspecialties;
@@ -126,6 +121,11 @@ export class User {
       this.organization = user.organization;
       this.ypractice = user.ypractice;
       this.isDeleted = user.isDeleted;
+      this.graduationyear = user.graduationyear ?? "";
+      this.phoneNumber = user.phoneNumber ?? "";
+      this.title = user.title ?? "";
+      this.city = user.city ?? "";
+      this.npi = user.npi ?? "";
     }
   }
 
@@ -147,12 +147,12 @@ export class User {
         username: this.username,
         profile: this.profile,
         title: this.title  ?? "",
-        phoneNumber: this.phoneNumber,
         career: this.career,
         country: this.country,
         city: this.city ?? "",
         state: this.state,
         npi: this.npi ?? "",
+        phoneNumber: this.phoneNumber ?? null,
         graduationyear: this.graduationyear ?? null,
         credentials: this.credentials ?? null,
         practicesetting: this.practicesetting ?? null,
@@ -188,7 +188,7 @@ export class User {
       username: this.username,
       profile: this.profile,
       title: this.title ?? "",
-      phoneNumber: this.phoneNumber,
+      phoneNumber: this.phoneNumber ?? "",
       career: this.career,
       country: this.country,
       city: this.city ?? "",

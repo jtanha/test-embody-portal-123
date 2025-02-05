@@ -25,7 +25,7 @@ export const SignupFormSchema = z.object({
   country: z.string().min(1, { message: 'Please select a country.' }).trim(),
   city: z.string().min(1, { message: 'Please select a city.' }).trim().optional(),
   npi: z.string().length(10, { message: 'Please enter a valid NPI.' }).trim().optional(),
-  graduationyear: z.string().length(4, { message: 'Please enter a valid year.' }).trim(),
+  graduationyear: z.string().length(4, { message: 'Please enter a valid year.' }).trim().optional(),
   credentials: z.string().trim(),
   practicesetting: z.string().trim(),
   medicalspecialties: z.string().trim(),
@@ -35,7 +35,7 @@ export const SignupFormSchema = z.object({
   organization: z.string().min(1, { message: 'Please select a organization.' }).trim(),
   ypractice: z.string().min(1, { message: 'Please select a years of practice.' }).trim(),
   title: z.string().min(1, { message: 'Please select a title.' }).trim().optional(),
-  phoneNumber: z.string().min(10, { message: 'Please select a phoneNumber.' }).trim(),
+  phoneNumber: z.string().min(10, { message: 'Please select a phoneNumber.' }).trim().optional(),
 })
 
 export const SigninFormSchema = z.object({
