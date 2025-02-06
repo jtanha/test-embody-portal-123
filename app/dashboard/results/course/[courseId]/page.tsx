@@ -166,12 +166,15 @@ export default function CourseResultsPage({ params }: { params: { courseId: stri
     <main className="flex max-h-dvh w-full flex-col gap-6 overflow-y-scroll px-4 pb-8 pt-6 md:p-8 lg:flex-row lg:flex-wrap lg:p-10">
       {/* Course */}
       <section className="rounded-lg border border-[#E4E4E4] bg-white shadow-sm lg:order-none lg:w-[calc(100%-382px)]">
-        <Image
-          src={"https://firebasestorage.googleapis.com/v0/b/embodyxr-7d310.appspot.com/o/temp%2Fcourse.jpg?alt=media&token=36dba653-00ad-49df-bd74-e29db4adccf7"}
-          alt="alt"
-          height={450}
-          className="max-h-[450px] min-h-[450px] w-full rounded-t-lg object-fill"
-        />
+        <div className="relative h-[450px] aspect-video">
+          <Image
+            src={"https://firebasestorage.googleapis.com/v0/b/embodyxr-7d310.appspot.com/o/temp%2Fcourse.jpg?alt=media&token=36dba653-00ad-49df-bd74-e29db4adccf7"}
+            alt="alt"
+            // height={450}
+            fill={true}
+            className="max-h-[450px] min-h-[450px] w-full rounded-t-lg object-fill"
+          />
+        </div>
         <div className="flex flex-col gap-6 px-8 pb-6 pt-4">
           <div className="flex items-center justify-between">
             <div className="space-y-3">
