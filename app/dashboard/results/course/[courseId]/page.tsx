@@ -2,7 +2,6 @@
 
 import { HeartIcon } from "@/components/icons/HealthIconSet";
 import Image from "next/image";
-import doctor_desk from "./doctor-desk.png";
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { customFetch } from "@/components/providers/customFetch";
@@ -15,8 +14,8 @@ import RadialChart, { RadialChartInterface } from "@/components/dashboard/result
 import OveralQuizScoresHorizentalBarChart, { OveralQuizScoresHorizentalBarChartData } from "@/components/dashboard/results/course/[courseId]/Components/OveralQuizScoresHorizentalBarChart";
 import UserTestScoreIcon from "@/components/icons/UserTestScoreIcon";
 import ChevronRightIcon from "@/components/icons/ChevronRightIcon";
-import getQuizCorrectAndWrongCount from "@/components/dashboard/results/course/[courseId]/Logic/getQuizCorrectAndWrongCount";
-import Pic from "@/public/assets/courses/course.jpg"
+import { useQuery } from "@tanstack/react-query";
+import getQuizes from "@/components/dashboard/results/course/[courseId]/Logic/getQuizCorrectAndWrongCount";
 
 
 export default function CourseResultsPage({ params }: { params: { courseId: string } }) {
@@ -31,7 +30,6 @@ export default function CourseResultsPage({ params }: { params: { courseId: stri
   const [description, setDescription] = useState<string | undefined>(undefined);
 
   const [radialChartData, setRadialChartData] = useState<RadialChartInterface[] | undefined>(undefined);
-  const [barChartData, setBarChartData] = useState<OveralQuizScoresHorizentalBarChartData[] | undefined>(undefined);
 
   // get the user id eather from session or search params
   let userId: null | string;
@@ -122,56 +120,21 @@ export default function CourseResultsPage({ params }: { params: { courseId: stri
 
   }, [session.data?.user.id, courseType, courseName])
 
-  useEffect(() => {
-
-    const setQuizez = async () => {
-
-      let barChartDataArray: OveralQuizScoresHorizentalBarChartData[] = []
-
-      const preTest = await getQuizCorrectAndWrongCount(userId, courseName, "PreTest")
-      const midTest = await getQuizCorrectAndWrongCount(userId, courseName, "MidTest")
-      const postTest = await getQuizCorrectAndWrongCount(userId, courseName, "PostTest")
-
-      if (preTest.correctCount != 0 || preTest.wrongCount != 0) {
-        barChartDataArray.push({
-          name: "PreTest",
-          correct: preTest.correctCount,
-          wrong: preTest.wrongCount
-        })
-      }
-
-      if (midTest.correctCount != 0 || midTest.wrongCount != 0) {
-        barChartDataArray.push({
-          name: "MidTest",
-          correct: midTest.correctCount,
-          wrong: midTest.wrongCount
-        })
-      }
-
-      if (postTest.correctCount != 0 || postTest.wrongCount != 0) {
-        barChartDataArray.push({
-          name: "PostTest",
-          correct: postTest.correctCount,
-          wrong: postTest.wrongCount
-        })
-      }
-
-      setBarChartData(barChartDataArray)
-    }
-
-    setQuizez()
-  }, [])
+  const { data: testScoresOvervoew, isPending: testScoresOvervoewIsPending } = useQuery({ queryKey: ['test-scores-overview'], queryFn: () => getQuizes(courseName, userId) })
 
   return (
     <main className="flex max-h-dvh w-full flex-col gap-6 overflow-y-scroll px-4 pb-8 pt-6 md:p-8 lg:flex-row lg:flex-wrap lg:p-10">
       {/* Course */}
       <section className="rounded-lg border border-[#E4E4E4] bg-white shadow-sm lg:order-none lg:w-[calc(100%-382px)]">
-        <Image
-          src={"https://firebasestorage.googleapis.com/v0/b/embodyxr-7d310.appspot.com/o/temp%2Fcourse.jpg?alt=media&token=36dba653-00ad-49df-bd74-e29db4adccf7"}
-          alt="alt"
-          height={450}
-          className="max-h-[450px] min-h-[450px] w-full rounded-t-lg object-fill"
-        />
+        <div className="relative h-[450px] aspect-video">
+          <Image
+            src={"https://firebasestorage.googleapis.com/v0/b/embodyxr-7d310.appspot.com/o/temp%2Fcourse.jpg?alt=media&token=36dba653-00ad-49df-bd74-e29db4adccf7"}
+            alt="alt"
+            // height={450}
+            fill={true}
+            className="max-h-[450px] min-h-[450px] w-full rounded-t-lg object-fill"
+          />
+        </div>
         <div className="flex flex-col gap-6 px-8 pb-6 pt-4">
           <div className="flex items-center justify-between">
             <div className="space-y-3">
@@ -206,7 +169,8 @@ export default function CourseResultsPage({ params }: { params: { courseId: stri
 
         <section className="flex flex-col gap-3 rounded-lg border border-[#E4E4E4] bg-white px-6 py-3 md:order-last">
           <h2 className="text-xl font-bold leading-6">Test Scores Overview</h2>
-          <OveralQuizScoresHorizentalBarChart chartData={barChartData} />
+
+          <OveralQuizScoresHorizentalBarChart isPending={testScoresOvervoewIsPending} chartData={testScoresOvervoew} />
         </section>
 
         {/* Scores */}

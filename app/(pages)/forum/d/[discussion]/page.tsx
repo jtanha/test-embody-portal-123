@@ -336,7 +336,7 @@ export default function ForumPage() {
                 },
               },
             }}
-            initialValue="Welcome to EmbodyXR Forum!"
+            initialValue=""
           />
         </div>
         <button

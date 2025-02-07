@@ -453,6 +453,7 @@ export default function ProfilePage() {
                         "Long term care facility",
                         "Manager Care facility",
                         "Private Practice or Office Based",
+                        "None applicable",
                         "Other",
                       ].map((option) => (
                         <option key={option} value={option}>

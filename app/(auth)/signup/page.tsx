@@ -60,11 +60,8 @@ export default function SignUp() {
       if (pass == null || pass !== confirmPass) {
         setStatus("Password Not Match");
         setIsPopupOpen(true);
-      } else if (gyearLength !== 4) {
-        setStatus("Graduationyear Length most be 4");
-        setIsPopupOpen(true);
       } else {
-        
+
         const isSignedUp: string = (await anonymousSignup(data1)).toString();
 
         if (isSignedUp == "true") {
@@ -86,17 +83,6 @@ export default function SignUp() {
       console.log(error.message);
     } finally {
       setIsLoading(false);
-    }
-  }
-
-  const [gyear, setGyear] = useState(false);
-
-  function gyearHandler(length: number) {
-    setGyearLength(length);
-    if (length == 4) {
-      setGyear(false);
-    } else {
-      setGyear(true);
     }
   }
 
@@ -159,7 +145,7 @@ export default function SignUp() {
                       type="number"
                       title="Phone Number"
                       placeholder="your phone number"
-                      required={true}
+                      required={false}
                     />
                     <Field
                       id="title"
@@ -267,15 +253,12 @@ export default function SignUp() {
                       type="number"
                       id="graduationyear"
                       name="graduationyear"
-                      required={true}
+                      required={false}
                       title="Graduation Year"
                       placeholder="1995"
                       maxLength={4}
                       minLength={4}
                       min={1900}
-                      onChange={(e) => {
-                        gyearHandler(e.target.value.length);
-                      }}
                     />
                     <SelectField
                       id="credentials"
@@ -286,11 +269,6 @@ export default function SignUp() {
                       options={credentialsOptions}
                     />
                   </div>
-                  <p
-                    className={`text-xs font-bold text-red-600 ${gyear ? "block" : "hidden"}`}
-                  >
-                    graduationyear length should be 4
-                  </p>
 
                   <div className="flex flex-col gap-4 md:flex-row">
                     <SelectField
@@ -306,6 +284,7 @@ export default function SignUp() {
                         "Long term care facility",
                         "Manager Care facility",
                         "Private Practice or Office Based",
+                        "None applicable",
                         "Other",
                       ]}
                     />

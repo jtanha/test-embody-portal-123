@@ -48,5 +48,5 @@ export const credentialsOptions = [
     "CPT (Certified Personal Trainer)",
     "CPH (Certified in Public Health)",
     "CPC (Certified Professional Coder)",
-    "Other (Please Specify)"
+    "Other"
 ]

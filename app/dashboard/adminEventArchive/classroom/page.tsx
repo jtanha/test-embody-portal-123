@@ -178,7 +178,7 @@ function Page() {
       </Dialog>
       {/* Ask To Create Event Dialog */}
       <Dialog open={askCreate}>
-        <DialogContent className="-gap-y-3 grid h-1/2 w-full justify-items-center gap-9 border-0 bg-[#21527CCC]">
+        <DialogContent className="-gap-y-3 grid w-full justify-items-center gap-9 border-0 bg-[#21527CCC]">
           <div className="m-auto flex h-32 w-32 items-center justify-center rounded-full bg-[#F1F9FA4D]">
             <Add size={42} />
           </div>
@@ -235,7 +235,7 @@ function Page() {
 
       {/* Success Dialog */}
       <Dialog open={isCreated}>
-        <DialogContent className="-gap-y-3 grid h-1/2 w-full justify-items-center gap-9 border-0 bg-[#21527CCC]">
+        <DialogContent className="-gap-y-3 grid w-full justify-items-center gap-9 border-0 bg-[#21527CCC]">
           <div className="m-auto flex h-32 w-32 items-center justify-center rounded-full bg-[#F1F9FA4D]">
           <Verify size={50} />
           </div>

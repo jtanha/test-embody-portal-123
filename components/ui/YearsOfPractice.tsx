@@ -7,4 +7,5 @@ export const yearsOfPracticeOptions = ["Still in training (Student/Resident/Fell
     "16–20 years",
     "21–25 years",
     "26–30 years",
+    "None applicable",
     "More than 30 years"]

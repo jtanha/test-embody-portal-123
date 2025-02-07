@@ -150,9 +150,11 @@ export default async function ProgramDetailPage({
     );
 
     const acInfo = activityInfoData.activity as ActivityInfoModel;
-    page = Object.values(acInfo.page);
-    shortDesc = acInfo.description;
-    thumbnail = acInfo.thumbnail;
+    if (acInfo?.page != undefined) {
+      page = Object.values(acInfo.page);
+    }
+    shortDesc = acInfo?.description;
+    thumbnail = acInfo?.thumbnail;
 
     // Visit the activity
     await VisitActivity(activityName)

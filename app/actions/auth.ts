@@ -44,7 +44,6 @@ export async function anonymousSignup(data: any) {
       confirmPassword: data.confirmPassword,
       country: data.country,
       npi: data.npi,
-      graduationyear: data.graduationyear,
       credentials: data.credentials,
       practicesetting: data.practicesetting,
       medicalspecialties: data.medicalspecialties,
@@ -53,12 +52,13 @@ export async function anonymousSignup(data: any) {
       experience: data.experience,
       organization: data.organization,
       ypractice: data.ypractice,
-      phoneNumber: data.phoneNumber,
 
       // Conditionally include optional fields
       ...(data.city !== "" && { city: data.city }),
       ...(data.npi !== "" && { npi: data.npi }),
       ...(data.title !== "" && { title: data.title }),
+      ...(data.phoneNumber !== "" && { phoneNumber: data.phoneNumber }),
+      ...(data.graduationyear !== "" && { graduationyear: data.graduationyear }),
     });
     
 
@@ -82,9 +82,6 @@ export async function anonymousSignup(data: any) {
       user.role = Roles.user;
       user.username = validatedFields.data.username;
       user.country = validatedFields.data.country;
-      user.city = validatedFields.data.city ?? null;
-      user.npi = validatedFields.data.npi ?? null;
-      user.graduationyear = validatedFields.data.graduationyear;
       user.credentials = validatedFields.data.credentials;
       user.practicesetting = validatedFields.data.practicesetting;
       user.medicalspecialties = validatedFields.data.medicalspecialties;
@@ -93,7 +90,10 @@ export async function anonymousSignup(data: any) {
       user.experience= validatedFields.data.experience;
       user.organization= validatedFields.data.organization;
       user.ypractice= validatedFields.data.ypractice;
-      user.phoneNumber= validatedFields.data.phoneNumber;
+      user.graduationyear = validatedFields.data.graduationyear ?? null;
+      user.phoneNumber= validatedFields.data.phoneNumber ?? null;
+      user.npi = validatedFields.data.npi ?? null;
+      user.city = validatedFields.data.city ?? null;
       user.title= validatedFields.data.title ?? null;
 
       // Create the data in The embody Portal
@@ -106,6 +106,7 @@ export async function anonymousSignup(data: any) {
       });
 
       user.cmeId = portalResponse.uid;
+      user.cmeId = "test";
 
       await user.create();
 

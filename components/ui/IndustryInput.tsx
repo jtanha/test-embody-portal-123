@@ -34,5 +34,6 @@ export const industryOptions = [
     "Global Health",
     "Startups & Innovation",
     "Medical Marketing (Media & Communications)",
-    "Healthcare Publications (Media & Communications)"
+    "Healthcare Publications (Media & Communications)",
+    "Other"
 ]

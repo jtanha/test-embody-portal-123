@@ -25,8 +25,9 @@ import { Enrollments } from "@/components/models/ProgramModel";
 import Link from "next/link";
 import { ActivityResultModel } from "@/components/models/ActivityResultModel";
 import Loading from "@/components/Loading/Loading";
-import AcPic from "@/public/assets/courses/course.jpg"
 import { useSearchParams } from "next/navigation";
+import { useQuery } from "@tanstack/react-query";
+import FetchUserCertificatesQueryOptions from "@/components/Fetch/FetchUserCertificatesQueryOptions";
 
 export interface chartDataInterface { title: string, study: number, test: number }
 
@@ -55,7 +56,6 @@ const Results = () => {
   const [courses, setCourses] = useState<Enrollments[]>([])
 
   const [coursesCount, setCoursesCount] = useState(0)
-  const [coursesCompleted, setCoursesCompleted] = useState(0)
 
   const [chartData, setChartData] = useState<chartDataInterface[]>([])
   const [filteredCourses, setFilteredCourses] = useState<Enrollments[]>([]);
@@ -115,6 +115,10 @@ const Results = () => {
     }
     getCourses()
   }, [session])
+
+  const { data: finishedCourses, isPending: finishedCoursesIsPending } = useQuery(FetchUserCertificatesQueryOptions(userId))
+  console.log(filteredCourses);
+  
 
   useEffect(() => {
     setFilteredCourses(
@@ -218,7 +222,7 @@ const Results = () => {
               </svg>
             </div>
           </div>
-          <span className="text-lg text-gray-500 lg:text-xl">{coursesCompleted}</span>
+          <span className="text-lg text-gray-500 lg:text-xl">{finishedCoursesIsPending ? "Loading" : finishedCourses.length }</span>
         </div>
         {/* <div className="grow space-y-3 rounded-lg bg-white p-8 pb-6">
           <div className="flex items-center justify-between">

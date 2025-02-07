@@ -33,7 +33,7 @@ export const organizationOptions =
         "Retail Pharmacy",
         "Consulting Firm",
         "Freelance or Independent Consultant",
-        "Other (Please Specify)"
+        "Other"
     ];
 
 
