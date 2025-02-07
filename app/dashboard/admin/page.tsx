@@ -183,7 +183,7 @@ export default function DashboardPage() {
             { icon: CourseIcon, key: "Program", value: programsCount },
             { icon: SolarCourseIcon, key: "Activity", value: activitiesCount },
             { icon: StudentIcon, key: "Learner", value: studentsCount },
-            { icon: LiveIcon, key: "Live Program", value: liveProgramsIsPending ? 0 : livePrograms.size },
+            { icon: LiveIcon, key: "Live Program", value: liveProgramsIsPending ? 0 : livePrograms == undefined ? 0 : livePrograms.size },
             {
               icon: TeacherIcon,
               key: "Faculty",
