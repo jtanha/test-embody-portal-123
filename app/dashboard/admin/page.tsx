@@ -1,8 +1,11 @@
 "use client";
 
+import FetchTotalEnrolledUsersCountQueryOptions from "@/components/Fetch/FetchTotalEnrolledUsersCountQueryOptions";
+import LiveVideo from "@/components/models/LiveVideo";
 import { ProgramModel } from "@/components/models/ProgramModel";
 import User from "@/components/models/UserModel";
 import { customFetch } from "@/components/providers/customFetch";
+import { useQuery } from "@tanstack/react-query";
 import { useEffect, useState } from "react";
 
 function TeacherIcon() {
@@ -117,7 +120,6 @@ export default function DashboardPage() {
   const [programsCount, setProgramsCount] = useState<number>(0)
   const [activitiesCount, setActivitiesCount] = useState<number>(0)
   const [studentsCount, setStudentsCount] = useState<number>(0)
-  const [liveProgramsCount, setLiveProgramsCount] = useState<number>(0)
   const [facultiesCount, setFacultiesCount] = useState<number>(0)
 
   useEffect(() => {
@@ -163,6 +165,13 @@ export default function DashboardPage() {
     fetchStats()
   }, [])
 
+  const { data: livePrograms, isPending: liveProgramsIsPending } = useQuery({
+    queryKey: ['live-programs'],
+    queryFn: () => LiveVideo.query()
+  })
+
+  const { data: totalUsersEnrolledCount } = useQuery(FetchTotalEnrolledUsersCountQueryOptions())
+
   return (
     <main className="flex h-screen w-full flex-col gap-6 overflow-hidden sm:overflow-y-scroll px-4 pb-8 pt-6 md:p-8">
       <div className="flex flex-col items-center justify-between gap-12">
@@ -174,7 +183,7 @@ export default function DashboardPage() {
             { icon: CourseIcon, key: "Program", value: programsCount },
             { icon: SolarCourseIcon, key: "Activity", value: activitiesCount },
             { icon: StudentIcon, key: "Learner", value: studentsCount },
-            { icon: LiveIcon, key: "Live Program", value: 0 },
+            { icon: LiveIcon, key: "Live Program", value: liveProgramsIsPending ? 0 : livePrograms.size },
             {
               icon: TeacherIcon,
               key: "Faculty",
@@ -194,13 +203,13 @@ export default function DashboardPage() {
         </ul>
       </div>
       <div className="flex w-full flex-col justify-between lg:flex-row">
-        <AdminProgramsOverview />
+        <AdminProgramsOverview programsCount={programsCount} vr={activitiesCount} vrPerUser={totalUsersEnrolledCount} />
       </div>
     </main>
   );
 }
 
-const AdminProgramsOverview = () => {
+const AdminProgramsOverview = ({ programsCount = 0, vr = 0, vrPerUser = 0 }: { programsCount: number, vr: number, vrPerUser: number }) => {
   return (
     <svg
       width="350"
@@ -216,7 +225,7 @@ const AdminProgramsOverview = () => {
       <foreignObject x={350} y={288} width={121} height={86}>
         <div className="gap-6">
           <p>Programs</p>
-          <h2>0</h2>
+          <h2>{programsCount}</h2>
         </div>
       </foreignObject>
 
@@ -229,7 +238,7 @@ const AdminProgramsOverview = () => {
       <foreignObject x={587} y={77} width={121} height={86}>
         <div className="gap-6">
           <p>VR</p>
-          <h2>0</h2>
+          <h2>{vr}</h2>
         </div>
       </foreignObject>
       {/* VR Per User */}
@@ -239,7 +248,7 @@ const AdminProgramsOverview = () => {
       <foreignObject x={317} y={53} width={100} height={64}>
         <div className="gap-2">
           <small>Per</small>
-          <h3>0</h3>
+          <h3>{vrPerUser}</h3>
           <small>Users</small>
         </div>
       </foreignObject>
