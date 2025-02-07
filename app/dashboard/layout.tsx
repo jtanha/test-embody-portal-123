@@ -1,5 +1,6 @@
 "use client";
 
+
 import { CertificateIcon } from "@/components/icons/CertificateIcon";
 import DownloadIcon from "@/components/icons/DownloadIcon";
 import NewsIcon from "@/components/icons/NewsIcon";
@@ -27,69 +28,12 @@ import Link from "next/link";
 import { redirect, usePathname, useRouter } from "next/navigation";
 import React, { useState } from "react";
 
-// const navLinks = [
-//   { Icon: House, text: "Home", path: "/" },
-//   { Icon: Menu, text: "Dashboard", path: "/dashboard/admin" },
-//   { Icon: Menu, text: "Dashboard", path: "/dashboard" },
-//   {
-//     Icon: ProfileCircle,
-//     text: "Profile",
-//     path: "/dashboard/profile",
-//   },
-//   { Icon: Book1, text: "Archive", path: "/dashboard/archive" },
-//   { Icon: Note, text: "Results", path: "/dashboard/results" },
-//   { Icon: Note, text: "Results", path: "/dashboard/adminResults" },
-//   { Icon: NotebookIcon, text: "Evaluations", path: "/dashboard/evaluation" },
-//   { Icon: Book1, text: "Courses", path: "/dashboard/courses" },
-//   {
-//     Icon: ProfileCircle,
-//     text: "Users",
-//     path: "/dashboard/users",
-//   },
-//   {
-//     Icon: Notepad2,
-//     text: "Support",
-//     path: "/dashboard/support",
-//   },
-//   {
-//     Icon: NewsIcon,
-//     text: "News",
-//     path: "/dashboard/news",
-//     style: "fill-white",
-//   },
-//   {
-//     Icon: CalendarSearch,
-//     text: "Events Archive",
-//     path: "/dashboard/eventArchive",
-//   },
-//   {
-//     Icon: CalendarSearch,
-//     text: "Events Archive",
-//     path: "/dashboard/adminEventArchive",
-//   },
-//   {
-//     Icon: ElementEqual,
-//     text: "Assets Library",
-//     path: "/dashboard/assets-library",
-//   },
-//   {
-//   Icon: CertificateIcon,
-//   text: "Certificates",
-//     path: "/dashboard/certificate",
-//   },
-//   {
-//     Icon: DownloadIcon,
-//     text: "EmbodyXR apps",
-//     path: "/dashboard/EmbodyXRapps",
-//     style: "fill-white",
-//   },
-// ];
-
 export default function DashboardLayout({
   children,
 }: Readonly<{
   children: React.ReactNode;
 }>) {
+
   const pathname = usePathname();
   const route = useRouter();
 
@@ -138,22 +82,22 @@ export default function DashboardLayout({
         <div className="mt-8 flex flex-col justify-between">
           <div className="flex flex-col gap-4">
             {filteredNavLinks.map(({ Icon, text, path, style }, index) => (
-                <Link key={index} href={path}>
-                  <button
-                    data-active={pathname === path}
-                    className="inline-flex h-11 w-full items-center justify-start gap-3 rounded px-4 py-3 text-white data-[active=true]:border-s-4 data-[active=true]:border-coral data-[active=true]:bg-sky"
-                  >
-                    <Icon
-                      size={20}
-                      color="#fff"
-                      className={cn("order-first h-5 w-5", style)}
-                    />
-                    <span className="order-last font-medium text-white">
-                      {text}
-                    </span>
-                  </button>
-                </Link>
-              ))}
+              <Link key={index} href={path}>
+                <button
+                  data-active={pathname === path}
+                  className="inline-flex h-11 w-full items-center justify-start gap-3 rounded px-4 py-3 text-white data-[active=true]:border-s-4 data-[active=true]:border-coral data-[active=true]:bg-sky"
+                >
+                  <Icon
+                    size={20}
+                    color="#fff"
+                    className={cn("order-first h-5 w-5", style)}
+                  />
+                  <span className="order-last font-medium text-white">
+                    {text}
+                  </span>
+                </button>
+              </Link>
+            ))}
           </div>
         </div>
         <button
@@ -168,9 +112,8 @@ export default function DashboardLayout({
       <div className="xl:hidden">
         {/* Drawer */}
         <div
-          className={`fixed left-0 top-0 z-50 h-[100%] w-[60%] transform bg-[#21527C] text-white shadow-lg sm:w-[40%] xl:hidden ${
-            isOpen ? "translate-x-0" : "-translate-x-full"
-          } transition-transform duration-300 ease-in-out`}
+          className={`fixed left-0 top-0 z-50 h-[100%] w-[60%] transform bg-[#21527C] text-white shadow-lg sm:w-[40%] xl:hidden ${isOpen ? "translate-x-0" : "-translate-x-full"
+            } transition-transform duration-300 ease-in-out`}
         >
           <div className="flex w-full items-center gap-2 p-5">
             <Link href={"/"}>
