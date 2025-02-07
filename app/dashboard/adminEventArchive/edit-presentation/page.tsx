@@ -120,6 +120,16 @@ const EditPresentationPage = () => {
     }
   };
 
+  useEffect(() => {
+    const fetchUser = async () => {
+      const user = await User.query();
+      setUserData(user.values().toArray());
+
+      setLoading(false);
+    };
+    fetchUser();
+  }, []);
+
   const submitHandler = async (e) => {
     e.preventDefault();
     setIsloading(true);
@@ -187,7 +197,7 @@ const EditPresentationPage = () => {
       </Dialog>
       {/* Ask To Create Event Dialog */}
       <Dialog open={askCreate}>
-        <DialogContent className="-gap-y-3 grid h-1/2 w-full justify-items-center gap-9 border-0 bg-[#21527CCC]">
+        <DialogContent className="-gap-y-3 grid w-full justify-items-center gap-9 border-0 bg-[#21527CCC]">
           <div className="m-auto flex h-32 w-32 items-center justify-center rounded-full bg-[#F1F9FA4D]">
             <Add size={42} />
           </div>
@@ -244,7 +254,7 @@ const EditPresentationPage = () => {
 
       {/* Success Dialog */}
       <Dialog open={isCreated}>
-        <DialogContent className="-gap-y-3 grid h-1/2 w-full justify-items-center gap-9 border-0 bg-[#21527CCC]">
+        <DialogContent className="-gap-y-3 grid w-full justify-items-center gap-9 border-0 bg-[#21527CCC]">
           <div className="m-auto flex h-32 w-32 items-center justify-center rounded-full bg-[#F1F9FA4D]">
             <Verify size={50} />
           </div>
@@ -266,7 +276,7 @@ const EditPresentationPage = () => {
       </Dialog>
 
       <h2 className="mb-10 mt-12 text-2xl font-semibold text-midnight md:mt-19 md:text-3xl lg:text-5xl">
-        Edit Scheduled Classroom
+        Edit Presentation
       </h2>
       <div className="rounded-lg bg-white">
         <form className="px-4 py-5">
