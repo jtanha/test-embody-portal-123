@@ -6,6 +6,13 @@ import "./globals.css";
 import { SessionProvider } from "next-auth/react";
 import AuthProvider from "../components/providers/AuthProvider";
 import { cn } from "../lib/utils";
+import {
+  useQuery,
+  useMutation,
+  useQueryClient,
+  QueryClient,
+  QueryClientProvider,
+} from '@tanstack/react-query'
 
 export const metadata: Metadata = {
   title: "EmbodyXR Platform",
@@ -17,14 +24,19 @@ export default function RootLayout({
 }: Readonly<{
   children: React.ReactNode;
 }>) {
+
+  const queryClient = new QueryClient()
+
   return (
     <html lang="en" className={cn(inter.variable, roboto_mono.variable, alexandria.variable)}>
       <body className="relative bg-fog font-sans text-midnight antialiased">
-        <SessionProvider>
-          <AuthProvider>
-            {children}
-          </AuthProvider>
-        </SessionProvider>
+        <QueryClientProvider client={queryClient}>
+          <SessionProvider>
+            <AuthProvider>
+              {children}
+            </AuthProvider>
+          </SessionProvider>
+        </QueryClientProvider>
       </body>
     </html>
   );
