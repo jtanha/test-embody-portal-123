@@ -106,7 +106,6 @@ export async function anonymousSignup(data: any) {
       });
 
       user.cmeId = portalResponse.uid;
-      user.cmeId = "test";
 
       await user.create();
 
