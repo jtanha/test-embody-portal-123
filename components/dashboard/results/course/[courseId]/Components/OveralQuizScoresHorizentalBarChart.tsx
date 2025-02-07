@@ -4,13 +4,7 @@ import { Bar, BarChart, CartesianGrid, XAxis, YAxis } from "recharts";
 
 export interface OveralQuizScoresHorizentalBarChartData { name: string, correct: number, wrong: number }
 
-export default function OveralQuizScoresHorizentalBarChart({ chartData }: { chartData?: OveralQuizScoresHorizentalBarChartData[] }) {
-
-  const chartDataSample = [
-    { name: "PreTest", correct: 186, wrong: 100 },
-    { name: "MidTest", correct: 186, wrong: 100 },
-    { name: "PostTest", correct: 186, wrong: 100 },
-  ];
+export default function OveralQuizScoresHorizentalBarChart({ isPending, chartData }: { isPending: boolean, chartData?: OveralQuizScoresHorizentalBarChartData[] }) {
 
   const chartConfig = {
     correct: {
@@ -23,18 +17,29 @@ export default function OveralQuizScoresHorizentalBarChart({ chartData }: { char
     },
   } satisfies ChartConfig
 
-  const [chartDataState, setChartDataState] = useState<OveralQuizScoresHorizentalBarChartData[]>(chartDataSample)
+  console.log(isPending, chartData);
+  
 
-  useEffect(() => {
-    if (chartData != undefined) {
-      setChartDataState(chartData)
-    }
-  }, [chartData])
+  if (isPending === true && chartData === undefined) {
+    return (
+      <div className="flex flex-col aspect-square items-center justify-center">
+        <p className=" text-sm font-bold text-stone-600">Loading Data!</p>
+      </div>
+    )
+  }
+
+  if (isPending === false && chartData === undefined) {
+    return (
+      <div className="flex flex-col aspect-square items-center justify-center">
+        <p className=" text-sm font-bold text-stone-600">No Data!</p>
+      </div>
+    )
+  }
 
   return (
     <div className="flex flex-col  ">
       <ChartContainer config={chartConfig} className="max-h-64">
-        <BarChart accessibilityLayer data={chartDataState} layout="vertical">
+        <BarChart accessibilityLayer data={chartData} layout="vertical">
           <CartesianGrid
             horizontal={false}
             strokeWidth={2}
