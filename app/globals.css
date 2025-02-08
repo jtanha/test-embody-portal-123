@@ -237,7 +237,6 @@
   font-size: 16px;
   line-height: 1.6;
   color: #222;
-  max-width: 800px; /* Restrict width for better readability */
   margin: 0 auto;
 }
 
