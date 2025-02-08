@@ -13,6 +13,7 @@ export type PageSection = {
 
 export interface ActivityInfoModel{
     activityName: string
+    overview: string
     courseRequirements: string
     description: string
     difficultyLevel: string
