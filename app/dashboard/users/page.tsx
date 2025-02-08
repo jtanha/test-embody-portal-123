@@ -72,7 +72,7 @@ export default function Users() {
       // Get activities count for each user
       for (const user of usersDb.values()) {
         const temp = enrollments.find((enrollment) => enrollment.uid === user.cmeId);
-        userActivities.push(temp.count);
+        userActivities.push(temp == undefined ? 0 : temp.count);
       }
 
       setUsers(usersDb.values().toArray());

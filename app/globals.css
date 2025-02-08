@@ -231,3 +231,80 @@
 .animate-slide-left {
   animation: slide-left 1s forwards;
 }
+
+.tinymce {
+  font-family: 'Arial', sans-serif;
+  font-size: 16px;
+  line-height: 1.6;
+  color: #222;
+  margin: 0 auto;
+}
+
+.tinymce h1, 
+.tinymce h2, 
+.tinymce h3 {
+  font-weight: bold;
+  color: #000;
+  margin-bottom: 0.5em;
+}
+
+.tinymce h1 {
+  font-size: 24px;
+  text-align: center;
+}
+
+.tinymce h2 {
+  font-size: 20px;
+  margin-top: 1.5em;
+}
+
+.tinymce h3 {
+  font-size: 18px;
+  margin-top: 1em;
+}
+
+.tinymce p {
+  margin-bottom: 1em;
+}
+
+.tinymce ul, 
+.tinymce ol {
+  padding-left: 1.5rem;
+  margin-bottom: 1em;
+}
+
+.tinymce ul {
+  list-style-type: disc;
+}
+
+.tinymce ol {
+  list-style-type: decimal;
+}
+
+.tinymce ul li, 
+.tinymce ol li {
+  margin-bottom: 0.5em;
+}
+
+.tinymce strong {
+  font-weight: bold;
+}
+
+.tinymce em {
+  font-style: italic;
+}
+
+.tinymce .highlight {
+  font-weight: bold;
+  color: #333;
+  background-color: #f8f8f8;
+  padding: 2px 5px;
+  border-radius: 3px;
+}
+
+.tinymce .section-title {
+  font-size: 18px;
+  font-weight: bold;
+  margin-top: 1.5em;
+  text-decoration: underline;
+}

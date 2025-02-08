@@ -2,6 +2,7 @@
 
 import Image from "next/image";
 
+import DOMPurify from "isomorphic-dompurify";
 import { auth } from "@/auth";
 import Button from "@/components/Button";
 import {
@@ -139,7 +140,8 @@ export default async function ProgramDetailPage({
   const response = await customFetch(`/programs?programId=${programName}`);
   const program = response.program as ProgramModel;
 
-  let page: PageSection[];
+  // let page: PageSection[];
+  let page: string;
 
   if (activityName != "") {
     // Set the activity name for when the user wants to enroll in some activity
@@ -150,8 +152,10 @@ export default async function ProgramDetailPage({
     );
 
     const acInfo = activityInfoData.activity as ActivityInfoModel;
-    if (acInfo?.page != undefined) {
-      page = Object.values(acInfo.page);
+
+    if (acInfo?.overview != undefined) {
+      // page = Object.values(acInfo.page);
+      page = acInfo.overview;
     }
     shortDesc = acInfo?.description;
     thumbnail = acInfo?.thumbnail;
@@ -203,7 +207,7 @@ export default async function ProgramDetailPage({
         </div>
         <div className="border-gradient-to-t gradient-abyss-sea w-ful relative h-fit overflow-clip rounded-2xl">
           <Image
-            src={"https://firebasestorage.googleapis.com/v0/b/embodyxr-7d310.appspot.com/o/temp%2Fcourse.jpg?alt=media&token=36dba653-00ad-49df-bd74-e29db4adccf7"}
+            src={CourseImage}
             width={1039}
             height={700}
             alt="course"
@@ -238,7 +242,11 @@ export default async function ProgramDetailPage({
             </TabsTrigger>
           </TabsList>
           <TabsContent value="overview" className="flex flex-col gap-10">
-            {<CMECourseProgramProfile />}
+            <div className=" tinymce" dangerouslySetInnerHTML={{
+              __html: DOMPurify.sanitize(page),
+            }}>
+
+            </div>
             {/* {page.map((pageSection, index) => {
               return (
                 <div key={index} className="flex flex-col gap-4">
@@ -1118,7 +1126,7 @@ const SecondSection = () => {
           <CollapsibleTrigger className="group flex items-center justify-between p-5">
             <div className="flex gap-2">
               <ChevronIcon className="h-6 w-6 transition-transform group-data-[state=open]:rotate-180" />
-              <h3 className="text-lg font-medium uppercase">
+              <h3 className="text-lg font-medium uppercase text-left">
                 Recent Advances in Screening for Alzheimer’s Disease and Mild Cognitive Impairment
               </h3>
             </div>
