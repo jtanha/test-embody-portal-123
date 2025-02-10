@@ -88,13 +88,6 @@ const renderCustomizedLabel1 = ({ cx, cy, midAngle, outerRadius, percent, index 
   );
 };
 
-const chartData = [
-  { week: "W4", participated: 186, finished: 100 },
-  { week: "W3", participated: 186, finished: 100 },
-  { week: "W2", participated: 186, finished: 100 },
-  { week: "W1", participated: 186, finished: 100 },
-];
-
 // cartesian Date - PracticeSetting
 const PracticeSettingData = [
   { week: "Private Practice", participated: 180 },
@@ -104,15 +97,6 @@ const PracticeSettingData = [
   { week: "Academic", participated: 80 },
   { week: "Other", participated: 50 },
 ];
-
-// cartesian Date - Years In Practis
-// const YearsData = [
-//   { week: "> 40 yrs", participated: 150 },
-//   { week: "31-40 yrs", participated: 50 },
-//   { week: "21-30 yrs", participated: 25 },
-//   { week: "11-20 yrs", participated: 110 },
-//   { week: "1-10 yrs", participated: 100 },
-// ];
 
 const chartConfig = {
   participated: {
@@ -124,29 +108,6 @@ const chartConfig = {
     color: "#E58C93",
   },
 } satisfies ChartConfig;
-
-// const categoryChartData = [
-//   { category: "oncology", percent: 45, fill: "var(--color-oncology)" },
-//   { category: "cardiology", percent: 30, fill: "var(--color-cardiology)" },
-//   { category: "neurology", percent: 25, fill: "var(--color-neurology)" },
-// ];
-// Degree Data
-// const DegreeData = [
-//   { name: "Group A", value: 400 },
-//   { name: "Group B", value: 300 },
-//   { name: "Group C", value: 300 },
-// { name: "Group D", value: 200 },
-// { name: "Group D", value: 200 },
-// ];
-// Speciality Data
-// const SpecialityData = [
-//   { name: "Group A", value: 400 },
-//   { name: "Group B", value: 300 },
-//   { name: "Group C", value: 300 },
-// { name: "Group D", value: 200 },
-// ];
-
-const COLORS = ["#0088FE", "#00C49F", "#FFBB28", "#FF8042", "#000000"];
 
 const categoryChartConfig = {
   percent: {
@@ -355,9 +316,9 @@ export default function AdminResultsPage() {
           tempYearsInPractice.push({ name: user.ypractice, value: 1 });
 
       }
-      
+
       console.log(tempYearsInPractice);
-      
+
       setYearsData(tempYearsInPractice);
       setLearnersBasedOnDegree(tempLearnersBasedOnDegree);
       setLearnerSpecialty(tempLearnersSpecialty);
@@ -508,15 +469,12 @@ export default function AdminResultsPage() {
                   learnersBasedOnDegree.map((config, index) => {
                     return (
                       <div className="flex items-center gap-2" key={index}>
-                        <div className={"size-4 rounded-sm bg-[" + PIE_COLORS[index % PIE_COLORS.length] + "]"} />
+                        <div style={{ backgroundColor: PIE_COLORS[(index % PIE_COLORS.length)] }}  className={"size-4 rounded-sm bg-[" + PIE_COLORS[(index % PIE_COLORS.length)] + "]"} />
                         <span className="text-xs font-semibold">{config.name} ({(config.value / allUsers * 100).toFixed(0)}%)</span>
                       </div>
                     )
                   })
                 }
-
-
-
               </div>
             </div>
             <ChartContainer
@@ -566,7 +524,7 @@ export default function AdminResultsPage() {
                   learnerSpecialty.map((config, index) => {
                     return (
                       <div className="flex items-center gap-2" key={index}>
-                        <div className={"size-4 rounded-sm bg-[" + PIE_COLORS[index % PIE_COLORS.length] + "]"} />
+                        <div style={{ backgroundColor: PIE_COLORS[index % PIE_COLORS.length] }} className={"size-4 rounded-sm bg-[" + PIE_COLORS[index % PIE_COLORS.length] + "]"} />
                         <span className="text-xs font-semibold">
                           {config.name} ({(config.value / allUsers * 100).toFixed(0)}%)
                         </span>

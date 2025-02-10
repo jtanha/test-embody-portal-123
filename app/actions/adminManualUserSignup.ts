@@ -7,6 +7,7 @@ import axios from "axios";
 
 export const adminManualUserSignup = async (formData: FormData) => {
     try {
+
         // Validate form fields
         const validatedFields = SignupFormSchema.safeParse({
             firstName: formData.get("firstName"),
@@ -16,9 +17,6 @@ export const adminManualUserSignup = async (formData: FormData) => {
             password: formData.get("password"),
             confirmPassword: formData.get("confirmPassword"),
             country: formData.get("country"),
-            city: formData.get("city"),
-            npi: formData.get("npi"),
-            graduationyear: formData.get("graduationyear"),
             credentials: formData.get("credentials"),
             practicesetting: formData.get("practicesetting"),
             medicalspecialties: formData.get("medicalspecialties"),
@@ -27,13 +25,18 @@ export const adminManualUserSignup = async (formData: FormData) => {
             experience: formData.get("experience"),
             organization: formData.get("organization"),
             ypractice: formData.get("ypractice"),
-            phoneNumber: formData.get("phoneNumber"),
-            title: formData.get("title"),
+
+            // Conditionally include optional fields
+            ...(formData.get("city") !== "" && { city: formData.get("city") }),
+            ...(formData.get("npi") !== "" && { npi: formData.get("npi") }),
+            ...(formData.get("title") !== "" && { title: formData.get("title") }),
+            ...(formData.get("phoneNumber") !== "" && { phoneNumber: formData.get("phoneNumber") }),
+            ...(formData.get("graduationyear") !== "" && { graduationyear: formData.get("graduationyear") }),
         });
 
         if (validatedFields.success) {
             const userCred = await axios.post(
-                "https://createuser-sibk5zhata-uc.a.run.app",
+                "https://createuser-26swrpkl2a-uc.a.run.app",
                 {
                     email: validatedFields.data.email,
                     password: validatedFields.data.password,
@@ -70,19 +73,20 @@ export const adminManualUserSignup = async (formData: FormData) => {
 
             user.cmeId = portalResponse.uid;
             user.career = validatedFields.data.career;
-            user.city = validatedFields.data.city;
             user.country = validatedFields.data.country;
             user.credentials = validatedFields.data.credentials;
             user.experience = validatedFields.data.experience;
-            user.graduationyear = validatedFields.data.graduationyear;
             user.medicalspecialties = validatedFields.data.medicalspecialties;
-            user.npi = validatedFields.data.npi;
             user.organization = validatedFields.data.organization;
             user.practicesetting = validatedFields.data.practicesetting;
             user.state = validatedFields.data.state;
             user.ypractice = validatedFields.data.ypractice;
-            user.phoneNumber = validatedFields.data.phoneNumber;
-            user.title = validatedFields.data.title;
+            
+            user.city = validatedFields.data.city ?? null;
+            user.graduationyear = validatedFields.data.graduationyear ?? null;
+            user.npi = validatedFields.data.npi ?? null;
+            user.phoneNumber = validatedFields.data.phoneNumber ?? null;
+            user.title = validatedFields.data.title ?? null;
 
             await user.create();
 

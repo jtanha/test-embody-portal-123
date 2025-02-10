@@ -404,10 +404,6 @@ export default function Users() {
           </table>
         </div>
         <div className="flex items-center justify-between">
-          <p className="text-sm font-medium text-[#B5B7C0]">
-            Showing data 1 to 8 of 256K entries
-          </p>
-
           {/* Pagination */}
           <div className="flex items-center justify-center gap-3">
             <button
