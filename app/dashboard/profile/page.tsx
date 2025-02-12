@@ -5,6 +5,7 @@ import { Dialog, DialogContent, DialogHeader } from "@/components/Dialog";
 import EyeIcon from "@/components/icons/EyeIcon";
 import Loading from "@/components/Loading/Loading";
 import User from "@/components/models/UserModel";
+import { customFetch } from "@/components/providers/customFetch";
 import { FirebaseStorage } from "@/components/providers/FirebaseStorage";
 import { createRandomString } from "@/components/providers/randomString";
 import { countryOptions } from "@/components/ui/CountryInput";
@@ -15,7 +16,8 @@ import { medicalspecialtiesOptions } from "@/components/ui/MedicalSpecialtyInput
 import { OrganizationInput } from "@/components/ui/OrganizationInput";
 import { yearsOfPracticeOptions } from "@/components/ui/YearsOfPractice";
 import { useSession } from "next-auth/react";
-import { useEffect, useRef, useState } from "react";
+import { ChangeEventHandler, FormEvent, useEffect, useRef, useState } from "react";
+import { set } from "zod";
 
 function CountedField({
   id,
@@ -58,12 +60,16 @@ function CountedField({
 
 function PasswordField({
   id,
+  name,
   title,
   placeholder,
+  onChange
 }: {
   id: string;
   title: string;
+  name: string;
   placeholder: string;
+  onChange: ChangeEventHandler<HTMLInputElement>
 }) {
   const [showPassword, setShowPassword] = useState(false);
   return (
@@ -72,6 +78,8 @@ function PasswordField({
       <div className="flex h-12 items-center gap-2 rounded-lg border border-gray-100 ps-4.5 has-[:focus]:border-abyss">
         <input
           id={id}
+          name={name}
+          onInput={onChange}
           type={showPassword ? "text" : "password"}
           placeholder={placeholder}
           className="grow text-base/6 focus:outline-none"
@@ -117,13 +125,48 @@ export default function ProfilePage() {
   const [state, setState] = useState<null | string>(null);
   const [country, setCountry] = useState<null | string>(null);
   const [city, setCity] = useState<null | string>(null);
-  const [loading, setLoading] = useState(true);
+  const [loading, setLoading] = useState(false);
+
+  const [formData, setFormData] = useState<{ password?: string, confirmPassword?: string }>({
+    password: undefined,
+    confirmPassword: undefined
+  });
+  const [showPasswordsMatch, setShowPasswordsMatch] = useState(false);
 
   const [dialog, setDialog] = useState<{
     type: "success" | "error";
     message: string;
   } | null>(null);
   const [isLoading, setIsLoading] = useState(false);
+
+  const handleChangePasswordFormSubmit = async () => {
+    if (formData.password !== formData.confirmPassword) {
+      setDialog({ type: "error", message: "Passwords do not match" });
+      return
+    }
+
+    const userId = session.data?.user.uid
+    const newPassword = formData.password
+
+    const passChange = await customFetch("/user/changepassword", {
+      uid: userId,
+      password: newPassword
+    })
+
+    console.log(passChange)
+
+    if (passChange.status == true) {
+      setDialog({ type: "success", message: "Password changed successfully!" });
+    }
+
+  }
+
+
+  const handleChangePasswordForm = (e) => {
+    setShowPasswordsMatch(false)
+    setFormData((data: { confirmPassword?: string, password?: string }) => ({ ...data, [e.target.name]: e.target.value }));
+
+  }
 
   useEffect(() => {
     const setProfileData = async () => {
@@ -174,6 +217,7 @@ export default function ProfilePage() {
       setPhoto(files[0]);
     }
   };
+
 
   const handleFormSubmit = async (e: any) => {
     e.preventDefault();
@@ -258,7 +302,7 @@ export default function ProfilePage() {
         </Dialog>
       )}
       {/* Account settings */}
-      <section className="flex flex-col gap-6 rounded-lg bg-white px-5 py-6 sm:px-10">
+      <section className="flex flex-col gap-6 w-full rounded-lg bg-white px-5 py-6 sm:px-10">
         <section className="flex flex-wrap gap-10 sm:flex-nowrap">
           {/* Settings */}
           <div className="flex grow flex-col gap-6">
@@ -705,32 +749,33 @@ export default function ProfilePage() {
           )}
         </button>
       </section>
-      {/* Change password */}
-      {/* <section className="flex mt-10 sm:mt-0 flex-col gap-6 rounded-lg bg-white px-8 py-4">
+
+      {/* Change VR/PC Applications password */}
+      <section className="flex mt-10 sm:mt-0 w-full flex-col gap-6 rounded-lg bg-white px-8 py-4">
         <h2 className="font-alexandria text-2xl font-semibold">
-          Change Password
+          Change VR/PC Applications Password
         </h2>
         <div className="flex flex-col gap-4">
           <PasswordField
             id="password"
-            title="Current Password"
-            placeholder="Password"
-          />
-          <PasswordField
-            id="new-password"
             title="New Password"
             placeholder="New Password"
+            onChange={handleChangePasswordForm}
+            name="password"
           />
           <PasswordField
-            id="confirm-password"
+            id="confirmPassword"
+            name="confirmPassword"
             title="Confirm Password"
             placeholder="Confirm new Password"
+            onChange={handleChangePasswordForm}
           />
         </div>
-        <button className="h-12 w-fit rounded-lg bg-abyss px-6 font-semibold text-white">
+        {showPasswordsMatch ? <p className="text-sm text-red-500">Passwords do not match</p> : <></>}
+        <button onClick={handleChangePasswordFormSubmit} className="h-12 w-fit rounded-lg bg-abyss px-6 font-semibold text-white">
           Save Changes
         </button>
-      </section> */}
+      </section>
     </div>
   );
 }
