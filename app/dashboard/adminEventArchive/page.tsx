@@ -69,14 +69,14 @@ export default function Page() {
 
         if (event.type == EventTypes.presentation) {
           // thumb = eventProfile.src
-          thumb = "https://firebasestorage.googleapis.com/v0/b/embodyxr-7d310.appspot.com/o/temp%2Fcourse.jpg?alt=media&token=36dba653-00ad-49df-bd74-e29db4adccf7"
+          thumb = "https://firebasestorage.googleapis.com/v0/b/embodyxr-7d310.appspot.com/o/temp%2Fcourse.jpg?alt=media&token=9b3567f4-0e91-4c37-beb9-965c3dacc811"
         } else {
           // const activityInfoData = await customFetch(
           //   "/activities?activityName=" + event.activity
           // );
           // const acInfo = activityInfoData.activity as ActivityInfoModel;
           // thumb = CourseImage.src;
-          thumb = "https://firebasestorage.googleapis.com/v0/b/embodyxr-7d310.appspot.com/o/temp%2Fcourse.jpg?alt=media&token=36dba653-00ad-49df-bd74-e29db4adccf7";
+          thumb = "https://firebasestorage.googleapis.com/v0/b/embodyxr-7d310.appspot.com/o/temp%2Fcourse.jpg?alt=media&token=9b3567f4-0e91-4c37-beb9-965c3dacc811";
         }
 
 

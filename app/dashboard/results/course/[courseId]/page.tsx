@@ -128,7 +128,7 @@ export default function CourseResultsPage({ params }: { params: { courseId: stri
       <section className="rounded-lg border border-[#E4E4E4] bg-white shadow-sm lg:order-none lg:w-[calc(100%-382px)]">
         <div className="relative h-[450px] aspect-video">
           <Image
-            src={"https://firebasestorage.googleapis.com/v0/b/embodyxr-7d310.appspot.com/o/temp%2Fcourse.jpg?alt=media&token=36dba653-00ad-49df-bd74-e29db4adccf7"}
+            src={"https://firebasestorage.googleapis.com/v0/b/embodyxr-7d310.appspot.com/o/temp%2Fcourse.jpg?alt=media&token=9b3567f4-0e91-4c37-beb9-965c3dacc811"}
             alt="alt"
             // height={450}
             fill={true}

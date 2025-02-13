@@ -48,7 +48,7 @@ export default async function NewsPage({ params }) {
             />
           )}
           {/* Body */}
-          <div
+          <div className="tinymce"
             dangerouslySetInnerHTML={{
               __html: DOMPurify.sanitize(latestNews.post),
             }}

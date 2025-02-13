@@ -204,7 +204,7 @@ export default function DashboardPage() {
                   }
                 >
                   {/* <CourseCard.Cover cover={k.activity != undefined ? k.activityInfo.thumbnail : k.programInfo.thumbnail} alt="xray" /> */}
-                  <CourseCard.Cover cover={"https://firebasestorage.googleapis.com/v0/b/embodyxr-7d310.appspot.com/o/temp%2Fcourse.jpg?alt=media&token=36dba653-00ad-49df-bd74-e29db4adccf7"} alt="xray" />
+                  <CourseCard.Cover cover={"https://firebasestorage.googleapis.com/v0/b/embodyxr-7d310.appspot.com/o/temp%2Fcourse.jpg?alt=media&token=9b3567f4-0e91-4c37-beb9-965c3dacc811"} alt="xray" />
                   <div className="inline-flex gap-2.5">
                     <CourseCard.Tag>
                       {k.activity != undefined ? "ACTIVITY" : "PROGRAM"}

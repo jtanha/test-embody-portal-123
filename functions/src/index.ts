@@ -70,7 +70,8 @@ export const createUser = onRequest(
     response.json({
       userRecord: userRecord,
     });
-  });
+  }
+);
 
 
 export const sendWelcomeEmailOnSignUp = onDocumentCreated(
@@ -105,7 +106,8 @@ export const sendWelcomeEmailOnSignUp = onDocumentCreated(
         },
       })
       .then(console.log, console.error);
-  });
+  }
+);
 
 
 export const sendSupportEmail = onDocumentCreated(
@@ -149,7 +151,8 @@ export const sendSupportEmail = onDocumentCreated(
         },
       })
       .then(console.log, console.error);
-  });
+  }
+);
 
 export const getUsersCount = onRequest(
   {cors: true}, async (request: Request, response: Response) => {
@@ -163,7 +166,8 @@ export const getUsersCount = onRequest(
       message: "Success",
       size: userSnapshot.size,
     });
-  });
+  }
+);
 
 
 export const disableUser = onRequest(
@@ -185,4 +189,28 @@ export const disableUser = onRequest(
       message: "Success",
       status: true,
     });
-  });
+  }
+);
+
+
+export const deleteUser = onRequest(
+  {cors: true}, async (request: Request, response: Response) => {
+    if (request.method != "POST") {
+      throw new Error("Only POST requests are allowed");
+    }
+
+    if (request.body.uid === undefined) {
+      response.json({
+        message: "Wrong Request Body.",
+        status: false,
+      });
+    }
+
+    await getAuth().deleteUser(request.body.uid);
+
+    response.json({
+      message: "User Deleted Successfully!",
+      status: true,
+    });
+  }
+);

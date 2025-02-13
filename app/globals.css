@@ -239,6 +239,9 @@
   color: #222;
   margin: 0 auto;
 }
+.tinymce div{
+  margin: 2rem 0 2rem 0;
+}
 
 .tinymce h1, 
 .tinymce h2, 
