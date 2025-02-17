@@ -100,6 +100,8 @@ export async function anonymousSignup(data: signupInterface) {
 
         if (deleteUserResponse.data.status == true) {
           signupResponse.message = "User cleaned up from CME";
+          console.log("User cleaned up from CME");
+
           return signupResponse;
         }
       }
@@ -150,26 +152,29 @@ export async function anonymousSignup(data: signupInterface) {
 
         if (deleteUserResponse.data.status == true) {
           signupResponse.message = "User cleaned up from CME due to an error from EmbodyXR";
+          console.log("User cleaned up from CME due to an error from EmbodyXR");
+          
           return signupResponse;
         }
       }
-
+      
       user.cmeId = portalResponse.data.uid;
-
+      
       await user.create();
-
+      
       signupResponse.message = "User created successfully";
       return signupResponse;
     }
   } catch (error) {
     console.log(error);
-
+    
     signupResponse.error = new Error("Failed to create user");
-
-
+    
+    
     // Cleanup the user
     const deleteUserResponse = await axios.post("https://deleteuser-sibk5zhata-uc.a.run.app", { uid: tempUid });
     if (deleteUserResponse.data.status == true) {
+      console.log("User cleaned up from CME in error catch");
       signupResponse.message = "User cleaned up from CME in error catch";
     }
     signupResponse.error = error;
