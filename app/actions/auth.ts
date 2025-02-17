@@ -158,7 +158,8 @@ export async function anonymousSignup(data: signupInterface) {
 
       await user.create();
 
-      return true;
+      signupResponse.message = "User created successfully";
+      return signupResponse;
     }
   } catch (error) {
     console.log(error);
