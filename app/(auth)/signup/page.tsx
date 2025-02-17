@@ -2,14 +2,10 @@
 
 import Checkbox from "@/components/form/Checkbox";
 import Field from "@/components/form/Field";
-
 import ArrowIcon from "@/components/icons/ArrowIcon";
 import { useState } from "react";
-
 import { anonymousSignup } from "@/app/actions/auth";
-import OAuth from "@/components/auth/OAuth";
 import SelectField from "@/components/form/SelectField";
-import HDivider from "@/components/HDivider";
 import { useRouter } from "next/navigation";
 import { organizationOptions } from "@/components/ui/OrganizationInput";
 import { credentialsOptions } from "@/components/ui/CredentialsInput";
@@ -28,33 +24,31 @@ export default function SignUp() {
   const [isLoading, setIsLoading] = useState(false);
   const [pass, setPass] = useState(null);
   const [confirmPass, setConfirmPass] = useState(null);
-  const [npiLength, setNpiLength] = useState(0);
-  const [gyearLength, setGyearLength] = useState(0);
 
   async function handleSignup(formData: FormData) {
     try {
       setIsLoading(true);
-      const data1 = {
-        firstName: formData.get("firstName"),
-        lastName: formData.get("lastName"),
-        username: formData.get("username"),
-        email: formData.get("email"),
-        password: formData.get("password"),
-        confirmPassword: formData.get("confirmPassword"),
-        country: formData.get("country"),
-        city: formData.get("city") != "" ? formData.get("city") : undefined,
-        npi: formData.get("npi").toString().trim() != "" ? formData.get("npi") : undefined,
-        title: formData.get("title") != "" ? formData.get("title") : undefined,
-        graduationyear: formData.get("graduationyear"),
-        credentials: formData.get("credentials"),
-        practicesetting: formData.get("practicesetting"),
-        medicalspecialties: formData.get("medicalspecialties"),
-        career: formData.get("career"),
-        state: formData.get("state"),
-        experience: formData.get("experience"),
-        organization: formData.get("organization"),
-        ypractice: formData.get("ypractice"),
-        phoneNumber: formData.get("phoneNumber"),
+      const data = {
+        firstName: formData.get("firstName").toString().trim(),
+        lastName: formData.get("lastName").toString().trim(),
+        username: formData.get("username").toString().trim(),
+        email: formData.get("email").toString().trim(),
+        password: formData.get("password").toString().trim(),
+        confirmPassword: formData.get("confirmPassword").toString().trim(),
+        country: formData.get("country").toString().trim(),
+        graduationyear: formData.get("graduationyear").toString().trim(),
+        credentials: formData.get("credentials").toString().trim(),
+        practicesetting: formData.get("practicesetting").toString().trim(),
+        medicalspecialties: formData.get("medicalspecialties").toString().trim(),
+        career: formData.get("career").toString().trim(),
+        state: formData.get("state").toString().trim(),
+        experience: formData.get("experience").toString().trim(),
+        organization: formData.get("organization").toString().trim(),
+        ypractice: formData.get("ypractice").toString().trim(),
+        phoneNumber: formData.get("phoneNumber").toString().trim(),
+        city: formData.get("city").toString().trim(),
+        npi: formData.get("npi").toString().trim(),
+        title: formData.get("title").toString().trim(),
       };
 
       if (pass == null || pass !== confirmPass) {
@@ -62,19 +56,19 @@ export default function SignUp() {
         setIsPopupOpen(true);
       } else {
 
-        const isSignedUp: string = (await anonymousSignup(data1)).toString();
+        const isSignedUp = await anonymousSignup(data);
 
-        if (isSignedUp == "true") {
+        if (isSignedUp == true) {
           router.push("/signin");
         } else {
-          let errorMessage = isSignedUp.slice(24, -2);
+          let errorMessage = isSignedUp.error.message.slice(24, -2);
 
           // Check Error Type
           if (errorMessage == "auth/email-already-in-use") {
             setStatus("Email Already in use");
             setIsPopupOpen(true);
           } else {
-            setStatus(errorMessage);
+            setStatus(isSignedUp.error.message);
             setIsPopupOpen(true);
           }
         }
