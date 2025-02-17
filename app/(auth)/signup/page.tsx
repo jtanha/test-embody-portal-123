@@ -68,7 +68,7 @@ export default function SignUp() {
             setStatus("Email Already in use");
             setIsPopupOpen(true);
           } else {
-            setStatus(isSignedUp.error.message);
+            setStatus(isSignedUp.message);
             setIsPopupOpen(true);
           }
         }
