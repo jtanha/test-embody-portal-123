@@ -58,7 +58,7 @@ export default function SignUp() {
 
         const isSignedUp = await anonymousSignup(data);
 
-        if (isSignedUp == true) {
+        if (isSignedUp.success == true) {
           router.push("/signin");
         } else {
           let errorMessage = isSignedUp.error.message.slice(24, -2);
