@@ -19,7 +19,7 @@ export default function SignUp() {
   const router = useRouter();
   const [isPopupOpen, setIsPopupOpen] = useState(false);
 
-  const [status, setStatus] = useState(null);
+  const [status, setStatus] = useState<{ title: string, message: string } | null>(null);
 
   const [isLoading, setIsLoading] = useState(false);
   const [pass, setPass] = useState(null);
@@ -36,7 +36,6 @@ export default function SignUp() {
         password: formData.get("password").toString().trim(),
         confirmPassword: formData.get("confirmPassword").toString().trim(),
         country: formData.get("country").toString().trim(),
-        graduationyear: formData.get("graduationyear").toString().trim(),
         credentials: formData.get("credentials").toString().trim(),
         practicesetting: formData.get("practicesetting").toString().trim(),
         medicalspecialties: formData.get("medicalspecialties").toString().trim(),
@@ -45,34 +44,45 @@ export default function SignUp() {
         experience: formData.get("experience").toString().trim(),
         organization: formData.get("organization").toString().trim(),
         ypractice: formData.get("ypractice").toString().trim(),
-        phoneNumber: formData.get("phoneNumber").toString().trim(),
-        city: formData.get("city").toString().trim(),
-        npi: formData.get("npi").toString().trim(),
-        title: formData.get("title").toString().trim(),
+
+        graduationyear: formData.get("graduationyear").toString().trim() || undefined,
+        phoneNumber: formData.get("phoneNumber")?.toString().trim() || undefined,
+        city: formData.get("city").toString().trim() || undefined,
+        npi: formData.get("npi").toString().trim() || undefined,
+        title: formData.get("title").toString().trim() || undefined,
       };
 
       if (pass == null || pass !== confirmPass) {
-        setStatus("Password Not Match");
+        setStatus({
+          title: "Validation...",
+          message: "Password Not Match",
+        });
         setIsPopupOpen(true);
+
+        return;
+      }
+
+      const isSignedUp = await anonymousSignup(data);
+
+      if (isSignedUp.success == true) {
+        router.push("/signin");
       } else {
-
-        const isSignedUp = await anonymousSignup(data);
-
-        if (isSignedUp.success == true) {
-          router.push("/signin");
+        // Check Error Type
+        if (isSignedUp.message.includes("email-already")) {
+          setStatus({
+            title: "Error",
+            message: "Email Already Exists",
+          });
+          setIsPopupOpen(true);
         } else {
-          let errorMessage = isSignedUp.error.message.slice(24, -2);
-
-          // Check Error Type
-          if (errorMessage == "auth/email-already-in-use") {
-            setStatus("Email Already in use");
-            setIsPopupOpen(true);
-          } else {
-            setStatus(isSignedUp.message);
-            setIsPopupOpen(true);
-          }
+          setStatus({
+            title: "Error",
+            message: isSignedUp.message
+          });
+          setIsPopupOpen(true);
         }
       }
+
     } catch (error) {
       console.log(error.message);
     } finally {
@@ -86,13 +96,13 @@ export default function SignUp() {
       {status !== null && isPopupOpen && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black bg-opacity-50">
           <div className="rounded-lg bg-white p-6 text-center shadow-lg">
-            <h2 className="mb-4 text-2xl font-semibold">{status}!</h2>
-            <p className="mb-4">{status}</p>
+            <h2 className="mb-4 text-2xl font-semibold">{status.title}</h2>
+            <p className="mb-4">{status.message}</p>
             <button
               onClick={() => setIsPopupOpen(false)}
               className="rounded bg-blue-500 px-4 py-2 text-white transition hover:bg-blue-700"
             >
-              Please Try Again...
+              Try Again...
             </button>
           </div>
         </div>
