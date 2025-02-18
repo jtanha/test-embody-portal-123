@@ -15,6 +15,10 @@ import {
 } from "@radix-ui/react-dropdown-menu";
 import { useEffect, useState } from "react";
 
+interface ProgramModelWithAttendeesCount extends ProgramModel {
+  attendeesCount: number;
+}
+
 export default function QuizResultsPage() {
   const [programs, setPrograms] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -22,9 +26,9 @@ export default function QuizResultsPage() {
   useEffect(() => {
     async function fetchData() {
       try {
-        const response = await customFetch("/programs/all");
-        if (response && response.programs) {
-          setPrograms(response.programs);
+        const response = await customFetch("/programs/all/v3");
+        if (response.status) {
+          setPrograms(response.data.programs);
           console.log(response);
           
         } else {
@@ -66,7 +70,7 @@ export default function QuizResultsPage() {
   );
 }
 
-type Props = { programs: ProgramModel[]; activitiesCount: number };
+type Props = { programs: ProgramModelWithAttendeesCount[]; activitiesCount: number };
 
 function AdminCoursesTableSection({ programs }: Props) {
   const [currentPage, setCurrentPage] = useState(1);
@@ -174,7 +178,7 @@ function AdminCoursesTableSection({ programs }: Props) {
                 <td>{row.program_info.audiance}</td>
                 <td>{row.program_info.courseDifficulty}</td>
                 <td>{row.program_info.price}</td>
-                <td>{55}</td>
+                <td>{row.attendeesCount}</td>
                 <td className="flex justify-center">
                   <div
                     data-active={Math.floor(Math.random() * 2) == 1}

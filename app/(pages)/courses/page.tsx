@@ -6,14 +6,13 @@ import SearchIcon from "@/components/icons/SearchIcon";
 import SettingsIcon from "@/components/icons/SettingsIcon";
 import { customFetch } from "@/components/providers/customFetch";
 import { cn } from "@/lib/utils";
-import CourseImage from "@/public/assets/courses/course.jpg";
 
 export default async function Page() {
   // Fetch programs data server-side
   let programs = [];
   try {
-    const response = await customFetch("/programs/all");
-    programs = response.programs;
+    const response = await customFetch("/programs/all/v3");
+    programs = response.data.programs;
   } catch (error) {
     console.error("Failed to fetch programs:", error);
   }
