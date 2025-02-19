@@ -175,9 +175,9 @@ function AdminCoursesTableSection({ programs }: Props) {
             {currentEntries.map((row, Y) => (
               <tr key={Y} className="h-20 text-center">
                 <td>{row.program_info.programName}</td>
-                <td>{row.program_info.audiance}</td>
-                <td>{row.program_info.courseDifficulty}</td>
-                <td>{row.program_info.price}</td>
+                <td>{row.program_info.modality}</td>
+                <td>{row.program_info.level}</td>
+                <td>{row.program_info.credit}</td>
                 <td>{row.attendeesCount}</td>
                 <td className="flex justify-center">
                   <div
