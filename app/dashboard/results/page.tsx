@@ -311,7 +311,7 @@ const Results = () => {
                 {/* <ProgressBar progress={30} /> */}
                 <CourseCard.Footer
                   avatar={neon_xray}
-                  title={k.activityInfo?.activityName != undefined ? k.programInfo.instructorName : k.activityInfo?.instructorName + ""}
+                  title={"faculty Name"}
                   description="Clinical Professor"
                 />
               </CourseCard>
