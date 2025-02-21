@@ -504,7 +504,7 @@ const SecondSection = ({ activities }: { activities: GetProgramsResponseActivity
       </div>
       <div className="gradient-abyss-sea border-gradient-to-t divide-y rounded-2xl bg-white p-px [&_button]:z-10">
         {
-          activities.map((activity) => <CurriculumSection activity={activity.title} />)
+          activities.map((activity, index) => <CurriculumSection key={index} activity={activity.title} />)
         }
       </div>
     </div>
