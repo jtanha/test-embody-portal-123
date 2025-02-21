@@ -11,6 +11,7 @@ type CourseCardProps = {
     studentCount?: number;
     avrageScore?: string;
     type: string;
+    category: string;
     price: string | number;
     program: string;
     activity?: string;
@@ -22,12 +23,15 @@ export default function CourseCard({
     program,
     activity,
     key,
+    category,
     imageUrl,
     studentCount,
     avrageScore,
     type = "Program",
     price,
 }: CourseCardProps) {
+    console.log(imageUrl);
+    
     return (
         <a
             href={`/courses/${program}` + (activity ? `~${activity}` : "")}
@@ -47,7 +51,7 @@ export default function CourseCard({
                     {/* Tags */}
                     <div className="flex gap-2">
                         <div className="rounded-full bg-sky/30 px-1.5 py-1 text-[0.625rem] font-medium uppercase text-sea">
-                            Cardiology
+                            {category}
                         </div>
 
                         <div className="rounded-full bg-sky/30 px-1.5 py-1 text-[0.625rem] font-medium uppercase text-coral">
@@ -57,7 +61,7 @@ export default function CourseCard({
                     <span className="text-lg font-medium text-abyss">{price}<span className="text-sm text-gray-400">Credits</span></span>
                 </div>
                 <h3 className="text-base/ font-medium">
-                Evaluation, Diagnosis, and Treatment of Alzheimer&apos;s Disease and Mild Cognitive Impairment (MCI)
+                    {title}
                 </h3>
                 {/* <p className="text-sm text-gray-500">Evaluation, Diagnosis, and Treatment of Alzhei...</p> */}
             </div>

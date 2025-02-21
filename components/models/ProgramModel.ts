@@ -4,6 +4,8 @@ import { DocumentReference, Timestamp } from "firebase/firestore"
 export interface ProgramModel {
     activities: string[],
     program_info: ProgramInfoModel
+    pid: string;
+    isDeleted: boolean;
 }
 
 export type PageSection = {
@@ -24,6 +26,7 @@ export interface ProgramInfoModel {
     overview: string;
     faculty: string;
     thumbnail: string;
+    facultyName: string;
     created_at: Timestamp;
     updated_at: Timestamp;
 }
@@ -43,7 +46,9 @@ export interface ActivityInfoModel {
     duration: string;
     language: string;
     overview: string;
+    facultyName: string;
     thumbnail: string;
+    curriculum: string;
     transcriptFile: string;
     created_at: Timestamp;
     updated_at: Timestamp;
@@ -58,4 +63,16 @@ export interface Enrollments {
     isDeleted: boolean;
     activityInfo?: ActivityInfoModel;
     programInfo: ProgramInfoModel;
+}
+
+export interface GetProgramsResponseActivityInfo {
+    title: string,
+    shortDescription: string,
+    thumbnail: string,
+    category: string,
+    credit: string,
+}
+
+export interface GetProgramsResponse extends ProgramModel {
+    activitiesInfo: GetProgramsResponseActivityInfo[];
 }
