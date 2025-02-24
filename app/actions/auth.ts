@@ -8,6 +8,7 @@ import { SigninFormSchema, SignupFormSchema } from "@/lib/definitions";
 import axios from "axios";
 import { error } from "console";
 import { createUserWithEmailAndPassword } from "firebase/auth";
+import { ZodError } from "zod";
 
 interface signupInterface {
   firstName: string;
@@ -57,8 +58,9 @@ export async function anonymousSignup(data: signupInterface) {
   let tempUid = "";
 
   try {
+
     // Validate form fields
-    const validatedFields = SignupFormSchema.safeParse({
+    const validatedFields = SignupFormSchema.parse({
       firstName: data.firstName,
       lastName: data.lastName,
       username: data.username,
@@ -66,7 +68,6 @@ export async function anonymousSignup(data: signupInterface) {
       password: data.password,
       confirmPassword: data.confirmPassword,
       country: data.country,
-      npi: data.npi,
       credentials: data.credentials,
       practicesetting: data.practicesetting,
       medicalspecialties: data.medicalspecialties,
@@ -77,34 +78,19 @@ export async function anonymousSignup(data: signupInterface) {
       ypractice: data.ypractice,
 
       // Conditionally include optional fields
-      ...(data.city !== "" && { city: data.city }),
-      ...(data.npi !== "" && { npi: data.npi }),
-      ...(data.title !== "" && { title: data.title }),
-      ...(data.phoneNumber !== "" && { phoneNumber: data.phoneNumber }),
-      ...(data.graduationyear !== "" && { graduationyear: data.graduationyear }),
+      city: data.city,
+      npi: data.npi,
+      title: data.title,
+      phoneNumber: data.phoneNumber,
+      graduationyear: data.graduationyear,
     });
-
 
     if (validatedFields) {
       const userCred = await createUserWithEmailAndPassword(
         auth,
-        validatedFields.data.email,
-        validatedFields.data.password
+        validatedFields.email,
+        validatedFields.password
       );
-
-      // If the user wasent created successfully return an error
-      if (userCred.user == undefined) {
-        signupResponse.error = new Error("Failed to create user");
-
-        const deleteUserResponse = await axios.post("https://deleteuser-sibk5zhata-uc.a.run.app", { uid: userCred.user.uid });
-
-        if (deleteUserResponse.data.status == true) {
-          signupResponse.message = "User cleaned up from CME";
-          console.log("User cleaned up from CME");
-
-          return signupResponse;
-        }
-      }
 
       // Set the user's uid for later deletion
       tempUid = userCred.user.uid
@@ -116,24 +102,24 @@ export async function anonymousSignup(data: signupInterface) {
       });
 
       // Set the data
-      user.name.first = validatedFields.data.firstName;
-      user.name.last = validatedFields.data.lastName;
+      user.name.first = validatedFields.firstName;
+      user.name.last = validatedFields.lastName;
       user.role = Roles.user;
-      user.username = validatedFields.data.username;
-      user.country = validatedFields.data.country;
-      user.credentials = validatedFields.data.credentials;
-      user.practicesetting = validatedFields.data.practicesetting;
-      user.medicalspecialties = validatedFields.data.medicalspecialties;
-      user.career = validatedFields.data.career;
-      user.state = validatedFields.data.state;
-      user.experience = validatedFields.data.experience;
-      user.organization = validatedFields.data.organization;
-      user.ypractice = validatedFields.data.ypractice;
-      user.graduationyear = validatedFields.data.graduationyear ?? null;
-      user.phoneNumber = validatedFields.data.phoneNumber ?? null;
-      user.npi = validatedFields.data.npi ?? null;
-      user.city = validatedFields.data.city ?? null;
-      user.title = validatedFields.data.title ?? null;
+      user.username = validatedFields.username;
+      user.country = validatedFields.country;
+      user.credentials = validatedFields.credentials;
+      user.practicesetting = validatedFields.practicesetting;
+      user.medicalspecialties = validatedFields.medicalspecialties;
+      user.career = validatedFields.career;
+      user.state = validatedFields.state;
+      user.experience = validatedFields.experience;
+      user.organization = validatedFields.organization;
+      user.ypractice = validatedFields.ypractice;
+      user.graduationyear = validatedFields.graduationyear ?? null;
+      user.phoneNumber = validatedFields.phoneNumber ?? null;
+      user.npi = validatedFields.npi ?? null;
+      user.city = validatedFields.city ?? null;
+      user.title = validatedFields.title ?? null;
 
       // Create the data in The embody Portal
       const portalResponse = (await customFetch("/userV2", {
@@ -141,7 +127,7 @@ export async function anonymousSignup(data: signupInterface) {
         lastName: user.name.last,
         email: user.email,
         role: user.role,
-        password: validatedFields.data.password,
+        password: validatedFields.password,
       })) as EmbodyXRCMESignUpUserV2Response;
 
       // If the user wasent created successfully in EmbodyXR return an error
@@ -153,31 +139,42 @@ export async function anonymousSignup(data: signupInterface) {
         if (deleteUserResponse.data.status == true) {
           signupResponse.message = "User cleaned up from CME due to an error from EmbodyXR";
           console.log("User cleaned up from CME due to an error from EmbodyXR");
-          
+
           return signupResponse;
         }
       }
-      
+
+      // Set CME ID
       user.cmeId = portalResponse.data.uid;
-      
+
+      // Create the user
       await user.create();
-      
+
+      // Set the response
       signupResponse.message = "User created successfully";
+      signupResponse.success = true
+
       return signupResponse;
     }
   } catch (error) {
-    console.log(error);
-    
-    signupResponse.error = new Error("Failed to create user");
-    
-    
-    // Cleanup the user
-    const deleteUserResponse = await axios.post("https://deleteuser-sibk5zhata-uc.a.run.app", { uid: tempUid });
-    if (deleteUserResponse.data.status == true) {
-      console.log("User cleaned up from CME in error catch");
-      signupResponse.message = "User cleaned up from CME in error catch";
+    if (error instanceof ZodError) {
+      signupResponse.error = error
+      signupResponse.message = error.errors[0].message
     }
-    signupResponse.error = error;
+    else {
+      signupResponse.error = error
+      signupResponse.message = error.message
+    }
+
+    // Cleanup the user if the user was created
+    if (tempUid !== "") {
+      const deleteUserResponse = await axios.post("https://deleteuser-sibk5zhata-uc.a.run.app", { uid: tempUid });
+      if (deleteUserResponse.data.status == true) {
+        console.log("User cleaned up from CME in error catch");
+        signupResponse.message = "User cleaned up from CME in error catch";
+      }
+      signupResponse.error = error;
+    }
 
     return signupResponse;
   }

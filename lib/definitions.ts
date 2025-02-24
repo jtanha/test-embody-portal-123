@@ -35,7 +35,10 @@ export const SignupFormSchema = z.object({
   organization: z.string().min(1, { message: 'Please select a organization.' }).trim(),
   ypractice: z.string().min(1, { message: 'Please select a years of practice.' }).trim(),
   title: z.string().min(1, { message: 'Please select a title.' }).trim().optional(),
-  phoneNumber: z.string().min(10, { message: 'Please select a phoneNumber.' }).trim().optional(),
+  phoneNumber: z.string().min(10, { message: 'Phone number should be 10 numbers' }).trim().optional(),
+}).refine((data) => data.password === data.confirmPassword, {
+  message: "Passwords don't match",
+  path: ["confirmPassword"],
 })
 
 export const SigninFormSchema = z.object({

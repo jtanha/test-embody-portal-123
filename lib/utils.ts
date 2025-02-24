@@ -12,5 +12,5 @@ export function getRandomInt(min: number, max: number): number {
 }
 
 export function getRandomColor(): string {
-  return '#'+(Math.random() * 0xFFFFFF << 0).toString(16).padStart(6, '0');
+  return '#' + (Math.random() * 0xFFFFFF << 0).toString(16).padStart(6, '0');
 }

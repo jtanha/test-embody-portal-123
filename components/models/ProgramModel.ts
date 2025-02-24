@@ -1,47 +1,58 @@
-import { Timestamp } from "firebase/firestore"
+import { DocumentReference, Timestamp } from "firebase/firestore"
 // import { ActivityInfoModel } from "./ActivityInfoModel";
 
 export interface ProgramModel {
     activities: string[],
     program_info: ProgramInfoModel
+    pid: string;
+    isDeleted: boolean;
 }
 
 export type PageSection = {
     title: string
     detail: Array<string | Map<string, string[] | Map<string, Map<string, string>>>>
 }
-
-export interface ActivityInfoModel{
-    activityName: string
-    overview: string
-    courseRequirements: string
-    description: string
-    difficultyLevel: string
-    instructorName: string
-    faculty_name: string
-    estimated_time: string
-    educational_focus_type: string
-    credit_type: string
-    available_credit: string
-    accreditationInformation: string
-    position_title: string
-    program_type: string
-    thumbnail: string
-    page: Map<string, PageSection>
-    price: string
-    programName: string
-    targetAudience: string
+export interface ProgramInfoModel {
+    programName: string;
+    credit: number;
+    modality: string;
+    category: string;
+    language: string;
+    level: string;
+    duration: number;
+    expires_at: Timestamp;
+    shortDescription: string;
+    description: string;
+    overview: string;
+    faculty: string;
+    thumbnail: string;
+    facultyName: string;
+    created_at: Timestamp;
+    updated_at: Timestamp;
 }
 
-export interface ProgramInfoModel {
-    audiance: string,
-    courseDifficulty: string,
-    description: string,
-    instructorName: string,
-    programName: string,
-    price: number,
-    requirements: string
-    thumbnail: string
+export interface ActivityInfoModel {
+    aid: string;
+    name: string;
+    program: DocumentReference;
+    level: string;
+    category: string;
+    audiance: string;
+    modality: string;
+    shortDescription: string;
+    description: string;
+    faculty: string;
+    credit: string;
+    duration: string;
+    language: string;
+    overview: string;
+    facultyName: string;
+    thumbnail: string;
+    curriculum: string;
+    transcriptFile: string;
+    created_at: Timestamp;
+    updated_at: Timestamp;
+    expires_at: Timestamp;
 }
 
 export interface Enrollments {
@@ -52,4 +63,16 @@ export interface Enrollments {
     isDeleted: boolean;
     activityInfo?: ActivityInfoModel;
     programInfo: ProgramInfoModel;
+}
+
+export interface GetProgramsResponseActivityInfo {
+    title: string,
+    shortDescription: string,
+    thumbnail: string,
+    category: string,
+    credit: string,
+}
+
+export interface GetProgramsResponse extends ProgramModel {
+    activitiesInfo: GetProgramsResponseActivityInfo[];
 }

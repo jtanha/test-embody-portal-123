@@ -143,7 +143,7 @@ export class Asset implements AssetData {
     ...args: QueryFieldFilterConstraint[]
   ): Promise<Map<string, Asset>> {
     let q;
-    q = query(Asset.Ref, ...args, limit(10));
+    q = query(Asset.Ref, ...args, limit(10000));
 
     const querySnapShots = await getDocs(q);
 

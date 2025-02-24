@@ -6,14 +6,13 @@ import SearchIcon from "@/components/icons/SearchIcon";
 import SettingsIcon from "@/components/icons/SettingsIcon";
 import { customFetch } from "@/components/providers/customFetch";
 import { cn } from "@/lib/utils";
-import CourseImage from "@/public/assets/courses/course.jpg";
 
 export default async function Page() {
   // Fetch programs data server-side
   let programs = [];
   try {
-    const response = await customFetch("/programs/all");
-    programs = response.programs;
+    const response = await customFetch("/programs/all/v3");
+    programs = response.data.programs;
   } catch (error) {
     console.error("Failed to fetch programs:", error);
   }
@@ -82,16 +81,30 @@ export default async function Page() {
       {/* Courses Section */}
       <div className="flex gap-4 px-9 md:px-0 xl:gap-6">
         <div className="h-fit grow grid-cols-[repeat(auto-fill,minmax(312px,1fr))] content-start justify-start md:grid md:gap-14 xl:gap-6">
-          {programs.map((program) =>
-            program.activities?.map((activity, index) => (
+          {
+            programs.map((program, index) => (
               <CourseCard
                 key={index}
-                program={program.program_info.programName}
-                activity={activity}
-                title={activity}
-                imageUrl={"https://firebasestorage.googleapis.com/v0/b/embodyxr-7d310.appspot.com/o/temp%2Fcourse.jpg?alt=media&token=9b3567f4-0e91-4c37-beb9-965c3dacc811"}
+                program={program.pid}
+                title={program.program_info.programName}
+                imageUrl={program.program_info.thumbnail}
+                type="Program"
+                price={program.program_info.credit}
+                category={program.program_info.category}
+              />
+            ))
+          }
+          {programs.map((program) =>
+            program.activitiesInfo?.map((activity, index) => (
+              <CourseCard
+                key={index}
+                program={program.pid}
+                activity={activity.title}
+                title={activity.title}
+                imageUrl={activity.thumbnail}
                 type="Activity"
-                price={program.program_info.price}
+                price={activity.credit}
+                category={activity.category}
               />
             ))
           )}

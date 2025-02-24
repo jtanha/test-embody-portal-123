@@ -4,24 +4,12 @@ import Image from "next/image";
 import clock from "@/public/assets/icons/clock.svg";
 import video_clip from "@/public/assets/icons/video-clip.svg";
 import Link from "next/link";
-
-type ProgramCardProps = {
-  activities: string[],
-  program_info: {
-    audience: string,
-    courseDifficulty: string,
-    description: string,
-    instructorName: string,
-    programName: string,
-    price: string,
-    requirements: string
-  }
-};
+import { ProgramModel } from "./models/ProgramModel";
 
 export default function ProgramCard({
   activities,
   program_info
-}: ProgramCardProps) {
+}: ProgramModel) {
   return (
     <Link href={"/courses/" + program_info.programName + "~" + activities[0]} className="group h-fit w-fit rounded-xl overflow-hidden">
       <div className="relative sm:h-[270px] h-[110px] w-[300px] overflow-hidden">
@@ -35,7 +23,7 @@ export default function ProgramCard({
               Body Anatomy: <span>{"anatomy"}</span>
             </p>
             <p className="mt-1 text-base/[150%] font-light text-fog">
-              By <span>{program_info.instructorName}</span>
+              By <span>{program_info.facultyName}</span>
             </p>
           </div>
           <div className="flex gap-6">
@@ -53,7 +41,7 @@ export default function ProgramCard({
         </div>
         <div className="flex items-center justify-between gap-6">
           <p className="ms-4 text-2xl/[150%] font-bold text-fog">
-            {program_info.price.toLocaleString()} Credit
+            {program_info.credit.toLocaleString()} Credit
           </p>
           <button className="h-11 w-fit rounded-xl px-3 text-base/[150%] font-bold text-fog drop-shadow-mild group-odd:bg-abyss group-even:bg-coral">
             Enroll Now !
