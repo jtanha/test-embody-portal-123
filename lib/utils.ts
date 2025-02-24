@@ -14,3 +14,7 @@ export function getRandomInt(min: number, max: number): number {
 export function getRandomColor(): string {
   return '#' + (Math.random() * 0xFFFFFF << 0).toString(16).padStart(6, '0');
 }
+
+export function makeInitialUpperCase(str: string) {
+  return str.charAt(0).toUpperCase() + str.slice(1);
+}

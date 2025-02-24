@@ -5,6 +5,7 @@ import { AuthSessionType } from "@/components/providers/AuthProvider";
 import { customFetch } from "@/components/providers/customFetch";
 import { auth } from "@/firebase";
 import { SigninFormSchema, SignupFormSchema } from "@/lib/definitions";
+import { makeInitialUpperCase } from "@/lib/utils";
 import axios from "axios";
 import { error } from "console";
 import { createUserWithEmailAndPassword } from "firebase/auth";
@@ -102,8 +103,8 @@ export async function anonymousSignup(data: signupInterface) {
       });
 
       // Set the data
-      user.name.first = validatedFields.firstName;
-      user.name.last = validatedFields.lastName;
+      user.name.first = makeInitialUpperCase(validatedFields.firstName);
+      user.name.last = makeInitialUpperCase(validatedFields.lastName);
       user.role = Roles.user;
       user.username = validatedFields.username;
       user.country = validatedFields.country;
