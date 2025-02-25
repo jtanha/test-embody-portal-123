@@ -2,8 +2,9 @@
 
 import { Dialog, DialogContent, DialogHeader } from "@/components/Dialog";
 import { EventsModel } from "@/components/models/EventsModel";
-import User from "@/components/models/UserModel";
+import User, { Roles } from "@/components/models/UserModel";
 import { customFetch } from "@/components/providers/customFetch";
+import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
 import { where } from "firebase/firestore";
 import { Add, CloseSquare, Verify } from "iconsax-react";
 import moment from "moment";
@@ -35,6 +36,8 @@ const EditPresentationPage = () => {
   const [title, setTitle] = useState("");
   const [description, setDescription] = useState("");
   const [datetime1, setDatetime1] = useState("");
+  const [selectedHostId, setSelectedHostId] = useState<string | undefined>()
+
   const [datetime2, setDatetime2] = useState("");
 
   const [findEmails, setFindEmails] = useState(false);
@@ -167,6 +170,11 @@ const EditPresentationPage = () => {
         attendees: att,
         hostId: session?.data?.user?.uid,
       };
+
+
+      if (selectedHostId != "") {
+        data.hostId = selectedHostId
+      }
 
       const res = await customFetch("/event/edit-presentation", data);
 
@@ -390,22 +398,32 @@ const EditPresentationPage = () => {
                 Add
               </button>
             </div>
-            {isVisibale &&
-              addedUsers.map((item, index) => (
-                <div key={index} className="mt-3 flex justify-between">
-                  <p>{item.email}</p>
-                  <span
-                    onClick={() => {
-                      setAddedUsers((prev) =>
-                        prev.filter((_, i) => i !== index)
-                      );
-                    }}
-                    className="w-[62.64px] cursor-pointer rounded-md bg-red-500 py-1 text-center text-white"
-                  >
-                    X
-                  </span>
-                </div>
-              ))}
+            <ToggleGroup type="single" className="w-full flex flex-col space-y-1">
+              {isVisibale &&
+                addedUsers.map((item, index) => (
+                  <div key={index} className="mt-3 w-full flex justify-between">
+                    <p>{item.email}</p>
+                    <div className="flex space-x-4">
+                      {
+                        session.data.user.role == Roles.admin ?
+                          <ToggleGroupItem className="data-[state=on]:bg-sea data-[state=on]:text-white" onClick={() => setSelectedHostId(item.cmeId)} value={item.cmeId}>Host</ToggleGroupItem>
+                          :
+                          <></>
+                      }
+                      <span
+                        onClick={() => {
+                          setAddedUsers((prev) =>
+                            prev.filter((_, i) => i !== index)
+                          );
+                        }}
+                        className="w-[62.64px] cursor-pointer rounded-md bg-red-500 py-1 text-center text-white"
+                      >
+                        X
+                      </span>
+                    </div>
+                  </div>
+                ))}
+            </ToggleGroup>
           </div>
 
           <div className="flex justify-end">

@@ -2,18 +2,19 @@
 
 import { Dialog, DialogContent, DialogHeader } from "@/components/Dialog";
 import { ProgramModel } from "@/components/models/ProgramModel";
-import User from "@/components/models/UserModel";
+import User, { Roles } from "@/components/models/UserModel";
 import { customFetch } from "@/components/providers/customFetch";
 import { Add, CloseSquare, Verify } from "iconsax-react";
 import moment from "moment";
 import { useSession } from "next-auth/react";
 import Link from "next/link";
 import { useEffect, useState } from "react";
+import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group"
+import { SyntheticEvent } from "react";
 
 function Page() {
   const [userData, setUserData] = useState(null);
   const [inputEmail, setInputEmail] = useState("");
-  const [addedEmails, setAddedEmails] = useState([]);
   const [isVisibale, setIsVisibale] = useState(false);
   const [isError, setIsError] = useState(false);
   const [askCreate, setAskCreate] = useState(false);
@@ -30,8 +31,8 @@ function Page() {
   const [language, setLanguage] = useState("");
   const [activity, setActivity] = useState("Activity");
 
-  const [emails, setEmails] = useState([]);
   const [findEmails, setFindEmails] = useState(false);
+  const [selectedHostId, setSelectedHostId] = useState<string>("")
 
   const session = useSession();
 
@@ -41,6 +42,8 @@ function Page() {
   const [addedUsers, setAddedUsers] = useState<User[]>([]);
 
   useEffect(() => {
+    console.log(userData);
+
     if (inputEmail.length >= 3) {
       for (const user of userData) {
         if (user.toString().includes(inputEmail)) {
@@ -84,6 +87,9 @@ function Page() {
       )
     );
   }, [programsEvent]);
+
+  const changeHandler = (e: SyntheticEvent<HTMLButtonElement, Event>) => {
+  }
 
   const inputEmailHandler = (e) => {
     setInputEmail(e.target.value);
@@ -146,6 +152,10 @@ function Page() {
         hostId: session?.data?.user?.uid,
       };
 
+      if (selectedHostId != "") {
+        data.hostId = selectedHostId
+      }
+
       const res = await customFetch("/event/schedule-classroom", data);
 
       setIsCreated(true);
@@ -184,7 +194,7 @@ function Page() {
           </div>
           <h1 className="text-center text-2xl text-white">Create Event ?</h1>
           <p className="text-center text-sm text-white">
-            You have scheduled an event titled 
+            You have scheduled an event titled
             <span className="font-extrabold text-red-700">{title}</span> on{" "}
             <span className="font-extrabold text-red-700">{datetime1.split("T")[0]}</span>,
             at <span className="font-extrabold text-red-700">{datetime1.split("T")[1]}</span> with{" "}
@@ -237,18 +247,18 @@ function Page() {
       <Dialog open={isCreated}>
         <DialogContent className="-gap-y-3 grid w-full justify-items-center gap-9 border-0 bg-[#21527CCC]">
           <div className="m-auto flex h-32 w-32 items-center justify-center rounded-full bg-[#F1F9FA4D]">
-          <Verify size={50} />
+            <Verify size={50} />
           </div>
           <h1 className="text-center text-2xl text-white">Your Event <span className="text-[#01C07D] font-extrabold">Added</span></h1>
           <p className="text-center text-sm text-white">
-            You have scheduled an event titled 
+            You have scheduled an event titled
             <span className="font-extrabold text-red-700">{title}</span> on{" "}
             <span className="font-extrabold text-red-700">{datetime1.split("T")[0]}</span>,
             at <span className="font-extrabold text-red-700">{datetime1.split("T")[1]}</span> with{" "}
             <span className="font-extrabold text-red-700">{addedUsers.length}</span> participants.
           </p>
           <Link
-            href = {"/dashboard/adminEventArchive"}
+            href={"/dashboard/adminEventArchive"}
             className="m-auto flex w-1/3 cursor-pointer justify-center gap-x-2 rounded-md bg-[#01C07D] py-3 text-white"
           >
             Ok <Verify size={20} />
@@ -440,22 +450,32 @@ function Page() {
                 Add
               </button>
             </div>
-            {isVisibale &&
-              addedUsers.map((item, index) => (
-                <div key={index} className="mt-3 flex justify-between">
-                  <p>{item.email}</p>
-                  <span
-                    onClick={() => {
-                      setAddedUsers((prev) =>
-                        prev.filter((_, i) => i !== index)
-                      );
-                    }}
-                    className="w-[62.64px] cursor-pointer rounded-md bg-red-500 py-1 text-center text-white"
-                  >
-                    X
-                  </span>
-                </div>
-              ))}
+            <ToggleGroup type="single" className="w-full flex flex-col space-y-1">
+              {isVisibale &&
+                addedUsers.map((item, index) => (
+                  <div key={index} className="mt-3 w-full flex justify-between">
+                    <p>{item.email}</p>
+                    <div className="flex space-x-4">
+                      {
+                        session.data.user.role == Roles.admin ?
+                          <ToggleGroupItem className="data-[state=on]:bg-sea data-[state=on]:text-white" onClick={() => setSelectedHostId(item.cmeId)} value={item.cmeId}>Host</ToggleGroupItem>
+                          :
+                          <></>
+                      }
+                      <span
+                        onClick={() => {
+                          setAddedUsers((prev) =>
+                            prev.filter((_, i) => i !== index)
+                          );
+                        }}
+                        className="w-[62.64px] cursor-pointer rounded-md bg-red-500 py-1 text-center text-white"
+                      >
+                        X
+                      </span>
+                    </div>
+                  </div>
+                ))}
+            </ToggleGroup>
           </div>
 
           <div className="flex justify-end">
