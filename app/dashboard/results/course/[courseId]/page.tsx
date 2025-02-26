@@ -67,7 +67,7 @@ export default function CourseResultsPage({ params }: { params: { courseId: stri
 
           const programInfo = activityResults?.programInfo as ProgramInfoModel
 
-          setInstructor("Faculty name");
+          setInstructor(programInfo.facultyName);
           setDescription(programInfo.description)
           // console.log(programInfo);
 

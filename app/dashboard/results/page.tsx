@@ -118,7 +118,7 @@ const Results = () => {
 
   const { data: finishedCourses, isPending: finishedCoursesIsPending } = useQuery(FetchUserCertificatesQueryOptions(userId))
   console.log(filteredCourses);
-  
+
 
   useEffect(() => {
     setFilteredCourses(
@@ -222,7 +222,7 @@ const Results = () => {
               </svg>
             </div>
           </div>
-          <span className="text-lg text-gray-500 lg:text-xl">{finishedCoursesIsPending ? "Loading" : finishedCourses.length }</span>
+          <span className="text-lg text-gray-500 lg:text-xl">{finishedCoursesIsPending ? "Loading" : finishedCourses.length}</span>
         </div>
         {/* <div className="grow space-y-3 rounded-lg bg-white p-8 pb-6">
           <div className="flex items-center justify-between">
@@ -311,7 +311,7 @@ const Results = () => {
                 {/* <ProgressBar progress={30} /> */}
                 <CourseCard.Footer
                   avatar={neon_xray}
-                  title={"faculty Name"}
+                  title={k.activity != undefined ? k.activityInfo.facultyName : k.programInfo.facultyName}
                   description="Clinical Professor"
                 />
               </CourseCard>
