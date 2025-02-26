@@ -73,7 +73,7 @@ export default function DashboardPage() {
               <ProgressBar progress={30} />
               <CourseCard.Footer
                 avatar={neon_xray}
-                title={"faculty name"}
+                title={k.activity != undefined ? k.activityInfo.facultyName : k.programInfo.facultyName}
                 description="Clinical Professor"
               />
             </CourseCard>

@@ -3,11 +3,12 @@
 import { Dialog, DialogContent, DialogHeader } from "@/components/Dialog";
 import { EventsModel } from "@/components/models/EventsModel";
 import { ProgramModel } from "@/components/models/ProgramModel";
-import User from "@/components/models/UserModel";
+import User, { Roles } from "@/components/models/UserModel";
 import { customFetch } from "@/components/providers/customFetch";
+import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
 import { DocumentReference, where } from "firebase/firestore";
 import { DocumentData } from "firebase/firestore";
-import {  Add, CloseSquare, Verify } from "iconsax-react";
+import { Add, CloseSquare, Verify } from "iconsax-react";
 import moment from "moment";
 import { useSession } from "next-auth/react";
 import Link from "next/link";
@@ -15,15 +16,15 @@ import { useSearchParams } from "next/navigation";
 import { Suspense, useEffect, useState } from "react";
 
 function Page() {
-return(
-  <Suspense>
-    <EditClassroomPage/>
-  </Suspense>
-)
+  return (
+    <Suspense>
+      <EditClassroomPage />
+    </Suspense>
+  )
 }
 
 const EditClassroomPage = () => {
-  
+
   const eventId = useSearchParams().get("eid");
 
   const [userData, setUserData] = useState(null);
@@ -43,6 +44,7 @@ const EditClassroomPage = () => {
   const [activities, setActivities] = useState<ProgramModel[] | null>(null);
   const [programsEvent, setProgramsEvent] = useState("");
   const [language, setLanguage] = useState("");
+  const [selectedHostId, setSelectedHostId] = useState<string | undefined>()
   const [activity, setActivity] = useState("Activity");
 
   const [emails, setEmails] = useState([]);
@@ -86,7 +88,7 @@ const EditClassroomPage = () => {
       // Fetch users from database
       const user = await User.query();
       setUserData(user.values().toArray());
-      
+
       setLoading(false);
     };
     fetchProgramName();
@@ -105,7 +107,7 @@ const EditClassroomPage = () => {
     const fetchEvent = async () => {
       const eventResponse = await customFetch("/event", { eid: eventId });
       const event = eventResponse.data as EventsModel
-      
+
       const startTime = moment((new Date(event.startTime["_seconds"] * 1000))).format("YYYY-MM-DDTHH:mm")
       const endTime = moment((new Date(event.endTime["_seconds"] * 1000))).format("YYYY-MM-DDTHH:mm")
 
@@ -118,15 +120,15 @@ const EditClassroomPage = () => {
 
       const users: User[] = []
       const tt = new Map<string, DocumentReference<DocumentData, DocumentData>>(Object.entries(event.attendees))
-      
-      for(const [email,r] of Object.entries(event.attendees)) {
+
+      for (const [email, r] of Object.entries(event.attendees)) {
         const usersQuery = await User.query(where("email", "==", email));
         const user = usersQuery.values().toArray()[0];
         users.push(user);
       }
 
       setAddedUsers(users);
-      if (users.length >  0) {
+      if (users.length > 0) {
         setIsVisibale(true)
       }
 
@@ -195,6 +197,10 @@ const EditClassroomPage = () => {
         attendees: att,
         hostId: session?.data?.user?.uid,
       };
+
+      if (selectedHostId != "") {
+        data.hostId = selectedHostId
+      }
 
       const res = await customFetch("/event/edit-classroom", data);
 
@@ -498,22 +504,32 @@ const EditClassroomPage = () => {
                 Add
               </button>
             </div>
-            {isVisibale &&
-              addedUsers.map((item, index) => (
-                <div key={index} className="mt-3 flex justify-between">
-                  <p>{item.email}</p>
-                  <span
-                    onClick={() => {
-                      setAddedUsers((prev) =>
-                        prev.filter((_, i) => i !== index)
-                      );
-                    }}
-                    className="w-[62.64px] cursor-pointer rounded-md bg-red-500 py-1 text-center text-white"
-                  >
-                    X
-                  </span>
-                </div>
-              ))}
+            <ToggleGroup type="single" className="w-full flex flex-col space-y-1">
+              {isVisibale &&
+                addedUsers.map((item, index) => (
+                  <div key={index} className="mt-3 w-full flex justify-between">
+                    <p>{item.email}</p>
+                    <div className="flex space-x-4">
+                      {
+                        session.data.user.role == Roles.admin ?
+                          <ToggleGroupItem className="data-[state=on]:bg-sea data-[state=on]:text-white" onClick={() => setSelectedHostId(item.cmeId)} value={item.cmeId}>Host</ToggleGroupItem>
+                          :
+                          <></>
+                      }
+                      <span
+                        onClick={() => {
+                          setAddedUsers((prev) =>
+                            prev.filter((_, i) => i !== index)
+                          );
+                        }}
+                        className="w-[62.64px] cursor-pointer rounded-md bg-red-500 py-1 text-center text-white"
+                      >
+                        X
+                      </span>
+                    </div>
+                  </div>
+                ))}
+            </ToggleGroup>
           </div>
 
           <div className="flex justify-end">

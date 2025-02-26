@@ -28,7 +28,10 @@ export default function AssetsPage() {
   const [isError, setIsError] = useState<boolean>(false);
   const [selectedAsset, setSelectedAsset] = useState(null);
   const [loading, setLoading] = useState<boolean>(true);
+  const [currentAssets, setCurrentAssets] = useState<Asset[] | undefined>()
   const [isDeleting, setIsDeleting] = useState<boolean>(false);
+  const [currentPage, setCurrentPage] = useState<number>(1)
+
 
   const router = useRouter();
 
@@ -45,17 +48,37 @@ export default function AssetsPage() {
             where("owner", "==", user.getDocumentReference())
           );
           setAssetDocs(assets.values().toArray());
+          setCurrentAssets(assets.values().toArray())
           setLoading(false);
         }
       }
     };
-
     getAllAssets();
   }, [session]);
+
+
+  const numberOfPages = Math.ceil(assetDocs?.length / 8) || 1
+
 
   const assetNotif = (v) => {
     setSelectedAsset(v);
     setIsDelete(true);
+  };
+
+  const handlePreviosPage = () => {
+    setCurrentPage(prevPage => {
+      const newPage = prevPage - 1;
+      setCurrentAssets(assetDocs.slice((newPage - 1) * 8, newPage * 8));
+      return newPage;
+    });
+  };
+
+  const handleNextPage = () => {
+    setCurrentPage(prevPage => {
+      const newPage = prevPage + 1;
+      setCurrentAssets(assetDocs.slice((newPage - 1) * 8, newPage * 8));
+      return newPage;
+    });
   };
 
   const DeleteAsset = async () => {
@@ -239,13 +262,18 @@ export default function AssetsPage() {
               <DocumentUpload size="20" />
               Upload Asset
             </Link>
-            <button className="flex h-6 w-6 items-center justify-center rounded-full border border-[#9E9E9E]">
-              <ArrowLeft2 size={12} />
-            </button>
-            <span className="self-center text-sm text-gray-600">1 of 1</span>
-            <button className="flex h-6 w-6 items-center justify-center rounded-full border border-[#9E9E9E]">
-              <ArrowRight2 size={12} />
-            </button>
+            {currentPage > 1 &&
+              <button className="flex h-6 w-6 items-center justify-center rounded-full border border-[#9E9E9E]" onClick={handlePreviosPage}>
+                <ArrowLeft2 size={12} />
+              </button>
+            }
+            <span className="self-center text-sm text-gray-600">{currentPage} of {numberOfPages}</span>
+            {
+              currentPage < numberOfPages && <button className="flex h-6 w-6 items-center justify-center rounded-full border border-[#9E9E9E]" onClick={handleNextPage}>
+                <ArrowRight2 size={12} />
+              </button>
+            }
+
           </div>
         </div>
       </section>
@@ -254,8 +282,8 @@ export default function AssetsPage() {
         <section
           className={`grid w-full grid-cols-[repeat(auto-fill,minmax(330px,1fr))] gap-2 overflow-y-auto overflow-x-hidden p-5`}
         >
-          {assetDocs &&
-            assetDocs.map((v, i) => (
+          {currentAssets &&
+            currentAssets.map((v, i) => (
               <div
                 key={i}
                 className="h-fit w-full rounded-2xl bg-white p-5 shadow-md"

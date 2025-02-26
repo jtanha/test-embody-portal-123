@@ -3,6 +3,7 @@
 import User, { Roles } from "@/components/models/UserModel";
 import { customFetch } from "@/components/providers/customFetch";
 import { SignupFormSchema } from "@/lib/definitions";
+import { makeInitialUpperCase } from "@/lib/utils";
 import axios from "axios";
 
 export const adminManualUserSignup = async (formData: FormData) => {
@@ -57,8 +58,8 @@ export const adminManualUserSignup = async (formData: FormData) => {
             });
 
             // Set the data
-            user.name.first = validatedFields.data.firstName;
-            user.name.last = validatedFields.data.lastName;
+            user.name.first = makeInitialUpperCase(validatedFields.data.firstName);
+            user.name.last = makeInitialUpperCase(validatedFields.data.lastName);
             user.username = validatedFields.data.username;
             user.role = Roles.user;
 
@@ -81,7 +82,7 @@ export const adminManualUserSignup = async (formData: FormData) => {
             user.practicesetting = validatedFields.data.practicesetting;
             user.state = validatedFields.data.state;
             user.ypractice = validatedFields.data.ypractice;
-            
+
             user.city = validatedFields.data.city ?? null;
             user.graduationyear = validatedFields.data.graduationyear ?? null;
             user.npi = validatedFields.data.npi ?? null;
