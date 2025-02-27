@@ -16,6 +16,7 @@ export const customFetch = async (pathName: string, body?: Partial<{}>): Promise
   if (body == undefined) {
     response = await fetch(url, {
       method: "GET",
+      cache: "no-cache",
       headers: {
         id: "1QjYqzdHaooxz6AkyC54",
         Authorization: "Bearer " + apiKey.apikey,
