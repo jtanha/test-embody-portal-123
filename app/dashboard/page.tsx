@@ -192,7 +192,7 @@ export default function DashboardPage() {
               </div>
             </div>
             <ul className="flex gap-6 ">
-              {courses.map((k, index) => (
+              {courses?.map((k, index) => (
                 <CourseCard
                   as="li"
                   key={index}
