@@ -178,6 +178,8 @@ export default async function ProgramDetailPage({
     shortDesc = program.program_info.description;
     thumbnail = program.program_info.thumbnail;
     title = program.program_info.programName;
+    faculty = program.program_info.faculty;
+    overview = program.program_info.overview;
   }
 
   // Check if is enrolled

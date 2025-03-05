@@ -75,9 +75,11 @@ export default function DashboardPage() {
         setCourses(coursesData.enrollments)
 
         let userProgramNames = new Array<string>()
-        for (const course of coursesData.enrollments)
-          if (!userProgramNames.includes(course.program))
-            userProgramNames.push(course.program)
+        if (coursesData.enrollments != undefined || coursesData.enrollments != null) {
+          for (const course of coursesData.enrollments)
+            if (!userProgramNames.includes(course.program))
+              userProgramNames.push(course.program)
+        }
 
         setProgramNames(userProgramNames)
 
@@ -124,8 +126,8 @@ export default function DashboardPage() {
       });
 
       if (coursesData != null) {
-        setCourses(coursesData.enrollments.slice(0, 4));
-        setCoursesCount(coursesData.enrollments.length);
+        setCourses(coursesData.enrollments?.slice(0, 4));
+        setCoursesCount(coursesData.enrollments?.length);
       }
     };
     getCourses();
@@ -192,7 +194,7 @@ export default function DashboardPage() {
               </div>
             </div>
             <ul className="flex gap-6 ">
-              {courses.map((k, index) => (
+              {courses?.map((k, index) => (
                 <CourseCard
                   as="li"
                   key={index}

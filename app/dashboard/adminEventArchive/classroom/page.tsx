@@ -32,7 +32,7 @@ function Page() {
   const [activity, setActivity] = useState("Activity");
 
   const [findEmails, setFindEmails] = useState(false);
-  const [selectedHostId, setSelectedHostId] = useState<string>("")
+  const [selectedHostId, setSelectedHostId] = useState<string | undefined>()
 
   const session = useSession();
 
@@ -141,24 +141,26 @@ function Page() {
         .utc()
         .format("YYYY-MM-DDTHH:mm");
 
-      let data = {
+
+      let data2 = {
         title: title,
         description: description,
         programName: programsEvent,
+        hostId: session.data.user.uid,
         activityName: activity,
         startDateTime: startTime,
         endDateTime: endTime,
         attendees: att,
-        hostId: session?.data?.user?.uid,
       };
 
-      if (selectedHostId != "") {
-        data.hostId = selectedHostId
+      if (selectedHostId != undefined) {
+        data2.hostId = selectedHostId
       }
+      
 
-      const res = await customFetch("/event/schedule-classroom", data);
+      const res = await customFetch("/event/schedule-classroom", data2);
 
-      setIsCreated(true);
+      // setIsCreated(true);
       setIsloading(false);
       setFindEmails(false);
     }
