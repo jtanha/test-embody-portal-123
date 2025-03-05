@@ -122,7 +122,7 @@ export default function Page() {
       };
 
 
-      if (selectedHostId != "") {
+      if (selectedHostId != undefined) {
         data.hostId = selectedHostId
       }
 

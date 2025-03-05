@@ -166,13 +166,13 @@ const EditPresentationPage = () => {
         title: title,
         description: description,
         startDateTime: startTime,
+        hostId: session.data.user.uid,
         endDateTime: endTime,
         attendees: att,
-        hostId: session?.data?.user?.uid,
       };
 
 
-      if (selectedHostId != "") {
+      if (selectedHostId != undefined) {
         data.hostId = selectedHostId
       }
 

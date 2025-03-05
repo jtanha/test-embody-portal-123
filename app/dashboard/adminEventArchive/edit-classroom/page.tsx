@@ -198,7 +198,7 @@ const EditClassroomPage = () => {
         hostId: session?.data?.user?.uid,
       };
 
-      if (selectedHostId != "") {
+      if (selectedHostId != undefined) {
         data.hostId = selectedHostId
       }
 
