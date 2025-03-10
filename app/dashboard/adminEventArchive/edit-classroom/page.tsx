@@ -2,7 +2,7 @@
 
 import { Dialog, DialogContent, DialogHeader } from "@/components/Dialog";
 import { EventsModel } from "@/components/models/EventsModel";
-import { ProgramModel } from "@/components/models/ProgramModel";
+import { GetProgramsResponse, ProgramModel } from "@/components/models/ProgramModel";
 import User, { Roles } from "@/components/models/UserModel";
 import { customFetch } from "@/components/providers/customFetch";
 import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
@@ -40,8 +40,8 @@ const EditClassroomPage = () => {
   const [description, setDescription] = useState("");
   const [datetime1, setDatetime1] = useState("");
   const [datetime2, setDatetime2] = useState("");
-  const [programs, setPrograms] = useState<ProgramModel[]>([]);
-  const [activities, setActivities] = useState<ProgramModel[] | null>(null);
+  const [programs, setPrograms] = useState<GetProgramsResponse[]>([]);
+  const [activities, setActivities] = useState<GetProgramsResponse[] | null>(null);
   const [programsEvent, setProgramsEvent] = useState("");
   const [language, setLanguage] = useState("");
   const [selectedHostId, setSelectedHostId] = useState<string | undefined>()
@@ -82,8 +82,8 @@ const EditClassroomPage = () => {
   useEffect(() => {
     const fetchProgramName = async () => {
       // Fetch Programs from database
-      const programsResponse = await customFetch("/programs/all");
-      setPrograms(programsResponse.programs);
+      const programsResponse = await customFetch("/programs/all/v3");
+      setPrograms(programsResponse.data.programs);
 
       // Fetch users from database
       const user = await User.query();
@@ -190,8 +190,8 @@ const EditClassroomPage = () => {
         eid: eventId,
         title: title,
         description: description,
-        programName: programsEvent,
-        activityName: activity,
+        programId: programsEvent,
+        activityId: activity,
         startDateTime: startTime,
         endDateTime: endTime,
         attendees: att,
@@ -202,7 +202,9 @@ const EditClassroomPage = () => {
         data.hostId = selectedHostId
       }
 
-      const res = await customFetch("/event/edit-classroom", data);
+      const res = await customFetch("/event/edit-classroom-v2", data);
+      console.log(res);
+      
 
       setIsCreated(true);
       setIsloading(false);
@@ -399,11 +401,10 @@ const EditClassroomPage = () => {
                 onChange={(e) => setProgramsEvent(e.target.value)}
               >
                 <option value="">Select Program</option>
-                {programs.map((item: any, index: number) => (
+                {programs.map((item: ProgramModel, index: number) => (
                   <option
                     key={index}
-                    // onSelect={() => setProgramsEvent(item.program_info.programName)}
-                    value={item.program_info.programName}
+                    value={item.pid}
                   >
                     {item.program_info.programName}
                   </option>
@@ -428,9 +429,9 @@ const EditClassroomPage = () => {
                 <option value="">Select Activity</option>
                 {activities && activities.length > 0 ? (
                   activities[0].activities.map(
-                    (activity: string, index: number) => (
+                    (activity, index: number) => (
                       <option key={index} value={activity}>
-                        {activity}
+                        {activities[0].activitiesInfo[index].title}
                       </option>
                     )
                   )

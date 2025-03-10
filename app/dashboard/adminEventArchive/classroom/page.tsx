@@ -1,7 +1,7 @@
 "use client";
 
 import { Dialog, DialogContent, DialogHeader } from "@/components/Dialog";
-import { ProgramModel } from "@/components/models/ProgramModel";
+import { GetProgramsResponse, ProgramModel } from "@/components/models/ProgramModel";
 import User, { Roles } from "@/components/models/UserModel";
 import { customFetch } from "@/components/providers/customFetch";
 import { Add, CloseSquare, Verify } from "iconsax-react";
@@ -10,7 +10,6 @@ import { useSession } from "next-auth/react";
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group"
-import { SyntheticEvent } from "react";
 
 function Page() {
   const [userData, setUserData] = useState(null);
@@ -25,8 +24,8 @@ function Page() {
   const [description, setDescription] = useState("");
   const [datetime1, setDatetime1] = useState("");
   const [datetime2, setDatetime2] = useState("");
-  const [programs, setPrograms] = useState<ProgramModel[]>([]);
-  const [activities, setActivities] = useState<ProgramModel[] | null>(null);
+  const [programs, setPrograms] = useState<GetProgramsResponse[]>([]);
+  const [activities, setActivities] = useState<GetProgramsResponse[] | null>(null);
   const [programsEvent, setProgramsEvent] = useState("");
   const [language, setLanguage] = useState("");
   const [activity, setActivity] = useState("Activity");
@@ -68,8 +67,8 @@ function Page() {
   useEffect(() => {
     const fetchProgramName = async () => {
       // Fetch Programs from database
-      const programsResponse = await customFetch("/programs/all");
-      setPrograms(programsResponse.programs);
+      const programsResponse = await customFetch("/programs/all/v3");
+      setPrograms(programsResponse.data.programs);
 
       // Fetch users from database
       const user = await User.query();
@@ -83,13 +82,10 @@ function Page() {
   useEffect(() => {
     setActivities(
       programs.filter(
-        (program) => program.program_info.programName == programsEvent
+        (program) => program.pid == programsEvent
       )
     );
   }, [programsEvent]);
-
-  const changeHandler = (e: SyntheticEvent<HTMLButtonElement, Event>) => {
-  }
 
   const inputEmailHandler = (e) => {
     setInputEmail(e.target.value);
@@ -145,9 +141,9 @@ function Page() {
       let data2 = {
         title: title,
         description: description,
-        programName: programsEvent,
+        programId: programsEvent,
         hostId: session.data.user.uid,
-        activityName: activity,
+        activityId: activity,
         startDateTime: startTime,
         endDateTime: endTime,
         attendees: att,
@@ -156,9 +152,9 @@ function Page() {
       if (selectedHostId != undefined) {
         data2.hostId = selectedHostId
       }
-      
 
-      const res = await customFetch("/event/schedule-classroom", data2);
+
+      const res = await customFetch("/event/schedule-classroom-v2", data2);
 
       // setIsCreated(true);
       setIsloading(false);
@@ -349,11 +345,10 @@ function Page() {
                 onChange={(e) => setProgramsEvent(e.target.value)}
               >
                 <option value="">Select Program</option>
-                {programs.map((item: any, index: number) => (
+                {programs.map((item: ProgramModel, index: number) => (
                   <option
                     key={index}
-                    // onSelect={() => setProgramsEvent(item.program_info.programName)}
-                    value={item.program_info.programName}
+                    value={item.pid}
                   >
                     {item.program_info.programName}
                   </option>
@@ -377,9 +372,9 @@ function Page() {
                 <option value="">Select Activity</option>
                 {activities && activities.length > 0 ? (
                   activities[0].activities.map(
-                    (activity: string, index: number) => (
+                    (activity, index: number) => (
                       <option key={index} value={activity}>
-                        {activity}
+                        {activities[0].activitiesInfo[index].title}
                       </option>
                     )
                   )
