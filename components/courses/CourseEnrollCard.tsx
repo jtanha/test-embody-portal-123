@@ -12,7 +12,7 @@ type Type = {
     name: string
 }
 
-export function CourseEnrollCard({ activityName, programName, userId }: { activityName: string, programName: string, userId?: string }) {
+export function CourseEnrollCard({ userId, programId, activityId }: { userId?: string, programId: string, activityId }) {
 
     const [type, setType] = useState<Type | null>(null);
 
@@ -20,8 +20,8 @@ export function CourseEnrollCard({ activityName, programName, userId }: { activi
         let body =
         {
             userId: userId,
-            programName: programName,
-            activityName: activityName,
+            programId: programId,
+            activityId: activityId,
             enrollmentType: type.type
         }
 

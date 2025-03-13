@@ -85,7 +85,7 @@ export default async function Page() {
             programs.map((program, index) => (
               <CourseCard
                 key={index}
-                program={program.pid}
+                program={program.program_info.programName}
                 title={program.program_info.programName}
                 imageUrl={program.program_info.thumbnail}
                 type="Program"
@@ -98,7 +98,7 @@ export default async function Page() {
             program.activitiesInfo?.map((activity, index) => (
               <CourseCard
                 key={index}
-                program={program.pid}
+                program={program.program_info.programName}
                 activity={activity.title}
                 title={activity.title}
                 imageUrl={activity.thumbnail}

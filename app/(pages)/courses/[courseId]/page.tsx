@@ -139,8 +139,10 @@ export default async function ProgramDetailPage({
     body.userId = session.user.uid;
   }
 
-  const response = await customFetch(`/programs?programId=${programName}`);
-  const program = response.program as GetProgramsResponse;
+  const response = await customFetch(`/programs/v2?programName=${programName}`);
+  console.log(response);
+
+  const program = response.data.program as GetProgramsResponse;
 
   // let page: PageSection[];
   let overview: string;
@@ -394,7 +396,7 @@ export default async function ProgramDetailPage({
 
         {/* Check if the user is enrolled in the course */}
         {!enrollmentStatus ? (
-          <CourseEnrollCard activityName={activityName} programName={programName} userId={session?.user.uid} />
+          <CourseEnrollCard programId={program.pid} activityId={activityInfo.aid} userId={session?.user.uid} />
         ) : (
           <div className="flex flex-col items-center space-y-4 p-6">
             <p>You are already enrolled!</p>
