@@ -15,6 +15,7 @@ export type PageSection = {
 export interface ProgramInfoModel {
     programName: string;
     credit: number;
+    creditType: string;
     modality: string;
     category: string;
     language: string;
@@ -43,6 +44,7 @@ export interface ActivityInfoModel {
     description: string;
     faculty: string;
     credit: string;
+    creditType: string;
     duration: string;
     language: string;
     overview: string;
