@@ -319,7 +319,15 @@ export default async function ProgramDetailPage({
                   <span>Program: {program.program_info.credit}</span>
                 )
               }
-              <span>Type: ACCME-accredited</span>
+              <span>Type:
+              {
+                activityName != "" ? (
+                  <span>Activity: {activityInfo.creditType}</span>
+                ) : (
+                  <span>Program: {program.program_info.creditType}</span>
+                )
+              }
+              </span>
             </div>
           </div>
 
