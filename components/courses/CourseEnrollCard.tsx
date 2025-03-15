@@ -12,20 +12,28 @@ type Type = {
     name: string
 }
 
-export function CourseEnrollCard({ userId, programId, activityId }: { userId?: string, programId: string, activityId }) {
+export function CourseEnrollCard({ userId, programId, activityId }: { userId?: string, programId: string, activityId?: string }) {
 
     const [type, setType] = useState<Type | null>(null);
 
     const handleEnroll = async () => {
-        let body =
+        let body: {
+            userId: string,
+            programId: string,
+            activityId?: string,
+            enrollmentType: string
+        } =
         {
             userId: userId,
             programId: programId,
-            activityId: activityId,
             enrollmentType: type.type
         }
 
-        await customFetch("/participate", body);
+        if (activityId != undefined) {
+            body.activityId = activityId
+        }
+
+        await customFetch("/participate/v2", body);
 
         window.location.reload();
     }
