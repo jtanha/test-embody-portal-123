@@ -304,6 +304,7 @@ const Results = () => {
                 <CourseCard.Cover cover={"https://firebasestorage.googleapis.com/v0/b/embodyxr-7d310.appspot.com/o/temp%2Fcourse.jpg?alt=media&token=9b3567f4-0e91-4c37-beb9-965c3dacc811"} alt="xray" />
                 <div className="inline-flex gap-2.5">
                   <CourseCard.Tag>{k.activity != undefined ? "ACTIVITY" : "PROGRAM"}</CourseCard.Tag>
+                  <CourseCard.Tag>{k.isSinglePlayer ? "Single Player" : "Classroom"}</CourseCard.Tag>
                 </div>
                 <CourseCard.Title className="text-sm">
                   {k.activity != undefined ? k.activity + " from " + k.program : k.program + " - Full Program"}
@@ -312,7 +313,7 @@ const Results = () => {
                 <CourseCard.Footer
                   avatar={neon_xray}
                   title={k.activity != undefined ? k.activityInfo.facultyName : k.programInfo.facultyName}
-                  description="Clinical Professor"
+                  description=""
                 />
               </CourseCard>
             ))}

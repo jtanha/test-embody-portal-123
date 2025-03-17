@@ -60,11 +60,11 @@ export interface ActivityInfoModel {
 export interface Enrollments {
     program: string;
     activity?: string;
-    activityCollection: string;
     createdAt: Timestamp;
     isDeleted: boolean;
     activityInfo?: ActivityInfoModel;
     programInfo: ProgramInfoModel;
+    isSinglePlayer?: boolean
 }
 
 export interface GetProgramsResponseActivityInfo {
