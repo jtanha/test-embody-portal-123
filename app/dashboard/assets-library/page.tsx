@@ -288,8 +288,8 @@ export default function AssetsPage() {
                 key={i}
                 className="h-fit w-full rounded-2xl bg-white p-5 shadow-md"
               >
-                <div className="mb-2 flex h-32 w-full items-center justify-center rounded-xl border border-dashed border-[#3B86A4] text-4xl font-black text-[#3B86A4]">
-                  {v.type}
+                <div className="mb-2 flex h-32 w-full items-center justify-center rounded-xl overflow-hidden object-contain border border-dashed border-[#3B86A4] text-4xl font-black text-[#3B86A4]">
+                  {v.thumbnail ? <img src={v.thumbnail} /> : v.type}
                 </div>
                 <div className="flex justify-start p-2">
                   <div className="w-fit rounded-xl bg-[#3B86A433] px-3 py-1 text-xs text-[#3B86A4]">
@@ -298,10 +298,10 @@ export default function AssetsPage() {
                 </div>
                 <p className="text-lg font-semibold">{v.title}</p>
                 <p className="text-sm font-medium">{v.description}</p>
-                <button className="mt-3 flex w-full items-center justify-center gap-x-2 rounded-xl bg-[#21527C] py-2 text-white">
+                {/* <button className="mt-3 flex w-full items-center justify-center gap-x-2 rounded-xl bg-[#21527C] py-2 text-white">
                   <Eye size={20} />
                   View
-                </button>
+                </button> */}
                 <button
                   onClick={() => assetNotif(v)}
                   className="mt-3 flex w-full items-center justify-center gap-x-2 rounded-xl bg-[#a93f27] py-2 text-white"

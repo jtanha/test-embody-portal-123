@@ -41,6 +41,7 @@ const getAssetType = (fileType: string | null): AssetTypes | undefined => {
 
 export default function UploadAssetPage() {
   const inputRef = useRef<HTMLInputElement>(null);
+  const thumbnailInputRef = useRef<HTMLInputElement>(null);
   const [user, setUser] = useState<User | null>(null);
   const [description, setDescription] = useState<string | null>(null);
   const [fileType, setFileType] = useState<string | null>(null);
@@ -52,6 +53,7 @@ export default function UploadAssetPage() {
   const [userId, setUserId] = useState<string | null>(null);
   const session = useSession();
   const [file, setFile] = useState<File | null>(null);
+  const [thumbnail, setThumbnail] = useState<File | null>(null);
   const [uploading, setUploading] = useState(false);
   const [CMEUserId, setCMEUserId] = useState<string | null>(null);
 
@@ -73,10 +75,17 @@ export default function UploadAssetPage() {
     }
   }, [userId]);
 
-  // Handle photo upload
+  // Handle file upload
   const handleFileInput = (files: FileList | null) => {
     if (files && files[0]) {
       setFile(files[0]);
+    }
+  };
+
+  // Handle thumbnail upload
+  const handleThumbnailInput = (files: FileList | null) => {
+    if (files && files[0]) {
+      setThumbnail(files[0]);
     }
   };
 
@@ -93,11 +102,14 @@ export default function UploadAssetPage() {
 
         const fileTitle = file.name.replaceAll(" ", "_");
         const uniqueFileTitle = `${fileTitle}-${uuidv4()}`;
+        const uniquethumbnailTitle = `${uuidv4()}`;
         setUploading(true);
 
         const fileReference = await FirebaseStorage.upload(file, `/users/${user.uid}/assets/${uniqueFileTitle}`);
-
         const fileDownloadLink = await FirebaseStorage.getDownloadLinkFromReference(fileReference);
+
+        const thumbnailReference = await FirebaseStorage.upload(thumbnail, `/users/${user.uid}/assets/${uniquethumbnailTitle}`);
+        const thumbnailDownloadLink = await FirebaseStorage.getDownloadLinkFromReference(thumbnailReference);
 
         const createAssetsResponse = (await customFetch("/user/assets/add", {
           userId: CMEUserId,
@@ -105,6 +117,7 @@ export default function UploadAssetPage() {
           description: description,
           fileFormat: file.type,
           path: fileDownloadLink,
+          thumbnail: thumbnailDownloadLink,
           type: getAssetType(fileType),
         })) as CreateAssetsResponseModel
 
@@ -115,6 +128,8 @@ export default function UploadAssetPage() {
         asset.fileFormat = file.type;
         asset.description = description;
         asset.cmeAssetId = createAssetsResponse.asset;
+        asset.thumbnail = thumbnailDownloadLink;
+
         const assetType = getAssetType(fileType);
         if (assetType) {
           asset.type = assetType;
@@ -285,7 +300,46 @@ export default function UploadAssetPage() {
         </div>
       </section>
       {/* Content */}
-      <section className="w-full rounded-lg bg-white p-3 shadow-sm">
+      <section className="w-full rounded-lg bg-white p-3 shadow-sm space-y-4">
+        {/* Thumbnail */}
+        <div className="grid h-full w-full justify-items-center gap-y-4 rounded-lg border-4 border-dashed border-[#3F87FD] py-2">
+          {thumbnail ? (
+            <div className="mt-4 w-full max-w-md rounded-lg border border-gray-300 p-4">
+              <p className="text-sm text-gray-700">
+                <strong>File Name:</strong> {thumbnail.name}
+              </p>
+              <p className="text-sm text-gray-700">
+                <strong>File Size:</strong> {(thumbnail.size / 1024).toFixed(2)} KB
+              </p>
+            </div>
+          ) : (
+            <h2 className="text-4xl">Thumbnail</h2>
+          )}
+          <p className="text-3xl">Drag and Drop Your thumbanil Here!</p>
+          <p className="text-xl">
+            Please <span className="font-bold">Upload</span> your thumbnail
+          </p>
+          <p className="text-xl">
+            A max size should be <span className="font-bold">2MB</span>
+          </p>
+          <div className="flex gap-x-3">
+            <input
+              type="file"
+              ref={thumbnailInputRef}
+              className="hidden"
+              accept="image/*"
+              onChange={(e) => handleThumbnailInput(e.target.files)}
+            />
+            <button
+              onClick={() => thumbnailInputRef.current?.click()}
+              className="flex items-center gap-x-2 rounded-md bg-[#3B86A4] px-10 py-2 text-white"
+            >
+              <DocumentUpload size="20" /> Upload a thumbnail
+            </button>
+          </div>
+        </div>
+
+        {/* File */}
         <div className="grid h-full w-full justify-items-center gap-y-4 rounded-lg border-4 border-dashed border-[#3F87FD] py-2">
           {file ? (
             <div className="mt-4 w-full max-w-md rounded-lg border border-gray-300 p-4">
@@ -319,9 +373,6 @@ export default function UploadAssetPage() {
             >
               <DocumentUpload size="20" /> Upload a File
             </button>
-            {/* <button className="rounded-md border-2 border-[#3B86A4] bg-white px-10 py-2 text-[#3B86A4]">
-              Enter Data Manually
-            </button> */}
           </div>
         </div>
       </section>
