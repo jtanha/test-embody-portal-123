@@ -139,8 +139,9 @@ export default async function ProgramDetailPage({
     body.userId = session.user.uid;
   }
 
-  const response = await customFetch(`/programs?programId=${programName}`);
-  const program = response.program as GetProgramsResponse;
+  const response = await customFetch(`/programs/v2?programName=${programName}`);
+
+  const program = response.data.program as GetProgramsResponse;
 
   // let page: PageSection[];
   let overview: string;
@@ -189,12 +190,30 @@ export default async function ProgramDetailPage({
     body.programName != undefined &&
     body.activityName != undefined
   ) {
-    const response = (await customFetch(
-      "/user/enrollment-status",
-      body
-    )) as any;
-    if (response?.exist) {
-      enrollmentStatus = true;
+    if (activityName != "") {
+      const response = (await customFetch(
+        "/user/enrollment-status/activity",
+        {
+          userId: body.userId,
+          activityId: activityInfo.aid,
+          programId: program.pid
+        }
+      )) as any;
+      if (response?.status == true && response?.data.exist) {
+        enrollmentStatus = true;
+      }
+    }
+    else {
+      const response = (await customFetch(
+        "/user/enrollment-status/program",
+        {
+          userId: body.userId,
+          programId: program.pid
+        }
+      )) as any;
+      if (response?.status == true && response?.data.exist) {
+        enrollmentStatus = true;
+      }
     }
   } else {
     console.log(
@@ -300,7 +319,15 @@ export default async function ProgramDetailPage({
                   <span>Program: {program.program_info.credit}</span>
                 )
               }
-              <span>Type: ACCME-accredited</span>
+              <span>Type:
+              {
+                activityName != "" ? (
+                  <span>Activity: {activityInfo.creditType}</span>
+                ) : (
+                  <span>Program: {program.program_info.creditType}</span>
+                )
+              }
+              </span>
             </div>
           </div>
 
@@ -394,7 +421,7 @@ export default async function ProgramDetailPage({
 
         {/* Check if the user is enrolled in the course */}
         {!enrollmentStatus ? (
-          <CourseEnrollCard activityName={activityName} programName={programName} userId={session?.user.uid} />
+          <CourseEnrollCard programId={program.pid} activityId={activityInfo?.aid} userId={session?.user.uid} />
         ) : (
           <div className="flex flex-col items-center space-y-4 p-6">
             <p>You are already enrolled!</p>

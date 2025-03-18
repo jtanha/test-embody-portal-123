@@ -35,6 +35,7 @@ export interface AssetData {
   path: string;
   fileFormat: string;
   cmeAssetId: string;
+  thumbnail: string;
 }
 
 export class Asset implements AssetData {
@@ -50,6 +51,7 @@ export class Asset implements AssetData {
   path: string;
   fileFormat: string;
   cmeAssetId: string;
+  thumbnail: string;
 
   // Data Needed for the Class to interact with firestore
   private docRef: any;
@@ -80,6 +82,7 @@ export class Asset implements AssetData {
       this.path = data.path;
       this.fileFormat = data.fileFormat;
       this.cmeAssetId = data.cmeAssetId;
+      this.thumbnail = data.thumbnail;
     }
   }
 
@@ -99,7 +102,8 @@ export class Asset implements AssetData {
         updatedAt: Timestamp.now(),
         path: this.path,
         fileFormat: this.fileFormat,
-        cmeAssetId: this.cmeAssetId
+        cmeAssetId: this.cmeAssetId,
+        thumbnail: this.thumbnail,
       };
 
       merge = false;
@@ -126,6 +130,7 @@ export class Asset implements AssetData {
       path: this.path,
       fileFormat: this.fileFormat,
       cmeAssetId: this.cmeAssetId,
+      thumbnail: this.thumbnail,
     };
 
     this.docRef = await addDoc(Asset.Ref, data);
@@ -165,6 +170,8 @@ export class Asset implements AssetData {
       asset.path = data.path;
       asset.fileFormat = data.fileFormat;
       asset.cmeAssetId = data.cmeAssetId;
+      asset.thumbnail = data.thumbnail;
+
       // Add the event to the map
       assets.set(asset.aid, asset);
     });
@@ -174,7 +181,7 @@ export class Asset implements AssetData {
 
   delete = async () => {
     console.log(this.cmeAssetId);
-    
+
     await deleteObject(ref(storage, this.path));
     return await deleteDoc(this.docRef);
   };

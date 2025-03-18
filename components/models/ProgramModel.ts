@@ -15,6 +15,7 @@ export type PageSection = {
 export interface ProgramInfoModel {
     programName: string;
     credit: number;
+    creditType: string;
     modality: string;
     category: string;
     language: string;
@@ -43,6 +44,7 @@ export interface ActivityInfoModel {
     description: string;
     faculty: string;
     credit: string;
+    creditType: string;
     duration: string;
     language: string;
     overview: string;
@@ -58,11 +60,11 @@ export interface ActivityInfoModel {
 export interface Enrollments {
     program: string;
     activity?: string;
-    activityCollection: string;
     createdAt: Timestamp;
     isDeleted: boolean;
     activityInfo?: ActivityInfoModel;
     programInfo: ProgramInfoModel;
+    isSinglePlayer?: boolean
 }
 
 export interface GetProgramsResponseActivityInfo {

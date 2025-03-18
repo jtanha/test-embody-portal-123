@@ -11,12 +11,6 @@ import {
   ChartTooltip,
   ChartTooltipContent,
 } from "@/components/Chart";
-import {
-  BonesIcon,
-  BrainIcon,
-  HeartIcon,
-  HexagonCellIcon,
-} from "@/components/icons/HealthIconSet";
 import { Enrollments } from "@/components/models/ProgramModel";
 import { customFetch } from "@/components/providers/customFetch";
 import neon_xray from "@/public/assets/auth/neon-xray.jpg";
@@ -28,20 +22,6 @@ import { ApplicationAPI } from "./EmbodyXRapps/page";
 import { chartDataInterface } from "./results/page";
 import { ActivityResultModel } from "@/components/models/ActivityResultModel";
 
-const chartData = [
-  { month: "January", average: 37, progress: 27 },
-  { month: "February", average: 20, progress: 20 },
-  { month: "March", average: 61, progress: 11 },
-  { month: "April", average: 38, progress: 14 },
-  { month: "May", average: 17, progress: 8 },
-  { month: "June", average: 37, progress: 12 },
-  { month: "July", average: 15, progress: 8 },
-  { month: "August", average: 37, progress: 27 },
-  { month: "September", average: 20, progress: 16 },
-  { month: "October", average: 17, progress: 27 },
-  { month: "November", average: 11, progress: 9 },
-  { month: "December", average: 37, progress: 10 },
-];
 
 const chartConfig = {
   average: {
@@ -60,7 +40,6 @@ export default function DashboardPage() {
   let session = useSession();
   const [courses, setCourses] = useState<Enrollments[]>([]);
   const [coursesCount, setCoursesCount] = useState(0);
-  const [coursesCompleted, setCoursesCompleted] = useState(0);
   const [chartData, setChartData] = useState<chartDataInterface[]>([])
   const [programNames, setProgramNames] = useState<Array<string>>()
 
@@ -195,84 +174,12 @@ export default function DashboardPage() {
             </div>
             <ul className="flex gap-6 ">
               {courses?.map((k, index) => (
-                <CourseCard
-                  as="li"
-                  key={index}
-                  className="w-[22rem] shadow-md"
-                  link={
-                    k.activity != undefined
-                      ? `/dashboard/results/course/activity~~${k.activity}`
-                      : `/dashboard/results/course/program~~${k.program}`
-                  }
-                >
-                  {/* <CourseCard.Cover cover={k.activity != undefined ? k.activityInfo.thumbnail : k.programInfo.thumbnail} alt="xray" /> */}
-                  <CourseCard.Cover cover={"https://firebasestorage.googleapis.com/v0/b/embodyxr-7d310.appspot.com/o/temp%2Fcourse.jpg?alt=media&token=9b3567f4-0e91-4c37-beb9-965c3dacc811"} alt="xray" />
-                  <div className="inline-flex gap-2.5">
-                    <CourseCard.Tag>
-                      {k.activity != undefined ? "ACTIVITY" : "PROGRAM"}
-                    </CourseCard.Tag>
-                  </div>
-                  <CourseCard.Title>
-                    {k.activity != undefined ? k.activity + " from " + k.program : k.program + " - Full Program"}
-                  </CourseCard.Title>
-                  <ProgressBar progress={30} />
-                  <CourseCard.Footer
-                    avatar={neon_xray}
-                    title={k.activity != undefined ? k.activityInfo.facultyName : k.programInfo.facultyName}
-                    description="Clinical Professor"
-                  />
-                </CourseCard>
+                k.isSinglePlayer ? <SinglePlayerCard enrollment={k} key={index} /> : <ScheduledCard enrollment={k} key={index} />
               ))}
             </ul>
           </section>
         </div>
-        {/* Downloads */}
-        {/* <section className="flex flex-col gap-5 self-end rounded-lg bg-white p-4 pt-6 shadow-sm"> */}
-        {/* Header */}
-        {/* <h2 className="text-lg font-bold">Download Section</h2> */}
-        {/* Platforms */}
-        {/* <ul className="flex flex-col gap-5"> */}
-        {/* {[ */}
-        {/* {
-                Icon: WindowsIcon,
-                platform: "Windows",
-                link: windowsLink,
-              },
-              {
-                Icon: VRIcon,
-                platform: "VR",
-                link: vrLink,
-              },
-              {
-                Icon: VRIcon,
-                platform: "Simulation",
-                link: simulationLink,
-              },
-              {
-                Icon: MacIcon,
-                platform: "Mac",
-                link: macLink,
-              }, */}
-        {/* ].map(({ Icon, platform, link }, index) => ( */}
-        {/* <li */}
-        {/* key={index} */}
-        {/* className="flex max-h-[66px] min-w-96 items-center justify-between gap-8 rounded-lg bg-sea p-7 drop-shadow-md" */}
-        {/* > */}
-        {/* <div className="inline-flex items-center gap-8">
-                  <Icon className="fill-white" />
-                  <span className="whitespace-nowrap font-medium text-fog">
-                    Download for {platform}
-                  </span>
-                </div>
-                <Link href={link}>
-                  <button className="flex h-10 w-10 items-center justify-center rounded-lg bg-coral drop-shadow-mild">
-                    <DownloadIcon className="h-6 w-6 fill-white" />
-                  </button>
-                </Link>
-              </li> */}
-        {/* ))} */}
-        {/* </ul> */}
-        {/* </section> */}
+
       </div>
       {/* Charts */}
       <div className="flex flex-wrap sm:flex-nowrap h-full grow gap-2">
@@ -350,5 +257,71 @@ export default function DashboardPage() {
         </section>
       </div>
     </main>
+  );
+}
+
+const ScheduledCard = ({ enrollment }, { enrollment: Enrollments }) => {
+  return (
+    <CourseCard
+      as="li"
+      className="w-[22rem] shadow-md"
+      link={
+        enrollment.activity != undefined
+          ? `/dashboard/results/course/activity~~${enrollment.activity}`
+          : `/dashboard/results/course/program~~${enrollment.program}`
+      }
+    >
+      {/* <CourseCard.Cover cover={enrollment.activity != undefined ? enrollment.activityInfo.thumbnail : enrollment.programInfo.thumbnail} alt="xray" /> */}
+      <CourseCard.Cover cover={"https://firebasestorage.googleapis.com/v0/b/embodyxr-7d310.appspot.com/o/temp%2Fcourse.jpg?alt=media&token=9b3567f4-0e91-4c37-beb9-965c3dacc811"} alt="xray" />
+      <div className="inline-flex gap-2.5">
+        <CourseCard.Tag>
+          {enrollment.activity != undefined ? "ACTIVITY" : "PROGRAM"}
+        </CourseCard.Tag>
+        <CourseCard.Tag>
+          Classroom
+        </CourseCard.Tag>
+      </div>
+      <CourseCard.Title>
+        {enrollment.activity != undefined ? enrollment.activity + " from " + enrollment.program : enrollment.program + " - Full Program"}
+      </CourseCard.Title>
+      {/* <ProgressBar progress={30} /> */}
+      <CourseCard.Footer
+        avatar={neon_xray}
+        title={enrollment.activity != undefined ? enrollment.activityInfo.facultyName : enrollment.programInfo.facultyName}
+        description=""
+      />
+    </CourseCard>
+  );
+}
+const SinglePlayerCard = ({ enrollment }, { enrollment: Enrollments }) => {
+  return (
+    <CourseCard
+      as="li"
+      className="w-[22rem] shadow-md"
+      link={
+        enrollment.activity != undefined
+          ? `/dashboard/results/course/activity~~${enrollment.activity}`
+          : `/dashboard/results/course/program~~${enrollment.program}`
+      }
+    >
+      {/* <CourseCard.Cover cover={enrollment.activity != undefined ? enrollment.activityInfo.thumbnail : enrollment.programInfo.thumbnail} alt="xray" /> */}
+      <CourseCard.Cover cover={"https://firebasestorage.googleapis.com/v0/b/embodyxr-7d310.appspot.com/o/temp%2Fcourse.jpg?alt=media&token=9b3567f4-0e91-4c37-beb9-965c3dacc811"} alt="xray" />
+      <div className="inline-flex gap-2.5">
+        <CourseCard.Tag>
+          {enrollment.activity != undefined ? "ACTIVITY" : "PROGRAM"} 
+        </CourseCard.Tag>
+        <CourseCard.Tag>
+          Signle Player
+        </CourseCard.Tag>
+      </div>
+      <CourseCard.Title>
+        {enrollment.activity != undefined ? enrollment.activity + " from " + enrollment.program : enrollment.program + " - Full Program"}
+      </CourseCard.Title>
+      <CourseCard.Footer
+        avatar={neon_xray}
+        title={enrollment.activity != undefined ? enrollment.activityInfo.facultyName : enrollment.programInfo.facultyName}
+        description=""
+      />
+    </CourseCard>
   );
 }
