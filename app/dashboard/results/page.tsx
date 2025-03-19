@@ -300,7 +300,7 @@ const Results = () => {
           </div>
           <ul className="flex gap-4 overflow-x-scroll px-1 py-3">
             {currentCourses?.map((k, index) => (
-              <CourseCard as="li" key={index} className="w-72 shadow-md" link={k.activity != undefined ? `/dashboard/results/course/activity~~${k.activity}?userId=${userId}` : `/dashboard/results/course/program~~${k.program}?userId=${userId}`}>
+              <CourseCard as="li" key={index} className="w-72 shadow-md" link={k.activity != undefined ? `/dashboard/results/course/activity~~${k.activityInfo.aid}?userId=${userId}` : `/dashboard/results/course/program~~${k.program}?userId=${userId}`}>
                 <CourseCard.Cover cover={"https://firebasestorage.googleapis.com/v0/b/embodyxr-7d310.appspot.com/o/temp%2Fcourse.jpg?alt=media&token=9b3567f4-0e91-4c37-beb9-965c3dacc811"} alt="xray" />
                 <div className="inline-flex gap-2.5">
                   <CourseCard.Tag>{k.activity != undefined ? "ACTIVITY" : "PROGRAM"}</CourseCard.Tag>
