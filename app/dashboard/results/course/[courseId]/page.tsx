@@ -6,12 +6,11 @@ import Link from "next/link";
 import { useEffect, useState } from "react";
 import { customFetch } from "@/components/providers/customFetch";
 import { useSession } from "next-auth/react";
-import { ProgramInfoModel } from "@/components/models/ProgramModel";
+import { ActivityInfoModel, ProgramInfoModel } from "@/components/models/ProgramModel";
 import { ActivityResultModel } from "@/components/models/ActivityResultModel";
-import { ActivityInfoModel } from "@/components/models/ActivityInfoModel";
 import { useSearchParams } from "next/navigation";
 import RadialChart, { RadialChartInterface } from "@/components/dashboard/results/course/[courseId]/Components/RadialChart";
-import OveralQuizScoresHorizentalBarChart, { OveralQuizScoresHorizentalBarChartData } from "@/components/dashboard/results/course/[courseId]/Components/OveralQuizScoresHorizentalBarChart";
+import OveralQuizScoresHorizentalBarChart from "@/components/dashboard/results/course/[courseId]/Components/OveralQuizScoresHorizentalBarChart";
 import UserTestScoreIcon from "@/components/icons/UserTestScoreIcon";
 import ChevronRightIcon from "@/components/icons/ChevronRightIcon";
 import { useQuery } from "@tanstack/react-query";
@@ -63,9 +62,10 @@ export default function CourseResultsPage({ params }: { params: { courseId: stri
         const chartDataArray: RadialChartInterface[] = [];
 
         if (courseType == "program") {
-          setTitle(courseName);
-
+          
           const programInfo = activityResults?.programInfo as ProgramInfoModel
+
+          setTitle(programInfo.programName);
 
           setInstructor(programInfo.facultyName);
           setDescription(programInfo.description)
@@ -73,12 +73,12 @@ export default function CourseResultsPage({ params }: { params: { courseId: stri
 
 
         } else {
-          setTitle(courseName)
-
+          
           const activityInfo = activityResults?.activityInfo as ActivityInfoModel
+          
+          setTitle(activityInfo.name)
 
-
-          setInstructor(activityInfo.instructorName)
+          setInstructor(activityInfo.facultyName)
           setDescription(activityInfo.description)
         }
 
