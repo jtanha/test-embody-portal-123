@@ -74,40 +74,40 @@ export const createUser = onRequest(
 );
 
 
-export const sendWelcomeEmailOnSignUp = onDocumentCreated(
-  "users/{userId}",
-  async (doc) => {
-    const TOKEN = "bd5d9e6837742c057e4ab8157c653864";
+// export const sendWelcomeEmailOnSignUp = onDocumentCreated(
+//   "users/{userId}",
+//   async (doc) => {
+//     const TOKEN = "bd5d9e6837742c057e4ab8157c653864";
 
-    const firstName = await doc.data?.data().name.first;
-    const recieverEmail = await doc.data?.data().email;
+//     const firstName = await doc.data?.data().name.first;
+//     const recieverEmail = await doc.data?.data().email;
 
-    const client = new MailtrapClient({
-      token: TOKEN,
-    });
+//     const client = new MailtrapClient({
+//       token: TOKEN,
+//     });
 
-    const sender = {
-      email: "info@embodyxr.com",
-      name: "EmbodyXR",
-    };
-    const recipients = [
-      {
-        email: recieverEmail,
-      },
-    ];
+//     const sender = {
+//       email: "info@embodyxr.com",
+//       name: "EmbodyXR",
+//     };
+//     const recipients = [
+//       {
+//         email: recieverEmail,
+//       },
+//     ];
 
-    client
-      .send({
-        from: sender,
-        to: recipients,
-        template_uuid: "5587af00-13dd-45b4-a174-cc21ca73ef78",
-        template_variables: {
-          "firstName": firstName,
-        },
-      })
-      .then(console.log, console.error);
-  }
-);
+//     client
+//       .send({
+//         from: sender,
+//         to: recipients,
+//         template_uuid: "5587af00-13dd-45b4-a174-cc21ca73ef78",
+//         template_variables: {
+//           "firstName": firstName,
+//         },
+//       })
+//       .then(console.log, console.error);
+//   }
+// );
 
 
 export const sendSupportEmail = onDocumentCreated(
