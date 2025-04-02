@@ -12,7 +12,7 @@ import { Add, CloseSquare, Verify } from "iconsax-react";
 import moment from "moment";
 import { useSession } from "next-auth/react";
 import Link from "next/link";
-import { useSearchParams } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
 import { Suspense, useEffect, useState } from "react";
 
 function Page() {
@@ -51,6 +51,8 @@ const EditClassroomPage = () => {
   const [findEmails, setFindEmails] = useState(false);
 
   const session = useSession();
+
+  const router = useRouter();
 
   // Email hints start --------------------------------------------------------------
   const [showhint, setShowHint] = useState<boolean>(false);
@@ -95,11 +97,13 @@ const EditClassroomPage = () => {
   }, []);
 
   useEffect(() => {
-    setActivities(
-      programs.filter(
-        (program) => program.program_info.programName == programsEvent
-      )
+    const temp = programs.filter(
+      (program) => program.pid == programsEvent
     );
+    setActivities(
+      temp
+    );
+    
   }, [programsEvent]);
 
   useEffect(() => {
@@ -115,7 +119,7 @@ const EditClassroomPage = () => {
       setDescription(event.description);
       setDatetime1(startTime);
       setDatetime2(endTime);
-      setProgramsEvent(event.program);
+      setProgramsEvent(event.activity);
       setActivity(event.activity);
 
       const users: User[] = []
@@ -209,6 +213,8 @@ const EditClassroomPage = () => {
       setIsCreated(true);
       setIsloading(false);
       setFindEmails(false);
+
+      router.push("/dashboard/adminEventArchive");
     }
   };
 
