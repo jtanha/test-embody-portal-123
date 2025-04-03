@@ -2,12 +2,14 @@
 
 import { Dialog, DialogContent, DialogHeader } from "@/components/Dialog";
 import { EventsModel } from "@/components/models/EventsModel";
-import { GetProgramsResponse, ProgramModel } from "@/components/models/ProgramModel";
+import {
+  GetProgramsResponse,
+  ProgramModel,
+} from "@/components/models/ProgramModel";
 import User, { Roles } from "@/components/models/UserModel";
 import { customFetch } from "@/components/providers/customFetch";
 import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
-import { DocumentReference, where } from "firebase/firestore";
-import { DocumentData } from "firebase/firestore";
+import { DocumentData, DocumentReference, where } from "firebase/firestore";
 import { Add, CloseSquare, Verify } from "iconsax-react";
 import moment from "moment";
 import { useSession } from "next-auth/react";
@@ -20,16 +22,14 @@ function Page() {
     <Suspense>
       <EditClassroomPage />
     </Suspense>
-  )
+  );
 }
 
 const EditClassroomPage = () => {
-
   const eventId = useSearchParams().get("eid");
 
   const [userData, setUserData] = useState(null);
   const [inputEmail, setInputEmail] = useState("");
-  const [addedEmails, setAddedEmails] = useState([]);
   const [isVisibale, setIsVisibale] = useState(false);
   const [isError, setIsError] = useState(false);
   const [askCreate, setAskCreate] = useState(false);
@@ -41,13 +41,14 @@ const EditClassroomPage = () => {
   const [datetime1, setDatetime1] = useState("");
   const [datetime2, setDatetime2] = useState("");
   const [programs, setPrograms] = useState<GetProgramsResponse[]>([]);
-  const [activities, setActivities] = useState<GetProgramsResponse[] | null>(null);
+  const [activities, setActivities] = useState<GetProgramsResponse[] | null>(
+    null
+  );
   const [programsEvent, setProgramsEvent] = useState("");
   const [language, setLanguage] = useState("");
-  const [selectedHostId, setSelectedHostId] = useState<string | undefined>()
+  const [selectedHostId, setSelectedHostId] = useState<string | undefined>();
   const [activity, setActivity] = useState("Activity");
 
-  const [emails, setEmails] = useState([]);
   const [findEmails, setFindEmails] = useState(false);
 
   const session = useSession();
@@ -82,6 +83,11 @@ const EditClassroomPage = () => {
   }, [inputEmail, userData]);
 
   useEffect(() => {
+    const temp = programs.filter((program) => program.pid == programsEvent);
+    setActivities(temp);
+  }, [programsEvent]);
+
+  useEffect(() => {
     const fetchProgramName = async () => {
       // Fetch Programs from database
       const programsResponse = await customFetch("/programs/all/v3");
@@ -91,29 +97,19 @@ const EditClassroomPage = () => {
       const user = await User.query();
       setUserData(user.values().toArray());
 
-      setLoading(false);
+      return true;
     };
-    fetchProgramName();
-  }, []);
-
-  useEffect(() => {
-    const temp = programs.filter(
-      (program) => program.pid == programsEvent
-    );
-    setActivities(
-      temp
-    );
-    
-  }, [programsEvent]);
-
-  useEffect(() => {
 
     const fetchEvent = async () => {
       const eventResponse = await customFetch("/event", { eid: eventId });
-      const event = eventResponse.data as EventsModel
+      const event = eventResponse.data as EventsModel;
 
-      const startTime = moment((new Date(event.startTime["_seconds"] * 1000))).format("YYYY-MM-DDTHH:mm")
-      const endTime = moment((new Date(event.endTime["_seconds"] * 1000))).format("YYYY-MM-DDTHH:mm")
+      const startTime = moment(
+        new Date(event.startTime["_seconds"] * 1000)
+      ).format("YYYY-MM-DDTHH:mm");
+      const endTime = moment(new Date(event.endTime["_seconds"] * 1000)).format(
+        "YYYY-MM-DDTHH:mm"
+      );
 
       setTitle(event.title);
       setDescription(event.description);
@@ -122,8 +118,22 @@ const EditClassroomPage = () => {
       setProgramsEvent(event.activity);
       setActivity(event.activity);
 
-      const users: User[] = []
-      const tt = new Map<string, DocumentReference<DocumentData, DocumentData>>(Object.entries(event.attendees))
+      //Set the program if exists
+      if (event.programRef != undefined) {
+        const programId = event.programRef["_path"].segments[1];
+        setProgramsEvent(programId);
+      }
+
+      // Set the activity if exists
+      if (event.activityRef != undefined) {
+        const programId = event.activityRef["_path"].segments[1];
+        setActivity(programId);
+      }
+
+      const users: User[] = [];
+      const tt = new Map<string, DocumentReference<DocumentData, DocumentData>>(
+        Object.entries(event.attendees)
+      );
 
       for (const [email, r] of Object.entries(event.attendees)) {
         const usersQuery = await User.query(where("email", "==", email));
@@ -133,12 +143,19 @@ const EditClassroomPage = () => {
 
       setAddedUsers(users);
       if (users.length > 0) {
-        setIsVisibale(true)
+        setIsVisibale(true);
       }
 
-    }
-    fetchEvent();
-  }, [])
+      return true;
+    };
+
+    const fetchPageData = async () => {
+      await fetchProgramName();
+      await fetchEvent();
+    };
+
+    fetchPageData();
+  }, []);
 
   const inputEmailHandler = (e) => {
     setInputEmail(e.target.value);
@@ -203,12 +220,11 @@ const EditClassroomPage = () => {
       };
 
       if (selectedHostId != undefined) {
-        data.hostId = selectedHostId
+        data.hostId = selectedHostId;
       }
 
       const res = await customFetch("/event/edit-classroom-v2", data);
       console.log(res);
-      
 
       setIsCreated(true);
       setIsloading(false);
@@ -223,7 +239,7 @@ const EditClassroomPage = () => {
   // }
 
   return (
-    <div className="px-8 w-full">
+    <div className="w-full px-8">
       {/* Error Dialog */}
       <Dialog open={isError}>
         <DialogContent className="min-w-[850px] gap-9 bg-fog">
@@ -251,9 +267,18 @@ const EditClassroomPage = () => {
           <p className="text-center text-sm text-white">
             You are updating an event
             <span className="font-extrabold text-red-700">{title}</span> on{" "}
-            <span className="font-extrabold text-red-700">{datetime1.split("T")[0]}</span>,
-            at <span className="font-extrabold text-red-700">{datetime1.split("T")[1]}</span> with{" "}
-            <span className="font-extrabold text-red-700">{addedUsers.length}</span> participants.
+            <span className="font-extrabold text-red-700">
+              {datetime1.split("T")[0]}
+            </span>
+            , at{" "}
+            <span className="font-extrabold text-red-700">
+              {datetime1.split("T")[1]}
+            </span>{" "}
+            with{" "}
+            <span className="font-extrabold text-red-700">
+              {addedUsers.length}
+            </span>{" "}
+            participants.
           </p>
           <button
             onClick={submitHandler}
@@ -291,7 +316,7 @@ const EditClassroomPage = () => {
           </button>
           <button
             onClick={() => setAskCreate(false)}
-            className="m-auto -mt-5 flex items-center cursor-pointer justify-center gap-x-2 rounded-md bg-transparent text-white"
+            className="m-auto -mt-5 flex cursor-pointer items-center justify-center gap-x-2 rounded-md bg-transparent text-white"
           >
             No <CloseSquare size={20} />
           </button>
@@ -304,13 +329,25 @@ const EditClassroomPage = () => {
           <div className="m-auto flex h-32 w-32 items-center justify-center rounded-full bg-[#F1F9FA4D]">
             <Verify size={50} />
           </div>
-          <h1 className="text-center text-2xl text-white">Your Event <span className="text-[#01C07D] font-extrabold">Added</span></h1>
+          <h1 className="text-center text-2xl text-white">
+            Your Event{" "}
+            <span className="font-extrabold text-[#01C07D]">Added</span>
+          </h1>
           <p className="text-center text-sm text-white">
             Event Updated
             <span className="font-extrabold text-red-700">{title}</span> on{" "}
-            <span className="font-extrabold text-red-700">{datetime1.split("T")[0]}</span>,
-            at <span className="font-extrabold text-red-700">{datetime1.split("T")[1]}</span> with{" "}
-            <span className="font-extrabold text-red-700">{addedUsers.length}</span> participants.
+            <span className="font-extrabold text-red-700">
+              {datetime1.split("T")[0]}
+            </span>
+            , at{" "}
+            <span className="font-extrabold text-red-700">
+              {datetime1.split("T")[1]}
+            </span>{" "}
+            with{" "}
+            <span className="font-extrabold text-red-700">
+              {addedUsers.length}
+            </span>{" "}
+            participants.
           </p>
           <Link
             href={"/dashboard/adminEventArchive"}
@@ -408,10 +445,7 @@ const EditClassroomPage = () => {
               >
                 <option value="">Select Program</option>
                 {programs.map((item: ProgramModel, index: number) => (
-                  <option
-                    key={index}
-                    value={item.pid}
-                  >
+                  <option key={index} value={item.pid}>
                     {item.program_info.programName}
                   </option>
                 ))}
@@ -434,13 +468,11 @@ const EditClassroomPage = () => {
               >
                 <option value="">Select Activity</option>
                 {activities && activities.length > 0 ? (
-                  activities[0].activities.map(
-                    (activity, index: number) => (
-                      <option key={index} value={activity}>
-                        {activities[0].activitiesInfo[index].title}
-                      </option>
-                    )
-                  )
+                  activities[0].activities.map((activity, index: number) => (
+                    <option key={index} value={activity}>
+                      {activities[0].activitiesInfo[index].title}
+                    </option>
+                  ))
                 ) : (
                   <option value={"please selecet program"}>
                     {"please selecet program"}
@@ -511,18 +543,26 @@ const EditClassroomPage = () => {
                 Add
               </button>
             </div>
-            <ToggleGroup type="single" className="w-full flex flex-col space-y-1">
+            <ToggleGroup
+              type="single"
+              className="flex w-full flex-col space-y-1"
+            >
               {isVisibale &&
                 addedUsers.map((item, index) => (
-                  <div key={index} className="mt-3 w-full flex justify-between">
+                  <div key={index} className="mt-3 flex w-full justify-between">
                     <p>{item.email}</p>
                     <div className="flex space-x-4">
-                      {
-                        session.data.user.role == Roles.admin ?
-                          <ToggleGroupItem className="data-[state=on]:bg-sea data-[state=on]:text-white" onClick={() => setSelectedHostId(item.cmeId)} value={item.cmeId}>Host</ToggleGroupItem>
-                          :
-                          <></>
-                      }
+                      {session.data.user.role == Roles.admin ? (
+                        <ToggleGroupItem
+                          className="data-[state=on]:bg-sea data-[state=on]:text-white"
+                          onClick={() => setSelectedHostId(item.cmeId)}
+                          value={item.cmeId}
+                        >
+                          Host
+                        </ToggleGroupItem>
+                      ) : (
+                        <></>
+                      )}
                       <span
                         onClick={() => {
                           setAddedUsers((prev) =>
@@ -551,5 +591,5 @@ const EditClassroomPage = () => {
       </div>
     </div>
   );
-}
+};
 export default Page;
