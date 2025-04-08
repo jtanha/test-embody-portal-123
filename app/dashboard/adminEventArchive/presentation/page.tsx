@@ -8,6 +8,8 @@ import { useSession } from "next-auth/react";
 import { useEffect, useState } from "react";
 import moment from "moment-timezone"
 import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
+import Link from "next/link";
+import { Verify } from "iconsax-react";
 
 export default function Page() {
   const [userData, setUserData] = useState<User[]>(null);
@@ -165,12 +167,12 @@ export default function Page() {
               Your Presentation meeting is scheduled!
             </h1>
           </DialogHeader>
-          <button
-            onClick={() => setIsCreated(false)}
-            className="m-auto w-1/3 rounded-md bg-blue-800 py-3 text-white"
+          <Link
+            href={"/dashboard/adminEventArchive"}
+            className="m-auto flex w-1/3 cursor-pointer justify-center gap-x-2 rounded-md bg-[#01C07D] py-3 text-white"
           >
-            Close
-          </button>
+            Ok <Verify size={20} />
+          </Link>
         </DialogContent>
       </Dialog>
 

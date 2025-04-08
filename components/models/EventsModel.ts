@@ -18,6 +18,8 @@ export interface EventsModel {
     updatedAt: Timestamp;
     attendees: Map<string, DocumentReference<DocumentData, DocumentData>>;
     isDeleted: boolean;
-    activity: string;
-    program: string;
+    activity?: string;
+    activityRef?: DocumentReference;
+    program?: string;
+    programRef?: DocumentReference;
 }
