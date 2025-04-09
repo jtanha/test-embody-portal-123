@@ -156,7 +156,7 @@ function Page() {
 
       const res = await customFetch("/event/schedule-classroom-v2", data2);
 
-      // setIsCreated(true);
+      setIsCreated(true);
       setIsloading(false);
       setFindEmails(false);
     }
