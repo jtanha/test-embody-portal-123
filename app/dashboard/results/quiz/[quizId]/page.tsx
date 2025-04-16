@@ -20,7 +20,7 @@ export default function QuizResultsPage({ params }: { params: { quizId: string }
 
   let userId: null | string;
   const userIdParams = useSearchParams().get("userId")
-  
+
   if (userIdParams != null)
     userId = userIdParams
   else
@@ -40,7 +40,7 @@ export default function QuizResultsPage({ params }: { params: { quizId: string }
           activityName: courseName,
         }
         console.log(body);
-        
+
         link = "/user/activity-test-and-results"
       }
       else {
@@ -54,7 +54,7 @@ export default function QuizResultsPage({ params }: { params: { quizId: string }
 
       const qs = (await customFetch(link, body))
       console.log(qs);
-      
+
 
       if (qs != null) {
         if ((qs.quizes as QuizResultModel[]).length > 0) {
@@ -83,12 +83,12 @@ export default function QuizResultsPage({ params }: { params: { quizId: string }
           <h1 className="font-alexandria text-[2.875rem] font-medium my-2 mx-4">Quizzes</h1>
           <table className="w-full">
             <tr className="[&>th]:font-semibold [&>th]:text-[#757575]">
-                <th>Questions</th>
-                <th>Time Spent</th>
-                <th>Your Answer</th>
-                <th>Confidence Level</th>
-                <th>Correct Answer</th>
-                <th>Result</th>
+              <th>Questions</th>
+              <th>Time Spent</th>
+              <th>Your Answer</th>
+              <th>Confidence Level</th>
+              <th>Correct Answer</th>
+              <th>Result</th>
             </tr>
             <br />
             {quizes.map((row, Y) => (
@@ -102,9 +102,9 @@ export default function QuizResultsPage({ params }: { params: { quizId: string }
                   </div>
                 </td>
                 <td>{row.spentTime} Seconds</td>
-                <td>{row.userAnswer}</td>
+                <td>{parseInt(row.userAnswer) + 1}</td>
                 <td>{getConfidence(row.confidence)}</td>
-                <td>{row.correctAnswer}</td>
+                <td>{row.correctAnswer + 1}</td>
                 <td className="">
                   <div
                     data-correct={parseInt(row.userAnswer) == row.correctAnswer}
