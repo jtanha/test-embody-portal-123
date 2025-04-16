@@ -14,10 +14,15 @@ import { medicalspecialtiesOptions } from "@/components/ui/MedicalSpecialtyInput
 import { industryOptions } from "@/components/ui/IndustryInput";
 import { yearsOfPracticeOptions } from "@/components/ui/YearsOfPractice";
 import { experienceOptions } from "@/components/ui/ExperienceInput";
+import { Dialog, DialogContent, DialogHeader } from "@/components/Dialog";
+import { Sms, Verify, CloseSquare } from "iconsax-react";
+import axios from "axios";
 
 export default function SignUp() {
   const router = useRouter();
   const [isPopupOpen, setIsPopupOpen] = useState(false);
+  const [isVerificationDialogOpen, setIsVerificationDialogOpen] = useState(false);
+  const [verificationEmail, setVerificationEmail] = useState<string | null>(null);
 
   const [status, setStatus] = useState<{ title: string, message: string } | null>(null);
 
@@ -65,7 +70,8 @@ export default function SignUp() {
       const isSignedUp = await anonymousSignup(data);
 
       if (isSignedUp.success == true) {
-        router.push("/signin");
+        setVerificationEmail(data.email);
+        setIsVerificationDialogOpen(true);
       } else {
         // Check Error Type
         if (isSignedUp.message.includes("email-already")) {
@@ -90,8 +96,72 @@ export default function SignUp() {
     }
   }
 
+  const handleResendVerification = async () => {
+    try {
+      const response = await axios.post("/api/VerifyEmail", {
+        body: {
+          email: verificationEmail,
+          password: pass,
+        }
+      });
+
+      if (response.data.status === 0) {
+        setStatus({
+          title: "Success",
+          message: "Verification email has been resent. Please check your inbox.",
+        });
+        setIsPopupOpen(true);
+      } else {
+        setStatus({
+          title: "Error",
+          message: response.data.message || "Failed to resend verification email. Please try again.",
+        });
+        setIsPopupOpen(true);
+      }
+    } catch (error) {
+      setStatus({
+        title: "Error",
+        message: "Failed to resend verification email. Please try again.",
+      });
+      setIsPopupOpen(true);
+    }
+  };
+
   return (
     <div className="flex">
+      {/* Email Verification Dialog */}
+      <Dialog open={isVerificationDialogOpen}>
+        <DialogContent className="-gap-y-3 grid h-fit w-full justify-items-center gap-9 border-0 bg-[#21527CCC]">
+          <div className="m-auto flex h-32 w-32 items-center justify-center rounded-full bg-[#F1F9FA4D]">
+            <Sms size={50} />
+          </div>
+          <h1 className="-mt-3 text-center text-2xl text-white">
+            Email Verification Required
+          </h1>
+          <p className="-mt-5 text-center text-lg text-white">
+            Please verify your email address before signing in. We&apos;ve sent a verification link to:
+          </p>
+          <p className="font-medium text-[#01C07D]">{verificationEmail}</p>
+          <div className="flex w-full flex-col gap-4">
+            <button
+              onClick={handleResendVerification}
+              className="m-auto flex w-1/3 cursor-pointer justify-center gap-x-2 rounded-md bg-[#01C07D] py-3 text-white"
+            >
+              Resend Verification <Verify size={20} />
+            </button>
+            <button
+              onClick={() => {
+                setIsVerificationDialogOpen(false);
+                router.push("/signin");
+              }}
+              className="m-auto flex w-1/3 cursor-pointer items-center justify-center gap-x-2 rounded-md bg-transparent text-white"
+            >
+              Close <CloseSquare size={20} />
+            </button>
+          </div>
+        </DialogContent>
+      </Dialog>
+
       {/* popup code */}
       {status !== null && isPopupOpen && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black bg-opacity-50">

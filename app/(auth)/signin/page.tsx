@@ -1,6 +1,7 @@
 "use client";
 
 import { SignInResponseModel } from "@/app/api/login/route";
+import { signOut } from "@/auth";
 import { Dialog, DialogContent, DialogHeader } from "@/components/Dialog";
 import Checkbox from "@/components/form/Checkbox";
 import Field from "@/components/form/Field";
@@ -30,6 +31,8 @@ export default function SignIn() {
   const [password, setPassword] = useState<null | string>(null);
   const router = useRouter();
   const session = useSession();
+  const [isVerificationDialogOpen, setIsVerificationDialogOpen] = useState(false);
+  const [verificationEmail, setVerificationEmail] = useState<string | null>(null);
 
   async function handleSign(e) {
     e.preventDefault();
@@ -54,17 +57,25 @@ export default function SignIn() {
     // Update the session
     let sess = await session.update();
 
-    // Set the loading to false
-
     switch (loginResponse.status) {
       // Success login
       case 0:
-        if (sess.user.role == "admin" || sess.user.role == "faculty")
-          router.push("/dashboard/admin");
-        else router.push("/dashboard");
-        setIsLoading(false);
+        console.log(sess.user.isEmailVerified);
 
-        break;
+        if (sess.user.isEmailVerified) {
+          if (sess.user.role == "admin" || sess.user.role == "faculty")
+            router.push("/dashboard/admin");
+          else router.push("/dashboard");
+          setIsLoading(false);
+          break;
+        } else {
+          setVerificationEmail(email);
+          setIsVerificationDialogOpen(true);
+          setIsLoading(false);
+          await signOut();
+          break;
+        }
+
       // Invalid credentials
       case 1:
         setDialog({
@@ -128,8 +139,79 @@ export default function SignIn() {
     }
   };
 
+  const handleResendVerification = async () => {
+    if (!email || !password) {
+      setDialog({
+        type: "error",
+        message: "Please Fill Email And Password",
+      });
+      setIsLoading(false);
+      return;
+    }
+
+    try {
+      const response = await axios.post("/api/VerifyEmail", {
+        body: {
+          email: email,
+          password: password,
+        }
+      });
+
+      if (response.data.status === 0) {
+        setDialog({
+          type: "success",
+          message: "Verification email has been resent. Please check your inbox.",
+        });
+        setIsVerificationDialogOpen(false);
+      } else {
+        setDialog({
+          type: "error",
+          message: response.data.message || "Failed to resend verification email. Please try again.",
+        });
+      }
+    } catch (error) {
+      setDialog({
+        type: "error",
+        message: "Failed to resend verification email. Please try again.",
+      });
+    }
+  };
+
   return (
     <div className="flex">
+      {/* Email Verification Dialog */}
+      <Dialog open={isVerificationDialogOpen}>
+        <DialogContent className="-gap-y-3 grid h-fit w-full justify-items-center gap-9 border-0 bg-[#21527CCC]">
+          <div className="m-auto flex h-32 w-32 items-center justify-center rounded-full bg-[#F1F9FA4D]">
+            <Sms size={50} />
+          </div>
+          <h1 className="-mt-3 text-center text-2xl text-white">
+            Email Verification Required
+          </h1>
+          <p className="-mt-5 text-center text-lg text-white">
+            Please verify your email address before signing in. We&apos;ve sent a verification link to:
+          </p>
+          <p className="font-medium text-[#01C07D]">{verificationEmail}</p>
+          <div className="flex w-full flex-col gap-4">
+            <button
+              onClick={handleResendVerification}
+              className="m-auto flex w-1/3 cursor-pointer justify-center gap-x-2 rounded-md bg-[#01C07D] py-3 text-white"
+            >
+              Resend Verification <Verify size={20} />
+            </button>
+            <button
+              onClick={() => {
+                setIsVerificationDialogOpen(false);
+                setEmail("");
+                setPassword("");
+              }}
+              className="m-auto flex w-1/3 cursor-pointer items-center justify-center gap-x-2 rounded-md bg-transparent text-white"
+            >
+              Close <CloseSquare size={20} />
+            </button>
+          </div>
+        </DialogContent>
+      </Dialog>
       {/* Dialog for Success*/}
       <Dialog open={showAlert}>
         <DialogContent className="-gap-y-3 grid h-fit w-full justify-items-center gap-9 border-0 bg-[#21527CCC]">
@@ -268,9 +350,8 @@ export default function SignIn() {
               </Checkbox>
               <button
                 onClick={handleSign}
-                className={`flex h-12 items-center justify-center gap-3 self-end whitespace-nowrap rounded-2xl bg-coral px-6 font-semibold text-white drop-shadow-mild ${
-                  isLoading ? "flex justify-center bg-gray-400" : ""
-                }`}
+                className={`flex h-12 items-center justify-center gap-3 self-end whitespace-nowrap rounded-2xl bg-coral px-6 font-semibold text-white drop-shadow-mild ${isLoading ? "flex justify-center bg-gray-400" : ""
+                  }`}
               >
                 {isLoading ? (
                   <>
