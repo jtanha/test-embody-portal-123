@@ -10,6 +10,7 @@ import {
   CarouselNext,
   CarouselPrevious,
 } from "@/components/ui/carousel";
+import { makeInitialUpperCase } from "@/lib/utils";
 import certBG from '@/public/assets/pictures/certificate/icon.png'
 import { useToPng } from "@hugocxl/react-to-image";
 import Image from "next/image";
@@ -50,7 +51,8 @@ interface CertificateInterface {
   name: {
     first: string;
     last: string;
-  }
+  };
+  date: string;
 }
 
 export default function CerteficateIDPage({ params }: { params: { certificateID: string } }) {
@@ -73,6 +75,8 @@ export default function CerteficateIDPage({ params }: { params: { certificateID:
 
     const getCertData = async () => {
       const cert = ((await customFetch(`/certificate`, { CertificateID: certId, CertificateType: certType })).certificate) as CertificateInterface;
+      cert.name.first = makeInitialUpperCase(cert.name.first)
+      cert.name.last = makeInitialUpperCase(cert.name.last)
       setCertificate(cert)
     }
 
@@ -151,7 +155,7 @@ const CertificateComp = ({
         </p>
         <div className="mt-10 flex max-w-[75%] items-center justify-between p-5">
           <div className="flex w-[210px] flex-col items-center justify-center gap-1">
-            <p className="text-2xl font-bold">{new Date().toLocaleDateString()}</p>
+            <p className="text-2xl font-bold">{certificate.date}</p>
             <span className="block h-[2px] w-full bg-gray-700"></span>
             <p className="text-xl font-bold text-gray-700">Date</p>
           </div>

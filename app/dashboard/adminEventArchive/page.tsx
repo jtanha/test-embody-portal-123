@@ -9,7 +9,9 @@ import { PresentionChart } from "iconsax-react";
 import moment from "moment";
 import Link from "next/link";
 import { useEffect, useState } from "react";
-import { EditIcon } from "lucide-react";
+import { EditIcon, Trash2Icon } from "lucide-react";
+import { Dialog, DialogContent } from "@/components/Dialog";
+import { Verify, CloseCircle } from "iconsax-react";
 
 // set the Time Status in three state - (Ongoing | On Hold | Held)
 function getTimeStatus(startTime, endTime) {
@@ -28,6 +30,10 @@ export default function Page() {
   const [currentPage, setCurrentPage] = useState(1);
   const [totalPages, setTotalPages] = useState(1);
   const [loading, setLoading] = useState(true);
+  const [isDeleting, setIsDeleting] = useState(false);
+  const [isDeleted, setIsDeleted] = useState(false);
+  const [showDeleteConfirm, setShowDeleteConfirm] = useState(false);
+  const [eventToDelete, setEventToDelete] = useState<string | null>(null);
 
   const eventsPerPage = 6; // Number of events per page
 
@@ -95,6 +101,34 @@ export default function Page() {
     setCurrentPage(pageNumber);
   };
 
+  const handleDelete = async (eventId: string) => {
+    try {
+      setIsDeleting(true);
+      const response = await customFetch("/event/delete", {
+        eventId: eventId
+      });
+
+      // Update the events list by filtering out the deleted event
+      setEvents(prevEvents => prevEvents.filter(event => event.eid !== eventId));
+      setNewEvents(prevEvents => prevEvents.filter(event => event.eid !== eventId));
+      setTotalPages(Math.ceil((events.length - 1) / eventsPerPage));
+
+      // Show success dialog
+      setIsDeleted(true);
+    } catch (error) {
+      console.error("Error deleting event:", error);
+    } finally {
+      setIsDeleting(false);
+      setShowDeleteConfirm(false);
+      setEventToDelete(null);
+    }
+  };
+
+  const handleDeleteClick = (eventId: string) => {
+    setEventToDelete(eventId);
+    setShowDeleteConfirm(true);
+  };
+
   if (loading) {
     return <Loading />;
   }
@@ -105,6 +139,54 @@ export default function Page() {
 
   return (
     <main className="h-screen w-full px-10 pt-10">
+      {/* Delete Confirmation Dialog */}
+      <Dialog open={showDeleteConfirm}>
+        <DialogContent className="-gap-y-3 grid h-fit w-full justify-items-center gap-9 border-0 bg-[#21527CCC]">
+          <div className="m-auto flex h-32 w-32 items-center justify-center rounded-full bg-[#F1F9FA4D]">
+            <CloseCircle size={50} />
+          </div>
+          <h1 className="-mt-5 text-center text-2xl text-white">
+            Do you want to Delete this{" "}
+            <span className="font-extrabold text-red-500">Event</span>?
+          </h1>
+          <div className="flex gap-4 w-full">
+            <button
+              onClick={() => eventToDelete && handleDelete(eventToDelete)}
+              className="m-auto flex w-1/3 cursor-pointer items-center justify-center gap-x-2 rounded-md bg-red-500 py-3 text-white"
+            >
+              Yes <Verify size={20} />
+            </button>
+            <button
+              onClick={() => {
+                setShowDeleteConfirm(false);
+                setEventToDelete(null);
+              }}
+              className="m-auto flex w-1/3 cursor-pointer items-center justify-center gap-x-2 rounded-md bg-green-500 py-3 text-white"
+            >
+              No <CloseCircle size={20} />
+            </button>
+          </div>
+        </DialogContent>
+      </Dialog>
+
+      {/* Success Dialog */}
+      <Dialog open={isDeleted}>
+        <DialogContent className="-gap-y-3 grid h-fit w-full justify-items-center gap-9 border-0 bg-[#21527CCC]">
+          <div className="m-auto flex h-32 w-32 items-center justify-center rounded-full bg-[#F1F9FA4D]">
+            <Verify size={50} />
+          </div>
+          <h1 className="-mt-3 text-center text-2xl text-white">
+            Event <span className="font-extrabold text-[#01C07D]">Deleted</span>
+          </h1>
+          <button
+            onClick={() => setIsDeleted(false)}
+            className="m-auto -mt-5 flex w-1/3 cursor-pointer justify-center gap-x-2 rounded-md bg-[#01C07D] py-3 text-white"
+          >
+            Ok <Verify size={20} />
+          </button>
+        </DialogContent>
+      </Dialog>
+
       {/* Header */}
       <div className="flex items-center justify-between">
 
@@ -112,7 +194,7 @@ export default function Page() {
           <h1 className="text-4xl font-bold">Events Archive</h1>
           <p className="text-sm">Explore past events, sessions, and resources to continue learning and growing your clinical expertise.</p>
         </div>
-        
+
         <div className="flex items-center gap-3">
           <Link
             href="/dashboard/adminEventArchive/presentation"
@@ -268,10 +350,19 @@ export default function Page() {
                     </svg>
                   </a>
                 </td>
-                <td className="py-4 pl-12 text-right">
-                  <Link href={"/dashboard/adminEventArchive/edit-" + event.type + "?eid=" + event.eid} className="text-blue-500 hover:text-blue-700">
-                    <EditIcon/>
-                  </Link>
+                <td className="px-6 py-4 text-center">
+                  <div className="flex justify-center gap-2">
+                    <Link href={"/dashboard/adminEventArchive/edit-" + event.type + "?eid=" + event.eid} className="text-blue-500 hover:text-blue-700">
+                      <EditIcon className="h-5 w-5" />
+                    </Link>
+                    <button
+                      onClick={() => handleDeleteClick(event.eid)}
+                      disabled={isDeleting}
+                      className="text-red-500 hover:text-red-700 disabled:opacity-50"
+                    >
+                      <Trash2Icon className="h-5 w-5" />
+                    </button>
+                  </div>
                 </td>
               </tr>
             ))}

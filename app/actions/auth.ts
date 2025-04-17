@@ -8,7 +8,7 @@ import { SigninFormSchema, SignupFormSchema } from "@/lib/definitions";
 import { makeInitialUpperCase } from "@/lib/utils";
 import axios from "axios";
 import { error } from "console";
-import { createUserWithEmailAndPassword } from "firebase/auth";
+import { createUserWithEmailAndPassword, sendEmailVerification } from "firebase/auth";
 import { ZodError } from "zod";
 
 interface signupInterface {
@@ -93,6 +93,7 @@ export async function anonymousSignup(data: signupInterface) {
         validatedFields.password
       );
 
+
       // Set the user's uid for later deletion
       tempUid = userCred.user.uid
 
@@ -154,6 +155,9 @@ export async function anonymousSignup(data: signupInterface) {
       // Set the response
       signupResponse.message = "User created successfully";
       signupResponse.success = true
+
+      // Send verification email
+      await sendEmailVerification(userCred.user);
 
       return signupResponse;
     }

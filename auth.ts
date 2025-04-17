@@ -9,10 +9,20 @@ import GoogleProvider from "next-auth/providers/google";
 import FacebookProvider from "next-auth/providers/facebook";
 import AppleProvider from "next-auth/providers/apple";
 
+// export interface NextAuthUser {
+//     role: Roles
+//     isEmailVerified: boolean
+//     uid: string
+//     email: string
+//     name: string
+//     image: string
+// }
+
 declare module "next-auth" {
 
     interface User {
         role: Roles
+        isEmailVerified: boolean
         uid: string
     }
 
@@ -20,6 +30,7 @@ declare module "next-auth" {
         user: {
             role: Roles
             uid: string
+            isEmailVerified: boolean
         } & DefaultSession["user"]
 
     }
@@ -31,6 +42,7 @@ declare module "next-auth/jwt" {
         role: Roles
         id?: string
         uid: string
+        isEmailVerified: boolean
     }
 }
 
@@ -62,7 +74,7 @@ export const { handlers, signIn, signOut, auth } = NextAuth({
             },
 
             authorize: async (credentials) => {
-                try { 
+                try {
                     let user: User | null = null
 
                     const validatedFields = SigninFormSchema.safeParse(credentials)
@@ -74,14 +86,15 @@ export const { handlers, signIn, signOut, auth } = NextAuth({
                         const userCred = await signInWithEmailAndPassword(firebaseAuth, validatedFields.data.email, validatedFields.data.password);
 
                         const userData = await (new UserModel({ uid: userCred.user.uid, email: userCred.user.email })).getInstance();
-
+                        
                         user = {
                             email: userData.email,
                             name: userData.name.first + " " + userData.name.last,
                             id: userData.uid,
                             role: userData.role,
                             uid: userData.cmeId!,
-                            image: userData.profile
+                            image: userData.profile,
+                            isEmailVerified: userCred.user.emailVerified,
                         }
 
                         return user;
@@ -114,7 +127,8 @@ export const { handlers, signIn, signOut, auth } = NextAuth({
                 token.role = user.role;
                 token.id = user.id;
                 token.uid = user.uid;
-                token.picture = user.image
+                token.picture = user.image;
+                token.isEmailVerified = user.isEmailVerified;
             }
 
             return token;
@@ -128,7 +142,8 @@ export const { handlers, signIn, signOut, auth } = NextAuth({
                     id: token.id,
                     role: token.role,
                     uid: token.uid,
-                    image: token.picture
+                    image: token.picture,
+                    isEmailVerified: token.isEmailVerified
                 }
             }
         },

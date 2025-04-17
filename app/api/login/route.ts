@@ -1,5 +1,4 @@
-
-import { signIn } from "@/auth";
+import { auth, signIn } from "@/auth";
 import { NextRequest, NextResponse } from "next/server";
 
 interface SignInBodyModel {
@@ -14,11 +13,10 @@ export interface SignInResponseModel {
 }
 
 export async function POST(req: NextRequest) {
-
     const body = (await req.json()).body as SignInBodyModel;
 
     try {
-        await signIn("credentials", {
+        const result = await signIn("credentials", {
             redirect: false,
             email: body.email,
             password: body.password,
@@ -28,12 +26,9 @@ export async function POST(req: NextRequest) {
         return NextResponse.json({ message: "success", status: 0 });
 
     } catch (err) {
-
         // Get Error
         const errorText = err.cause?.err?.toString().split(":")[2].trim();
         if (errorText != undefined) {
-
-
             let errorMessage = errorText.slice(7, -2);
             // Check Error Type
             switch (errorMessage) {
@@ -51,6 +46,4 @@ export async function POST(req: NextRequest) {
             }
         }
     }
-
-
 }
