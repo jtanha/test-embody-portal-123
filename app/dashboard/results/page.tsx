@@ -13,6 +13,7 @@ import SearchIcon from "@/components/icons/SearchIcon";
 import { ArrowLeft2, ArrowRight2 } from "iconsax-react";
 import Image from "next/image";
 import { Bar, BarChart, CartesianGrid, XAxis, YAxis } from "recharts";
+import { format } from "date-fns";
 
 import ArrowIcon from "@/components/icons/ArrowIcon";
 import { HeartIcon } from "@/components/icons/HealthIconSet";
@@ -152,6 +153,21 @@ const Results = () => {
     }
   };
 
+  const generateGoogleCalendarUrl = (course: Enrollments) => {
+    if (!course.startTime || !course.endTime) return null;
+    
+    const startDate = new Date((course.startTime as any)._seconds * 1000);
+    const endDate = new Date((course.endTime as any)._seconds * 1000);
+    
+    const startTimeStr = format(startDate, "yyyyMMdd'T'HHmmss");
+    const endTimeStr = format(endDate, "yyyyMMdd'T'HHmmss");
+    
+    const title = course.activity ? `${course.activity} - ${course.program}` : course.program;
+    const description = course.activityInfo?.description || course.programInfo.description;
+    
+    return `https://calendar.google.com/calendar/r/eventedit?action=TEMPLATE&dates=${startTimeStr}/${endTimeStr}&text=${encodeURIComponent(title)}&details=${encodeURIComponent(description)}`;
+  };
+
   if (loading) {
     return (
       <Loading />
@@ -168,7 +184,7 @@ const Results = () => {
         <p className="text-[#85878d] md:text-xl">
           Ready to Advance Your Medical Expertise?
           <br />
-          Let’s Continue Your Learning Journey!
+          Let&apos;s Continue Your Learning Journey!
         </p>
         {/* <h2 className="text-base text-[#85878d] md:text-xl">
           Here overview of your course.
@@ -300,22 +316,44 @@ const Results = () => {
           </div>
           <ul className="flex gap-4 overflow-x-scroll px-1 py-3">
             {currentCourses?.map((k, index) => (
-              <CourseCard as="li" key={index} className="w-72 shadow-md" link={k.activity != undefined ? `/dashboard/results/course/activity~~${k.activityInfo.aid}?userId=${userId}` : `/dashboard/results/course/program~~${k.program}?userId=${userId}`}>
-                <CourseCard.Cover cover={"https://firebasestorage.googleapis.com/v0/b/embodyxr-7d310.appspot.com/o/temp%2Fcourse.jpg?alt=media&token=9b3567f4-0e91-4c37-beb9-965c3dacc811"} alt="xray" />
-                <div className="inline-flex gap-2.5">
-                  <CourseCard.Tag>{k.activity != undefined ? "ACTIVITY" : "PROGRAM"}</CourseCard.Tag>
-                  <CourseCard.Tag>{k.isSinglePlayer ? "Single Player" : "Classroom"}</CourseCard.Tag>
-                </div>
-                <CourseCard.Title className="text-sm">
-                  {k.activity != undefined ? k.activity + " from " + k.program : k.program + " - Full Program"}
-                </CourseCard.Title>
-                {/* <ProgressBar progress={30} /> */}
-                <CourseCard.Footer
-                  avatar={neon_xray}
-                  title={k.activity != undefined ? k.activityInfo.facultyName : k.programInfo.facultyName}
-                  description=""
-                />
-              </CourseCard>
+              <div key={index} className="relative">
+                <CourseCard 
+                  as="li" 
+                  className="w-72 shadow-md" 
+                  link={k.activity != undefined ? `/dashboard/results/course/activity~~${k.activityInfo.aid}?userId=${userId}` : `/dashboard/results/course/program~~${k.program}?userId=${userId}`}
+                >
+                  <CourseCard.Cover cover={"https://firebasestorage.googleapis.com/v0/b/embodyxr-7d310.appspot.com/o/temp%2Fcourse.jpg?alt=media&token=9b3567f4-0e91-4c37-beb9-965c3dacc811"} alt="xray" />
+                  <div className="inline-flex gap-2.5">
+                    <CourseCard.Tag>{k.activity != undefined ? "ACTIVITY" : "PROGRAM"}</CourseCard.Tag>
+                    <CourseCard.Tag>{k.isSinglePlayer ? "Single Player" : "Classroom"}</CourseCard.Tag>
+                  </div>
+                  <CourseCard.Title className="text-sm">
+                    {k.activity != undefined ? k.activity + " from " + k.program : k.program + " - Full Program"}
+                  </CourseCard.Title>
+                  <CourseCard.Footer
+                    avatar={neon_xray}
+                    title={k.activity != undefined ? k.activityInfo.facultyName : k.programInfo.facultyName}
+                    description=""
+                  />
+                </CourseCard>
+                {k.startTime && k.endTime && (
+                  <a
+                    href={generateGoogleCalendarUrl(k)}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="absolute top-2 left-2 z-10 flex items-center justify-center gap-2 rounded-md bg-sea drop-shadow-xl px-3 py-1 text-sm text-white hover:bg-blue-600"
+                    onClick={(e) => e.stopPropagation()}
+                  >
+                    <svg xmlns="http://www.w3.org/2000/svg" className="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                      <rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect>
+                      <line x1="16" y1="2" x2="16" y2="6"></line>
+                      <line x1="8" y1="2" x2="8" y2="6"></line>
+                      <line x1="3" y1="10" x2="21" y2="10"></line>
+                    </svg>
+                    Add to Calendar
+                  </a>
+                )}
+              </div>
             ))}
           </ul>
         </section>

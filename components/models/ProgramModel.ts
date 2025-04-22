@@ -65,6 +65,8 @@ export interface Enrollments {
     activityInfo?: ActivityInfoModel;
     programInfo: ProgramInfoModel;
     isSinglePlayer?: boolean
+    startTime?: Timestamp;
+    endTime?: Timestamp;
 }
 
 export interface GetProgramsResponseActivityInfo {
