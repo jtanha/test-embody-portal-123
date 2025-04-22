@@ -33,6 +33,7 @@
     "auth": "^1.2.3",
     "axios": "^1.7.7",
     "class-variance-authority": "^0.7.0",
+    "date-fns": "^4.1.0",
     "dompurify": "^3.2.0",
     "embla-carousel-react": "^8.2.0",
     "firebase": "^10.13.1",
