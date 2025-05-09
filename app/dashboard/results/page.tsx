@@ -102,6 +102,7 @@ const Results = () => {
           })
 
           if (d.activity_total_spent_time !== "" && d.activity_total_spent_time !== null && d.activity_total_spent_time !== undefined) {
+            console.log(d);
             const dd: chartDataInterface = {
               title: d.activity_name,
               study: Math.ceil(parseInt(d.activity_total_spent_time) / 60),
@@ -118,8 +119,6 @@ const Results = () => {
   }, [session])
 
   const { data: finishedCourses, isPending: finishedCoursesIsPending } = useQuery(FetchUserCertificatesQueryOptions(userId))
-  console.log(filteredCourses);
-
 
   useEffect(() => {
     setFilteredCourses(
@@ -135,8 +134,6 @@ const Results = () => {
   const indexOfLastCourse = currentPage * coursesPerPage;
   const indexOfFirstCourse = indexOfLastCourse - coursesPerPage;
   const currentCourses = filteredCourses?.slice(indexOfFirstCourse, indexOfLastCourse);
-
-  console.log(currentCourses);
 
 
   const totalPages = Math.ceil(filteredCourses?.length / coursesPerPage);
