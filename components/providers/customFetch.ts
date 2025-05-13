@@ -42,7 +42,6 @@ export const customFetch = async (pathName: string, body?: Partial<{}>): Promise
       })
 
       json = r.data
-
     } catch (error) {
       console.error('Axios POST error:', {
         url,
