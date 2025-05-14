@@ -67,22 +67,26 @@ export default function EvaluationActivityPage({
         const setData = async () => {
             let length = 0;
             let result = []
-
-            const evalQuestionResponsesReq = await customFetch("/evaluation/activity", { activityName: params.activityName });
-            console.log("-------------");
-            console.log(evalQuestionResponsesReq);
-            if (evalQuestionResponsesReq != null && evalQuestionResponsesReq.response != undefined) {
-                length += evalQuestionResponsesReq.response.length;
-                result = evalQuestionResponsesReq.response;
+            try {
+                const evalQuestionResponsesReq = await customFetch("/evaluation/activity", { activityName: params.activityName });
+                console.log("-------------");
+                console.log(evalQuestionResponsesReq);
+                if (evalQuestionResponsesReq != null && evalQuestionResponsesReq.response != undefined) {
+                    length += evalQuestionResponsesReq.response.length;
+                    result = evalQuestionResponsesReq.response;
+                }
+            } catch (error) {
             }
 
-
-            const newEvalQuestionResponsesRqe = await customFetch("/evaluation/activitynew", { activityName: params.activityName });
-            console.log("-------------");
-            console.log(newEvalQuestionResponsesRqe);
+            try {
+                const newEvalQuestionResponsesRqe = await customFetch("/evaluation/activitynew", { activityName: params.activityName });
+                console.log("-------------");
+                console.log(newEvalQuestionResponsesRqe);
             if (newEvalQuestionResponsesRqe.data != undefined) {
                 length += newEvalQuestionResponsesRqe.data.length;
-                result = [...result, ...newEvalQuestionResponsesRqe.data];
+                    result = [...result, ...newEvalQuestionResponsesRqe.data];
+                }
+            } catch (error) {
             }
 
             setEvalQuestionResponses(result);

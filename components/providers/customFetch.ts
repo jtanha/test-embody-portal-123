@@ -57,15 +57,6 @@ export const customFetch = async (pathName: string, body?: Partial<{}>): Promise
 
   await apiCheck(json)
 
-  if (!response.ok) {
-    console.error('Response not OK:', {
-      status: response.status,
-      statusText: response.statusText,
-      url
-    });
-    throw new Error(`Response status: ${response}`);
-  }
-
   return json
 }
 
