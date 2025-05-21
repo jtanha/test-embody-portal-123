@@ -69,8 +69,6 @@ export default function EvaluationActivityPage({
             let result = []
             try {
                 const evalQuestionResponsesReq = await customFetch("/evaluation/activity", { activityName: params.activityName });
-                console.log("-------------");
-                console.log(evalQuestionResponsesReq);
                 if (evalQuestionResponsesReq != null && evalQuestionResponsesReq.response != undefined) {
                     length += evalQuestionResponsesReq.response.length;
                     result = evalQuestionResponsesReq.response;
@@ -80,10 +78,8 @@ export default function EvaluationActivityPage({
 
             try {
                 const newEvalQuestionResponsesRqe = await customFetch("/evaluation/activitynew", { activityName: params.activityName });
-                console.log("-------------");
-                console.log(newEvalQuestionResponsesRqe);
-            if (newEvalQuestionResponsesRqe.data != undefined) {
-                length += newEvalQuestionResponsesRqe.data.length;
+                if (newEvalQuestionResponsesRqe.data != undefined) {
+                    length += newEvalQuestionResponsesRqe.data.length;
                     result = [...result, ...newEvalQuestionResponsesRqe.data];
                 }
             } catch (error) {
