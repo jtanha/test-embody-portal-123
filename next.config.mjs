@@ -14,6 +14,12 @@ const nextConfig = {
                 port: '',
                 pathname: '/v0/b/embodyxr-7d310.appspot.com/**',
             },
+            {
+                protocol: 'https',
+                hostname: 'storage.googleapis.com',
+                port: '',
+                pathname: '/embodyxr-7d310.appspot.com/**',
+            },
         ],
     }
 };

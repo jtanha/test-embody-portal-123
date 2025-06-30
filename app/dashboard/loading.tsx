@@ -6,7 +6,7 @@ export default function Loading() {
                     <circle
                         fill="#21527C"
                         stroke="#21527C"
-                        stroke-width="15"
+                        strokeWidth="15"
                         r="15"
                         cx="40"
                         cy="65"
@@ -24,7 +24,7 @@ export default function Loading() {
                     <circle
                         fill="#21527C"
                         stroke="#21527C"
-                        stroke-width="15"
+                        strokeWidth="15"
                         r="15"
                         cx="100"
                         cy="65"
@@ -42,7 +42,7 @@ export default function Loading() {
                     <circle
                         fill="#21527C"
                         stroke="#21527C"
-                        stroke-width="15"
+                        strokeWidth="15"
                         r="15"
                         cx="160"
                         cy="65"

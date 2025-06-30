@@ -23,6 +23,7 @@ export const roleConfig = {
     "/dashboard/results",
     "/dashboard/results/*",
     "/dashboard/EmbodyXRapps",
+    "/dashboard/content-provider",
   ],
   observer: [
     "/",
@@ -47,6 +48,7 @@ export const roleConfig = {
     "/dashboard/adminEventArchive/*",
     "/dashboard/EmbodyXRapps",
     "/dashboard/live-event",
+    "/dashboard/content-provider",
   ],
   admin: [
     "/",

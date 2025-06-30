@@ -78,6 +78,7 @@ export default function DashboardLayout({
         { Icon: ElementEqual, text: "Asset Library", path: "/dashboard/assets-library" },
         { Icon: CertificateIcon, text: "Certificates", path: "/dashboard/certificate" },
         { Icon: DownloadIcon, text: "EmbodyXR apps", path: "/dashboard/EmbodyXRapps", style: "fill-white" },
+        { Icon: DownloadIcon, text: "Content Provider", path: "/dashboard/content-provider", style: "fill-white" },
       ].filter(({ path }) => roleConfig[userRole]?.includes(path)),
     [userRole]
   );

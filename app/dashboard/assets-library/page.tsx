@@ -26,7 +26,7 @@ export default function AssetsPage() {
   const [isDelete, setIsDelete] = useState<boolean>(false);
   const [isSuccess, setIsSuccess] = useState<boolean>(false);
   const [isError, setIsError] = useState<boolean>(false);
-  const [selectedAsset, setSelectedAsset] = useState(null);
+  const [selectedAsset, setSelectedAsset] = useState<Asset | null>(null);
   const [loading, setLoading] = useState<boolean>(true);
   const [currentAssets, setCurrentAssets] = useState<Asset[] | undefined>()
   const [isDeleting, setIsDeleting] = useState<boolean>(false);
@@ -47,6 +47,7 @@ export default function AssetsPage() {
           const assets = await Asset.query(
             where("owner", "==", user.getDocumentReference())
           );
+
           setAssetDocs(assets.values().toArray());
           setCurrentAssets(assets.values().toArray())
           setLoading(false);
@@ -120,7 +121,7 @@ export default function AssetsPage() {
             <span className="font-extrabold text-[#951818]">Asset File</span>?
           </h1>
           <button
-            onClick={DeleteAsset}
+            onClick={() => DeleteAsset()}
             className="m-auto flex w-1/3 cursor-pointer items-center justify-center gap-x-2 rounded-md bg-[#821111] py-3 text-white"
           >
             Yes <Verify size={20} />

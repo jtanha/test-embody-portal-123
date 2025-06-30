@@ -15,7 +15,6 @@ import { customFetch } from "@/components/providers/customFetch";
 import cube from "@/public/assets/icons/cube.svg";
 import globe from "@/public/assets/icons/globe.svg";
 import headset from "@/public/assets/icons/headset.svg";
-import play_icon from "@/public/assets/icons/play.svg";
 import redirect from "@/public/assets/icons/redirect.svg";
 import {
   blob_1,
