@@ -14,13 +14,13 @@ export default FetchTotalEnrolledUsersCountQueryOptions
 const FetchTotalEnrolledUsersCount = async () => {
     // Get Total Courses using FetchAdminEvents
     const events = (await customFetch("/event/list")).events as EventsModel[];
+
     let tempEnrolled = 0;
 
     // Add to participants
     for (const event of events) {
-        if (event.program != undefined) {
+        if (event.type == "classroom") {
             let attendeesLength = Object.values(event.attendees).length
-
             tempEnrolled += attendeesLength;
         }
     }
