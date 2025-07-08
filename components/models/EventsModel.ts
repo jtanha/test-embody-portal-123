@@ -1,25 +1,21 @@
 import { DocumentData, DocumentReference, Timestamp } from "firebase/firestore";
-
 export enum EventTypes {
     classroom = "classroom",
     presentation = "presentation",
+    video = "video",
+    simulation = "simulation",
 }
 
-export interface EventsModel {
-    eid: string;
+export interface EventModel {
+    eid?: string;
     type: EventTypes;
     title: string;
     description: string;
     startTime: Timestamp;
     endTime: Timestamp;
-    createdBy: string;
-    hostId: string;
     createdAt: Timestamp;
     updatedAt: Timestamp;
     attendees: Map<string, DocumentReference<DocumentData, DocumentData>>;
-    isDeleted: boolean;
-    activity?: string;
-    activityRef?: DocumentReference;
-    program?: string;
-    programRef?: DocumentReference;
+    activityName: string;
+    programName: string;
 }

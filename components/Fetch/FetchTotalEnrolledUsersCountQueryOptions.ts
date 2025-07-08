@@ -12,7 +12,7 @@ const FetchTotalEnrolledUsersCountQueryOptions = () => {
 export default FetchTotalEnrolledUsersCountQueryOptions
 
 const FetchTotalEnrolledUsersCount = async () => {
-    // Get Total Courses
+    // Get Total Courses using FetchAdminEvents
     const events = (await customFetch("/event/list")).events as EventsModel[];
     let tempEnrolled = 0;
 
