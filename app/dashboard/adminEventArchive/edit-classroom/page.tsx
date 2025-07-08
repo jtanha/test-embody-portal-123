@@ -115,7 +115,7 @@ const EditClassroomPage = () => {
       setDescription(event.description);
       setDatetime1(startTime);
       setDatetime2(endTime);
-      setProgramsEvent(event.activity);
+      setProgramsEvent(event.program);
       setActivity(event.activity);
 
       //Set the program if exists
