@@ -48,6 +48,7 @@ const EditClassroomPage = () => {
   const [language, setLanguage] = useState("");
   const [selectedHostId, setSelectedHostId] = useState<string | undefined>();
   const [activity, setActivity] = useState("Activity");
+  const [type, setType] = useState("");
 
   const [findEmails, setFindEmails] = useState(false);
 
@@ -115,8 +116,9 @@ const EditClassroomPage = () => {
       setDescription(event.description);
       setDatetime1(startTime);
       setDatetime2(endTime);
-      setProgramsEvent(event.program);
+      setProgramsEvent(event.activity);
       setActivity(event.activity);
+      setType(event.type || "");
 
       //Set the program if exists
       if (event.programRef != undefined) {
@@ -189,7 +191,8 @@ const EditClassroomPage = () => {
       datetime1 == "" ||
       datetime2 == "" ||
       programsEvent == "" ||
-      activity == ""
+      activity == "" ||
+      type == ""
     ) {
       setIsError(true);
     } else {
@@ -213,6 +216,7 @@ const EditClassroomPage = () => {
         description: description,
         programId: programsEvent,
         activityId: activity,
+        type: type,
         startDateTime: startTime,
         endDateTime: endTime,
         attendees: att,
@@ -496,6 +500,27 @@ const EditClassroomPage = () => {
                 onChange={(e) => setLanguage(e.target.value)}
               >
                 <option value="Language 1">English</option>
+              </select>
+            </div>
+          </div>
+
+          <div className="mb-8 flex flex-col">
+            <label htmlFor="type" className="mb-1 text-sm text-midnight">
+              Type <span className="text-red-500">*</span>
+            </label>
+            <div className="w-full rounded-md border border-neutral-200 pr-2">
+              <select
+                id="type"
+                name="type"
+                value={type}
+                className="w-full rounded-md p-2 text-midnight placeholder-neutral-200 focus:outline-none"
+                required
+                onChange={(e) => setType(e.target.value)}
+              >
+                <option value="">Select Type</option>
+                <option value="vr">VR</option>
+                <option value="video">Video</option>
+                <option value="simulation">Simulation</option>
               </select>
             </div>
           </div>
