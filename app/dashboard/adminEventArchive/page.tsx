@@ -352,16 +352,20 @@ export default function Page() {
                 </td>
                 <td className="px-6 py-4 text-center">
                   <div className="flex justify-center gap-2">
-                    <Link href={"/dashboard/adminEventArchive/edit-" + (event.type == EventTypes.presentation ? "presentation" : "classroom") + "?eid=" + event.eid} className="text-blue-500 hover:text-blue-700">
-                      <EditIcon className="h-5 w-5" />
-                    </Link>
-                    <button
-                      onClick={() => handleDeleteClick(event.eid)}
-                      disabled={isDeleting}
-                      className="text-red-500 hover:text-red-700 disabled:opacity-50"
-                    >
-                      <Trash2Icon className="h-5 w-5" />
-                    </button>
+                    {event.type != "remote" && (
+                      <>
+                        <Link href={"/dashboard/adminEventArchive/edit-" + (event.type == EventTypes.presentation ? "presentation" : "classroom") + "?eid=" + event.eid} className="text-blue-500 hover:text-blue-700">
+                          <EditIcon className="h-5 w-5" />
+                        </Link>
+                        <button
+                          onClick={() => handleDeleteClick(event.eid)}
+                          disabled={isDeleting}
+                          className="text-red-500 hover:text-red-700 disabled:opacity-50"
+                        >
+                          <Trash2Icon className="h-5 w-5" />
+                        </button>
+                      </>
+                    )}
                   </div>
                 </td>
               </tr>
