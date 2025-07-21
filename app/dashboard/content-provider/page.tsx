@@ -9,6 +9,7 @@ import { useSession } from 'next-auth/react';
 import { Asset } from '@/components/models/AssetModel';
 import { User } from '@/components/models/UserModel';
 import { useRouter } from 'next/navigation';
+import { useState, useMemo, useEffect } from 'react';
 
 // Custom hook for fetching contents
 const useContents = () => {
@@ -25,10 +26,32 @@ const useContents = () => {
 
 export default function ContentProviderPage() {
     const { data: contents = [], isLoading, error } = useContents();
+    const [search, setSearch] = useState('');
+    const [categories, setCategories] = useState<string[]>([]);
+    const [category, setCategory] = useState('');
+
+    // Filter contents by title (case-insensitive)
+    const filteredContents = useMemo(() => {
+        if (!search) return contents;
+        return contents.filter(content =>
+            content.title.toLowerCase().includes(search.toLowerCase())
+        );
+    }, [contents, search]);
+
+    const filteredContentsByCategory = useMemo(() => {
+        if (!category) return filteredContents;
+        return filteredContents.filter(content => content.category === category);
+    }, [filteredContents, category]);
+
+    useEffect(() => {
+        setCategories(contents.map(content => content.category));
+    }, [contents]);
+
+
 
     if (isLoading) {
         return (
-            <div className="flex items-center justify-center min-h-screen">
+            <div className="flex items-center justify-center w-full min-h-screen">
                 <Loading />
             </div>
         );
@@ -44,12 +67,33 @@ export default function ContentProviderPage() {
 
     return (
         <div className="container mx-auto p-4">
-            <div className="flex justify-between items-center mb-6">
-                <h1 className="text-2xl font-bold">Content Provider Dashboard</h1>
-            </div>
-
+            <header className="flex flex-col lg:flex-row justify-between items-center mb-12">
+                <h1 className="text-2xl font-bold mb-4 lg:mb-0">Content Provider</h1>
+                <section className="flex flex-col lg:flex-row gap-8">
+                    <input
+                        type="text"
+                        placeholder="Search by name..."
+                        value={search}
+                        onChange={e => setSearch(e.target.value)}
+                        className="w-full md:w-1/2 px-4 py-2 border rounded focus:outline-none focus:ring-2 focus:ring-blue-500"
+                    />
+                    <div className="flex flex-col lg:flex-row gap-4">
+                        <span className='text-sm text-gray-500'>Filter by Category:</span>
+                        <select
+                            value={category}
+                            onChange={e => setCategory(e.target.value)}
+                            className="w-full px-4 py-2 border rounded focus:outline-none focus:ring-2 focus:ring-blue-500"
+                        >
+                            <option value="">All Categories</option>
+                            {categories.map(category => (
+                                <option key={category} value={category}>{category}</option>
+                            ))}
+                        </select>
+                    </div>
+                </section>
+            </header>
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-                {contents.map((content) => (
+                {filteredContentsByCategory.map((content) => (
                     <ContentCard key={content.cid} content={content} />
                 ))}
             </div>
