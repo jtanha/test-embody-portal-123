@@ -39,7 +39,11 @@ export default async function Home() {
     "https://getuserscount-sibk5zhata-uc.a.run.app"
   );
 
-  const activitiesCount = programs.reduce(
+  const programsArray = Array.isArray(response?.programs)
+    ? response.programs
+    : [];
+
+  const activitiesCount = programsArray.reduce(
     (sum, program) =>
       sum + (program.activities == undefined ? 0 : program.activities.length),
     0
