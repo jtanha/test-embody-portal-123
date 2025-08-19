@@ -17,7 +17,7 @@ export default function FinishedCoursesBarChart({ coursesOverview }: FinishedCou
   return (
     <section className="flex flex-col gap-4.5 rounded-lg bg-white px-10 py-7">
       <div className="flex items-center justify-between">
-        <h2 className="font-semibold">Finished Courses</h2>
+        <h2 className="font-semibold">Courses Details</h2>
         <div className="flex gap-4">
           <div className="flex items-center gap-2">
             <div className="size-4 rounded-sm bg-sea" />
