@@ -311,7 +311,6 @@ export default function Users() {
                     )}
                   </td>
                   <td>{row.username}</td>
-                  {/* <td>{usersActivityCount[Y]}</td> */}
                   <td>
                     {enrollments.find((en) => en.uid === row.cmeId)?.count ?? 0}
                   </td>
