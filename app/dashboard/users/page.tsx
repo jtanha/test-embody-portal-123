@@ -27,12 +27,16 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { cn } from "@/lib/utils";
-import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger, } from "@radix-ui/react-dropdown-menu";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from "@radix-ui/react-dropdown-menu";
 import { ClipboardText } from "iconsax-react";
 import { useSession } from "next-auth/react";
 import Link from "next/link";
 import { useEffect, useState } from "react";
-
 
 export default function Users() {
   const [users, setUsers] = useState<User[] | undefined>(undefined);
@@ -46,6 +50,7 @@ export default function Users() {
   const [loading, setLoading] = useState(true);
   const [isDeleted, setIsDeleted] = useState(false);
   const [isError, setIsError] = useState(false);
+  const [enrollments, setEnrollments] = useState(null);
 
   const [activeUsersLength, setActiveUsersLength] = useState<number>(0);
   const [deletedUsersLength, setDeletedUsersLength] = useState<number>(0);
@@ -67,11 +72,16 @@ export default function Users() {
       const usersDb = await User.query();
       const userActivities: number[] = [];
 
-      const enrollments = (await customFetch("/users/enrollments/count")).data.enrollments as {uid:string, count: number}[];
+      const enrollments = (await customFetch("/users/enrollments/count")).data
+        .enrollments as { uid: string; count: number }[];
+
+      setEnrollments(enrollments);
 
       // Get activities count for each user
       for (const user of usersDb.values()) {
-        const temp = enrollments.find((enrollment) => enrollment.uid === user.cmeId);
+        const temp = enrollments.find(
+          (enrollment) => enrollment.uid === user.cmeId
+        );
         userActivities.push(temp == undefined ? 0 : temp.count);
       }
 
@@ -131,9 +141,7 @@ export default function Users() {
       setUsers(updatedUsers);
       setDeleteduser(user);
       setIsDeleted(true);
-
-    }
-    catch (error) {
+    } catch (error) {
       console.log(error.message);
       setIsError(true);
     }
@@ -146,13 +154,21 @@ export default function Users() {
   return (
     <main className="flex max-h-dvh w-full flex-col gap-6 overflow-scroll px-4 pb-8 pt-6 md:p-8 lg:p-10">
       {/* Dialog for Success*/}
-      <UsersPageSuccessDialog isDeleted={isDeleted} setIsDeleted={setIsDeleted} deleteduser={deleteduser} />
+      <UsersPageSuccessDialog
+        isDeleted={isDeleted}
+        setIsDeleted={setIsDeleted}
+        deleteduser={deleteduser}
+      />
 
       {/* unHandled Error Dialog */}
       <UsersPageErrorDialog isError={isError} setIsError={setIsError} />
 
       {/* Header */}
-      <UsersPageHeader userCount={users.length - 1} activeUsersLength={activeUsersLength} deletedUsersCount={deletedUsersLength} />
+      <UsersPageHeader
+        userCount={users.length - 1}
+        activeUsersLength={activeUsersLength}
+        deletedUsersCount={deletedUsersLength}
+      />
 
       <section className="flex w-full flex-col gap-11 rounded-3xl bg-white px-11 py-12 shadow-sm">
         <div className="flex flex-wrap items-center justify-between sm:flex-nowrap">
@@ -260,7 +276,7 @@ export default function Users() {
                 <th>Full Name</th>
                 <th>Role</th>
                 <th>Username</th>
-                <th>Activies</th>
+                <th>Events</th>
                 <th>Email</th>
                 <th>Country</th>
                 <th>Status</th>
@@ -282,16 +298,12 @@ export default function Users() {
                           <SelectValue placeholder={row.role} />
                         </SelectTrigger>
                         <SelectContent>
-                          <SelectItem value={Roles.faculty}>
-                            Faculty
-                          </SelectItem>
+                          <SelectItem value={Roles.faculty}>Faculty</SelectItem>
                           <SelectItem value={Roles.mlr}>MLR</SelectItem>
                           <SelectItem value={Roles.observer}>
                             Observer
                           </SelectItem>
-                          <SelectItem value={Roles.user}>
-                            User
-                          </SelectItem>
+                          <SelectItem value={Roles.user}>User</SelectItem>
                         </SelectContent>
                       </Select>
                     ) : (
@@ -299,7 +311,10 @@ export default function Users() {
                     )}
                   </td>
                   <td>{row.username}</td>
-                  <td>{usersActivityCount[Y]}</td>
+                  {/* <td>{usersActivityCount[Y]}</td> */}
+                  <td>
+                    {enrollments.find((en) => en.uid === row.cmeId)?.count ?? 0}
+                  </td>
                   <td>{row.email}</td>
                   <td>{row?.country ? row.country : "N-A"}</td>
                   <td>
