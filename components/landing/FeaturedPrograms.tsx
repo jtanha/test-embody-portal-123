@@ -19,8 +19,6 @@ export default async function FeaturedPrograms({
   programs
 }: FeaturedProgramsProps) {
   const selected = TAB_BUTTONS[0];
-  console.log(programs);
-  
 
   return (
     <section
