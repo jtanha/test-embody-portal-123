@@ -60,7 +60,7 @@ export function CourseEnrollCard({ userId, programId, activityId }: { userId?: s
                     <DropdownMenuItem className="px-3 py-2" onClick={() => setType({ name: "VR", type: "vr" })}>
                         VR
                     </DropdownMenuItem>
-                    <DropdownMenuItem className="px-3 py-2" onClick={() => setType({ name: "Simulation ", type: "simulation " })}>
+                    <DropdownMenuItem className="px-3 py-2" onClick={() => setType({ name: "Simulation", type: "simulation" })}>
                         Simulation
                     </DropdownMenuItem>
                 </DropdownMenuContent>
