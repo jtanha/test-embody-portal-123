@@ -26,7 +26,7 @@ export function CourseEnrollCard({ userId, programId, activityId }: { userId?: s
         {
             userId: userId,
             programId: programId,
-            enrollmentType: type.type
+            enrollmentType: type.type.trim()
         }
 
         if (activityId != undefined) {
