@@ -29,7 +29,7 @@ function Page() {
   const [programsEvent, setProgramsEvent] = useState("");
   const [language, setLanguage] = useState("");
   const [activity, setActivity] = useState("Activity");
-  const [type, setType] = useState("");
+  // const [type, setType] = useState("");
 
   const [findEmails, setFindEmails] = useState(false);
   const [selectedHostId, setSelectedHostId] = useState<string | undefined>()
@@ -120,8 +120,8 @@ function Page() {
       datetime1 == "" ||
       datetime2 == "" ||
       programsEvent == "" ||
-      activity == "" ||
-      type == ""
+      activity == ""
+      // type == ""
     ) {
       setIsError(true);
     } else {
@@ -146,7 +146,7 @@ function Page() {
         programId: programsEvent,
         hostId: session.data.user.uid,
         activityId: activity,
-        type: type,
+        // type: type,
         startDateTime: startTime,
         endDateTime: endTime,
         attendees: att,
@@ -395,7 +395,7 @@ function Page() {
               Language <span className="text-red-500">*</span>
             </label>
             <div className="w-full rounded-md border border-neutral-200 pr-2">
-              <select
+              <select 
                 id="language"
                 name="language"
                 className="w-full rounded-md p-2 text-midnight placeholder-neutral-200 focus:outline-none"
@@ -407,25 +407,7 @@ function Page() {
             </div>
           </div>
 
-          <div className="mb-8 flex flex-col">
-            <label htmlFor="type" className="mb-1 text-sm text-midnight">
-              Type <span className="text-red-500">*</span>
-            </label>
-            <div className="w-full rounded-md border border-neutral-200 pr-2">
-              <select
-                id="type"
-                name="type"
-                className="w-full rounded-md p-2 text-midnight placeholder-neutral-200 focus:outline-none"
-                required
-                onChange={(e) => setType(e.target.value)}
-              >
-                <option>Select Type</option>
-                <option value="classroom">VR Classroom</option>
-                <option value="video">Video</option>
-                <option value="simulation">Simulation</option>
-              </select>
-            </div>
-          </div>
+          
 
           <div className="relative mb-8 flex flex-col">
             <label htmlFor="attendees" className="mb-1 text-sm text-midnight">

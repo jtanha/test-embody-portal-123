@@ -116,21 +116,25 @@ function LiveIcon() {
 }
 
 export default function DashboardPage() {
-
-  const [programsCount, setProgramsCount] = useState<number>(0)
-  const [activitiesCount, setActivitiesCount] = useState<number>(0)
-  const [studentsCount, setStudentsCount] = useState<number>(0)
-  const [facultiesCount, setFacultiesCount] = useState<number>(0)
+  const [programsCount, setProgramsCount] = useState<number>(0);
+  const [activitiesCount, setActivitiesCount] = useState<number>(0);
+  const [studentsCount, setStudentsCount] = useState<number>(0);
+  const [facultiesCount, setFacultiesCount] = useState<number>(0);
+  const [simulationCount, setSimulationCount] = useState<number>(0);
+  const [vrCount, setVrCount] = useState<number>(0);
+  const [videoCount, setVideoCount] = useState<number>(0);
+  const [simulationUsers, setSimulationUsers] = useState(0);
+  const [vrUsers, setVrUsers] = useState(0);
+  const [videoUsers, setVideoUsers] = useState(0);
 
   useEffect(() => {
     async function fetchStats() {
-
       // Get all of the users
-      const users = await User.query()
+      const users = await User.query();
 
       // Set tmp student count and faculty count
-      let sc = 0
-      let fc = 0
+      let sc = 0;
+      let fc = 0;
 
       // Loop through the users and count the number of each role
       for await (const [id, user] of users) {
@@ -142,48 +146,96 @@ export default function DashboardPage() {
       }
 
       // Set the counts for student and faculty
-      setStudentsCount(sc)
-      setFacultiesCount(fc)
+      setStudentsCount(sc);
+      setFacultiesCount(fc);
 
       // Get all of the programs
-      const programs = (await customFetch("/programs/all")).programs as ProgramModel[]
+      const programs = (await customFetch("/programs/all"))
+        .programs as ProgramModel[];
 
       // Set the program count
       if (programs != undefined) {
-        setProgramsCount(programs.length)
+        setProgramsCount(programs.length);
 
         let ac = 0;
         for (const program of programs)
-          for (const activity of program.activities)
-            ac++;
+          for (const activity of program.activities) ac++;
 
         setActivitiesCount(ac);
       }
 
+      const events = (await customFetch("/event/list")).events
+
+    const simActivities = new Set<string>()
+    const vrActivities = new Set<string>()
+    const vidActivities = new Set<string>()
+
+    let simUsers = 0
+    let vrUsers = 0
+    let vidUsers = 0
+
+    for (const event of events) {
+      const activityId = event.activityRef?.id || event.activity || event.eid // fallback
+
+      const attendeesCount = event.attendees
+        ? Object.keys(event.attendees).length
+        : 0
+
+      if (event.type === "simulation") {
+        if (activityId) simActivities.add(activityId)
+        simUsers += attendeesCount
+      }
+      else if (event.type === "presentation" || event.type === "classroom") {
+        if (activityId) vrActivities.add(activityId)
+        vrUsers += attendeesCount
+      }
+      else if (event.type === "video") {
+        if (activityId) vidActivities.add(activityId)
+        vidUsers += attendeesCount
+      }
     }
 
-    fetchStats()
-  }, [])
+    setSimulationCount(simActivities.size)
+    setVrCount(vrActivities.size)
+    setVideoCount(vidActivities.size)
+
+    setSimulationUsers(simUsers)
+    setVrUsers(vrUsers)
+    setVideoUsers(vidUsers)
+    }
+
+    fetchStats();
+  }, []);
 
   const { data: livePrograms, isPending: liveProgramsIsPending } = useQuery({
-    queryKey: ['live-programs'],
-    queryFn: () => LiveVideo.query()
-  })
+    queryKey: ["live-programs"],
+    queryFn: () => LiveVideo.query(),
+  });
 
-  const { data: totalUsersEnrolledCount } = useQuery(FetchTotalEnrolledUsersCountQueryOptions())
+  const { data: totalUsersEnrolledCount } = useQuery(
+    FetchTotalEnrolledUsersCountQueryOptions()
+  );
 
   return (
-    <main className="flex h-screen w-full flex-col gap-6 overflow-hidden sm:overflow-y-scroll px-4 pb-8 pt-6 md:p-8">
+    <main className="flex h-screen w-full flex-col gap-6 overflow-hidden px-4 pb-8 pt-6 sm:overflow-y-scroll md:p-8">
       <div className="flex flex-col items-center justify-between gap-12">
         <h1 className="font-alexandria text-3xl font-semibold">
           Data & Statistics
         </h1>
-        <ul className="flex flex-wrap sm:flex-nowrap gap-12">
+        <ul className="flex flex-wrap gap-12 sm:flex-nowrap">
           {[
             { icon: CourseIcon, key: "Program", value: programsCount },
             { icon: SolarCourseIcon, key: "Activity", value: activitiesCount },
             { icon: StudentIcon, key: "Learner", value: studentsCount },
-            { icon: LiveIcon, key: "Live Program", value: liveProgramsIsPending ? 0 : livePrograms == undefined ? 0 : livePrograms.size },
+            {
+              icon: LiveIcon,
+              key: "Live Program",
+              value: liveProgramsIsPending
+                ? 0
+                : livePrograms == undefined
+                  ? 0
+                  : livePrograms.size,
+            },
             {
               icon: TeacherIcon,
               key: "Faculty",
@@ -203,19 +255,52 @@ export default function DashboardPage() {
         </ul>
       </div>
       <div className="flex w-full flex-col justify-between lg:flex-row">
-        <AdminProgramsOverview programsCount={programsCount} vr={activitiesCount} vrPerUser={totalUsersEnrolledCount} />
+        <AdminProgramsOverview
+          programsCount={programsCount}
+          simData={{
+            count: simulationCount,
+            perUser: simulationUsers,
+          }}
+          vrData={{
+            count: vrCount,
+            perUser: vrUsers,
+          }}
+          videoData={{
+            count: videoCount,
+            perUser: videoUsers,
+          }}
+        />
       </div>
     </main>
   );
 }
 
-const AdminProgramsOverview = ({ programsCount = 0, vr = 0, vrPerUser = 0 }: { programsCount: number, vr: number, vrPerUser: number }) => {
+const AdminProgramsOverview = ({
+  programsCount = 0,
+  vrData,
+  simData,
+  videoData,
+}: {
+  programsCount: number;
+  vrData: {
+    count: number;
+    perUser: number;
+  };
+  simData: {
+    count: number;
+    perUser: number;
+  };
+  videoData: {
+    count: number;
+    perUser: number;
+  };
+}) => {
   return (
     <svg
       width="350"
       height="738"
       viewBox="0 0 750 738"
-      className="grow -mt-44 sm:mt-0 self-center fill-none font-semibold text-fog [&_div]:flex [&_div]:size-full [&_div]:flex-col [&_div]:items-center [&_h2]:text-3xl [&_h3]:text-base/[1.1875rem] [&_small]:text-xs/[0.9375rem]"
+      className="-mt-44 grow self-center fill-none font-semibold text-fog sm:mt-0 [&_div]:flex [&_div]:size-full [&_div]:flex-col [&_div]:items-center [&_h2]:text-3xl [&_h3]:text-base/[1.1875rem] [&_small]:text-xs/[0.9375rem]"
       xmlns="http://www.w3.org/2000/svg"
     >
       {/* Program */}
@@ -229,8 +314,6 @@ const AdminProgramsOverview = ({ programsCount = 0, vr = 0, vrPerUser = 0 }: { p
         </div>
       </foreignObject>
 
-
-
       {/* VR */}
       <g filter="url(#filter1_i_480_2362)">
         <circle cx="650" cy="121" r="100" fill="#E58C93" />
@@ -238,7 +321,7 @@ const AdminProgramsOverview = ({ programsCount = 0, vr = 0, vrPerUser = 0 }: { p
       <foreignObject x={587} y={77} width={121} height={86}>
         <div className="gap-6">
           <p>VR</p>
-          <h2>{vr}</h2>
+          <h2>{vrData.count}</h2>
         </div>
       </foreignObject>
       {/* VR Per User */}
@@ -248,13 +331,10 @@ const AdminProgramsOverview = ({ programsCount = 0, vr = 0, vrPerUser = 0 }: { p
       <foreignObject x={317} y={53} width={100} height={64}>
         <div className="gap-2">
           <small>Per</small>
-          <h3>{vrPerUser}</h3>
+          <h3>{vrData.perUser}</h3>
           <small>Users</small>
         </div>
       </foreignObject>
-
-
-
 
       {/* Simulation */}
       <g filter="url(#filter2_i_480_2362)">
@@ -263,7 +343,7 @@ const AdminProgramsOverview = ({ programsCount = 0, vr = 0, vrPerUser = 0 }: { p
       <foreignObject x={427} y={594} width={121} height={86}>
         <div className="gap-6">
           <p>Simulation</p>
-          <h2>0</h2>
+          <h2>{simData.count.toString()}</h2>
         </div>
       </foreignObject>
       {/* Simulation Per User */}
@@ -273,12 +353,10 @@ const AdminProgramsOverview = ({ programsCount = 0, vr = 0, vrPerUser = 0 }: { p
       <foreignObject x={623} y={406} width={100} height={64}>
         <div className="gap-2">
           <small>Per</small>
-          <h3>0</h3>
+          <h3>{simData.perUser.toString()}</h3>
           <small>Users</small>
         </div>
       </foreignObject>
-
-
 
       {/* Video */}
       <g filter="url(#filter3_i_480_2362)">
@@ -287,7 +365,7 @@ const AdminProgramsOverview = ({ programsCount = 0, vr = 0, vrPerUser = 0 }: { p
       <foreignObject x={60} y={180} width={121} height={86}>
         <div className="gap-6">
           <p>Video</p>
-          <h2>0</h2>
+          <h2>{videoData.count}</h2>
         </div>
       </foreignObject>
 
@@ -298,11 +376,10 @@ const AdminProgramsOverview = ({ programsCount = 0, vr = 0, vrPerUser = 0 }: { p
       <foreignObject x={80} y={426} width={100} height={64}>
         <div className="gap-2">
           <small>Per</small>
-          <h3>0</h3>
+          <h3>{videoData.perUser}</h3>
           <small>Users</small>
         </div>
       </foreignObject>
-
 
       <path
         d="M556.262 63.4666C552.582 57.606 548.069 54.2281 541.627 51.7318C540.871 51.0001 542.504 51.0194 542.944 50.9764C546.862 50.7309 551.017 53.5391 554.152 55.965C549.447 45.919 542.132 35.0346 532.295 29.7071C521.022 23.3082 504.789 23.2759 495.959 33.686C500.91 40.578 504.751 49.2539 503.747 57.9243C501.402 68.9586 489.556 67.1429 485.981 56.9864C483.082 48.7485 485.055 39.4116 489.749 32.1516C466.046 7.47544 431.478 18.9476 419.237 48.9047C419.224 48.9422 419.203 48.9764 419.175 49.0055C419.148 49.0345 419.115 49.0576 419.079 49.0735C419.042 49.0893 419.003 49.0976 418.963 49.0977C418.923 49.0978 418.883 49.0898 418.847 49.0741C418.81 49.0612 418.776 49.0411 418.747 49.015C418.718 48.9889 418.695 48.9573 418.678 48.9221C418.662 48.8868 418.653 48.8486 418.651 48.8097C418.649 48.7708 418.656 48.7319 418.669 48.6954C430.143 16.7398 466.626 4.5002 492.065 29.1875C498.738 21.5698 509.523 18.5801 519.33 20.0649C536.937 22.5084 550.919 38.8592 555.786 55.2796C556.537 53.5994 556.626 51.6879 557.368 50.0095C558.237 48.0453 561.095 45.3291 561.202 46.8568C560.405 48.7526 559.754 50.7069 559.256 52.7023C558.717 54.7107 558.171 56.9961 557.726 59.0263L557.651 59.4144L556.842 63.3359C556.831 63.3984 556.801 63.4563 556.757 63.5022C556.714 63.5482 556.657 63.5801 556.595 63.5941C556.533 63.6081 556.469 63.6034 556.409 63.5807C556.35 63.5581 556.299 63.5184 556.262 63.4666ZM490.18 48.7055C488.704 60.298 499.826 65.9052 499.556 53.8408C498.979 47.8394 496.928 42.0735 493.586 37.0556C491.572 40.626 490.407 44.6123 490.18 48.7055Z"
@@ -401,12 +478,7 @@ const AdminProgramsOverview = ({ programsCount = 0, vr = 0, vrPerUser = 0 }: { p
           />
           <feOffset dx="-37" dy="18" />
           <feGaussianBlur stdDeviation="15" />
-          <feComposite
-            in2="hardAlpha"
-            operator="arithmetic"
-            k2="-1"
-            k3="1"
-          />
+          <feComposite in2="hardAlpha" operator="arithmetic" k2="-1" k3="1" />
           <feColorMatrix
             type="matrix"
             values="0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 0.4 0"
@@ -441,12 +513,7 @@ const AdminProgramsOverview = ({ programsCount = 0, vr = 0, vrPerUser = 0 }: { p
           />
           <feOffset dx="-37" dy="18" />
           <feGaussianBlur stdDeviation="15" />
-          <feComposite
-            in2="hardAlpha"
-            operator="arithmetic"
-            k2="-1"
-            k3="1"
-          />
+          <feComposite in2="hardAlpha" operator="arithmetic" k2="-1" k3="1" />
           <feColorMatrix
             type="matrix"
             values="0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 0.4 0"
@@ -481,12 +548,7 @@ const AdminProgramsOverview = ({ programsCount = 0, vr = 0, vrPerUser = 0 }: { p
           />
           <feOffset dx="-37" dy="18" />
           <feGaussianBlur stdDeviation="15" />
-          <feComposite
-            in2="hardAlpha"
-            operator="arithmetic"
-            k2="-1"
-            k3="1"
-          />
+          <feComposite in2="hardAlpha" operator="arithmetic" k2="-1" k3="1" />
           <feColorMatrix
             type="matrix"
             values="0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 0.4 0"
@@ -521,12 +583,7 @@ const AdminProgramsOverview = ({ programsCount = 0, vr = 0, vrPerUser = 0 }: { p
           />
           <feOffset dx="-37" dy="18" />
           <feGaussianBlur stdDeviation="15" />
-          <feComposite
-            in2="hardAlpha"
-            operator="arithmetic"
-            k2="-1"
-            k3="1"
-          />
+          <feComposite in2="hardAlpha" operator="arithmetic" k2="-1" k3="1" />
           <feColorMatrix
             type="matrix"
             values="0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 0.4 0"
@@ -561,12 +618,7 @@ const AdminProgramsOverview = ({ programsCount = 0, vr = 0, vrPerUser = 0 }: { p
           />
           <feOffset dx="-12" dy="-3" />
           <feGaussianBlur stdDeviation="11.5" />
-          <feComposite
-            in2="hardAlpha"
-            operator="arithmetic"
-            k2="-1"
-            k3="1"
-          />
+          <feComposite in2="hardAlpha" operator="arithmetic" k2="-1" k3="1" />
           <feColorMatrix
             type="matrix"
             values="0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 0.4 0"
@@ -601,12 +653,7 @@ const AdminProgramsOverview = ({ programsCount = 0, vr = 0, vrPerUser = 0 }: { p
           />
           <feOffset dx="-12" dy="-3" />
           <feGaussianBlur stdDeviation="11.5" />
-          <feComposite
-            in2="hardAlpha"
-            operator="arithmetic"
-            k2="-1"
-            k3="1"
-          />
+          <feComposite in2="hardAlpha" operator="arithmetic" k2="-1" k3="1" />
           <feColorMatrix
             type="matrix"
             values="0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 0.4 0"
@@ -641,12 +688,7 @@ const AdminProgramsOverview = ({ programsCount = 0, vr = 0, vrPerUser = 0 }: { p
           />
           <feOffset dx="-12" dy="-3" />
           <feGaussianBlur stdDeviation="11.5" />
-          <feComposite
-            in2="hardAlpha"
-            operator="arithmetic"
-            k2="-1"
-            k3="1"
-          />
+          <feComposite in2="hardAlpha" operator="arithmetic" k2="-1" k3="1" />
           <feColorMatrix
             type="matrix"
             values="0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 0.4 0"
@@ -659,5 +701,5 @@ const AdminProgramsOverview = ({ programsCount = 0, vr = 0, vrPerUser = 0 }: { p
         </filter>
       </defs>
     </svg>
-  )
-}
+  );
+};
