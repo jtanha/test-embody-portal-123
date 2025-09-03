@@ -2,14 +2,10 @@
 
 import Image from "next/image";
 
-import DOMPurify from "isomorphic-dompurify";
 import { auth } from "@/auth";
 import Button from "@/components/Button";
-import {
-  Collapsible,
-  CollapsibleContent,
-  CollapsibleTrigger,
-} from "@/components/Collapsible";
+import { Collapsible, CollapsibleTrigger } from "@/components/Collapsible";
+import { CourseEnrollCard } from "@/components/courses/CourseEnrollCard";
 import ChevronIcon from "@/components/icons/ChevronIcon";
 import {
   BarChartIcon,
@@ -20,7 +16,6 @@ import {
   LanguageIcon,
   NotepadIcon,
   StackIcon,
-  UsersIcon,
 } from "@/components/icons/CourseIcons";
 import {
   EnvelopeIcon,
@@ -32,19 +27,15 @@ import {
   ActivityInfoModel,
   GetProgramsResponse,
   GetProgramsResponseActivityInfo,
-  PageSection,
-  ProgramModel,
 } from "@/components/models/ProgramModel";
+import VisitActivity from "@/components/pages/courses/[courseId]/Logic/VisitActivity";
 import { Progress } from "@/components/Progress";
 import { customFetch } from "@/components/providers/customFetch";
-import avatar from "@/public/assets/avatars/jamal.png";
+import Doc from "@/public/assets/avatars/math.jpg";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@radix-ui/react-tabs";
+import DOMPurify from "isomorphic-dompurify";
 import React from "react";
 import { cn } from "../../../../lib/utils";
-import { CourseEnrollCard } from "@/components/courses/CourseEnrollCard";
-import CourseImage from "@/public/assets/courses/course.jpg";
-import VisitActivity from "@/components/pages/courses/[courseId]/Logic/VisitActivity";
-import Doc from "@/public/assets/avatars/math.jpg"
 
 export interface UserParticipate {
   userId?: string;
@@ -135,7 +126,6 @@ export default async function ProgramDetailPage({
 
   const session = await auth();
   if (session != null) {
-
     body.userId = session.user.uid;
   }
 
@@ -160,6 +150,8 @@ export default async function ProgramDetailPage({
 
     const acInfo = activityInfoData.activity as ActivityInfoModel;
     activityInfo = acInfo;
+    console.log(activityInfo);
+    
 
     if (acInfo?.overview != undefined) {
       // overview = Object.values(acInfo.overview);
@@ -167,13 +159,12 @@ export default async function ProgramDetailPage({
     }
     shortDesc = acInfo?.description;
     thumbnail = acInfo?.thumbnail;
-    activityCurriculum = acInfo?.curriculum
-    faculty = acInfo?.faculty
-    title = acInfo?.name
+    activityCurriculum = acInfo?.curriculum;
+    faculty = acInfo?.faculty;
+    title = acInfo?.name;
 
     // Visit the activity
-    await VisitActivity(activityName)
-
+    await VisitActivity(activityName);
   } else {
     body.activityName = "All";
     shortDesc = program.program_info.description;
@@ -182,7 +173,7 @@ export default async function ProgramDetailPage({
     faculty = program.program_info.faculty;
     overview = program.program_info.overview;
   }
-
+  
   // Check if is enrolled
   let enrollmentStatus = false;
   if (
@@ -191,26 +182,19 @@ export default async function ProgramDetailPage({
     body.activityName != undefined
   ) {
     if (activityName != "") {
-      const response = (await customFetch(
-        "/user/enrollment-status/activity",
-        {
-          userId: body.userId,
-          activityId: activityInfo.aid,
-          programId: program.pid
-        }
-      )) as any;
+      const response = (await customFetch("/user/enrollment-status/activity", {
+        userId: body.userId,
+        activityId: activityInfo.aid,
+        programId: program.pid,
+      })) as any;
       if (response?.status == true && response?.data.exist) {
         enrollmentStatus = true;
       }
-    }
-    else {
-      const response = (await customFetch(
-        "/user/enrollment-status/program",
-        {
-          userId: body.userId,
-          programId: program.pid
-        }
-      )) as any;
+    } else {
+      const response = (await customFetch("/user/enrollment-status/program", {
+        userId: body.userId,
+        programId: program.pid,
+      })) as any;
       if (response?.status == true && response?.data.exist) {
         enrollmentStatus = true;
       }
@@ -225,13 +209,8 @@ export default async function ProgramDetailPage({
     <main className="flex flex-wrap overflow-hidden px-5 py-16 sm:flex-nowrap sm:px-10 xl:gap-6 xl:px-40">
       <section className="flex w-full flex-col gap-10 xl:w-8/12">
         <div className="flex flex-col gap-5 sm:gap-10">
-          <h1 className="text-xl font-semibold mb-6 sm:text-3xl">
-            {title}
-          </h1>
-          <p className="text-md text-[#4E5566] sm:text-xl/8">
-            {shortDesc}
-          </p>
-
+          <h1 className="mb-6 text-xl font-semibold sm:text-3xl">{title}</h1>
+          <p className="text-md text-[#4E5566] sm:text-xl/8">{shortDesc}</p>
         </div>
         <div className="border-gradient-to-t gradient-abyss-sea w-ful relative h-fit overflow-clip rounded-2xl">
           <Image
@@ -271,33 +250,40 @@ export default async function ProgramDetailPage({
           </TabsList>
 
           <TabsContent value="overview" className="flex flex-col gap-10">
-            <div className=" tinymce" dangerouslySetInnerHTML={{
-              __html: DOMPurify.sanitize(overview),
-            }} />
+            <div
+              className="tinymce"
+              dangerouslySetInnerHTML={{
+                __html: DOMPurify.sanitize(overview),
+              }}
+            />
           </TabsContent>
 
           <TabsContent value="curriculum">
-            {
-              activityName != "" ? (
-                <div className=" tinymce" dangerouslySetInnerHTML={{
+            {activityName != "" ? (
+              <div
+                className="tinymce"
+                dangerouslySetInnerHTML={{
                   __html: DOMPurify.sanitize(activityCurriculum),
-                }} />
-              ) : (<SecondSection activities={program.activitiesInfo} />)
-            }
+                }}
+              />
+            ) : (
+              <SecondSection activities={program.activitiesInfo} />
+            )}
           </TabsContent>
 
           <TabsContent value="faculty">
-            <section className=" tinymce" dangerouslySetInnerHTML={{
-              __html: DOMPurify.sanitize(faculty),
-            }} />
+            <section
+              className="tinymce"
+              dangerouslySetInnerHTML={{
+                __html: DOMPurify.sanitize(faculty),
+              }}
+            />
           </TabsContent>
 
           <TabsContent
             value="review"
             className="flex w-full flex-col gap-10 p-px"
-          >
-
-          </TabsContent>
+          ></TabsContent>
         </Tabs>
       </section>
 
@@ -308,34 +294,27 @@ export default async function ProgramDetailPage({
             {/* <span>
               {program.program_info.price} Credits
             </span> */}
-            <span>
-              Credit:
-            </span>
-            <div className="flex flex-col ms-2 ps-2 mt-2 text-sm border-l-2 border-stone-400">
-              {
-                activityName != "" ? (
-                  <span>Activity: {activityInfo.credit}</span>
-                ) : (
-                  <span>Program: {program.program_info.credit}</span>
-                )
-              }
-              <span>Type:
-              {
-                activityName != "" ? (
+            <span>Credit:</span>
+            <div className="ms-2 mt-2 flex flex-col border-l-2 border-stone-400 ps-2 text-sm">
+              {activityName != "" ? (
+                <span>Activity: {activityInfo.credit}</span>
+              ) : (
+                <span>Program: {program.program_info.credit}</span>
+              )}
+              <span>
+                Type:
+                {activityName != "" ? (
                   <span>Activity: {activityInfo.creditType}</span>
                 ) : (
                   <span>Program: {program.program_info.creditType}</span>
-                )
-              }
+                )}
               </span>
             </div>
           </div>
-
         </div>
 
         {/* Course Details */}
         <div className="space-y-4 p-6">
-
           {/* MultiSection Detail */}
           <div className="space-y-2">
             <div className="flex items-center justify-between">
@@ -344,14 +323,12 @@ export default async function ProgramDetailPage({
                 <span>Duration</span>
               </div>
             </div>
-            <div className="flex flex-col ms-2 ps-2 text-sm border-l-2 border-stone-400 text-[#6E7485]">
-              {
-                activityName != "" ? (
-                  <span>Activity: {activityInfo.duration} minutes</span>
-                ) : (
-                  <span>Program: {program.program_info.duration} minutes</span>
-                )
-              }
+            <div className="ms-2 flex flex-col border-l-2 border-stone-400 ps-2 text-sm text-[#6E7485]">
+              {activityName != "" ? (
+                <span>Activity: {activityInfo.duration} minutes</span>
+              ) : (
+                <span>Program: {program.program_info.duration} minutes</span>
+              )}
             </div>
           </div>
 
@@ -370,9 +347,11 @@ export default async function ProgramDetailPage({
               <CategoryLightIcon />
               <span>Course Category</span>
             </div>
-            <div className="flex flex-col ms-2 ps-2 text-sm mt-2 border-l-2 border-stone-400 text-[#6E7485]">
+            <div className="ms-2 mt-2 flex flex-col border-l-2 border-stone-400 ps-2 text-sm text-[#6E7485]">
               <span>
-                {activityName != "" ? activityInfo.category : program.program_info.category}
+                {activityName != ""
+                  ? activityInfo.category
+                  : program.program_info.category}
               </span>
             </div>
           </div>
@@ -382,7 +361,9 @@ export default async function ProgramDetailPage({
               <span>Course Level</span>
             </div>
             <span className="text-sm text-[#6E7485]">
-              {activityName != "" ? activityInfo.level : program.program_info.level}
+              {activityName != ""
+                ? activityInfo.level
+                : program.program_info.level}
             </span>
           </div>
 
@@ -391,7 +372,11 @@ export default async function ProgramDetailPage({
               <LanguageIcon />
               <span>Language</span>
             </div>
-            <span className="text-sm text-[#6E7485]">{activityName != "" ? activityInfo.language : program.program_info.language}</span>
+            <span className="text-sm text-[#6E7485]">
+              {activityName != ""
+                ? activityInfo.language
+                : program.program_info.language}
+            </span>
           </div>
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-2 text-sm">
@@ -399,7 +384,9 @@ export default async function ProgramDetailPage({
               <span>Modality</span>
             </div>
             <span className="text-sm text-[#6E7485]">
-              {activityName != "" ? activityInfo.modality : program.program_info.modality}
+              {activityName != ""
+                ? activityInfo.modality
+                : program.program_info.modality}
             </span>
           </div>
 
@@ -411,8 +398,13 @@ export default async function ProgramDetailPage({
                 <span>Physician Investigator (PI)</span>
               </div>
             </div>
-            <div className="flex flex-col ms-2 ps-2 text-sm border-l-2 border-stone-400 text-[#6E7485]">
-              <span>Name: {activityName != "" ? activityInfo.facultyName : program.program_info.facultyName}</span>
+            <div className="ms-2 flex flex-col border-l-2 border-stone-400 ps-2 text-sm text-[#6E7485]">
+              <span>
+                Name:{" "}
+                {activityName != ""
+                  ? activityInfo.facultyName
+                  : program.program_info.facultyName}
+              </span>
             </div>
           </div>
         </div>
@@ -421,7 +413,11 @@ export default async function ProgramDetailPage({
 
         {/* Check if the user is enrolled in the course */}
         {!enrollmentStatus ? (
-          <CourseEnrollCard programId={program.pid} activityId={activityInfo?.aid} userId={session?.user.uid} />
+          <CourseEnrollCard
+            programId={program.pid}
+            activityId={activityInfo?.aid}
+            userId={session?.user.uid}
+          />
         ) : (
           <div className="flex flex-col items-center space-y-4 p-6">
             <p>You are already enrolled!</p>
@@ -479,7 +475,11 @@ export default async function ProgramDetailPage({
   );
 }
 
-const SecondSection = ({ activities }: { activities: GetProgramsResponseActivityInfo[] }) => {
+const SecondSection = ({
+  activities,
+}: {
+  activities: GetProgramsResponseActivityInfo[];
+}) => {
   return (
     <div className="flex flex-col gap-5">
       <div className="flex items-center justify-between">
@@ -532,13 +532,13 @@ const SecondSection = ({ activities }: { activities: GetProgramsResponseActivity
         </div>
       </div>
       <div className="gradient-abyss-sea border-gradient-to-t divide-y rounded-2xl bg-white p-px [&_button]:z-10">
-        {
-          activities.map((activity, index) => <CurriculumSection key={index} activity={activity.title} />)
-        }
+        {activities.map((activity, index) => (
+          <CurriculumSection key={index} activity={activity.title} />
+        ))}
       </div>
     </div>
-  )
-}
+  );
+};
 
 function CurriculumSection({ activity }: { activity: string }) {
   return (
@@ -547,9 +547,7 @@ function CurriculumSection({ activity }: { activity: string }) {
       <CollapsibleTrigger className="group flex items-center justify-between p-5">
         <div className="flex gap-2">
           <ChevronIcon className="h-6 w-6 transition-transform group-data-[state=open]:rotate-180" />
-          <h3 className="text-lg font-medium uppercase">
-            {activity}
-          </h3>
+          <h3 className="text-lg font-medium uppercase">{activity}</h3>
         </div>
         <div className="flex items-center gap-1.5">
           <svg
@@ -606,8 +604,7 @@ function Reviews() {
                       key={index}
                       className={cn(
                         "size-5",
-                        index > 4 &&
-                        "fill-none stroke-[#FD8E1F] stroke-[1.2px]"
+                        index > 4 && "fill-none stroke-[#FD8E1F] stroke-[1.2px]"
                       )}
                     />
                   ))}
@@ -630,8 +627,7 @@ function Reviews() {
                       key={index}
                       className={cn(
                         "size-5",
-                        index > 3 &&
-                        "fill-none stroke-[#FD8E1F] stroke-[1.2px]"
+                        index > 3 && "fill-none stroke-[#FD8E1F] stroke-[1.2px]"
                       )}
                     />
                   ))}
@@ -654,8 +650,7 @@ function Reviews() {
                       key={index}
                       className={cn(
                         "size-5",
-                        index > 2 &&
-                        "fill-none stroke-[#FD8E1F] stroke-[1.2px]"
+                        index > 2 && "fill-none stroke-[#FD8E1F] stroke-[1.2px]"
                       )}
                     />
                   ))}
@@ -678,8 +673,7 @@ function Reviews() {
                       key={index}
                       className={cn(
                         "size-5",
-                        index > 1 &&
-                        "fill-none stroke-[#FD8E1F] stroke-[1.2px]"
+                        index > 1 && "fill-none stroke-[#FD8E1F] stroke-[1.2px]"
                       )}
                     />
                   ))}
@@ -702,8 +696,7 @@ function Reviews() {
                       key={index}
                       className={cn(
                         "size-5",
-                        index > 0 &&
-                        "fill-none stroke-[#FD8E1F] stroke-[1.2px]"
+                        index > 0 && "fill-none stroke-[#FD8E1F] stroke-[1.2px]"
                       )}
                     />
                   ))}
@@ -742,8 +735,11 @@ function Reviews() {
                       <span className="font-medium leading-5">
                         Dr. Matthew Macaluso
                       </span>
-                      <span className="text-xs">Bee McWane Reid Professor & Endowed Chair in Mood DisordersVice Chair for Clinical Affairs, UAB Department of Psychiatry and Behavioral Neurobiology</span>
-
+                      <span className="text-xs">
+                        Bee McWane Reid Professor & Endowed Chair in Mood
+                        DisordersVice Chair for Clinical Affairs, UAB Department
+                        of Psychiatry and Behavioral Neurobiology
+                      </span>
                     </div>
                     <span className="text-[#6E7485]">•</span>
                     <span className="text-[#6E7485]">1 week ago</span>
@@ -756,7 +752,13 @@ function Reviews() {
                 </div>
                 {/* Feedback */}
                 <p className="text-sm/5 text-[#4E5566]">
-                  As the lead physician investigator of this inaugural CME program, I have found the experience inspiring and transformative. Presenting topics such as Alzheimer’s dementia, early diagnosis, and biomarker advancements through VR is driving innovation in immersive, lifelong medical education and holds the potential to revolutionize how complex clinical concepts are taught and understood.
+                  As the lead physician investigator of this inaugural CME
+                  program, I have found the experience inspiring and
+                  transformative. Presenting topics such as Alzheimer’s
+                  dementia, early diagnosis, and biomarker advancements through
+                  VR is driving innovation in immersive, lifelong medical
+                  education and holds the potential to revolutionize how complex
+                  clinical concepts are taught and understood.
                 </p>
               </div>
             </li>
@@ -764,5 +766,5 @@ function Reviews() {
         </ul>
       </div>
     </>
-  )
+  );
 }

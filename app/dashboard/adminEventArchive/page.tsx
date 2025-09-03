@@ -1,17 +1,16 @@
 "use client";
 
+import { Dialog, DialogContent } from "@/components/Dialog";
 import Loading from "@/components/Loading/Loading";
 import { EventsModel, EventTypes } from "@/components/models/EventsModel";
 import User from "@/components/models/UserModel";
 import { customFetch } from "@/components/providers/customFetch";
 import userAvatar from "@/public/assets/avatars/user.png";
-import { PresentionChart } from "iconsax-react";
+import { CloseCircle, PresentionChart, Verify } from "iconsax-react";
+import { EditIcon, Trash2Icon } from "lucide-react";
 import moment from "moment";
 import Link from "next/link";
 import { useEffect, useState } from "react";
-import { EditIcon, Trash2Icon } from "lucide-react";
-import { Dialog, DialogContent } from "@/components/Dialog";
-import { Verify, CloseCircle } from "iconsax-react";
 
 // set the Time Status in three state - (Ongoing | On Hold | Held)
 function getTimeStatus(startTime, endTime) {
@@ -43,7 +42,13 @@ export default function Page() {
         const response = await customFetch(`/event/list`);
         setEvents(response.events);
         setTotalPages(Math.ceil(response.events.length / eventsPerPage));
-        console.log(response.events);
+        console.log("All events:", response.events);
+
+        // فقط simulation ها
+        const simulationEvents = response.events.filter(
+          (event: any) => event.type === "simulation"
+        );
+        console.log("Simulation events:", simulationEvents);
 
         setLoading(false);
       } catch (error) {
@@ -75,16 +80,17 @@ export default function Page() {
 
         if (event.type == EventTypes.presentation) {
           // thumb = eventProfile.src
-          thumb = "https://firebasestorage.googleapis.com/v0/b/embodyxr-7d310.appspot.com/o/temp%2Fcourse.jpg?alt=media&token=9b3567f4-0e91-4c37-beb9-965c3dacc811"
+          thumb =
+            "https://firebasestorage.googleapis.com/v0/b/embodyxr-7d310.appspot.com/o/temp%2Fcourse.jpg?alt=media&token=9b3567f4-0e91-4c37-beb9-965c3dacc811";
         } else {
           // const activityInfoData = await customFetch(
           //   "/activities?activityName=" + event.activity
           // );
           // const acInfo = activityInfoData.activity as ActivityInfoModel;
           // thumb = CourseImage.src;
-          thumb = "https://firebasestorage.googleapis.com/v0/b/embodyxr-7d310.appspot.com/o/temp%2Fcourse.jpg?alt=media&token=9b3567f4-0e91-4c37-beb9-965c3dacc811";
+          thumb =
+            "https://firebasestorage.googleapis.com/v0/b/embodyxr-7d310.appspot.com/o/temp%2Fcourse.jpg?alt=media&token=9b3567f4-0e91-4c37-beb9-965c3dacc811";
         }
-
 
         // Create the updated event with the users attached and push it into the array
         updatedEvents.push({ ...event, users: getUsers, thumbnail: thumb });
@@ -105,12 +111,16 @@ export default function Page() {
     try {
       setIsDeleting(true);
       const response = await customFetch("/event/delete", {
-        eventId: eventId
+        eventId: eventId,
       });
 
       // Update the events list by filtering out the deleted event
-      setEvents(prevEvents => prevEvents.filter(event => event.eid !== eventId));
-      setNewEvents(prevEvents => prevEvents.filter(event => event.eid !== eventId));
+      setEvents((prevEvents) =>
+        prevEvents.filter((event) => event.eid !== eventId)
+      );
+      setNewEvents((prevEvents) =>
+        prevEvents.filter((event) => event.eid !== eventId)
+      );
       setTotalPages(Math.ceil((events.length - 1) / eventsPerPage));
 
       // Show success dialog
@@ -149,7 +159,7 @@ export default function Page() {
             Do you want to Delete this{" "}
             <span className="font-extrabold text-red-500">Event</span>?
           </h1>
-          <div className="flex gap-4 w-full">
+          <div className="flex w-full gap-4">
             <button
               onClick={() => eventToDelete && handleDelete(eventToDelete)}
               className="m-auto flex w-1/3 cursor-pointer items-center justify-center gap-x-2 rounded-md bg-red-500 py-3 text-white"
@@ -189,10 +199,12 @@ export default function Page() {
 
       {/* Header */}
       <div className="flex items-center justify-between">
-
         <div className="flex flex-col">
           <h1 className="text-4xl font-bold">Events Archive</h1>
-          <p className="text-sm">Explore past events, sessions, and resources to continue learning and growing your clinical expertise.</p>
+          <p className="text-sm">
+            Explore past events, sessions, and resources to continue learning
+            and growing your clinical expertise.
+          </p>
         </div>
 
         <div className="flex items-center gap-3">
@@ -282,35 +294,35 @@ export default function Page() {
                 <td className="flex items-center justify-center px-6 py-4">
                   {event.users.length > 3
                     ? event?.users?.slice(0, 3).map((user) => {
-                      return (
-                        <img
-                          key={user.id}
-                          className={`z-50 ml-[-10px] h-8 w-8 rounded-full`}
-                          src={
-                            user && user.profile
-                              ? user.profile
-                              : userAvatar.src
-                          }
-                          alt="Attendee Image"
-                          title={user.name.first + " " + user.name.last}
-                        />
-                      );
-                    })
+                        return (
+                          <img
+                            key={user.id}
+                            className={`z-50 ml-[-10px] h-8 w-8 rounded-full`}
+                            src={
+                              user && user.profile
+                                ? user.profile
+                                : userAvatar.src
+                            }
+                            alt="Attendee Image"
+                            title={user.name.first + " " + user.name.last}
+                          />
+                        );
+                      })
                     : event?.users?.map((user) => {
-                      return (
-                        <img
-                          key={user.id}
-                          className={`z-50 ml-[-10px] h-8 w-8 rounded-full`}
-                          src={
-                            user && user.profile
-                              ? user.profile
-                              : userAvatar.src
-                          }
-                          alt="Attendee Image"
-                          title={user.name.first + " " + user.name.last}
-                        />
-                      );
-                    })}
+                        return (
+                          <img
+                            key={user.id}
+                            className={`z-50 ml-[-10px] h-8 w-8 rounded-full`}
+                            src={
+                              user && user.profile
+                                ? user.profile
+                                : userAvatar.src
+                            }
+                            alt="Attendee Image"
+                            title={user.name.first + " " + user.name.last}
+                          />
+                        );
+                      })}
                   {event.users.length > 3 && (
                     <span className="z-40 -ml-2 rounded-full bg-[#ECECED] px-2 py-1 font-semibold text-[#35353A]">
                       +{event.users.length - 3}
@@ -354,7 +366,17 @@ export default function Page() {
                   <div className="flex justify-center gap-2">
                     {event.type != "remote" && (
                       <>
-                        <Link href={"/dashboard/adminEventArchive/edit-" + (event.type == EventTypes.presentation ? "presentation" : "classroom") + "?eid=" + event.eid} className="text-blue-500 hover:text-blue-700">
+                        <Link
+                          href={
+                            "/dashboard/adminEventArchive/edit-" +
+                            (event.type == EventTypes.presentation
+                              ? "presentation"
+                              : "classroom") +
+                            "?eid=" +
+                            event.eid
+                          }
+                          className="text-blue-500 hover:text-blue-700"
+                        >
                           <EditIcon className="h-5 w-5" />
                         </Link>
                         <button
@@ -388,10 +410,11 @@ export default function Page() {
           <button
             key={index}
             onClick={() => handlePageChange(index + 1)}
-            className={`flex h-10 w-10 cursor-pointer items-center justify-center rounded-md ${currentPage === index + 1
-              ? "bg-blue-700 text-white"
-              : "bg-blue-200 text-gray-700 hover:bg-blue-300"
-              }`}
+            className={`flex h-10 w-10 cursor-pointer items-center justify-center rounded-md ${
+              currentPage === index + 1
+                ? "bg-blue-700 text-white"
+                : "bg-blue-200 text-gray-700 hover:bg-blue-300"
+            }`}
           >
             {index + 1}
           </button>
