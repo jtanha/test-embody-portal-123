@@ -164,44 +164,36 @@ export default function DashboardPage() {
         setActivitiesCount(ac);
       }
 
-      const events = (await customFetch("/event/list")).events
+      // گرفتن همه اکتیویتی‌ها
+      const activities = (await customFetch("/activity/list")).activities;
 
-    const simActivities = new Set<string>()
-    const vrActivities = new Set<string>()
-    const vidActivities = new Set<string>()
+      const events = (await customFetch("/event/list")).events as any[];
 
-    let simUsers = 0
-    let vrUsers = 0
-    let vidUsers = 0
-
-    for (const event of events) {
-      const activityId = event.activityRef?.id || event.activity || event.eid // fallback
-
-      const attendeesCount = event.attendees
-        ? Object.keys(event.attendees).length
-        : 0
-
-      if (event.type === "simulation") {
-        if (activityId) simActivities.add(activityId)
-        simUsers += attendeesCount
-      }
-      else if (event.type === "presentation" || event.type === "classroom") {
-        if (activityId) vrActivities.add(activityId)
-        vrUsers += attendeesCount
-      }
-      else if (event.type === "video") {
-        if (activityId) vidActivities.add(activityId)
-        vidUsers += attendeesCount
-      }
+      const typeCounts: Record<string, number> = {};
+    for (const ev of events) {
+      if (!typeCounts[ev.type]) typeCounts[ev.type] = 0;
+      typeCounts[ev.type] += Object.keys(ev.attendees || {}).length; 
     }
 
-    setSimulationCount(simActivities.size)
-    setVrCount(vrActivities.size)
-    setVideoCount(vidActivities.size)
+      if (activities) {
+        let simCount = 0;
+        let vrCount = 0;
+        let videoCount = 0;
 
-    setSimulationUsers(simUsers)
-    setVrUsers(vrUsers)
-    setVideoUsers(vidUsers)
+        for (const activity of activities) {
+          if (activity.type === "simulation") simCount++;
+          else if (activity.type === "vr") vrCount++;
+          else if (activity.type === "video") videoCount++;
+        }
+
+        setSimulationCount(simCount);
+        setVrCount(vrCount);
+        setVideoCount(videoCount);
+
+        setSimulationUsers(typeCounts["simulation"] || 0);
+        setVrUsers(typeCounts["classroom"] || 0);
+        setVideoUsers(typeCounts["video"] || 0);
+      }
     }
 
     fetchStats();
