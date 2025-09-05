@@ -26,6 +26,10 @@ function getTimeStatus(startTime, endTime) {
 export default function Page() {
   const [events, setEvents] = useState<EventsModel[]>([]);
   const [newEvents, setNewEvents] = useState<any[]>([]);
+  const [filteredEvents, setFilteredEvents] = useState<any[]>([]);
+  const [types, setTypes] = useState<string[]>([]);
+  const [searchQuery, setSearchQuery] = useState("");
+  const [filterType, setFilterType] = useState("all");
   const [currentPage, setCurrentPage] = useState(1);
   const [totalPages, setTotalPages] = useState(1);
   const [loading, setLoading] = useState(true);
@@ -63,6 +67,7 @@ export default function Page() {
     const getUsersProfile = async () => {
       const users = await User.query();
       let updatedEvents = []; // This will hold all updated events with the users
+      
 
       // Loop through all events and assign users based on the attendees
       for (const event of events) {
@@ -103,6 +108,31 @@ export default function Page() {
     getUsersProfile();
   }, [events]);
 
+  useEffect(() => {
+    if (newEvents.length > 0) {
+      const uniqueTypes = [...new Set(newEvents.map((e) => e.type))];
+      setTypes(uniqueTypes);
+
+      let filtered = newEvents.filter((event) => {
+        let matchesSearch = true;
+        if (searchQuery) {
+          matchesSearch = event.title
+            ? event.title.toLowerCase().includes(searchQuery.toLowerCase())
+            : false;
+        }
+        const matchesType = filterType === "all" || event.type === filterType;
+        return matchesSearch && matchesType;
+      });
+
+      // Sort by startTime descending
+      filtered.sort((a, b) => b.startTime._seconds - a.startTime._seconds);
+
+      setFilteredEvents(filtered);
+      setTotalPages(Math.ceil(filtered.length / eventsPerPage));
+      setCurrentPage(1);
+    }
+  }, [newEvents, searchQuery, filterType]);
+
   const handlePageChange = (pageNumber) => {
     setCurrentPage(pageNumber);
   };
@@ -121,7 +151,7 @@ export default function Page() {
       setNewEvents((prevEvents) =>
         prevEvents.filter((event) => event.eid !== eventId)
       );
-      setTotalPages(Math.ceil((events.length - 1) / eventsPerPage));
+      // Filtered events will update via useEffect
 
       // Show success dialog
       setIsDeleted(true);
@@ -145,7 +175,7 @@ export default function Page() {
 
   const indexOfLastEvent = currentPage * eventsPerPage;
   const indexOfFirstEvent = indexOfLastEvent - eventsPerPage;
-  const currentEvents = newEvents.slice(indexOfFirstEvent, indexOfLastEvent);
+  const currentEvents = filteredEvents.slice(indexOfFirstEvent, indexOfLastEvent);
 
   return (
     <main className="h-screen w-full px-10 pt-10">
@@ -225,13 +255,36 @@ export default function Page() {
         </div>
       </div>
 
+      {/* Search and Filter */}
+      <div className="mt-5 flex gap-4">
+        <input
+          type="text"
+          value={searchQuery}
+          onChange={(e) => setSearchQuery(e.target.value)}
+          placeholder="Search by title"
+          className="w-1/3 rounded-md border border-[#21527C] px-4 py-2 text-gray-700 focus:outline-none focus:ring-2 focus:ring-[#21527C]"
+        />
+        <select
+          value={filterType}
+          onChange={(e) => setFilterType(e.target.value)}
+          className="rounded-md border border-[#21527C] bg-[#21527C] px-4 py-2 text-white focus:outline-none focus:ring-2 focus:ring-[#21527C]"
+        >
+          <option value="all">All Types</option>
+          {types.map((type) => (
+            <option key={type} value={type}>
+              {type.charAt(0).toUpperCase() + type.slice(1)}
+            </option>
+          ))}
+        </select>
+      </div>
+
       {/* Table */}
       <div className="mt-10 w-full overflow-hidden rounded-lg border border-[#21527C] shadow-lg">
         <table className="border-5 w-full border-collapse divide-y-2 rounded-lg border-[#21527C]">
           <thead className="bg-[#21527C]">
             <tr className="text-white">
               <th className="w-1/4 px-6 py-3 text-center font-semibold">
-                Programs
+                Title
               </th>
               <th className="px-6 py-3 text-center font-semibold">
                 Session Type
