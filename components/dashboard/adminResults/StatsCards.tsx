@@ -12,7 +12,7 @@ export default function StatsCards({ totalCourses, finishedCourses }: StatsCards
         <TotalCoursesIcon />
         <div className="space-y-2 font-semibold text-fog">
           <p className="text-sm">{totalCourses}</p>
-          <p className="text-xs">Total Courses</p>
+          <p className="text-xs">Total Participate</p>
         </div>
       </div>
 

@@ -11,10 +11,9 @@ import {
   CarouselPrevious,
 } from "@/components/ui/carousel";
 import { makeInitialUpperCase } from "@/lib/utils";
-import certBG from '@/public/assets/pictures/certificate/icon.png'
+import certBG from "@/public/assets/pictures/certificate/icon.png";
 import { useToPng } from "@hugocxl/react-to-image";
 import Image from "next/image";
-import { useParams } from "next/navigation";
 import { useEffect, useState } from "react";
 
 function CarouselSize() {
@@ -55,7 +54,11 @@ interface CertificateInterface {
   date: string;
 }
 
-export default function CerteficateIDPage({ params }: { params: { certificateID: string } }) {
+export default function CerteficateIDPage({
+  params,
+}: {
+  params: { certificateID: string };
+}) {
   const [_, convert, ref] = useToPng<HTMLDivElement>({
     quality: 0.8,
     onSuccess: (data) => {
@@ -69,27 +72,34 @@ export default function CerteficateIDPage({ params }: { params: { certificateID:
   const certType = params.certificateID.split("~~")[0];
   const certId = params.certificateID.split("~~")[1];
 
-  const [certificate, setCertificate] = useState<undefined | CertificateInterface>(undefined)
+  const [certificate, setCertificate] = useState<
+    undefined | CertificateInterface
+  >(undefined);
 
   useEffect(() => {
-
     const getCertData = async () => {
-      const cert = ((await customFetch(`/certificate`, { CertificateID: certId, CertificateType: certType })).certificate) as CertificateInterface;
-      cert.name.first = makeInitialUpperCase(cert.name.first)
-      cert.name.last = makeInitialUpperCase(cert.name.last)
-      setCertificate(cert)
-    }
+      const cert = (
+        await customFetch(`/certificate`, {
+          CertificateID: certId,
+          CertificateType: certType,
+        })
+      ).certificate as CertificateInterface;
+      cert.name.first = makeInitialUpperCase(cert.name.first);
+      cert.name.last = makeInitialUpperCase(cert.name.last);
+      setCertificate(cert);
+    };
 
     getCertData();
-
   }, []);
 
   return (
     <main className="flex h-dvh w-full flex-col gap-6 p-10">
       {/* Header */}
-      <div className="flex flex-wrap sm:flex-nowrap justify-between">
-        <h2 className="sm:text-[2rem] text-[1.5rem] font-bold">Claim your Certificate ! ✨</h2>
-        <div className="flex w-2/3 sm:w-full items-center gap-6">
+      <div className="flex flex-wrap justify-between sm:flex-nowrap">
+        <h2 className="text-[1.5rem] font-bold sm:text-[2rem]">
+          Claim your Certificate ! ✨
+        </h2>
+        <div className="flex w-2/3 items-center gap-6 sm:w-full">
           <button
             onClick={convert}
             className="flex h-10 w-48 items-center justify-center gap-3 rounded-lg bg-coral px-2 text-fog drop-shadow-mild md:h-12"
@@ -112,14 +122,18 @@ export default function CerteficateIDPage({ params }: { params: { certificateID:
         </div>
       </div>
       {/* Content */}
-      <div className="flex h-fit xl:h-full w-full overflow-x-scroll flex-col xl:items-center justify-center">
+      <div className="flex h-fit w-full flex-col justify-center overflow-x-scroll xl:h-full xl:items-center">
         <div
           ref={ref}
           className="relative max-h-[700px] min-h-[700px] min-w-[1300px] max-w-[1300px] bg-white"
         >
-          <CertificateComp
-            certificate={certificate}
-          />
+          {certificate ? (
+            <CertificateComp certificate={certificate} />
+          ) : (
+            <div className="flex h-full items-center justify-center">
+              <p className="text-xl text-gray-500">Loading certificate...</p>
+            </div>
+          )}
         </div>
       </div>
     </main>
@@ -127,26 +141,47 @@ export default function CerteficateIDPage({ params }: { params: { certificateID:
 }
 
 const CertificateComp = ({
-  certificate
+  certificate,
 }: {
-  certificate: CertificateInterface
+  certificate: CertificateInterface;
 }) => {
   return (
-    <div className="absolute top-0 left-0 h-full w-full bg-white px-[76px] py-[120px]">
+    <div className="absolute left-0 top-0 h-full w-full bg-white px-[76px] py-[120px]">
       <Image className="absolute bottom-0 right-0 z-0" src={certBG} alt={""} />
-      <span className=" absolute top-2 right-4 text-stone-500">{certificate?.certificate_number}</span>
-      <div className="max-w-[75%] relative z-10">
-        <h1 className={`text-7xl font-extrabold text-abyss ${bahnschrift.className}`}>Certificate</h1>
-        <h2 className={"mt-1 text-3xl font-semibold text-coral " + bahnschrift.className}>
+      <span className="absolute right-4 top-2 text-stone-500">
+        {certificate?.certificate_number}
+      </span>
+      <div className="relative z-10 max-w-[75%]">
+        <h1
+          className={`text-7xl font-extrabold text-abyss ${bahnschrift.className}`}
+        >
+          Certificate
+        </h1>
+        <h2
+          className={
+            "mt-1 text-3xl font-semibold text-coral " + bahnschrift.className
+          }
+        >
           OF APPRECIATION
         </h2>
-        <h1 className={"text-3xl font-semibold text-abyss " + bahnschrift.className}>
-          <span className={"text-coral font-bold " + bahnschrift.className}>{certificate?.program_name}</span>/ {certificate?.activity_name}
+        <h1
+          className={
+            "text-3xl font-semibold text-abyss " + bahnschrift.className
+          }
+        >
+          <span className={"font-bold text-coral " + bahnschrift.className}>
+            {certificate?.program_name}
+          </span>
+          / {certificate?.activity_name}
         </h1>
         <p className="mt-8 text-sm font-bold text-gray-700">
           THIS CERTIFICATE IS PROUDLY PRESENTED TO
         </p>
-        <h1 className={`mt-7 border-b pb-5 text-7xl ${BrushScriptMT.className}`}>{certificate?.name?.first} {certificate?.name?.last}</h1>
+        <h1
+          className={`mt-7 border-b pb-5 text-7xl ${BrushScriptMT.className}`}
+        >
+          {certificate?.name?.first} {certificate?.name?.last}
+        </h1>
         <p className="mt-5 text-lg font-normal text-gray-700">
           Lorem ipsum dolor, sit amet consectetur adipisicing elit. Nobis
           doloremque deleniti dignissimos aliquam aperiam odio, mollitia,

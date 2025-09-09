@@ -16,6 +16,7 @@ import {
 import { useEffect, useState } from "react";
 
 interface ProgramModelWithAttendeesCount extends ProgramModel {
+  activitiesInfo: any;
   attendeesCount: number;
 }
 
@@ -30,7 +31,6 @@ export default function QuizResultsPage() {
         if (response.status) {
           setPrograms(response.data.programs);
           console.log(response);
-          
         } else {
           throw new Error("Unexpected response structure");
         }
@@ -45,9 +45,7 @@ export default function QuizResultsPage() {
   }, []);
 
   if (loading) {
-    return (
-      <Loading />
-    );
+    return <Loading />;
   }
 
   const activitiesCount = programs.reduce(
@@ -70,7 +68,10 @@ export default function QuizResultsPage() {
   );
 }
 
-type Props = { programs: ProgramModelWithAttendeesCount[]; activitiesCount: number };
+type Props = {
+  programs: ProgramModelWithAttendeesCount[];
+  activitiesCount: number;
+};
 
 function AdminCoursesTableSection({ programs }: Props) {
   const [currentPage, setCurrentPage] = useState(1);
@@ -181,10 +182,12 @@ function AdminCoursesTableSection({ programs }: Props) {
                 <td>{row.attendeesCount}</td>
                 <td className="flex justify-center">
                   <div
-                    data-active={Math.floor(Math.random() * 2) == 1}
-                    className={`my-6  w-fit rounded-lg border border-[#3c9224] bg-[#F14747]/30 px-3 py-1 data-[active=true]:border-[#2FD74A] data-[active=true]:bg-[#2FD74A]/30`}
+                    data-active={row.activitiesInfo?.some((a: any) => a.isActive)}
+                    className={`my-6 w-fit rounded-lg border px-3 py-1 data-[active=false]:border-[#F14747] data-[active=true]:border-[#2FD74A] data-[active=false]:bg-[#F14747]/30 data-[active=true]:bg-[#2FD74A]/30`}
                   >
-                    {Math.floor(Math.random() * 2) == 1 ? "Active" : "Active"}
+                    {row.activitiesInfo?.some((a: any) => a.isActive)
+                      ? "Active"
+                      : "Expired"}
                   </div>
                 </td>
               </tr>
@@ -240,6 +243,11 @@ function AdminCoursesTableSection({ programs }: Props) {
 }
 
 function AdminCoursesOveralSection({ programs, activitiesCount }: Props) {
+  const activeActivitiesCount = programs.reduce(
+    (sum, program) =>
+      sum + (program.activitiesInfo?.filter((a: any) => a.isActive).length || 0),
+    0
+  );
   return (
     <section className="self-center rounded-3xl bg-white px-12 py-8 shadow-md">
       <div className="flex flex-wrap gap-y-5 sm:flex-nowrap sm:gap-12">
@@ -420,7 +428,7 @@ function AdminCoursesOveralSection({ programs, activitiesCount }: Props) {
           <div className="gap-1.5">
             <h3 className="text-[#ACACAC]">Active Now</h3>
             <strong className="text-4xl font-semibold">
-              {Math.floor(Math.random() * programs.length)}
+              {activeActivitiesCount}
             </strong>
           </div>
         </div>
@@ -428,7 +436,3 @@ function AdminCoursesOveralSection({ programs, activitiesCount }: Props) {
     </section>
   );
 }
-
-
-
-

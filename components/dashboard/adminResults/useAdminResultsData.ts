@@ -8,6 +8,7 @@ import { useQuery } from "@tanstack/react-query";
 import { where } from "firebase/firestore";
 import { useEffect, useState } from "react";
 
+// Types
 type FinishedCoursesChartConfig = {
   category: string;
   percent: number;
@@ -15,6 +16,106 @@ type FinishedCoursesChartConfig = {
 };
 type BorderedPieChartConfig = { name: string; value: number };
 type BarChartConfig = { name: string; participated: number; finished: number };
+
+// --------------------- Helpers ---------------------
+
+// 1) Get programs and map pid -> program
+async function fetchProgramsMap() {
+  const resp = await customFetch("/programs/all/v3");
+
+  const programsList = resp?.data?.programs ?? resp?.programs ?? resp ?? [];
+
+  const pidToProgram = new Map<string, any>();
+  for (const p of programsList) {
+    if (!p) continue;
+    const pid = p.pid ?? p.id;
+    if (pid) {
+      pidToProgram.set(pid, p);
+    }
+  }
+  return { programsList, pidToProgram };
+}
+
+// 2) Build base courses overview from programs + events
+function buildCoursesOverview(
+  programs: any[],
+  events: any[]
+): { barMap: Map<string, BarChartConfig>; totalAttendees: number } {
+  const barMap = new Map<string, BarChartConfig>();
+  let totalAttendees = 0;
+
+  for (const p of programs) {
+    const name = p?.program_info?.programName ?? "Unknown Program";
+    barMap.set(name, { name, participated: 0, finished: 0 });
+  }
+
+  for (const event of events) {
+    if (
+      ![EventTypes.classroom, EventTypes.simulation, EventTypes.video].includes(
+        event.type
+      )
+    )
+      continue;
+
+    const programName = event.programName ?? event.activityName;
+    console.log(programName);
+    if (!programName) continue;
+
+    const attendeesLength = event.attendees
+      ? Object.keys(event.attendees).length
+      : 0;
+
+    totalAttendees += attendeesLength;
+
+    if (barMap.has(programName)) {
+      barMap.get(programName)!.participated += attendeesLength;
+    }
+  }
+
+  return { barMap, totalAttendees };
+}
+
+// 3) Apply certificates to mark finished
+function applyCertificatesToCourses(
+  barMap: Map<string, BarChartConfig>,
+  certificates: CertificateModel[]
+) {
+  for (const cert of certificates) {
+    const programName = cert.program_name;
+    if (!programName) continue;
+
+    if (barMap.has(programName)) {
+      barMap.get(programName)!.finished += 1;
+    }
+  }
+}
+
+// 4) Aggregate user statistics
+async function aggregateUsersData() {
+  const users = await User.query(where("role", "==", "user"));
+
+  const degree: BorderedPieChartConfig[] = [];
+  const specialty: BorderedPieChartConfig[] = [];
+  const practice: BorderedPieChartConfig[] = [];
+  const years: BorderedPieChartConfig[] = [];
+
+  const increment = (arr: BorderedPieChartConfig[], key: string) => {
+    const found = arr.find((x) => x.name === key);
+    if (found) found.value++;
+    else arr.push({ name: key, value: 1 });
+  };
+
+  for (const [, user] of users) {
+    increment(degree, user.credentials ?? "Unknown");
+    increment(specialty, user.medicalspecialties ?? "Unknown");
+    increment(practice, user.practicesetting ?? "Unknown");
+    increment(years, user.ypractice ?? "Unknown");
+  }
+
+  return { usersCount: users.size, degree, specialty, practice, years };
+}
+
+// --------------------- Hook ---------------------
 
 export function useAdminResultsData() {
   const [totalCourses, setTotalCourses] = useState<number>(0);
@@ -39,150 +140,78 @@ export function useAdminResultsData() {
 
   useEffect(() => {
     const getResults = async () => {
-      let tempEnrolled = 0;
-      let tempBarChartConfigs: BarChartConfig[] = [];
-      for (const event of events) {
-        if (
-          event.type === EventTypes.classroom ||
-          event.type === EventTypes.simulation ||
-          event.type === EventTypes.video
-        ) {
-          let attendeesLength = Object.keys(event.attendees).length;
+      // 1) programs
+      const { programsList, pidToProgram } = await fetchProgramsMap();
 
-          let doesEventExist = false;
-          for (const tempBarChartConfig of tempBarChartConfigs) {
-            if (tempBarChartConfig.name === event.programName) {
-              doesEventExist = true;
-              tempBarChartConfig.participated += attendeesLength;
-            }
-          }
-          if (!doesEventExist) {
-            tempBarChartConfigs.push({
-              name: event.programName,
-              participated: attendeesLength,
-              finished: 0,
-            });
-          }
-          tempEnrolled += attendeesLength;
-        }
-      }
-      console.log(tempEnrolled);
+      // 2) overview base
+      const { barMap, totalAttendees } = buildCoursesOverview(
+        programsList,
+        events ?? []
+      );
 
-      setTotalCourses(tempEnrolled);
+      // 3) certificates
+      const certResp = await customFetch("/certificates");
+      const certificates: CertificateModel[] = [
+        ...(certResp?.activity_certificates ?? []),
+        ...(certResp?.video_activity_certificates ?? []),
+      ];
 
-      const certificates = await customFetch("/certificates");
-      const videoActivityCertificates =
-        certificates.video_activity_certificates as CertificateModel[];
-      const activityCertificates =
-        certificates.activity_certificates as CertificateModel[];
-      let tempTotalFinishedCoursesCount = 0;
+      applyCertificatesToCourses(barMap, certificates);
+      const { usersCount, degree, specialty, practice, years } =
+        await aggregateUsersData();
 
-      const tempfinishedCourses: CertificateModel[] = []
-        .concat(activityCertificates)
-        .concat(videoActivityCertificates);
-      let tempfinishedCoursesChartConfigs: FinishedCoursesChartConfig[] = [];
-      for (const tempFinishedCourse of tempfinishedCourses) {
-        if (
-          tempBarChartConfigs.some(
-            (tempBarChartConfig) =>
-              tempBarChartConfig.name === tempFinishedCourse.program_name
-          )
-        ) {
-          tempTotalFinishedCoursesCount++;
-          let doesExist = false;
-          tempfinishedCoursesChartConfigs.forEach(
-            (tempfinishedCoursesChartConfig) => {
-              if (
-                tempfinishedCoursesChartConfig.category ===
-                tempFinishedCourse.program_name
-              ) {
-                tempfinishedCoursesChartConfig.percent++;
-                doesExist = true;
-              }
-            }
+      // 4) set course states
+      const coursesArr = Array.from(barMap.values());
+      setCoursesOverview(coursesArr);
+      setTotalCourses(totalAttendees);
+
+      setFinishedCourses(coursesArr.reduce((s, c) => s + c.finished, 0));
+
+      // 5) chart config for finished
+      const finishedChart = certificates.reduce<FinishedCoursesChartConfig[]>(
+        (acc, cert) => {
+          // فقط certificateهایی که برنامه‌شان در programsList هست
+          const programExists = programsList.some(
+            (p) =>
+              (p.program_info?.programName ?? "Unknown Program") ===
+              cert.program_name
           );
-          if (!doesExist) {
-            tempfinishedCoursesChartConfigs.push({
-              category: tempFinishedCourse.program_name,
+          if (!programExists) return acc;
+
+          const existing = acc.find((a) => a.category === cert.program_name);
+          if (existing) existing.percent++;
+          else
+            acc.push({
+              category: cert.program_name,
               percent: 1,
               fill: getRandomColor(),
             });
-          }
-        }
-      }
-      setFinishedCourses(tempTotalFinishedCoursesCount);
-      for (const tempfinishedCoursesChartConfig of tempfinishedCoursesChartConfigs) {
-        tempBarChartConfigs.forEach((tempBarChartConfig) => {
-          if (
-            tempBarChartConfig.name == tempfinishedCoursesChartConfig.category
-          ) {
-            tempBarChartConfig.finished =
-              tempfinishedCoursesChartConfig.percent;
-          }
-        });
-        tempfinishedCoursesChartConfig.percent =
-          (tempfinishedCoursesChartConfig.percent /
-            tempfinishedCourses.length) *
-          100;
-      }
-      setCoursesOverview(tempBarChartConfigs);
-      setFinishedCoursesChartConfig(tempfinishedCoursesChartConfigs);
-      const users = await User.query(where("role", "==", "user"));
-      setAllUsers(users.size);
-      let tempLearnersBasedOnDegree: BorderedPieChartConfig[] = [];
-      let tempLearnersSpecialty: BorderedPieChartConfig[] = [];
-      let tempPracticeSettings: BorderedPieChartConfig[] = [];
-      let tempYearsInPractice: BorderedPieChartConfig[] = [];
-      for (const [id, user] of users) {
-        let doesDegreeExist = false;
-        for (const degree of tempLearnersBasedOnDegree) {
-          if (degree.name == user.credentials) {
-            degree.value++;
-            doesDegreeExist = true;
-          }
-        }
-        if (!doesDegreeExist)
-          tempLearnersBasedOnDegree.push({ name: user.credentials, value: 1 });
-        let doesSpecialtyExist = false;
-        for (const specialty of tempLearnersSpecialty) {
-          if (specialty.name == user.medicalspecialties) {
-            specialty.value++;
-            doesSpecialtyExist = true;
-          }
-        }
-        if (!doesSpecialtyExist)
-          tempLearnersSpecialty.push({
-            name: user.medicalspecialties,
-            value: 1,
-          });
-        let doesPracticeExist = false;
-        for (const practice of tempPracticeSettings) {
-          if (practice.name == user.practicesetting) {
-            practice.value++;
-            doesPracticeExist = true;
-          }
-        }
-        if (!doesPracticeExist)
-          tempPracticeSettings.push({ name: user.practicesetting, value: 1 });
-        let doesYearsInPracticeExist = false;
-        for (const year of tempYearsInPractice) {
-          if (year.name == user.ypractice) {
-            year.value++;
-            doesYearsInPracticeExist = true;
-          }
-        }
-        if (!doesYearsInPracticeExist)
-          tempYearsInPractice.push({ name: user.ypractice, value: 1 });
-      }
-      setYearsData(tempYearsInPractice);
-      setLearnersBasedOnDegree(tempLearnersBasedOnDegree);
-      setLearnerSpecialty(tempLearnersSpecialty);
-      setLearnerPracticeSetting(tempPracticeSettings);
-      console.log("tempBarChartConfigs:", tempBarChartConfigs);
+          return acc;
+        },
+        []
+      );
+
+      // normalize percent
+      const totalFinished = finishedChart.reduce(
+        (sum, c) => sum + c.percent,
+        0
+      );
+
+      finishedChart.forEach((c) => {
+        c.percent = (c.percent / totalFinished) * 100;
+      });
+
+      setFinishedCoursesChartConfig(finishedChart);
+
+      // 6) users
+      setAllUsers(usersCount);
+      setLearnersBasedOnDegree(degree);
+      setLearnerSpecialty(specialty);
+      setLearnerPracticeSetting(practice);
+      setYearsData(years);
     };
-    if (events && !isPending) {
-      getResults();
-    }
+
+    if (events && !isPending) getResults();
   }, [events, isPending]);
 
   return {
