@@ -50,7 +50,7 @@ export default function Page() {
 
         // فقط simulation ها
         const simulationEvents = response.events.filter(
-          (event: any) => event.type === "simulation"
+          (event: any) => event.type === "aiTwins"
         );
         console.log("Simulation events:", simulationEvents);
 
@@ -239,8 +239,15 @@ export default function Page() {
 
         <div className="flex items-center gap-3">
           <Link
-            href="/dashboard/adminEventArchive/presentation"
+            href="/dashboard/adminEventArchive/aitwins"
             className="flex gap-x-1 rounded-md bg-[#21527C] px-5 py-3 font-semibold text-white shadow-md"
+          >
+            <PresentionChart />
+            Add AI Twins
+          </Link>
+          <Link
+            href="/dashboard/adminEventArchive/presentation"
+            className="flex gap-x-1 rounded-md bg-[#21527C]/90 px-5 py-3 font-semibold text-white shadow-md"
           >
             <PresentionChart />
             Add Presentation
