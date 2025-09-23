@@ -1,71 +1,68 @@
+// src/app/signup/page.tsx
 "use client";
 
+import { anonymousSignup } from "@/app/actions/auth";
+import { Dialog, DialogContent } from "@/components/Dialog";
 import Checkbox from "@/components/form/Checkbox";
 import Field from "@/components/form/Field";
-import SelectField from "@/components/form/SelectField"; // اگر در ثابت‌ها استفاده نشد، می‌تونی حذف کنی
+import SelectField from "@/components/form/SelectField";
 import ArrowIcon from "@/components/icons/ArrowIcon";
-import { useState } from "react";
-import { anonymousSignup } from "@/app/actions/auth";
-import { useRouter } from "next/navigation";
-import { Dialog, DialogContent } from "@/components/Dialog";
-import { Sms, Verify, CloseSquare } from "iconsax-react";
 import axios from "axios";
+import { CloseSquare, Sms, Verify } from "iconsax-react";
+import { useRouter } from "next/navigation";
+import { useState } from "react";
 
-import { useOrgSchema } from "@/hooks/useOrgSchema";
-import DynamicFieldsRenderer from "@/components/dynamic/DynamicFieldsRenderer";
-import { collectOrgFieldsAndUpload } from "@/lib/collectOrgFields";
+import DynamicFieldsRenderer from "@/components/auth/DynamicFieldsRenderer";
+import { collectOrgFields } from "@/components/auth/collectOrgFields";
+import { useOrgSchema } from "@/components/auth/useOrgSchema";
 
-import User, { UserData, Roles } from "@/app/models/User"; // مسیر مدل‌ت
-
-// اگر کشور لازم داری:
 import { countryOptions } from "@/components/ui/CountryInput";
 
 export default function SignUp() {
   const router = useRouter();
   const [isPopupOpen, setIsPopupOpen] = useState(false);
-  const [isVerificationDialogOpen, setIsVerificationDialogOpen] = useState(false);
-  const [verificationEmail, setVerificationEmail] = useState<string | null>(null);
-  const [status, setStatus] = useState<{ title: string, message: string } | null>(null);
+  const [isVerificationDialogOpen, setIsVerificationDialogOpen] =
+    useState(false);
+  const [verificationEmail, setVerificationEmail] = useState<string | null>(
+    null
+  );
+  const [status, setStatus] = useState<{
+    title: string;
+    message: string;
+  } | null>(null);
   const [isLoading, setIsLoading] = useState(false);
   const [pass, setPass] = useState<string | null>(null);
   const [confirmPass, setConfirmPass] = useState<string | null>(null);
 
-  // 1) دریافت اسکیما‌ی داینامیک از بک (بدون id)
   const { fields: orgFieldsSchema, loading: orgLoading } = useOrgSchema();
 
   async function handleSignup(formData: FormData) {
     try {
       setIsLoading(true);
 
-      // 2) داده‌های ثابت مشترک بین همه سازمان‌ها (دقیقاً همون‌هایی که گفتی)
       const data = {
         firstName: formData.get("firstName")?.toString().trim() ?? "",
         lastName: formData.get("lastName")?.toString().trim() ?? "",
         username: formData.get("username")?.toString().trim() ?? "",
         email: formData.get("email")?.toString().trim() ?? "",
         password: formData.get("password")?.toString().trim() ?? "",
-        confirmPassword: formData.get("confirmPassword")?.toString().trim() ?? "",
+        confirmPassword:
+          formData.get("confirmPassword")?.toString().trim() ?? "",
         country: formData.get("country")?.toString().trim() ?? "",
         city: formData.get("city")?.toString().trim() ?? "",
-        phoneNumber: formData.get("phoneNumber")?.toString().trim() || undefined,
+        phoneNumber:
+          formData.get("phoneNumber")?.toString().trim() || undefined,
         title: formData.get("title")?.toString().trim() || undefined,
       };
 
-      // اعتبارسنجی پسورد
       if (!pass || pass !== confirmPass) {
         setStatus({ title: "Validation...", message: "Password Not Match" });
         setIsPopupOpen(true);
         return;
       }
 
-      // 3) جمع‌آوری فیلدهای داینامیک + آپلود فایل‌ها (بدون نیاز به orgId)
-      const dynamicOrgFields = await collectOrgFieldsAndUpload(
-        formData,
-        orgFieldsSchema,
-        { storagePrefix: `org-temp/auto` }
-      );
+      const dynamicOrgFields = collectOrgFields(formData, orgFieldsSchema);
 
-      // 4) Payload نهایی برای ساخت یوزر (server action شما)
       const payload = {
         ...data,
         orgFields: dynamicOrgFields,
@@ -74,37 +71,25 @@ export default function SignUp() {
       const isSignedUp = await anonymousSignup(payload);
 
       if (isSignedUp.success === true) {
-        // اگر uid برگشت، در Firestore هم ذخیره کن
-        if (isSignedUp.uid) {
-          const user = new User({ uid: isSignedUp.uid, email: data.email });
-          user.name.first = data.firstName;
-          user.name.last  = data.lastName;
-          user.username   = data.username;
-          user.title      = data.title ?? "";
-          user.phoneNumber = data.phoneNumber ?? "";
-          user.country = data.country;
-          user.city    = data.city ?? "";
-          // سایر فیلدها که دیگر ثابت نیستند حذف شدند
-          // جدید: فیلدهای داینامیک
-          user.orgFields = dynamicOrgFields;
-
-          await user.create();
-        }
-
         setVerificationEmail(data.email);
         setIsVerificationDialogOpen(true);
       } else {
         if (isSignedUp.message?.includes("email-already")) {
           setStatus({ title: "Error", message: "Email Already Exists" });
         } else {
-          setStatus({ title: "Error", message: isSignedUp.message || "Signup failed" });
+          setStatus({
+            title: "Error",
+            message: isSignedUp.message || "Signup failed",
+          });
         }
         setIsPopupOpen(true);
       }
-
     } catch (error: any) {
       console.error(error?.message || error);
-      setStatus({ title: "Error", message: error?.message || "Unexpected error" });
+      setStatus({
+        title: "Error",
+        message: error?.message || "Unexpected error",
+      });
       setIsPopupOpen(true);
     } finally {
       setIsLoading(false);
@@ -114,16 +99,27 @@ export default function SignUp() {
   const handleResendVerification = async () => {
     try {
       const response = await axios.post("/api/VerifyEmail", {
-        body: { email: verificationEmail, password: pass }
+        body: { email: verificationEmail, password: pass },
       });
       if (response.data.status === 0) {
-        setStatus({ title: "Success", message: "Verification email has been resent. Please check your inbox." });
+        setStatus({
+          title: "Success",
+          message:
+            "Verification email has been resent. Please check your inbox.",
+        });
       } else {
-        setStatus({ title: "Error", message: response.data.message || "Failed to resend verification email." });
+        setStatus({
+          title: "Error",
+          message:
+            response.data.message || "Failed to resend verification email.",
+        });
       }
       setIsPopupOpen(true);
     } catch {
-      setStatus({ title: "Error", message: "Failed to resend verification email. Please try again." });
+      setStatus({
+        title: "Error",
+        message: "Failed to resend verification email. Please try again.",
+      });
       setIsPopupOpen(true);
     }
   };
@@ -140,14 +136,24 @@ export default function SignUp() {
             Email Verification Required
           </h1>
           <p className="-mt-5 text-center text-lg text-white">
-            Please verify your email address before signing in. We&apos;ve sent a verification link to:
+            Please verify your email address before signing in. We&apos;ve sent
+            a verification link to:
           </p>
           <p className="font-medium text-[#01C07D]">{verificationEmail}</p>
           <div className="flex w-full flex-col gap-4">
-            <button onClick={handleResendVerification} className="m-auto flex w-1/3 cursor-pointer justify-center gap-x-2 rounded-md bg-[#01C07D] py-3 text-white">
+            <button
+              onClick={handleResendVerification}
+              className="m-auto flex w-1/3 cursor-pointer justify-center gap-x-2 rounded-md bg-[#01C07D] py-3 text-white"
+            >
               Resend Verification <Verify size={20} />
             </button>
-            <button onClick={() => { setIsVerificationDialogOpen(false); router.push("/signin"); }} className="m-auto flex w-1/3 cursor-pointer items-center justify-center gap-x-2 rounded-md bg-transparent text-white">
+            <button
+              onClick={() => {
+                setIsVerificationDialogOpen(false);
+                router.push("/signin");
+              }}
+              className="m-auto flex w-1/3 cursor-pointer items-center justify-center gap-x-2 rounded-md bg-transparent text-white"
+            >
               Close <CloseSquare size={20} />
             </button>
           </div>
@@ -160,7 +166,10 @@ export default function SignUp() {
           <div className="rounded-lg bg-white p-6 text-center shadow-lg">
             <h2 className="mb-4 text-2xl font-semibold">{status.title}</h2>
             <p className="mb-4">{status.message}</p>
-            <button onClick={() => setIsPopupOpen(false)} className="rounded bg-blue-500 px-4 py-2 text-white transition hover:bg-blue-700">
+            <button
+              onClick={() => setIsPopupOpen(false)}
+              className="rounded bg-blue-500 px-4 py-2 text-white transition hover:bg-blue-700"
+            >
               Try Again...
             </button>
           </div>
@@ -178,42 +187,123 @@ export default function SignUp() {
               {/* ========== فیلدهای ثابت مشترک بین همه سازمان‌ها ========== */}
               <div className="flex flex-col gap-4">
                 {/* Full Name */}
-                <div id="fullName" className="flex grow flex-wrap items-end gap-4 sm:flex-nowrap">
-                  <Field id="firstName" name="firstName" type="text" title="First Name" placeholder="First name" required />
-                  <Field id="lastName"  name="lastName"  type="text" title="Last Name"  placeholder="Last name"  required />
+                <div
+                  id="fullName"
+                  className="flex grow flex-wrap items-end gap-4 sm:flex-nowrap"
+                >
+                  <Field
+                    id="firstName"
+                    name="firstName"
+                    type="text"
+                    title="First Name"
+                    placeholder="First name"
+                    required
+                  />
+                  <Field
+                    id="lastName"
+                    name="lastName"
+                    type="text"
+                    title="Last Name"
+                    placeholder="Last name"
+                    required
+                  />
                 </div>
 
                 {/* Phone + Title */}
-                <div id="phoneTitle" className="flex grow flex-wrap items-end gap-4 sm:flex-nowrap">
-                  <Field id="phoneNumber" name="phoneNumber" type="number" title="Phone Number" placeholder="your phone number" />
-                  <Field id="title" name="title" type="text" placeholder="title" title="Title" />
+                <div
+                  id="phoneTitle"
+                  className="flex grow flex-wrap items-end gap-4 sm:flex-nowrap"
+                >
+                  <Field
+                    id="phoneNumber"
+                    name="phoneNumber"
+                    type="number"
+                    title="Phone Number"
+                    placeholder="your phone number"
+                  />
+                  <Field
+                    id="title"
+                    name="title"
+                    type="text"
+                    placeholder="title"
+                    title="Title"
+                  />
                 </div>
 
                 {/* Username */}
-                <Field id="username" name="username" type="text" title="Username" placeholder="Username" autoComplete="username" required />
+                <Field
+                  id="username"
+                  name="username"
+                  type="text"
+                  title="Username"
+                  placeholder="Username"
+                  autoComplete="username"
+                  required
+                />
 
                 {/* Email */}
-                <Field id="email" name="email" type="email" title="Email" placeholder="Email address" autoComplete="email" required />
+                <Field
+                  id="email"
+                  name="email"
+                  type="email"
+                  title="Email"
+                  placeholder="Email address"
+                  autoComplete="email"
+                  required
+                />
 
                 {/* Password */}
                 <div className="flex flex-col gap-4 md:flex-row">
-                  <Field type="password" id="password" name="password" title="Password" required placeholder="Password" onChange={(e:any) => setPass(e.target.value)} />
-                  <Field type="password" id="confirmPassword" name="confirmPassword" title="Confirm Password" required placeholder="Confirm password" onChange={(e:any) => setConfirmPass(e.target.value)} />
+                  <Field
+                    type="password"
+                    id="password"
+                    name="password"
+                    title="Password"
+                    required
+                    placeholder="Password"
+                    onChange={(e: any) => setPass(e.target.value)}
+                  />
+                  <Field
+                    type="password"
+                    id="confirmPassword"
+                    name="confirmPassword"
+                    title="Confirm Password"
+                    required
+                    placeholder="Confirm password"
+                    onChange={(e: any) => setConfirmPass(e.target.value)}
+                  />
                 </div>
 
                 {/* Country & City */}
                 <div className="flex flex-col gap-4 md:flex-row">
-                  <SelectField id="country" name="country" required title="Country" placeholder="United States" options={countryOptions} />
-                  <Field type="text" id="city" name="city" title="City" placeholder="New York" />
+                  <SelectField
+                    id="country"
+                    name="country"
+                    required
+                    title="Country"
+                    placeholder="United States"
+                    options={countryOptions}
+                  />
+                  <Field
+                    type="text"
+                    id="city"
+                    name="city"
+                    title="City"
+                    placeholder="New York"
+                  />
                 </div>
               </div>
               {/* ========== پایان فیلدهای ثابت ========== */}
 
               {/* فیلدهای داینامیک که از بک می‌آید */}
-              <h1 className="py-10 text-center text-xl font-bold sm:text-5xl">Additional Information</h1>
+              <h1 className="py-10 text-center text-xl font-bold sm:text-5xl">
+                Additional Information
+              </h1>
 
               {orgLoading ? (
-                <div className="text-sm opacity-70">Loading organization fields…</div>
+                <div className="text-sm opacity-70">
+                  Loading organization fields…
+                </div>
               ) : (
                 <>
                   {orgFieldsSchema?.length > 0 && (
@@ -229,11 +319,31 @@ export default function SignUp() {
                 <span className="text-[#564FFD]">Terms & Conditions</span>
               </Checkbox>
 
-              <button type="submit" disabled={isLoading} className={`flex h-12 w-full items-center justify-center gap-1 self-end whitespace-nowrap rounded-lg bg-coral px-4 py-2 font-semibold text-white drop-shadow-mild sm:w-1/3 ${isLoading ? "bg-gray-400" : "hover:bg-blue-600"}`}>
+              <button
+                type="submit"
+                disabled={isLoading}
+                className={`flex h-12 w-full items-center justify-center gap-1 self-end whitespace-nowrap rounded-lg bg-coral px-4 py-2 font-semibold text-white drop-shadow-mild sm:w-1/3 ${isLoading ? "bg-gray-400" : "hover:bg-blue-600"}`}
+              >
                 {isLoading ? (
-                  <svg className="mx-auto h-5 w-5 animate-spin text-white" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
-                    <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4"></circle>
-                    <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.963 7.963 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+                  <svg
+                    className="mx-auto h-5 w-5 animate-spin text-white"
+                    xmlns="http://www.w3.org/2000/svg"
+                    fill="none"
+                    viewBox="0 0 24 24"
+                  >
+                    <circle
+                      className="opacity-25"
+                      cx="12"
+                      cy="12"
+                      r="10"
+                      stroke="currentColor"
+                      strokeWidth="4"
+                    ></circle>
+                    <path
+                      className="opacity-75"
+                      fill="currentColor"
+                      d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.963 7.963 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"
+                    ></path>
                   </svg>
                 ) : (
                   <>
