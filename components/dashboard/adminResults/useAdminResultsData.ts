@@ -1,3 +1,4 @@
+// components/dashboard/adminResults/useAdminResultsData.ts
 import { FetchAdminEvents } from "@/components/Fetch/BaseQueries/FetchAdminEvents";
 import { CertificateModel } from "@/components/models/CertificateModel";
 import { EventTypes } from "@/components/models/EventsModel";
@@ -22,7 +23,6 @@ type BarChartConfig = { name: string; participated: number; finished: number };
 // 1) Get programs and map pid -> program
 async function fetchProgramsMap() {
   const resp = await customFetch("/programs/all/v3");
-
   const programsList = resp?.data?.programs ?? resp?.programs ?? resp ?? [];
 
   const pidToProgram = new Map<string, any>();
@@ -58,7 +58,6 @@ function buildCoursesOverview(
       continue;
 
     const programName = event.programName ?? event.activityName;
-    console.log(programName);
     if (!programName) continue;
 
     const attendeesLength = event.attendees
@@ -90,6 +89,13 @@ function applyCertificatesToCourses(
   }
 }
 
+// کمکی: هر مقداری را به آرایهٔ رشته تبدیل می‌کند
+function asStringArray(v: unknown, fallback = "Unknown"): string[] {
+  if (Array.isArray(v)) return v.map((x) => String(x));
+  if (v === undefined || v === null || v === "") return [fallback];
+  return [String(v)];
+}
+
 // 4) Aggregate user statistics
 async function aggregateUsersData() {
   const users = await User.query(where("role", "==", "user"));
@@ -106,10 +112,21 @@ async function aggregateUsersData() {
   };
 
   for (const [, user] of users) {
-    increment(degree, user.credentials ?? "Unknown");
-    increment(specialty, user.medicalspecialties ?? "Unknown");
-    increment(practice, user.practicesetting ?? "Unknown");
-    increment(years, user.ypractice ?? "Unknown");
+    const org = user.orgFields ?? {};
+
+    // از orgFields بخوان؛ اگر آرایه بود، تک‌تک آیتم‌ها شمرده شوند
+    for (const k of asStringArray(org.credentials, "Unknown")) {
+      increment(degree, k);
+    }
+    for (const k of asStringArray(org.medicalspecialties, "Unknown")) {
+      increment(specialty, k);
+    }
+    for (const k of asStringArray(org.practicesetting, "Unknown")) {
+      increment(practice, k);
+    }
+    for (const k of asStringArray(org.ypractice, "Unknown")) {
+      increment(years, k);
+    }
   }
 
   return { usersCount: users.size, degree, specialty, practice, years };
@@ -141,7 +158,7 @@ export function useAdminResultsData() {
   useEffect(() => {
     const getResults = async () => {
       // 1) programs
-      const { programsList, pidToProgram } = await fetchProgramsMap();
+      const { programsList } = await fetchProgramsMap();
 
       // 2) overview base
       const { barMap, totalAttendees } = buildCoursesOverview(
@@ -196,9 +213,8 @@ export function useAdminResultsData() {
         (sum, c) => sum + c.percent,
         0
       );
-
       finishedChart.forEach((c) => {
-        c.percent = (c.percent / totalFinished) * 100;
+        c.percent = totalFinished ? (c.percent / totalFinished) * 100 : 0;
       });
 
       setFinishedCoursesChartConfig(finishedChart);

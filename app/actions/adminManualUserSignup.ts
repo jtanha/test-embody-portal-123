@@ -1,3 +1,4 @@
+// src/app/actions/adminManualUserSignup.ts
 "use server";
 
 import User, { Roles } from "@/components/models/UserModel";
@@ -6,98 +7,118 @@ import { SignupFormSchema } from "@/lib/definitions";
 import { makeInitialUpperCase } from "@/lib/utils";
 import axios from "axios";
 
+/** فقط پراپرتی‌های تعریف‌شده (و غیر خالی) رو نگه می‌داره */
+function pickDefined<T extends Record<string, any>>(obj: T) {
+  const out: Record<string, any> = {};
+  for (const k of Object.keys(obj)) {
+    const v = obj[k];
+    if (v !== undefined && v !== null && v !== "") out[k] = v;
+  }
+  return out;
+}
+
 export const adminManualUserSignup = async (formData: FormData) => {
-    try {
+  try {
+    // 1) اعتبارسنجی فیلدهای فرم (همون اسکیما فعلی خودت)
+    const validatedFields = SignupFormSchema.safeParse({
+      firstName: formData.get("firstName"),
+      lastName: formData.get("lastName"),
+      username: formData.get("username"),
+      email: formData.get("email"),
+      password: formData.get("password"),
+      confirmPassword: formData.get("confirmPassword"),
 
-        // Validate form fields
-        const validatedFields = SignupFormSchema.safeParse({
-            firstName: formData.get("firstName"),
-            lastName: formData.get("lastName"),
-            username: formData.get("username"),
-            email: formData.get("email"),
-            password: formData.get("password"),
-            confirmPassword: formData.get("confirmPassword"),
-            country: formData.get("country"),
-            credentials: formData.get("credentials"),
-            practicesetting: formData.get("practicesetting"),
-            medicalspecialties: formData.get("medicalspecialties"),
-            career: formData.get("career"),
-            state: formData.get("state"),
-            experience: formData.get("experience"),
-            organization: formData.get("organization"),
-            ypractice: formData.get("ypractice"),
+      country: formData.get("country"),
+      state: formData.get("state"),
+      city: formData.get("city") || undefined,
+      title: formData.get("title") || undefined,
+      phoneNumber: formData.get("phoneNumber") || undefined,
 
-            // Conditionally include optional fields
-            ...(formData.get("city") !== "" && { city: formData.get("city") }),
-            ...(formData.get("npi") !== "" && { npi: formData.get("npi") }),
-            ...(formData.get("title") !== "" && { title: formData.get("title") }),
-            ...(formData.get("phoneNumber") !== "" && { phoneNumber: formData.get("phoneNumber") }),
-            ...(formData.get("graduationyear") !== "" && { graduationyear: formData.get("graduationyear") }),
-        });
+      credentials: formData.get("credentials"),
+      practicesetting: formData.get("practicesetting"),
+      medicalspecialties: formData.get("medicalspecialties"),
+      career: formData.get("career"),
+      experience: formData.get("experience"),
+      organization: formData.get("organization"),
+      ypractice: formData.get("ypractice"),
 
-        if (validatedFields.success) {
-            const userCred = await axios.post(
-                "https://createuser-26swrpkl2a-uc.a.run.app",
-                {
-                    email: validatedFields.data.email,
-                    password: validatedFields.data.password,
-                }
-            );
+      npi: formData.get("npi") || undefined,
+      graduationyear: formData.get("graduationyear") || undefined,
+    });
 
-            if (userCred.data.userRecord == undefined) {
-                throw new Error("User creation failed");
-            }
-
-            const userCredData: { uid: string; email: string } =
-                userCred.data.userRecord;
-
-            // Create an instance of the user
-            const user = new User({
-                uid: userCredData.uid,
-                email: userCredData.email,
-            });
-
-            // Set the data
-            user.name.first = makeInitialUpperCase(validatedFields.data.firstName);
-            user.name.last = makeInitialUpperCase(validatedFields.data.lastName);
-            user.username = validatedFields.data.username;
-            user.role = Roles.user;
-
-            // Create the data in The embody Portal
-            const portalResponse = await customFetch("/user", {
-                firstName: user.name.first,
-                lastName: user.name.last,
-                email: user.email,
-                role: user.role,
-                password: validatedFields.data.password,
-            });
-
-            user.cmeId = portalResponse.uid;
-            user.career = validatedFields.data.career;
-            user.country = validatedFields.data.country;
-            user.credentials = validatedFields.data.credentials;
-            user.experience = validatedFields.data.experience;
-            user.medicalspecialties = validatedFields.data.medicalspecialties;
-            user.organization = validatedFields.data.organization;
-            user.practicesetting = validatedFields.data.practicesetting;
-            user.state = validatedFields.data.state;
-            user.ypractice = validatedFields.data.ypractice;
-
-            user.city = validatedFields.data.city ?? null;
-            user.graduationyear = validatedFields.data.graduationyear ?? null;
-            user.npi = validatedFields.data.npi ?? null;
-            user.phoneNumber = validatedFields.data.phoneNumber ?? null;
-            user.title = validatedFields.data.title ?? null;
-
-            await user.create();
-
-            return;
-        }
-    } catch (error) {
-        console.log(error);
-
-        return;
+    if (!validatedFields.success) {
+      // می‌تونی اینجا لاگ بزنی یا خطا برگردونی
+      return;
     }
+
+    // 2) ساخت یوزر در سرویس Firebase Admin (Cloud Run endpoint خودت)
+    const userCred = await axios.post(
+      "https://createuser-26swrpkl2a-uc.a.run.app",
+      {
+        email: validatedFields.data.email,
+        password: validatedFields.data.password,
+      }
+    );
+
+    if (!userCred.data.userRecord) {
+      throw new Error("User creation failed");
+    }
+
+    const userCredData: { uid: string; email: string } = userCred.data.userRecord;
+
+    // 3) اینستنس User محلی (Firestore)
+    const user = new User({
+      uid: userCredData.uid,
+      email: userCredData.email,
+    });
+
+    // 4) ست کردن فیلدهای ثابت
+    user.name.first = makeInitialUpperCase(validatedFields.data.firstName);
+    user.name.last = makeInitialUpperCase(validatedFields.data.lastName);
+    user.username = validatedFields.data.username;
+    user.role = Roles.user;
+
+    user.country = validatedFields.data.country;
+    user.city = validatedFields.data.city ?? null;
+    user.title = validatedFields.data.title ?? null;
+    user.phoneNumber = validatedFields.data.phoneNumber ?? null;
+
+    // 5) ساخت یوزر در پورتال EmbodyXR و گرفتن cmeId
+    const portalResponse = await customFetch("/user", {
+      firstName: user.name.first,
+      lastName: user.name.last,
+      email: user.email,
+      role: user.role,
+      password: validatedFields.data.password,
+    });
+
+    user.cmeId = portalResponse.uid;
+
+    // 6) فیلدهای سازمانی (داینامیک) را داخل orgFields ذخیره کن
+    // هر چه قبلا به صورت جدا می‌نشستی، حالا اینجا تجمیع می‌شن
+    const orgFields = pickDefined({
+      credentials: validatedFields.data.credentials,
+      practicesetting: validatedFields.data.practicesetting,
+      medicalspecialties: validatedFields.data.medicalspecialties,
+      career: validatedFields.data.career,
+      state: validatedFields.data.state,
+      experience: validatedFields.data.experience,
+      organization: validatedFields.data.organization,
+      ypractice: validatedFields.data.ypractice,
+      npi: validatedFields.data.npi,
+      graduationyear: validatedFields.data.graduationyear,
+    });
+
+    user.orgFields = orgFields;
+
+    // 7) ذخیره در Firestore
+    await user.create();
+
+    return;
+  } catch (error) {
+    console.log(error);
+    return;
+  }
 };
 
 export default adminManualUserSignup;

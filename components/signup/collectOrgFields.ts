@@ -1,4 +1,4 @@
-import type { OrgUserField } from "@/lib/types/OrgUserSchema";
+import type { OrgUserField } from "@/components/auth/DynamicFieldsRenderer";
 import { getDownloadURL, ref, uploadBytes } from "firebase/storage";
 import { storage } from "@/firebase"; // مطمئن شو storage را export کرده‌ای
 

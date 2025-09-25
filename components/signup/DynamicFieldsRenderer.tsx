@@ -1,6 +1,6 @@
 "use client";
 
-import type { OrgUserField } from "@/lib/types/OrgUserSchema";
+import type { OrgUserField } from "@/components/auth/DynamicFieldsRenderer";
 import DynamicField from "./DynamicField";
 
 export default function DynamicFieldsRenderer({ fields }: { fields: OrgUserField[] }) {

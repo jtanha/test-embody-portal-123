@@ -1,8 +1,8 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import type { OrgUserField } from "@/lib/types/OrgUserSchema";
-import { fetchOrgUserSchemaFromAPI } from "@/lib/fetchOrgUserSchema";
+import type { OrgUserField } from "@/components/auth/DynamicFieldsRenderer";
+import { fetchOrgUserSchemaFromAPI } from "@/components/signup/fetchOrgUserSchema";
 // در صورت نیاز می‌تونی fallback به Firestore بذاری. فعلاً طبق خواسته فقط API.
 
 export function useOrgSchema() {

@@ -3,7 +3,7 @@
 import Checkbox from "@/components/form/Checkbox";
 import Field from "@/components/form/Field";
 import SelectField from "@/components/form/SelectField";
-import type { OrgUserField } from "@/lib/types/OrgUserSchema";
+import type { OrgUserField } from "@/components/auth/DynamicFieldsRenderer";
 
 export default function DynamicField({ field }: { field: OrgUserField }) {
   switch (field.type) {
