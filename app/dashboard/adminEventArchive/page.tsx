@@ -46,13 +46,6 @@ export default function Page() {
         const response = await customFetch(`/event/list`);
         setEvents(response.events);
         setTotalPages(Math.ceil(response.events.length / eventsPerPage));
-        console.log("All events:", response.events);
-
-        // فقط simulation ها
-        const simulationEvents = response.events.filter(
-          (event: any) => event.type === "aiTwins"
-        );
-        console.log("Simulation events:", simulationEvents);
 
         setLoading(false);
       } catch (error) {

@@ -2,7 +2,7 @@
 import axios, { AxiosResponse } from 'axios';
 import APIKeyModel from '../models/APIKey';
 
-const ORG_ID = "1QjYqzdHaooxz6AkyC54"; // از env بگیر اگر لازم است
+const ORG_ID = "1QjYqzdHaooxz6AkyC54";
 const API_BASE = process.env.NEXT_PUBLIC_API_URL as string;
 
 async function getLocalApiKey(): Promise<string> {
