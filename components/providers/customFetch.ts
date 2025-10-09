@@ -19,6 +19,8 @@ async function setLocalApiKey(newKey: string) {
 
 async function refreshApiKey(oldKey: string): Promise<string | null> {
   try {
+    console.log("[refreshApiKey] Attempting to refresh API key");
+    
     const url = `${API_BASE}/auth/refresh-key`;
     const r = await axios.post(url, {}, {
       headers: {
