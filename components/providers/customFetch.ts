@@ -1,6 +1,6 @@
 // utils/customFetch.ts
-import axios, { AxiosResponse } from 'axios';
-import APIKeyModel from '../models/APIKey';
+import axios from "axios";
+import APIKeyModel from "../models/APIKey";
 
 const ORG_ID = "1QjYqzdHaooxz6AkyC54";
 const API_BASE = process.env.NEXT_PUBLIC_API_URL as string;
@@ -20,15 +20,19 @@ async function setLocalApiKey(newKey: string) {
 async function refreshApiKey(oldKey: string): Promise<string | null> {
   try {
     console.log("[refreshApiKey] Attempting to refresh API key");
-    
+
     const url = `${API_BASE}/auth/refresh-key`;
-    const r = await axios.post(url, {}, {
-      headers: {
-        id: ORG_ID,
-        Authorization: `Bearer ${oldKey}`,
-      },
-      timeout: 15000,
-    });
+    const r = await axios.post(
+      url,
+      {},
+      {
+        headers: {
+          id: ORG_ID,
+          Authorization: `Bearer ${oldKey}`,
+        },
+        timeout: 15000,
+      }
+    );
     const fresh = r.data?.apikey as string | undefined;
     if (fresh) {
       await setLocalApiKey(fresh);
@@ -113,7 +117,9 @@ export const customFetch = async (
       const r = await doPost(apiKey);
 
       // فرصت رفرش پیش‌دستانه براساس هدرهای axios
-      const expiresAt = r.headers?.["x-apikey-expires-at"] as string | undefined;
+      const expiresAt = r.headers?.["x-apikey-expires-at"] as
+        | string
+        | undefined;
       if (shouldProactiveRefresh(expiresAt)) {
         const fresh = await refreshApiKey(apiKey);
         if (fresh) apiKey = fresh;
@@ -124,19 +130,17 @@ export const customFetch = async (
     }
   } catch (err: any) {
     // اگر 401 بود => یک‌بار رفرش و retry
-    const is401 =
-      err?.message === "UNAUTH" ||
-      err?.response?.status === 401;
+    const is401 = err?.message === "UNAUTH" || err?.response?.status === 401;
 
     if (!is401) {
       // سایر خطاها همان قبلی با لاگ کامل
-      console.error('Request error:', {
+      console.error("Request error:", {
         url,
         body,
         error: err?.message,
         response: err?.response?.data,
         status: err?.response?.status,
-        stack: err?.stack
+        stack: err?.stack,
       });
       throw err;
     }
@@ -180,7 +184,7 @@ export const customFetch = async (
       }
     } catch (retryErr) {
       // اگر retry هم شکست خورد، خطا را بده بیرون
-      console.error('[Retry] failed:', {
+      console.error("[Retry] failed:", {
         url,
         error: (retryErr as any)?.message,
         response: (retryErr as any)?.response?.data,
@@ -202,15 +206,15 @@ const apiCheck = async (response: any) => {
       } else {
         console.warn("API key validation returned unexpected status:", {
           status: r.status,
-          statusText: r.statusText
+          statusText: r.statusText,
         });
       }
     } catch (error: any) {
-      console.error('API key validation error:', {
+      console.error("API key validation error:", {
         error: error.message,
         response: error.response?.data,
         status: error.response?.status,
-        stack: error.stack
+        stack: error.stack,
       });
     }
   }
