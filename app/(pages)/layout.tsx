@@ -19,6 +19,7 @@ export default function AuthLayout({
       <Image
         alt=""
         src={wave_1}
+        loading="lazy"
         className="absolute right-0 top-80 -z-10 hidden w-4/12 lg:block"
       />
     </div>
