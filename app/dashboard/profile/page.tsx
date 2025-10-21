@@ -13,6 +13,7 @@ import { ChangeEventHandler, useEffect, useRef, useState } from "react";
 
 import DynamicFieldsRenderer from "@/components/auth/DynamicFieldsRenderer";
 import { useOrgSchema } from "@/components/auth/useOrgSchema";
+import QRCodeAuth from "@/components/QRCodeAuth/QRCodeAuth";
 
 /** -------------------- Helpers -------------------- **/
 /** ورودی‌های داینامیک رو بر اساس اسکیمای سازمان به نوع‌های قابل ذخیره تبدیل می‌کنه */
@@ -310,8 +311,8 @@ export default function ProfilePage() {
       {/* Account settings */}
       <section className="flex w-full flex-col gap-6 rounded-lg bg-white px-5 py-6 sm:px-10">
         <section className="flex flex-wrap gap-10 sm:flex-nowrap">
-          {/* Settings (ثابت‌ها + داینامیک‌ها) */}
-          <div className="flex grow flex-col gap-6">
+          {/* Settings (ثابت‌ها + داینامیک‌ها) - 2/3 width */}
+          <div className="flex flex-col gap-6 w-2/3 max-sm:w-full">
             <h2 className="font-alexandria text-2xl font-semibold">Account Settings</h2>
 
             <div className="flex flex-col gap-4.5">
@@ -436,32 +437,40 @@ export default function ProfilePage() {
             </div>
           </div>
 
-          {/* Avatar */}
-          <div className="flex h-fit flex-col gap-6 bg-gray-100 p-8">
-            <div className="group relative min-h-16 w-50 min-w-16">
-              <img src={photo ? URL.createObjectURL(photo) : (profilePic ?? "")} alt="Profile Avatar" />
-              <div className="bg-coral" />
-              <button
-                onClick={() => inputRef.current?.click()}
-                className="invisible absolute bottom-0 flex h-12 w-full items-center justify-center gap-2 bg-black/50 p-3 group-hover:visible"
-              >
-                <input
-                  type="file"
-                  ref={inputRef}
-                  className="hidden"
-                  onChange={(e) => handleFileInput(e.target.files)}
-                />
-                <svg fill="none" viewBox="0 0 24 24" className="h-6 w-6 stroke-white" xmlns="http://www.w3.org/2000/svg">
-                  <path d="M8.0625 7.68647L12 3.75L15.9375 7.68647" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
-                  <path d="M12 14.2499V3.75269" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
-                  <path d="M20.25 14.25V19.5C20.25 19.6989 20.171 19.8897 20.0303 20.0303C19.8897 20.171 19.6989 20.25 19.5 20.25H4.5C4.30109 20.25 4.11032 20.171 3.96967 20.0303C3.82902 19.8897 3.75 19.6989 3.75 19.5V14.25" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
-                </svg>
-                <span className="text-sm/5 font-medium text-white">Upload Photo</span>
-              </button>
+          {/* Avatar & QR Code - 1/3 width - مربعی */}
+          <div className="flex h-fit flex-col gap-6 w-1/3 max-sm:w-full aspect-square items-center justify-center">
+            {/* Avatar Section */}
+            <div className="flex flex-col gap-6 bg-gray-100 w-full p-6">
+              <div className="group relative min-h-[300px] w-full min-w-16">
+                <img src={photo ? URL.createObjectURL(photo) : (profilePic ?? "")} alt="Profile Avatar" />
+                <div className="bg-coral" />
+                <button
+                  onClick={() => inputRef.current?.click()}
+                  className="invisible absolute bottom-0 flex h-12 w-full items-center justify-center gap-2 bg-black/50 p-3 group-hover:visible"
+                >
+                  <input
+                    type="file"
+                    ref={inputRef}
+                    className="hidden"
+                    onChange={(e) => handleFileInput(e.target.files)}
+                  />
+                  <svg fill="none" viewBox="0 0 24 24" className="h-6 w-6 stroke-white" xmlns="http://www.w3.org/2000/svg">
+                    <path d="M8.0625 7.68647L12 3.75L15.9375 7.68647" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
+                    <path d="M12 14.2499V3.75269" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
+                    <path d="M20.25 14.25V19.5C20.25 19.6989 20.171 19.8897 20.0303 20.0303C19.8897 20.171 19.6989 20.25 19.5 20.25H4.5C4.30109 20.25 4.11032 20.171 3.96967 20.0303C3.82902 19.8897 3.75 19.6989 3.75 19.5V14.25" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
+                  </svg>
+                  <span className="text-sm/5 font-medium text-white">Upload Photo</span>
+                </button>
+              </div>
+              <p className="max-w-40 text-wrap text-center text-xs">
+                Image size should be under 1MB and image ratio needs to be 1:1
+              </p>
             </div>
-            <p className="max-w-50 text-wrap text-center text-xs">
-              Image size should be under 1MB and image ratio needs to be 1:1
-            </p>
+
+            {/* QR Code Section */}
+            {session.data?.user?.id && (
+              <QRCodeAuth userId={session.data.user.id as string} />
+            )}
           </div>
         </section>
 
