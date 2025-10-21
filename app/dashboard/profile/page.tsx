@@ -469,7 +469,7 @@ export default function ProfilePage() {
 
             {/* QR Code Section */}
             {session.data?.user?.id && (
-              <QRCodeAuth userId={session.data.user.id as string} />
+              <QRCodeAuth userId={session.data.user.uid as string} />
             )}
           </div>
         </section>
