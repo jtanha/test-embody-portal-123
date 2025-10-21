@@ -36,19 +36,35 @@ import video from "@/public/assets/landing/Video.png";
 import axios from "axios";
 import Image from "next/image";
 
+// Force dynamic rendering - no static generation
+export const dynamic = 'force-dynamic';
+export const revalidate = 0;
+
 export default async function Home() {
-  const response = await customFetch("/programs/all");
-  const programs = response.programs as ProgramModel[];
+  // Fetch programs with error handling
+  let programs: ProgramModel[] = [];
+  let programsArray: any[] = [];
+  try {
+    const response = await customFetch("/programs/all");
+    programs = response.programs as ProgramModel[];
+    programsArray = Array.isArray(response?.programs) ? response.programs : [];
+  } catch (error) {
+    console.error("Failed to fetch programs:", error);
+  }
 
-  const urserCountResponse = await axios.get(
-    "https://getuserscount-sibk5zhata-uc.a.run.app"
-  );
+  // Fetch user count with error handling
+  let userCount = 0;
+  try {
+    const urserCountResponse = await axios.get(
+      "https://getuserscount-sibk5zhata-uc.a.run.app"
+    );
+    userCount = urserCountResponse.data.size;
+  } catch (error) {
+    console.error("Failed to fetch user count:", error);
+  }
 
-  const programsArray = Array.isArray(response?.programs)
-    ? response.programs
-    : [];
   const activitiesCount = programsArray.reduce(
-    (sum, program) =>
+    (sum: number, program: any) =>
       sum + (program.activities == undefined ? 0 : program.activities.length),
     0
   );
@@ -155,7 +171,7 @@ export default async function Home() {
           className="mx-5 sm:mt-60 xl:-mx-32 xl:mt-0"
           programsCount={programs.length}
           activitiesCount={activitiesCount}
-          learnersCount={urserCountResponse.data.size}
+          learnersCount={userCount}
         />
 
         {/* Introduction Video */}

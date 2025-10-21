@@ -1,10 +1,13 @@
-"use server"
 import DOMPurify from "isomorphic-dompurify";
 import moment from "moment";
 import Link from "next/link";
 import News from "@/components/models/NewsModel";
 import Loading from "@/components/Loading/Loading";
 import { customFetch } from "@/components/providers/customFetch";
+
+// Force dynamic rendering - no static generation
+export const dynamic = 'force-dynamic';
+export const revalidate = 0;
 
 const formatDate = (date) => moment(date).format("MMM DD, YYYY, hh:mm A");
 
@@ -21,8 +24,16 @@ async function fetchNewsData() {
 
 export default async function NewsPage() {
   const { latestNews, news } = await fetchNewsData();
-  const response = await customFetch("/news")
-  const apiNews = response?.data?.news || [];
+
+  // Fetch API news with error handling
+  let apiNews = [];
+  try {
+    const response = await customFetch("/news");
+    apiNews = response?.data?.news || [];
+  } catch (error) {
+    console.error("Failed to fetch API news:", error);
+    // Continue rendering with local news only
+  }
 
   if (!latestNews && news.length === 0 && apiNews.length === 0) {
     return (
