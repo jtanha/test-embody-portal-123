@@ -6,11 +6,6 @@ const resolvedOrgId =
   process.env.NEXT_PUBLIC_ORGANIZATION_ID ??
   process.env.ORGANIZATION_ID;
 
-if (!resolvedOrgId) {
-  throw new Error(
-    "Missing organization id. Set NEXT_PUBLIC_ORGANIZATION_ID (and optionally ORGANIZATION_ID) in your environment."
-  );
-}
 
 const ORG_ID: string = resolvedOrgId;
 const API_BASE = process.env.NEXT_PUBLIC_API_URL as string;
@@ -100,6 +95,7 @@ export const customFetch = async (
     return r;
   };
 
+  
   let apiKey = await getLocalApiKey();
 
   // --- درخواست اولیه
