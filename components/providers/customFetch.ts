@@ -56,13 +56,9 @@ async function refreshApiKey(oldKey: string): Promise<string | null> {
 }
 
 // کمک‌تابع برای استخراج هدرهای expire و تصمیم رفرش پیش‌دستانه
-function shouldProactiveRefresh(expiresAtHeader?: string | null): boolean {
-  if (!expiresAtHeader) return false;
-  const expiresAt = Number(expiresAtHeader);
-  if (!Number.isFinite(expiresAt)) return false;
-  const remaining = expiresAt - Date.now();
-  // اگر کمتر از 12 ساعت مانده بود، رفرش کن
-  return remaining < 12 * 60 * 60 * 1000;
+// DISABLED: این قابلیت غیرفعال شد چون سرور فعلاً سیستم rotation نداره
+function shouldProactiveRefresh(_expiresAtHeader?: string | null): boolean {
+  return false; // همیشه false برمی‌گردونه تا refresh خودکار نشه
 }
 
 export const customFetch = async (
@@ -201,27 +197,9 @@ export const customFetch = async (
   }
 };
 
-// همان apiCheck خودت، بدون تغییر
-const apiCheck = async (response: any) => {
-  if (response != null) {
-    try {
-      const url = "https://apikeyrotationcheck-sibk5zhata-uc.a.run.app";
-      const r = await axios.post(url, { apikey: response.apikey });
-      if (r.status === 200) {
-        console.log("API key is valid");
-      } else {
-        console.warn("API key validation returned unexpected status:", {
-          status: r.status,
-          statusText: r.statusText,
-        });
-      }
-    } catch (error: any) {
-      console.error("API key validation error:", {
-        error: error.message,
-        response: error.response?.data,
-        status: error.response?.status,
-        stack: error.stack,
-      });
-    }
-  }
+// apiCheck غیرفعال شد - این تابع داشت به یک سرور خارجی API key می‌فرستاد
+// و بدون اجازه API key جدید دریافت می‌کرد و توی دیتابیس ذخیره می‌کرد
+const apiCheck = async (_response: any) => {
+  // DISABLED: این قابلیت کامل غیرفعال شد
+  return;
 };
