@@ -41,6 +41,7 @@ async function refreshApiKey(oldKey: string): Promise<string | null> {
     const fresh = r.data?.apikey as string | undefined;
     if (fresh) {
       await setLocalApiKey(fresh);
+      console.log("[refreshApiKey] API key refreshed successfully");
       return fresh;
     }
     return null;
@@ -53,16 +54,6 @@ async function refreshApiKey(oldKey: string): Promise<string | null> {
     });
     return null;
   }
-}
-
-// کمک‌تابع برای استخراج هدرهای expire و تصمیم رفرش پیش‌دستانه
-function shouldProactiveRefresh(expiresAtHeader?: string | null): boolean {
-  if (!expiresAtHeader) return false;
-  const expiresAt = Number(expiresAtHeader);
-  if (!Number.isFinite(expiresAt)) return false;
-  const remaining = expiresAt - Date.now();
-  // اگر کمتر از 12 ساعت مانده بود، رفرش کن
-  return remaining < 12 * 60 * 60 * 1000;
 }
 
 export const customFetch = async (
@@ -102,43 +93,30 @@ export const customFetch = async (
     if (body === undefined) {
       const res = await doGet(apiKey);
 
-      // فرصت رفرش پیش‌دستانه براساس هدر
-      const expiresAt = res.headers.get("x-apikey-expires-at");
-      if (shouldProactiveRefresh(expiresAt)) {
-        const fresh = await refreshApiKey(apiKey);
-        if (fresh) apiKey = fresh;
-      }
-
+      // چک کردن خطا - فقط در صورت 401 یا 403 رفرش می‌کنیم
       if (!res.ok) {
-        if (res.status === 401) throw new Error("UNAUTH"); // تا بره سراغ retry
+        if (res.status === 401 || res.status === 403) {
+          throw new Error("UNAUTH");
+        }
         const text = await res.text();
         throw new Error(`HTTP ${res.status}: ${text}`);
       }
 
       const json = await res.json();
-      await apiCheck(json); // اگر لازم داری
       return json;
     } else {
       const r = await doPost(apiKey);
-
-      // فرصت رفرش پیش‌دستانه براساس هدرهای axios
-      const expiresAt = r.headers?.["x-apikey-expires-at"] as
-        | string
-        | undefined;
-      if (shouldProactiveRefresh(expiresAt)) {
-        const fresh = await refreshApiKey(apiKey);
-        if (fresh) apiKey = fresh;
-      }
-
-      await apiCheck(r.data);
       return r.data;
     }
   } catch (err: any) {
-    // اگر 401 بود => یک‌بار رفرش و retry
-    const is401 = err?.message === "UNAUTH" || err?.response?.status === 401;
+    // فقط در صورت 401 یا 403 رفرش کن
+    const is401or403 =
+      err?.message === "UNAUTH" ||
+      err?.response?.status === 401 ||
+      err?.response?.status === 403;
 
-    if (!is401) {
-      // سایر خطاها همان قبلی با لاگ کامل
+    if (!is401or403) {
+      // سایر خطاها
       console.error("Request error:", {
         url,
         body,
@@ -150,12 +128,16 @@ export const customFetch = async (
       throw err;
     }
 
-    // تلاش برای گرفتن کلید جدید
+    console.log("[customFetch] Got 401/403, attempting to refresh API key...");
+
+    // تلاش برای گرفتن کلید جدید از endpoint بک
     const fresh = await refreshApiKey(apiKey);
     if (!fresh) {
-      // نتوانستیم کلید را رفرش کنیم
+      console.error("[customFetch] Failed to refresh API key");
       throw err;
     }
+
+    console.log("[customFetch] Retrying request with new API key...");
 
     // --- retry only once با کلید تازه
     try {
@@ -174,7 +156,6 @@ export const customFetch = async (
           throw new Error(`HTTP ${res.status}: ${text}`);
         }
         const json = await res.json();
-        await apiCheck(json);
         return json;
       } else {
         const r = await axios.post(url, body, {
@@ -184,7 +165,6 @@ export const customFetch = async (
           },
           timeout: 30000,
         });
-        await apiCheck(r.data);
         return r.data;
       }
     } catch (retryErr) {
@@ -196,31 +176,6 @@ export const customFetch = async (
         status: (retryErr as any)?.response?.status,
       });
       throw retryErr;
-    }
-  }
-};
-
-// همان apiCheck خودت، بدون تغییر
-const apiCheck = async (response: any) => {
-  if (response != null) {
-    try {
-      const url = "https://apikeyrotationcheck-sibk5zhata-uc.a.run.app";
-      const r = await axios.post(url, { apikey: response.apikey });
-      if (r.status === 200) {
-        console.log("API key is valid");
-      } else {
-        console.warn("API key validation returned unexpected status:", {
-          status: r.status,
-          statusText: r.statusText,
-        });
-      }
-    } catch (error: any) {
-      console.error("API key validation error:", {
-        error: error.message,
-        response: error.response?.data,
-        status: error.response?.status,
-        stack: error.stack,
-      });
     }
   }
 };
