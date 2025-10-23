@@ -2,22 +2,20 @@
 import axios from "axios";
 import APIKeyModel from "../models/APIKey";
 
-const resolvedOrgId =
-  process.env.NEXT_PUBLIC_ORGANIZATION_ID ??
-  process.env.ORGANIZATION_ID;
+const resolvedOrgId = "1QjYqzdHaooxz6AkyC54"
 
 
 const ORG_ID: string = resolvedOrgId;
 const API_BASE = process.env.NEXT_PUBLIC_API_URL as string;
 
 async function getLocalApiKey(): Promise<string> {
-  let apiKeyModel = new APIKeyModel();
+  let apiKeyModel = new APIKeyModel(ORG_ID);
   apiKeyModel = await apiKeyModel.getInstance();
   return apiKeyModel.apikey || "";
 }
 
 async function setLocalApiKey(newKey: string) {
-  const apiKeyModel = new APIKeyModel();
+  const apiKeyModel = new APIKeyModel(ORG_ID);
   apiKeyModel.apikey = newKey;
   await apiKeyModel.mergeWithDB({ apikey: newKey });
 }
@@ -109,14 +107,12 @@ export const customFetch = async (
       return r.data;
     }
   } catch (err: any) {
-    // فقط در صورت 401 یا 403 رفرش کن
     const is401or403 =
       err?.message === "UNAUTH" ||
       err?.response?.status === 401 ||
       err?.response?.status === 403;
 
     if (!is401or403) {
-      // سایر خطاها
       console.error("Request error:", {
         url,
         body,
@@ -130,7 +126,6 @@ export const customFetch = async (
 
     console.log("[customFetch] Got 401/403, attempting to refresh API key...");
 
-    // تلاش برای گرفتن کلید جدید از endpoint بک
     const fresh = await refreshApiKey(apiKey);
     if (!fresh) {
       console.error("[customFetch] Failed to refresh API key");
@@ -139,7 +134,6 @@ export const customFetch = async (
 
     console.log("[customFetch] Retrying request with new API key...");
 
-    // --- retry only once با کلید تازه
     try {
       if (body === undefined) {
         const res = await fetch(url, {
@@ -168,7 +162,6 @@ export const customFetch = async (
         return r.data;
       }
     } catch (retryErr) {
-      // اگر retry هم شکست خورد، خطا را بده بیرون
       console.error("[Retry] failed:", {
         url,
         error: (retryErr as any)?.message,
