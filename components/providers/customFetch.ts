@@ -9,13 +9,13 @@ const ORG_ID: string = resolvedOrgId;
 const API_BASE = process.env.NEXT_PUBLIC_API_URL as string;
 
 async function getLocalApiKey(): Promise<string> {
-  let apiKeyModel = new APIKeyModel(ORG_ID);
+  let apiKeyModel = new APIKeyModel();
   apiKeyModel = await apiKeyModel.getInstance();
   return apiKeyModel.apikey || "";
 }
 
 async function setLocalApiKey(newKey: string) {
-  const apiKeyModel = new APIKeyModel(ORG_ID);
+  const apiKeyModel = new APIKeyModel();
   apiKeyModel.apikey = newKey;
   await apiKeyModel.mergeWithDB({ apikey: newKey });
 }
