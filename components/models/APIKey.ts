@@ -18,7 +18,6 @@ export class APIKeyModel {
 
     // Initializing values
     static collectionName = "apikeys";
-    static docuumentName = "current";
     id = "";
     apikey = "";
 
@@ -26,9 +25,15 @@ export class APIKeyModel {
     private docRef: DocumentReference;
     private static Ref: any = collection(db, APIKeyModel.collectionName);
 
-    // User Model Constructor
-    constructor() {
-        this.docRef = doc(db, APIKeyModel.collectionName, APIKeyModel.docuumentName);
+    // User Model Constructor - حالا organization ID می‌گیره تا API key ها جدا ذخیره بشن
+    constructor(organizationId?: string) {
+        // استفاده از organization ID برای جداسازی API key های هر سازمان
+        const orgId = organizationId ||
+                     process.env.NEXT_PUBLIC_ORGANIZATION_ID ||
+                     process.env.ORGANIZATION_ID ||
+                     "current"; // fallback برای backward compatibility
+
+        this.docRef = doc(db, APIKeyModel.collectionName, orgId);
     }
 
 

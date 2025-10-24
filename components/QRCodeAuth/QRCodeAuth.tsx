@@ -12,7 +12,7 @@ export default function QRCodeAuth({ userId }: QRCodeAuthProps) {
   const [qrCode, setQrCode] = useState<string | null>(null);
   const [token, setToken] = useState<string | null>(null);
   const [isLoading, setIsLoading] = useState(true);
-  const [showCopied, setShowCopied] = useState(false);
+  const [showModal, setShowModal] = useState(false);
 
   useEffect(() => {
     const generateQRCode = async () => {
@@ -56,16 +56,12 @@ export default function QRCodeAuth({ userId }: QRCodeAuthProps) {
     generateQRCode();
   }, [userId]);
 
-  const handleCopyToken = async () => {
-    if (!token) return;
+  const handleOpenModal = () => {
+    setShowModal(true);
+  };
 
-    try {
-      await navigator.clipboard.writeText(token);
-      setShowCopied(true);
-      setTimeout(() => setShowCopied(false), 2000);
-    } catch (error) {
-      console.error("Failed to copy:", error);
-    }
+  const handleCloseModal = () => {
+    setShowModal(false);
   };
 
   if (isLoading) {
@@ -99,17 +95,34 @@ export default function QRCodeAuth({ userId }: QRCodeAuthProps) {
         </p>
       </div>
 
-      {/* Copy Token Button - کمپکت */}
+      {/* Open QR Button */}
       <button
-        onClick={handleCopyToken}
-        className={`w-full px-3 py-1.5 rounded text-xs font-medium transition-all ${
-          showCopied
-            ? "bg-green-500 text-white"
-            : "bg-gray-800 text-white hover:bg-gray-900"
-        }`}
+        onClick={handleOpenModal}
+        className="w-full px-3 py-1.5 rounded text-xs font-medium transition-all bg-gray-800 text-white hover:bg-gray-900"
       >
-        {showCopied ? "✓ Copied" : "Copy Token"}
+        Open QR
       </button>
+
+      {/* Modal */}
+      {showModal && (
+        <div
+          className="fixed inset-0 bg-black bg-opacity-50 backdrop-blur-sm flex items-center justify-center z-50"
+          onClick={handleCloseModal}
+        >
+          <div
+            className="bg-white p-8 rounded-xl shadow-2xl"
+            onClick={(e) => e.stopPropagation()}
+          >
+            {qrCode && (
+              <img
+                src={qrCode}
+                alt="Authentication QR Code"
+                className="w-[700px] h-[700px]"
+              />
+            )}
+          </div>
+        </div>
+      )}
     </div>
   );
 }
